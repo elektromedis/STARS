@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.6 — 27 November 2026";
+export const VERSI_PEDOMAN = "Versi 1.7 — 30 November 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -142,7 +142,7 @@ export const BAB: BabPedoman[] = [
   },
   {
     id: "perjalanan", judul: "Perjalanan Alat Kesehatan (halaman publik)", menu: "Beranda › Perjalanan Alat Kesehatan, atau halaman Masuk › Lihat perjalanan alat (alamat /perjalanan)",
-    tujuan: "Memperkenalkan alur pengelolaan alat kesehatan di STARS kepada tamu, pimpinan, dan pegawai baru lewat animasi gulir isometrik dengan angka ringkasan langsung.",
+    tujuan: "Memperkenalkan alur pengelolaan alat kesehatan di STARS kepada tamu, pimpinan, dan pegawai baru lewat animasi gulir isometrik (pembuka: gedung RSUD Cipayung — menara 5 lantai berlis biru, IGD, gedung samping, parkir) dengan angka ringkasan langsung.",
     peran: "Siapa saja, tanpa akun. Hanya menampilkan angka agregat (jumlah/persentase), tanpa nama pelapor atau data pribadi.",
     dasar: ["Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan (siklus pengelolaan alat).", "UU 14/2008 tentang Keterbukaan Informasi Publik — informasi agregat yang dapat dibagikan."],
     sop: [

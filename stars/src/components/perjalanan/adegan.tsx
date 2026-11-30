@@ -10,40 +10,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Balok, LuarBelakang, LuarDepan, Menara, Orang, P, pts } from "./gedung";
 
 export type Tahap = {
   kode: string; label: string; kicker: string; judul: string; sorot: string; teks: string;
   kartu: { judul: string; baris: { k: string; v: string; nada?: "baik" | "waspada" }[]; catatan?: string };
   href: string; tautan: string;
 };
-
-const S = 30; // satuan grid → px
-const O = { x: 640, y: 150 };
-const P = (x: number, y: number, z = 0): [number, number] => [O.x + (x - y) * S * 0.866, O.y + (x + y) * S * 0.5 - z * S];
-const pts = (a: [number, number][]) => a.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
-
-/** Balok isometrik: tiga sisi tampak (atas, depan-kiri +y, depan-kanan +x). */
-function Balok({ x, y, z = 0, w, d, h, c = "perabot" }: { x: number; y: number; z?: number; w: number; d: number; h: number; c?: string }) {
-  return (
-    <g className={`pj-${c}`}>
-      <polygon className="pj-kiri" points={pts([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)])} />
-      <polygon className="pj-kanan" points={pts([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)])} />
-      <polygon className="pj-atas" points={pts([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)])} />
-    </g>
-  );
-}
-
-/** Orang sederhana (badan + kepala) berdiri di titik grid. */
-function Orang({ x, y, baju = "teal" }: { x: number; y: number; baju?: "teal" | "navy" | "putih" | "amber" }) {
-  const [sx, sy] = P(x, y);
-  return (
-    <g className={`pj-orang pj-baju-${baju}`}>
-      <ellipse cx={sx} cy={sy} rx={8} ry={4} className="pj-bayang" />
-      <rect x={sx - 6} y={sy - 30} width={12} height={28} rx={6} className="pj-badan" />
-      <circle cx={sx} cy={sy - 37} r={6} className="pj-kepala" />
-    </g>
-  );
-}
 
 /** Layar/monitor kecil di atas meja (sisi depan-kanan bercahaya). */
 function Layar({ x, y, z, alarm }: { x: number; y: number; z: number; alarm?: boolean }) {
@@ -141,7 +114,7 @@ export function AdeganPerjalanan({ tahap }: { tahap: Tahap[] }) {
 
   // Kamera: tahap 0 = gedung utuh; tahap k = ruang k-1.
   const kamera = (k: number): [number, number, number] => {
-    if (k <= 0) return [640, 430, 0.62];
+    if (k <= 0) return [600, 330, 0.6];
     const [x, y] = P(...pusat(RUANG[k - 1]));
     return [x, y - 20, 1.3];
   };
@@ -163,8 +136,7 @@ export function AdeganPerjalanan({ tahap }: { tahap: Tahap[] }) {
         {/* Panggung SVG */}
         <svg viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" className="mt-14 h-[52%] w-full shrink-0 md:absolute md:mt-0 md:inset-0 md:h-full" role="img" aria-label={`Ilustrasi isometrik: ${tahap[aktif].label}`}>
           <g transform={`translate(${lebar ? 800 : 640} 400) scale(${sk}) translate(${-cx} ${-cy})`}>
-            <polygon className="pj-tanah" points={pts([P(-9, -4), P(20, -4), P(20, 24), P(-9, 24)])} />
-            <polygon className="pj-jalan" points={pts([P(-9, 1.6), P(-0.6, 1.6), P(-0.6, 3.4), P(-9, 3.4)])} />
+            <LuarBelakang />
             <polygon className="pj-lantai-gedung" points={pts([P(-0.6, -0.6), P(14.6, -0.6), P(14.6, 19.6), P(-0.6, 19.6)])} />
             {RUANG.map((r, k) => (
               <g key={k} className={cn("pj-ruang", aktif === k + 1 && "pj-ruang-aktif")}>
@@ -183,17 +155,11 @@ export function AdeganPerjalanan({ tahap }: { tahap: Tahap[] }) {
             <g transform={`translate(${ax} ${ay})`} className="pj-penanda" style={{ opacity: klem(1 - atap * 2) }}>
               <circle r={16} className="pj-penanda-cincin" /><circle r={9} className="pj-penanda-inti" />
             </g>
-            {/* Atap & fasad gedung (memudar & terangkat saat mulai digulir) */}
+            {/* Menara gedung RSUD Cipayung (memudar & terangkat saat mulai digulir) */}
             {atap > 0.01 && (
-              <g style={{ opacity: atap, transform: `translateY(${(1 - atap) * -140}px)` }} aria-hidden>
-                <polygon className="pj-fasad-kiri" points={pts([P(-0.6, 19.6), P(14.6, 19.6), P(14.6, 19.6, 3), P(-0.6, 19.6, 3)])} />
-                <polygon className="pj-fasad-kanan" points={pts([P(14.6, -0.6), P(14.6, 19.6), P(14.6, 19.6, 3), P(14.6, -0.6, 3)])} />
-                <polygon className="pj-atap" points={pts([P(-0.6, -0.6, 3), P(14.6, -0.6, 3), P(14.6, 19.6, 3), P(-0.6, 19.6, 3)])} />
-                {Array.from({ length: 9 }, (_, n) => <polygon key={n} className="pj-jendela" points={pts([P(1 + n * 1.6, 19.6, 0.9), P(2 + n * 1.6, 19.6, 0.9), P(2 + n * 1.6, 19.6, 2.2), P(1 + n * 1.6, 19.6, 2.2)])} />)}
-                <polygon className="pj-papan-nama" points={pts([P(3, 19.6, 3), P(11, 19.6, 3), P(11, 19.6, 4.3), P(3, 19.6, 4.3)])} />
-                <text className="pj-nama-gedung" x={P(7, 19.6, 3.5)[0]} y={P(7, 19.6, 3.5)[1]} textAnchor="middle" transform={`rotate(-30 ${P(7, 19.6, 3.5).join(" ")}) skewX(30)`}>RSUD CIPAYUNG</text>
-              </g>
+              <g style={{ opacity: atap, transform: `translateY(${(1 - atap) * -160}px)` }}><Menara /></g>
             )}
+            <LuarDepan />
           </g>
         </svg>
 
