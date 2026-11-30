@@ -14,7 +14,7 @@ export const DASAR_UMUM = [
   "Peraturan Pemerintah Nomor 71 Tahun 2019 tentang Penyelenggaraan Sistem dan Transaksi Elektronik (termasuk tanda tangan elektronik).",
   "Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.",
   "Peraturan Menteri Kesehatan Nomor 15 Tahun 2023 tentang Pemeliharaan Alat Kesehatan di Fasilitas Pelayanan Kesehatan.",
-  "Keputusan Menteri Kesehatan Nomor HK.01.07/MENKES/1128/2022 tentang Standar Akreditasi Rumah Sakit (bab Manajemen Fasilitas dan Keselamatan).",
+  "Keputusan Menteri Kesehatan Nomor HK.01.07/MENKES/1596/2024 tentang Standar Akreditasi Rumah Sakit (bab Manajemen Fasilitas dan Keselamatan), pengganti KMK HK.01.07/MENKES/1128/2022.",
 ];
 
 export const BAB: BabPedoman[] = [

@@ -26,7 +26,7 @@ export default async function SmartMfkPage({ searchParams }: { searchParams: Pro
     <>
       <PageHeader
         title="SMART MFK"
-        description="Manajemen Fasilitas dan Keselamatan (KMK HK.01.07/MENKES/1128/2022) — data langsung dari aplikasi SMART MFK: nilai bab MFK, risiko alat medis, recall, dan insiden alat. Inventaris, kalibrasi, & perbaikan STARS otomatis menjadi bukti MFK 7 di SMART MFK."
+        description="Manajemen Fasilitas dan Keselamatan (KMK HK.01.07/MENKES/1596/2024) — data langsung dari aplikasi SMART MFK: nilai bab MFK, risiko alat medis, recall, dan insiden alat. Inventaris, kalibrasi, & perbaikan STARS otomatis menjadi bukti MFK 7 di SMART MFK."
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild><Link href="/smart-mfk"><RefreshCw />Perbarui</Link></Button>
