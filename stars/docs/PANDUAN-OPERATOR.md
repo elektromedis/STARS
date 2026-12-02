@@ -218,6 +218,9 @@ kosong untuk pengumpulan usulan tertulis dari unit sebelum disalin ke template E
   Padanan Ruang ASPAK (ruangan → ruang standar), Peta Modul Terpadu. Viewer hanya mengusulkan untuk unitnya sendiri.
 - **Perjalanan Alat Kesehatan** (/perjalanan, publik): animasi gulir isometrik 6 tahap, dibuka dengan gedung RSUD Cipayung yang mirip aslinya, dengan angka langsung — tautan di
   Beranda dan halaman Masuk. **Lapor Kerusakan** kini 3 langkah: Alat & lokasi → Keluhan & bukti → Pelapor & kirim.
+- **Integrasi SIMGPS** (Admin → CMS Impor-Ekspor → Integrasi SIMGPS): STARS menarik data GPS Inventory pukul 02:00 dan 13:00 WIB,
+  atau saat tombol **Sinkron sekarang** ditekan. Konfirmasi saran ruangan di **Review Ruangan**, lalu tautkan, buat, atau abaikan alat
+  di **Review Alat**. Kode STARS dan isian yang diubah manual tidak pernah ditimpa.
 
 ## Pesan error yang sering muncul
 

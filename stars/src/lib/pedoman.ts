@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.7 — 30 November 2026";
+export const VERSI_PEDOMAN = "Versi 1.8 — 2 Desember 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -152,6 +152,21 @@ export const BAB: BabPedoman[] = [
       "Untuk presentasi: buka di layar besar dan gulir perlahan; mode gelap mengikuti pengaturan tampilan STARS.",
     ],
     referensi: [],
+  },
+  {
+    id: "simgps", judul: "Integrasi SIMGPS (GPS Inventory)", menu: "ADMIN › CMS Impor-Ekspor › Integrasi SIMGPS (alamat /admin/simgps)",
+    tujuan: "Menarik data alat dari SIMGPS secara berkala ke STARS: inventori, kalibrasi, jadwal, preventive, inspeksi, komplain, dan kondisi. Hasilnya langsung muncul di Data Alat, Kalibrasi, dan Pemeliharaan tanpa mengetik ulang.",
+    peran: "Admin dan Super Admin. Sinkron berjalan otomatis pukul 02:00 dan 13:00 WIB bila diaktifkan di server. STARS hanya membaca dari SIMGPS dan tidak pernah mengubah data di SIMGPS.",
+    dasar: ["Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan (inventarisasi dan riwayat alat).", "UU 27/2022 tentang Pelindungan Data Pribadi (akun integrasi dengan hak minimum dan kredensial tidak disimpan di aplikasi)."],
+    sop: [
+      "Pertama kali: minta akun SIMGPS khusus sinkronisasi (cukup hak lihat dan ekspor). Isi SIMGPS_BASE_URL, SIMGPS_USERNAME, dan SIMGPS_PASSWORD di deploy/.env, lalu SIMGPS_SYNC_ENABLED=true.",
+      "Buka tab Review Ruangan. Periksa setiap saran nama ruangan SIMGPS ke unit kerja STARS (status SUGGESTED), lalu Konfirmasi satu per satu atau sekaligus. Ruangan yang ambigu (mis. Ponek, Laktasi) dipetakan manual.",
+      "Tekan Sinkron sekarang. Sinkron pertama menarik semua data sejak 2020 dan butuh beberapa menit. Muat ulang halaman untuk melihat ringkasan per sumber.",
+      "Buka tab Review Alat. Untuk tiap alat yang menunggu review, pilih Tautkan (isi kode alat STARS; kandidat terdekat ditampilkan), Buat alat (isi kode inventaris STARS baru, bukan barcode SIMGPS), atau Abaikan.",
+      "Barcode/kode STARS tidak pernah diubah oleh sinkron. Isian yang sudah Anda ubah manual di STARS juga tidak ditimpa; perbedaannya tampil sebagai Konflik di Review Alat.",
+      "Periksa kotak peringatan di bagian atas halaman, misalnya sinkron sukses terakhir lebih dari 48 jam atau login SIMGPS gagal. Bila login gagal, periksa akun di deploy/.env.",
+    ],
+    referensi: ["README › Integrasi SIMGPS (env, cara menjalankan, troubleshooting)."],
   },
   {
     id: "lapor", judul: "Lapor Kerusakan, Perintah Kerja, dan TTE", menu: "CMMS › SI-FARMALKES › Lapor Kerusakan, ADMIN › CMS Pemeliharaan › Pemeliharaan Korektif / Perbaikan, Riwayat",

@@ -11,6 +11,7 @@
 | Setiap ada realisasi/serapan | Perbarui kolom `serapan` lewat siklus ekspor → edit → unggah | Operator unit |
 | Setiap Jumat | Unduh cadangan `.db` dari Admin → Sistem, simpan di drive RS (folder terpisah dari server) | Admin |
 | Setiap malam (otomatis) | Sinkronisasi intranet → internet (`deploy/sinkron-harian.ps1`) | Terjadwal; Admin memeriksa hasilnya Senin |
+| Setiap hari 02:00 & 13:00 (otomatis) | Sinkron SIMGPS → STARS (inventori, kalibrasi, jadwal, preventive, inspeksi, komplain, kondisi) | Terjadwal. Admin memeriksa Admin → Integrasi SIMGPS tiap Senin: peringatan, Review Ruangan, Review Alat |
 | Setiap awal bulan | `npm audit` + cek pembaruan Next.js; pasang patch keamanan | IT RS |
 
 ## 2. Alur unggah data (ringkas)

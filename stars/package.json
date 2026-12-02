@@ -17,7 +17,9 @@
     "db:studio": "prisma studio",
     "db:konversi": "python -I scripts/konversi-rkpbu.py",
     "env:siapkan": "node scripts/siapkan-env.js",
-    "sync": "tsx --env-file=.env scripts/sinkron.ts"
+    "sync": "tsx --env-file=.env scripts/sinkron.ts",
+    "simgps:sync": "tsx --env-file-if-exists=.env scripts/simgps-sync.ts",
+    "test": "tsx --test tests/**/*.test.ts"
   },
   "prisma": {
     "seed": "tsx --env-file=.env prisma/seed.ts"
@@ -27,6 +29,7 @@
     "@prisma/client": "^6.19.3",
     "@radix-ui/react-slot": "^1.1.1",
     "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "jspdf": "^2.5.2",

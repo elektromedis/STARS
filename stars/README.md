@@ -59,6 +59,63 @@ Aturan validasi lengkap ada di sheet `petunjuk` pada template (`GET /api/admin/t
 - Laporan kerusakan alat di SMART MFK masuk sebagai Permintaan Kerja lewat `POST /api/integrasi/permintaan` (keluhan diawali `[SMART MFK LPR-…]`, idempoten); status dibaca balik dengan `GET /api/integrasi/permintaan?nomor=`.
 - Semua memakai `Authorization: Bearer <INTEGRASI_TOKEN>` (sama di kedua aplikasi). Env STARS: `INTEGRASI_TOKEN`, `SMARTMFK_URL`, `SMARTMFK_URL_PUBLIK`. Di VPS kontainer SMART MFK bergabung ke jaringan `stars_default`.
 
+## Integrasi SIMGPS (tarik hanya-baca dari GPS Inventory)
+
+STARS menarik data dari SIMGPS (`https://rsudcipayung.gps-inventory.com`). Arahnya selalu **STARS → SIMGPS (pull)**, dan SIMGPS tidak pernah mengirim apa pun ke STARS. Kodenya ada di `src/lib/integrations/simgps/`, halamannya di **Admin → CMS Impor-Ekspor → Integrasi SIMGPS** (`/admin/simgps`, khusus Admin dan Super Admin).
+
+**Yang ditarik.** Ada 9 sumber:
+- ekspor Excel: inventori, rekap aset, riwayat kalibrasi, status kalibrasi terakhir, jadwal;
+- tabel HTML: preventive, inspeksi, komplain, kondisi.
+
+Berkas mentah setiap sumber disimpan 90 hari sebagai snapshot.
+
+**Aturan:**
+- **Hanya-baca.** GET hanya boleh ke path di allowlist, dan POST hanya untuk login/logout. Path lain, misalnya `/inventory/sync`, `/inventory/edit/*`, atau `/schedule/update-date/*`, ditolak sebelum request dikirim.
+- **Sopan ke server vendor.** Maksimal 1 request dalam satu waktu, jeda 1 detik, timeout 60 detik, ulang 3× dengan backoff. User-Agent: `STARS-Sync/1.0`.
+- **Barcode STARS (`Alat.kode`) adalah acuan.** Barcode SIMGPS hanya disimpan sebagai referensi. Urutan pencocokan:
+  1. tautan yang sudah ada;
+  2. barcode ternormalisasi sama dengan kode STARS;
+  3. nomor seri + merk sama persis dan hanya ada satu kandidat;
+  4. selain itu masuk **antrean review**. Alat baru tidak pernah dibuat otomatis.
+- **Data yang diubah manual di STARS tidak ditimpa.** Field merk, tipe, nomor seri, kondisi, unit/ruangan, kode ASPAK, tahun, harga, dan sumber dana hanya diperbarui bila nilainya masih sama dengan yang terakhir ditulis sinkron, atau masih kosong. Jika berbeda, dicatat sebagai konflik.
+- **Ruangan.** Nama ruangan SIMGPS dipetakan ke unit kerja lewat alias:
+  - seed awal berstatus *SUGGESTED* dan wajib diverifikasi;
+  - ruangan baru masuk sebagai *UNMAPPED* (unit sementara TIDAK ADA);
+  - hanya alias *CONFIRMED* yang mengubah unit kerja alat.
+- **Riwayat.**
+  - Kalibrasi menjadi catatan Kalibrasi STARS.
+  - Preventive yang **selesai** menjadi Perintah Kerja Preventif berstatus Selesai.
+  - Jadwal, inspeksi, komplain, dan kondisi disimpan sebagai catatan SIMGPS per alat.
+  - Catatan untuk alat yang belum cocok tetap disimpan dan otomatis tertaut setelah alatnya ditautkan.
+- **Satu sinkron dalam satu waktu.** Jika satu sumber gagal, status run menjadi *PARTIAL* dan sumber lain tetap diproses. Sinkron bersifat idempoten (upsert berdasarkan ID SIMGPS). Sumber yang isinya sama dengan sinkron sukses sebelumnya dilewati.
+
+**Env** (di `.env` atau `deploy/.env`; jangan masuk Git):
+
+| Variabel | Isi |
+|---|---|
+| `SIMGPS_SYNC_ENABLED` | `true` untuk menyalakan jadwal otomatis (hanya untuk instalasi On-Premise/VPS, **jangan di Vercel**) |
+| `SIMGPS_BASE_URL` | `https://rsudcipayung.gps-inventory.com` |
+| `SIMGPS_USERNAME` / `SIMGPS_PASSWORD` | akun SIMGPS **khusus sinkronisasi** dengan hak minimum (lihat & ekspor) |
+| `SIMGPS_SYNC_CRON` | jadwal WIB, bawaan `0 2,13 * * *` (pukul 02:00 dan 13:00) |
+| `SIMGPS_SNAPSHOT_DIR` | opsional; bawaan `<UPLOAD_DIR>/simgps-snapshots` |
+
+**Cara menjalankan:**
+- Jadwal otomatis berjalan di dalam layanan `app` (Docker Compose) bila `SIMGPS_SYNC_ENABLED=true`.
+- Sinkron manual: tombol **Sinkron sekarang** di `/admin/simgps` (tercatat di audit log).
+- Lewat baris perintah (dari folder kode, butuh `node_modules`): `npm run simgps:sync -- [--source=inventory,calibration_raw] [--full] [--dry-run]`. `--dry-run` hanya mengunduh dan mem-parse, lalu mencetak jumlah baris per sumber. Tidak ada yang ditulis ke DB.
+- Uji coba pertama yang disarankan: `npm run simgps:sync -- --dry-run`. Angka acuannya sekitar ±380 inventori, ±280 kalibrasi, ±480 jadwal, dan ±537 preventive.
+- Uji otomatis: `npm test` (unit + integration dengan fixture sintetis di `tests/fixtures/simgps/`). Uji integration membuat DB sementara (sekitar 2 menit). Lewati dengan `SIMGPS_SKIP_DB_TEST=1`.
+
+**Troubleshooting:**
+
+| Gejala | Langkah |
+|---|---|
+| *Login SIMGPS gagal* | Periksa `SIMGPS_USERNAME`/`SIMGPS_PASSWORD`, lalu coba login manual di browser. Nama field form login dibaca otomatis dari halaman. |
+| *kolom wajib tidak ditemukan* | Format ekspor SIMGPS berubah. Lihat berkas snapshot terakhir, lalu sesuaikan `sources/*.ts`. |
+| *Sinkronisasi lain sedang berjalan* | Tunggu. Run yang macet lebih dari 2 jam otomatis ditandai FAILED. |
+| Alat tidak ikut berubah unit | Konfirmasi alias ruangannya di tab **Review Ruangan**. |
+| Data tidak berubah walau sudah sinkron | Lihat kolom *Konflik* di Review Alat. Field yang sudah diubah manual di STARS memang tidak ditimpa. |
+
 ## API publik (hanya baca)
 
 | Endpoint | Keterangan |

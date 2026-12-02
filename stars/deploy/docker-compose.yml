@@ -54,6 +54,13 @@ services:
       NOTIF_KIRIM_MENIT: ${NOTIF_KIRIM_MENIT:-10}
       WA_GATEWAY_URL: ${WA_GATEWAY_URL:-}
       WA_GATEWAY_TOKEN: ${WA_GATEWAY_TOKEN:-}
+      # Integrasi SIMGPS (tarik hanya-baca). Penjadwal berjalan di dalam layanan app (02:00 & 13:00 WIB) bila
+      # SIMGPS_SYNC_ENABLED=true. Snapshot mentah disimpan di volume stars_uploads (/app/uploads/simgps-snapshots).
+      SIMGPS_SYNC_ENABLED: ${SIMGPS_SYNC_ENABLED:-false}
+      SIMGPS_BASE_URL: ${SIMGPS_BASE_URL:-}
+      SIMGPS_USERNAME: ${SIMGPS_USERNAME:-}
+      SIMGPS_PASSWORD: ${SIMGPS_PASSWORD:-}
+      SIMGPS_SYNC_CRON: ${SIMGPS_SYNC_CRON:-0 2,13 * * *}
     volumes:
       - stars_data:/app/data
       - stars_uploads:/app/uploads

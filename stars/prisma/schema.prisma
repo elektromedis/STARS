@@ -25,6 +25,7 @@ model UnitKerja {
   titikPantau LokasiPantau[]
   aspakRuang  AspakRuang[]
   permintaanAlat PermintaanAlat[]
+  simgpsAlias SimgpsRoomAlias[]
 }
 
 /// Ruangan/lokasi fisik alat (mis. "PERINA Lt. 2"), di bawah satu unit kerja.
@@ -237,6 +238,8 @@ model Alat {
   kodeSimbada           String? // kode barang SIMBADA
   penerimaan            PenerimaanAlat?   @relation(fields: [penerimaanId], references: [id], onDelete: SetNull)
   penerimaanId          Int?
+  simgpsLink            SimgpsEquipmentLink[]
+  simgpsRecord          SimgpsRecord[]
 
   @@index([unitKerjaId])
   @@index([kondisi])
@@ -270,6 +273,7 @@ model Kalibrasi {
   ukuranBerkas    Int?
   diunggahOleh    String?
   jenis           String    @default("Kalibrasi") // Kalibrasi | Pengujian (menu Pengujian dan Kalibrasi)
+  simgpsRecordId  String?   @unique // "cal:<id SIMGPS>" bila berasal dari sinkron SIMGPS
   createdAt       DateTime  @default(now())
 
   @@index([alatId])
@@ -354,6 +358,7 @@ model PerintahKerja {
   hasilRuangan     String? // Berfungsi | Belum berfungsi
   hasilRuanganOleh String?
   hasilRuanganPada DateTime?
+  simgpsRecordId   String?  @unique // "pm:<id SIMGPS>" bila berasal dari sinkron SIMGPS
 
   @@index([status])
   @@index([teknisiId])
@@ -1275,4 +1280,111 @@ model UsulanPengadaan {
 
   @@index([tahun, status])
   @@index([unitKerjaId])
+}
+
+// ---------------------------------------------------------------------------
+// Integrasi SIMGPS (GPS Inventory) — tarik hanya-baca. Lihat src/lib/integrations/simgps/.
+// ---------------------------------------------------------------------------
+
+/// Satu kali sinkronisasi. Ringkasan per sumber disimpan sebagai JSON.
+model SimgpsSyncRun {
+  id           Int                 @id @default(autoincrement())
+  trigger      String // CRON | MANUAL
+  triggeredBy  String? // email pemicu (MANUAL)
+  startedAt    DateTime            @default(now())
+  finishedAt   DateTime?
+  status       String              @default("RUNNING") // RUNNING | SUCCESS | PARTIAL | FAILED
+  ringkasan    String? // JSON { [sumber]: { dibaca, baru, diperbarui, dilewati, error, catatan[] } }
+  errorMessage String?
+  dryRun       Boolean             @default(false)
+  snapshots    SimgpsRawSnapshot[]
+
+  @@index([startedAt])
+  @@index([status])
+}
+
+/// Berkas mentah (.xlsx/HTML) yang diunduh; isinya di disk (SIMGPS_SNAPSHOT_DIR), bukan di basis data.
+model SimgpsRawSnapshot {
+  id          Int           @id @default(autoincrement())
+  run         SimgpsSyncRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId       Int
+  source      String
+  fetchedAt   DateTime      @default(now())
+  contentHash String // sha256
+  path        String
+  ukuran      Int
+
+  @@index([source, fetchedAt])
+  @@index([runId])
+}
+
+/// Tautan alat SIMGPS ↔ alat STARS. Barcode STARS (Alat.kode) tetap acuan; barcode SIMGPS hanya referensi.
+model SimgpsEquipmentLink {
+  id                Int       @id @default(autoincrement())
+  simgpsInventoryId String    @unique
+  simgpsBarcodeRaw  String?
+  simgpsBarcodeNorm String?
+  simgpsLabel       String?
+  nama              String?
+  merk              String?
+  tipe              String?
+  serial            String?
+  ruangan           String?
+  alat              Alat?     @relation(fields: [alatId], references: [id], onDelete: SetNull)
+  alatId            Int?
+  matchMethod       String? // BARCODE | SERIAL_BRAND | MANUAL | NEW
+  matchStatus       String    @default("PENDING_REVIEW") // MATCHED | PENDING_REVIEW | IGNORED
+  data              String? // JSON baris INVENTORY terakhir
+  nilaiTerakhir     String? // JSON nilai field yang terakhir ditulis sinkron ke alat STARS (deteksi ubahan manual)
+  konflik           String? // JSON field yang tidak ditimpa karena sudah diubah manual di STARS
+  lastSeenAt        DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([simgpsBarcodeNorm])
+  @@index([alatId])
+  @@index([matchStatus])
+}
+
+/// Nama ruangan SIMGPS → unit kerja STARS. Seed awal berstatus SUGGESTED (wajib diverifikasi teknisi).
+model SimgpsRoomAlias {
+  id             Int        @id @default(autoincrement())
+  rawName        String     @unique
+  normalizedName String
+  unitKerja      UnitKerja? @relation(fields: [unitKerjaId], references: [id], onDelete: SetNull)
+  unitKerjaId    Int?
+  saranUnit      String? // nama unit hasil saran seed
+  status         String     @default("UNMAPPED") // CONFIRMED | SUGGESTED | UNMAPPED
+  diubahOleh     String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status])
+  @@index([normalizedName])
+}
+
+/// Catatan riwayat SIMGPS (kalibrasi, jadwal, preventive, inspeksi, komplain, kondisi).
+/// Disimpan walau alatnya belum tertaut (alatId null); kalibrasi & preventive selesai juga diwujudkan ke Kalibrasi/PerintahKerja.
+model SimgpsRecord {
+  id                Int      @id @default(autoincrement())
+  jenis             String // CALIBRATION | SCHEDULE | PREVENTIVE | INSPECTION | COMPLAIN | CONDITION
+  simgpsRecordId    String
+  simgpsInventoryId String?
+  barcodeNorm       String?
+  alat              Alat?    @relation(fields: [alatId], references: [id], onDelete: SetNull)
+  alatId            Int?
+  tanggal           DateTime?
+  status            String?
+  ringkas           String?
+  data              String // JSON baris asli
+  hash              String
+  lastSeenAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([jenis, simgpsRecordId])
+  @@index([alatId])
+  @@index([simgpsInventoryId])
+  @@index([barcodeNorm])
+  @@index([jenis, tanggal])
 }

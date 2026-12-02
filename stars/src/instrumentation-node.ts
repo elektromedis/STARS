@@ -17,6 +17,23 @@ export async function mulai() {
     setTimeout(putar, 60_000);
     setInterval(putar, menit * 60_000);
   }
+  // Sinkron SIMGPS (tarik hanya-baca) — hanya bila SIMGPS_SYNC_ENABLED=true (instalasi On-Premise/VPS, bukan Vercel).
+  // Jadwal: SIMGPS_SYNC_CRON (WIB), bawaan "0 2,13 * * *" = 02:00 & 13:00.
+  if (process.env.SIMGPS_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet") {
+    const { cocokCron, cronValid, CRON_BAWAAN } = await import("./lib/integrations/simgps/jadwal");
+    const expr = process.env.SIMGPS_SYNC_CRON || CRON_BAWAAN;
+    if (!cronValid(expr)) console.error(`[simgps] SIMGPS_SYNC_CRON tidak valid: ${expr}`);
+    else {
+      let menitTerakhir = "";
+      setInterval(async () => {
+        const kini = new Date(), kunci = kini.toISOString().slice(0, 16);
+        if (kunci === menitTerakhir || !cocokCron(expr, kini)) return;
+        menitTerakhir = kunci;
+        const { jalankanSinkron } = await import("./lib/integrations/simgps/sync");
+        jalankanSinkron({ trigger: "CRON", log: (x) => console.log(`[simgps] ${x}`) }).catch((e) => console.error("[simgps] gagal:", (e as Error).message));
+      }, 20_000);
+    }
+  }
   // Kirim ringkasan perubahan data ke email/WA petugas (NOTIF_KIRIM_MENIT, bawaan 10; 0 = mati).
   const mNotif = Number(process.env.NOTIF_KIRIM_MENIT ?? 10);
   if (mNotif > 0) {
