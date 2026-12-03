@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { normBarcode, normRuangan, parseSimgpsDate, petaKondisi, petaLaik } from "../../src/lib/integrations/simgps/normalize";
+import { normBarcode, normRuangan, parseSimgpsDate, petaKondisi, petaLaik, selesai } from "../../src/lib/integrations/simgps/normalize";
 import { ALLOWLIST_GET, bacaFormLogin, cekIzin, sesiHabis, SimgpsClient, SimgpsDilarang, SimgpsLoginGagal } from "../../src/lib/integrations/simgps/client";
 import { KlienFixture } from "../../src/lib/integrations/simgps/client-fixture";
 import { Pencocok, rencanaField } from "../../src/lib/integrations/simgps/matcher";
@@ -190,4 +190,9 @@ test("jadwal cron (WIB)", () => {
   assert.equal(cocokCron("0 2,13 * * *", new Date("2026-12-02T06:01:00Z")), false);
   assert.equal(cocokCron("*/15 8-17 * * 1-5", new Date("2026-12-02T03:30:00Z")), true); // Rabu 10:30 WIB
   assert.equal(cronValid("0 2 * *"), false);
+});
+
+test("status selesai: Approved SIMGPS = selesai, Waiting belum", () => {
+  for (const s of ["Approved", " approved ", "Selesai", "Done"]) assert.equal(selesai(s), true, s);
+  for (const s of ["Waiting", "Waiting Approve", "Not Approved", "", null]) assert.equal(selesai(s), false, String(s));
 });

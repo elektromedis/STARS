@@ -100,4 +100,5 @@ export function petaLaik(v: unknown): boolean | null {
 }
 
 /** Status pekerjaan selesai? */
-export const selesai = (v: unknown) => /selesai|done|complete|finish|closed|sudah/i.test(teks(v) ?? "");
+/** Pekerjaan dianggap selesai. SIMGPS memakai "Approved" untuk preventive yang sudah dikerjakan & disetujui ("Waiting" = menunggu persetujuan). */
+export const selesai = (v: unknown) => /selesai|done|complete|finish|closed|sudah|^approved$/i.test((teks(v) ?? "").trim());
