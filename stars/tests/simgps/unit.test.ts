@@ -196,3 +196,10 @@ test("status selesai: Approved SIMGPS = selesai, Waiting belum", () => {
   for (const s of ["Approved", " approved ", "Selesai", "Done"]) assert.equal(selesai(s), true, s);
   for (const s of ["Waiting", "Waiting Approve", "Not Approved", "", null]) assert.equal(selesai(s), false, String(s));
 });
+
+test("allowlist dokumen: hanya GET berangka ke sertifikat/laporan/lembar kerja", () => {
+  const b = new URL("https://simgps.fixture/");
+  for (const p of ["/record/download/certificate/5", "/record/download/report/12", "/maintenance/form/572"]) assert.doesNotThrow(() => cekIzin("GET", new URL(p, b), b), p);
+  for (const [m, p] of [["POST", "/record/download/certificate/5"], ["GET", "/record/download/certificate/5/x"], ["GET", "/maintenance/form/abc"], ["GET", "/record/upload/certificate"], ["GET", "/maintenance/delete/572"]])
+    assert.throws(() => cekIzin(m, new URL(p, b), b), SimgpsDilarang, `${m} ${p}`);
+});

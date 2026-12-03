@@ -19,6 +19,7 @@ export class KlienFixture implements SumberSimgps {
     cekIzin("GET", url, this.base);
     this.permintaan.push(url.pathname + url.search);
     const f = BERKAS_FIXTURE[url.pathname];
+    if (!f && /^\/(record\/download|maintenance\/form)\//.test(url.pathname)) return { body: Buffer.from(`%PDF-1.4\n% fixture ${url.pathname}\n%%EOF\n`), contentType: "application/pdf", url: url.href };
     if (!f) throw new Error(`fixture untuk ${url.pathname} tidak ada`);
     return { body: await readFile(join(this.dir, f)), contentType: f.endsWith(".html") ? "text/html" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", url: url.href };
   }

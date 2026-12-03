@@ -26,7 +26,7 @@ async function cari(kode: string) {
     kalibrasi: { orderBy: [{ tanggal: "desc" as const }, { id: "desc" as const }], take: 30 },
     dokumen: { orderBy: { createdAt: "desc" as const } },
     permintaan: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, status: true, prioritas: true, createdAt: true } },
-    perintah: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, jenis: true, status: true, createdAt: true, tanggalSelesai: true } },
+    perintah: { orderBy: [{ tanggalSelesai: { sort: "desc" as const, nulls: "first" as const } }, { createdAt: "desc" as const }], take: 10, select: { id: true, nomor: true, jenis: true, status: true, createdAt: true, tanggalSelesai: true, simgpsRecordId: true } },
     jadwal: { where: { aktif: true }, orderBy: { berikutnya: "asc" as const }, select: { id: true, nama: true, intervalHari: true, berikutnya: true, terakhir: true } },
     mutasi: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, jenis: true, status: true, dariUnit: true, dariRuangan: true, keUnit: true, keRuangan: true, createdAt: true, diterimaPada: true } },
   };
@@ -330,8 +330,11 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
               <ul className="divide-y rounded-lg border">
                 {a.perintah.map((w) => (
                   <li key={w.nomor} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-                    <span><span className="font-mono text-xs">{w.nomor}</span> <span className="text-xs text-muted-foreground">· {w.jenis} · {tglIndo(w.createdAt)}{w.tanggalSelesai ? ` → ${tglIndo(w.tanggalSelesai)}` : ""}</span></span>
-                    <Badge variant={badgeStatusPerintah[w.status] ?? "default"}>{w.status}</Badge>
+                    <span><span className="font-mono text-xs">{w.nomor}</span> <span className="text-xs text-muted-foreground">· {w.jenis} · {w.simgpsRecordId ? `${tglIndo(w.tanggalSelesai ?? w.createdAt)} · SIMGPS` : <>{tglIndo(w.createdAt)}{w.tanggalSelesai ? ` → ${tglIndo(w.tanggalSelesai)}` : ""}</>}</span></span>
+                    <span className="flex items-center gap-2">
+                      {w.simgpsRecordId?.startsWith("pm:") && <a href={`/api/simgps/lembar-kerja/${w.id}`} target="_blank" rel="noopener" className="text-xs text-teal-700 underline underline-offset-2">Lembar kerja (SIMGPS)</a>}
+                      <Badge variant={badgeStatusPerintah[w.status] ?? "default"}>{w.status}</Badge>
+                    </span>
                   </li>
                 ))}
               </ul>

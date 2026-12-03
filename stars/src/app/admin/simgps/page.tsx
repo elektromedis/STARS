@@ -92,9 +92,9 @@ async function Riwayat() {
                 <table className="w-full min-w-[640px] text-sm">
                   <thead className="text-left text-xs text-muted-foreground"><tr><th className="py-1">Sumber</th><th>Status</th><th className="text-right">Dibaca</th><th className="text-right">Baru</th><th className="text-right">Diperbarui</th><th className="text-right">Dilewati</th><th className="text-right">Galat</th><th className="pl-3">Catatan</th></tr></thead>
                   <tbody>
-                    {[...URUTAN, "TAUTAN" as const].filter((k) => rk[k]).map((k) => { const x = rk[k]; return (
+                    {[...URUTAN, "TAUTAN" as const, "DOKUMEN" as const].filter((k) => rk[k]).map((k) => { const x = rk[k]; return (
                       <tr key={k} className="border-t align-top">
-                        <td className="py-1 font-medium">{k === "TAUTAN" ? "Tautan & wujudkan" : LABEL_SUMBER[k]}</td>
+                        <td className="py-1 font-medium">{k === "TAUTAN" ? "Tautan & wujudkan" : k === "DOKUMEN" ? "Dokumen (sertifikat & laporan)" : LABEL_SUMBER[k]}</td>
                         <td className={x.status === "GAGAL" ? "text-red-700" : x.status === "TIDAK_BERUBAH" ? "text-muted-foreground" : "text-emerald-700"}>{x.status === "TIDAK_BERUBAH" ? "tidak berubah" : x.status}</td>
                         <td className="text-right tabular-nums">{x.dibaca}</td><td className="text-right tabular-nums">{x.baru}</td><td className="text-right tabular-nums">{x.diperbarui}</td><td className="text-right tabular-nums">{x.dilewati}</td><td className="text-right tabular-nums">{x.error}</td>
                         <td className="max-w-md pl-3 text-xs text-muted-foreground">{x.catatan.slice(0, 6).map((c, i) => <p key={i}>{c}</p>)}{x.catatan.length > 6 && <p>… {x.catatan.length - 6} catatan lain</p>}</td>

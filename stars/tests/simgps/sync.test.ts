@@ -59,6 +59,10 @@ test("run pertama: cocokkan, simpan, wujudkan; tidak membuat alat baru; barcode 
   assert.equal(kal.length, 2);
   assert.equal(kal[1].berlakuSampai.toISOString(), "2026-03-09T17:00:00.000Z");
   assert.equal(kal[0].laik, false);
+  assert.ok(kal.every((x: { berkas: string | null; diunggahOleh: string | null }) => x.berkas && x.diunggahOleh === "Sinkron SIMGPS"), "sertifikat kalibrasi diunduh & dilampirkan");
+  assert.equal(h.ringkasan.DOKUMEN?.baru, 2, JSON.stringify(h.ringkasan.DOKUMEN));
+  assert.ok(k.permintaan.includes("/record/download/certificate/9001"));
+  assert.ok(!k.permintaan.some((x) => x.startsWith("/record/download/certificate/9003")), "alat belum cocok: sertifikat belum diunduh");
   const wo = await prisma.perintahKerja.findMany();
   assert.equal(wo.length, 1, "hanya preventive selesai yang menjadi WO"); assert.equal(wo[0].alatId, a1.id); assert.equal(wo[0].status, "Selesai");
   const alias = Object.fromEntries((await prisma.simgpsRoomAlias.findMany()).map((x: { rawName: string; status: string }) => [x.rawName, x.status]));

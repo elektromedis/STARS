@@ -13,6 +13,7 @@ import { audit } from "@/lib/audit";
 import { nomorBerikut } from "@/lib/pemeliharaan";
 import { SimgpsClient, SimgpsLoginGagal, type SumberSimgps } from "./client";
 import { KlienFixture } from "./client-fixture";
+import { unduhDokumen } from "./dokumen";
 import { petaKondisi, petaLaik, selesai, teks } from "./normalize";
 import { Pencocok, rencanaField, type TautanAda } from "./matcher";
 import { muatPetaRuangan, pastikanSeedAlias } from "./ruangan";
@@ -38,7 +39,7 @@ export const LABEL_SUMBER: Record<KodeSumber, string> = {
 };
 
 export type Ringkas = { dibaca: number; baru: number; diperbarui: number; dilewati: number; error: number; status: "OK" | "TIDAK_BERUBAH" | "GAGAL"; catatan: string[] };
-export type HasilSinkron = { runId: number | null; status: "SUCCESS" | "PARTIAL" | "FAILED"; ringkasan: Partial<Record<KodeSumber | "TAUTAN", Ringkas>>; errorMessage?: string };
+export type HasilSinkron = { runId: number | null; status: "SUCCESS" | "PARTIAL" | "FAILED"; ringkasan: Partial<Record<KodeSumber | "TAUTAN" | "DOKUMEN", Ringkas>>; errorMessage?: string };
 export type OpsiSinkron = { trigger: "CRON" | "MANUAL"; oleh?: string | null; sumber?: KodeSumber[]; penuh?: boolean; dryRun?: boolean; klien?: SumberSimgps; log?: (s: string) => void; hariIni?: Date };
 
 export class SedangBerjalan extends Error {}
@@ -103,6 +104,12 @@ export async function jalankanSinkron(o: OpsiSinkron): Promise<HasilSinkron> {
     if (!o.dryRun) {
       const t = kosong(); ringkasan.TAUTAN = t;
       try { await tautkanDanWujudkan(t); } catch (e) { t.status = "GAGAL"; t.error++; catat(t, (e as Error).message); }
+      // Dokumen (sertifikat & laporan kalibrasi) — setelah kalibrasi diwujudkan. Matikan dengan SIMGPS_SYNC_DOKUMEN=false.
+      if (!gagalLogin && process.env.SIMGPS_SYNC_DOKUMEN !== "false") {
+        const dk = kosong(); ringkasan.DOKUMEN = dk;
+        try { await unduhDokumen(klien, dk, log); } catch (e) { dk.status = "GAGAL"; dk.error++; catat(dk, (e as Error).message); log(`DOKUMEN: GAGAL — ${(e as Error).message}`); }
+        finally { await klien.logout().catch(() => {}); }
+      }
       await bersihkanSnapshot().catch(() => 0);
     }
     const nilai = Object.values(ringkasan);

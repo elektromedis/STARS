@@ -70,7 +70,7 @@ STARS menarik data dari SIMGPS (`https://rsudcipayung.gps-inventory.com`). Arahn
 Berkas mentah setiap sumber disimpan 90 hari sebagai snapshot.
 
 **Aturan:**
-- **Hanya-baca.** GET hanya boleh ke path di allowlist, dan POST hanya untuk login/logout. Path lain, misalnya `/inventory/sync`, `/inventory/edit/*`, atau `/schedule/update-date/*`, ditolak sebelum request dikirim.
+- **Hanya-baca.** GET hanya boleh ke path di allowlist (termasuk unduhan dokumen berangka `/record/download/{certificate,report}/<id>` dan `/maintenance/form/<id>`), dan POST hanya untuk login/logout (`/user/login`, `/user/logout`). Path lain, misalnya `/inventory/sync`, `/inventory/edit/*`, atau `/schedule/update-date/*`, ditolak sebelum request dikirim.
 - **Sopan ke server vendor.** Maksimal 1 request dalam satu waktu, jeda 1 detik, timeout 60 detik, ulang 3× dengan backoff. User-Agent: `STARS-Sync/1.0`.
 - **Barcode STARS (`Alat.kode`) adalah acuan.** Barcode SIMGPS hanya disimpan sebagai referensi. Urutan pencocokan:
   1. tautan yang sudah ada;
@@ -84,7 +84,9 @@ Berkas mentah setiap sumber disimpan 90 hari sebagai snapshot.
   - hanya alias *CONFIRMED* yang mengubah unit kerja alat.
 - **Riwayat.**
   - Kalibrasi menjadi catatan Kalibrasi STARS.
-  - Preventive yang **selesai** menjadi Perintah Kerja Preventif berstatus Selesai.
+  - Preventive yang **selesai** (status SIMGPS *Approved*) menjadi Perintah Kerja Preventif berstatus Selesai. Preventive *Waiting* (menunggu persetujuan) hanya disimpan sebagai catatan SIMGPS.
+  - **Dokumen:** sertifikat kalibrasi diunduh menjadi berkas catatan Kalibrasi (tampil di tabel Pengujian & Kalibrasi dan slot *Sertifikat Kalibrasi*), laporan kalibrasi menjadi Dokumen alat (*File Lainnya*). Maksimal `SIMGPS_DOKUMEN_MAKS` unduhan per sinkron (bawaan 150), sisanya dilanjutkan sinkron berikutnya. Matikan dengan `SIMGPS_SYNC_DOKUMEN=false`.
+  - **Lembar kerja (IPM) preventive** tidak disimpan (±5 MB per berkas). Tautan *Lembar kerja (SIMGPS)* di Riwayat Pemeliharaan mengambilnya langsung dari SIMGPS saat dibuka (`/api/simgps/lembar-kerja/<id WO>`, wajib login).
   - Jadwal, inspeksi, komplain, dan kondisi disimpan sebagai catatan SIMGPS per alat.
   - Catatan untuk alat yang belum cocok tetap disimpan dan otomatis tertaut setelah alatnya ditautkan.
 - **Satu sinkron dalam satu waktu.** Jika satu sumber gagal, status run menjadi *PARTIAL* dan sumber lain tetap diproses. Sinkron bersifat idempoten (upsert berdasarkan ID SIMGPS). Sumber yang isinya sama dengan sinkron sukses sebelumnya dilewati.

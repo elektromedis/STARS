@@ -17,6 +17,8 @@ export const ALLOWLIST_GET = new Set([
   "/maintenance", "/inspection", "/complain", "/condition",
 ]);
 export const ALLOWLIST_POST = new Set(["/user/login", "/user/logout", "/logout"]);
+/** Unduhan dokumen (GET, angka saja): sertifikat & laporan kalibrasi, lembar kerja (IPM) preventive. */
+export const POLA_GET_DOKUMEN = [/^\/record\/download\/(certificate|report)\/\d+$/, /^\/maintenance\/form\/\d+$/];
 
 export class SimgpsDilarang extends Error {}
 export class SimgpsLoginGagal extends Error {}
@@ -26,7 +28,7 @@ export function cekIzin(method: string, url: URL, base: URL) {
   if (url.origin !== base.origin) throw new SimgpsDilarang(`Host lain tidak diizinkan: ${url.origin}`);
   const p = url.pathname.replace(/\/+$/, "") || "/";
   const m = method.toUpperCase();
-  if (m === "GET" && ALLOWLIST_GET.has(p)) return;
+  if (m === "GET" && (ALLOWLIST_GET.has(p) || POLA_GET_DOKUMEN.some((r) => r.test(p)))) return;
   if (m === "POST" && ALLOWLIST_POST.has(p)) return;
   throw new SimgpsDilarang(`Request ${m} ${p} ke SIMGPS tidak diizinkan (hanya-baca).`);
 }
