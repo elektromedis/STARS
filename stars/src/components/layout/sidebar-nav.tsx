@@ -14,7 +14,8 @@ type Tip = { label: string; description: string; top: number; left: number };
 type Panel = { item: NavItem; top: number; left: number };
 
 /**
- * `compact` = sidebar desktop/tablet (ikon di md, label di lg) dengan pop-up keterangan menu.
+ * `compact` = sidebar desktop/tablet (ikon di md, label di lg). Di kedua mode (termasuk drawer), arahkan kursor/fokus keyboard
+ * ke menu → balon kaca cair (gaya Apple Liquid Glass) berisi kepanjangan/keterangan menu.
  * Menu bersub-menu (IMMIS, CMMS, ESP, …) membuka panel mengambang saat diklik; di drawer mobile sub-menu terbuka di bawahnya.
  */
 export function SidebarNav({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
@@ -43,12 +44,13 @@ export function SidebarNav({ compact = false, onNavigate }: { compact?: boolean;
   const daftar = NAV_SAMPING.filter((it) => (it.children ? anak(it).length > 0 : terlihat(it)));
 
   function buka(el: HTMLElement, item: NavItem) {
-    if (!compact || panel) return;
+    if (panel) return;
     const r = el.getBoundingClientRect();
+    const kiri = Math.max(8, Math.min(r.right + 14, window.innerWidth - 272));
     clearTimeout(timer.current);
     const sudahTampil = tampilRef.current;
     setGeser(sudahTampil);
-    setTip({ label: lbl(item), description: ket(item), top: r.top + r.height / 2, left: r.right + 12 });
+    setTip({ label: lbl(item), description: ket(item), top: r.top + r.height / 2, left: kiri });
     if (!sudahTampil) timer.current = setTimeout(() => atur(true), 150);
   }
   function tutup() { clearTimeout(timer.current); timer.current = setTimeout(() => atur(false), 100); }
@@ -94,9 +96,9 @@ export function SidebarNav({ compact = false, onNavigate }: { compact?: boolean;
     );
     const umum = {
       "aria-describedby": `${idDasar}-ket-${i}`,
-      onPointerEnter: (e: React.PointerEvent<HTMLElement>) => { if (!sub && e.pointerType !== "touch") buka(e.currentTarget, item); },
+      onPointerEnter: (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== "touch") buka(e.currentTarget, item); },
       onPointerLeave: tutup,
-      onFocus: (e: React.FocusEvent<HTMLElement>) => { if (!sub && e.currentTarget.matches(":focus-visible")) buka(e.currentTarget, item); },
+      onFocus: (e: React.FocusEvent<HTMLElement>) => { if (e.currentTarget.matches(":focus-visible")) buka(e.currentTarget, item); },
       onBlur: tutup,
       className: cn(kelas(active), sub && "pl-4"),
     };
@@ -174,20 +176,20 @@ export function SidebarNav({ compact = false, onNavigate }: { compact?: boolean;
         document.body
       )}
 
-      {compact && siap && tip && !panel && createPortal(
+      {siap && tip && !panel && createPortal(
         <div
           aria-hidden
           style={{ top: tip.top, left: tip.left }}
           className={cn(
-            "pointer-events-none fixed z-[60] w-64 -translate-y-1/2 rounded-lg bg-navy-950 px-3.5 py-2.5 text-white shadow-xl ring-1 ring-white/10",
-            "origin-left transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
+            "balon-kaca pointer-events-none fixed z-[60] w-64 -translate-y-1/2 rounded-2xl px-4 py-3",
+            "origin-left transition-[opacity,transform] duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] motion-reduce:transition-none",
             geser && "transition-[opacity,transform,top]",
-            tampil ? "translate-x-0 scale-100 opacity-100" : "-translate-x-1 scale-95 opacity-0"
+            tampil ? "translate-x-0 scale-100 opacity-100" : "-translate-x-2 scale-75 opacity-0"
           )}
         >
-          <span className="absolute -left-1 top-1/2 size-2.5 -translate-y-1/2 rotate-45 bg-navy-950" />
-          <p className="relative text-sm font-semibold">{tip.label}</p>
-          <p className="relative mt-0.5 text-xs leading-snug text-navy-200">{tip.description}</p>
+          <span className="balon-kaca-ekor" />
+          <p className="balon-judul relative text-sm font-semibold">{tip.label}</p>
+          <p className="balon-ket relative mt-0.5 text-xs leading-snug">{tip.description}</p>
         </div>,
         document.body
       )}
