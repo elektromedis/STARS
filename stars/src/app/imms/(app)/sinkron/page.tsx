@@ -14,7 +14,7 @@ export default async function Sinkron() {
     prisma.sinkronTrilux.groupBy({ by: ["entitas", "asal"], _count: { _all: true } }),
     prisma.auditLog.findMany({ where: { aksi: { startsWith: "TRILUX:" } }, orderBy: { waktu: "desc" }, take: 30 }),
   ]);
-  const jumlah = (e: string, a?: string) => per.filter((p) => p.entitas === e && (!a || p.asal === a)).reduce((x, p) => x + p._count._all, 0);
+  const jumlah = (e: string, a?: string) => per.filter((p) => p.entitas === e && (a ? p.asal === a : p.asal !== "arsip")).reduce((x, p) => x + p._count._all, 0);
   const jam = (d: Date) => `${fmtTgl(d)} ${new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(d)}`;
   return (
     <div className="space-y-5">
@@ -25,7 +25,7 @@ export default async function Sinkron() {
           <li>Data baru atau perubahan di STARS/EMASCARE dikirim ke TRILUX.</li>
           <li>Data yang diisi atau diubah di TRILUX dibawa ke STARS/EMASCARE.</li>
           <li>Bila baris yang sama diubah di kedua sisi sebelum sinkron, isi STARS dipakai dan kejadiannya dicatat sebagai konflik. Tidak ada data yang terduplikasi.</li>
-          <li>Data yang dihapus di STARS tetap tersimpan di TRILUX sebagai arsip.</li>
+          <li>Data yang dihapus di STARS tetap tersimpan di TRILUX sebagai arsip dan tidak dibawa kembali ke STARS.</li>
         </ul>
         <div className="mt-3 flex items-center gap-2">
           {sinkronAktif() ? <Lencana t="Tersambung" nada="hijau" /> : <Lencana t="Belum diatur (TRILUX_DB_URL kosong)" nada="kuning" />}

@@ -69,40 +69,40 @@ export const NAV_SAMPING: NavItem[] = [
     { label: "Dashboard 3D", href: "/dashboard-3d", icon: Box, description: "Kantor 3D Karyawan AI dengan jumlah tugas terbuka tiap petugas" },
   ] },
   { label: "ALLIES - AGEN AI KAMU", en: "ALLIES - YOUR AI AGENT", href: "/allies", icon: Bot, description: "Agen AI pengelolaan alat medik: siklus alat dari analisa kebutuhan s.d. penghapusan, rekomendasi, dan tanya-jawab data STARS" },
-  { label: "IMMIS", href: "/imms", icon: HeartPulse, description: "Integrated Medical Equipment Management Information System", children: [
+  { label: "IMMIS", href: "/imms", icon: HeartPulse, description: "Inventory and Maintenance Management Information System", children: [
     { label: "EMASCARE", href: "/imms", icon: HeartPulse, description: "Keluhan alat, perintah kerja, dan usulan alat dari ruangan" },
     { label: "SIMGPS", href: "https://rsudcipayung.gps-inventory.com", external: true, icon: MapPin, description: "GPS Inventory: inventaris, kalibrasi, dan preventive (akun terpisah, tab baru) — riwayatnya disinkronkan ke STARS" },
     { label: "TRILUX CMMS PLUS", href: "http://rsudcipayung.calibramed.cloud/message/inbox", external: true, icon: Gauge, description: "Computerized Maintenance Management System Plus (calibramed.cloud): data kalibrasi alat — akun terpisah, tab baru" },
   ] },
   { label: "CMMS", href: "/cmms", icon: Wrench, match: ["/pemeliharaan", "/alat", "/kalibrasi", "/lapor", "/kalender", "/peminjaman"], description: "Computerized Maintenance Management System", children: [
-    { label: "TRILUX", href: "/cmms", icon: Wrench, description: "Aplikasi CMMS TRILUX (akun terpisah, tab baru)" },
+    { label: "TRILUX CMMS LITE", href: "/cmms", icon: Wrench, description: "Aplikasi CMMS TRILUX Lite — tersinkron dua arah dengan STARS (akun terpisah, tab baru)" },
     { label: "SI-FARMALKES", href: "/pemeliharaan", icon: Activity, match: ["/pemeliharaan", "/alat", "/kalibrasi", "/lapor", "/kalender", "/peminjaman"], description: "Pemeliharaan & inventaris, pengujian dan kalibrasi, lapor kerusakan" },
   ] },
-  { label: "EHR", href: "https://rsudcipayung.jakarta.go.id", external: true, icon: FileHeart, description: "Electronic Health Record — situs RSUD Cipayung (tab baru)" },
-  { label: "ESP", href: "/nilai", icon: Boxes, match: [...PERENCANAAN_TABS.map((t) => t.href), "/hta"], description: "Equipment Service Planning", children: [
+  { label: "EHR", href: "https://rsudcipayung.jakarta.go.id", external: true, icon: FileHeart, description: "Electronic Health Record atau SIMRS (Sistem Informasi Manajemen Rumah Sakit) — situs RSUD Cipayung (tab baru)" },
+  { label: "ESP", href: "/nilai", icon: Boxes, match: [...PERENCANAAN_TABS.map((t) => t.href), "/hta"], description: "Enterprise Resource Planning", children: [
     { label: "SI-ALKES", href: "/nilai", icon: Boxes, match: [...PERENCANAAN_TABS.map((t) => t.href), "/hta"], description: "Perencanaan-pengadaan (nilai, paket, data, cetak RKBU) dan HTA" },
   ] },
-  { label: "MDM-IOT", href: dp("mdm-iot"), icon: Cpu, description: "Medical Device Management & Internet of Things (dalam pengembangan)", children: [
+  { label: "MDM-IOT", href: dp("mdm-iot"), icon: Cpu, description: "Medical Device Management and IoT Platforms (dalam pengembangan)", children: [
     { label: "LIS", href: dp("lis"), icon: Cpu, description: "Laboratory Information System (dalam pengembangan)" },
   ] },
-  { label: "BMS", href: "/monitoring", icon: Thermometer, description: "Building Management System", children: [
+  { label: "BMS", href: "/monitoring", icon: Thermometer, description: "Building Management Systems", children: [
     { label: "SI-LOGGER", href: "/monitoring", icon: Thermometer, description: "Live monitoring suhu & kelembapan dari sensor IoT" },
   ] },
-  { label: "SCPS", href: dp("si-pengadaan"), icon: ShoppingCart, description: "Supply Chain & Procurement System", children: [
+  { label: "SCPS", href: dp("si-pengadaan"), icon: ShoppingCart, description: "Supply Chain and Procurement Systems", children: [
     { label: "SI-PENGADAAN", href: dp("si-pengadaan"), icon: ShoppingCart, description: "Sistem informasi pengadaan (dalam pengembangan)" },
   ] },
-  { label: "QMS", href: "/tracking", icon: BadgeCheck, description: "Quality Management System", children: [
+  { label: "QMS", href: "/tracking", icon: BadgeCheck, description: "Quality Management Systems", children: [
     { label: "SI-TRACKING", href: "/tracking", icon: Radar, description: "Lacak proses kerja: paket, laporan kerusakan, perintah kerja, kalibrasi" },
   ] },
-  { label: "RCD", href: dp("nomenklatur"), icon: Library, description: "Reference & Coding Database", children: [
+  { label: "RCD", href: dp("nomenklatur"), icon: Library, description: "Regulatory and Compliance Database", children: [
     { label: "NOMENKLATUR", href: dp("nomenklatur"), icon: Library, description: "Nomenklatur alat kesehatan (dalam pengembangan)" },
   ] },
-  { label: "WHO", href: "/admin/htm", icon: Globe, description: "CMS WHO: audit inventaris, HTM WHO 2025, dan analitik WHO (perlu login)", children: [
+  { label: "WHO FITUR", href: "/admin/htm", icon: Globe, description: "Fitur World Health Organization: audit inventaris, HTM WHO 2025, dan analitik WHO (perlu login)", children: [
     { label: "Audit Inventaris", href: "/admin/audit", icon: ClipboardList, description: "Audit inventaris alat kesehatan (WHO Medical Device Inventory)" },
     { label: "HTM WHO 2025", href: "/admin/htm", icon: Cpu, description: "Health Technology Management WHO 2025" },
     { label: "Analitik WHO", href: "/admin/analitik", icon: Database, description: "Indikator & analitik kinerja pengelolaan alat ala WHO" },
   ] },
-  { label: "JDIH", href: "/jdih", icon: Landmark, description: "Jaringan Dokumentasi dan Informasi Hukum" },
+  { label: "JDIH", href: "/jdih", icon: Landmark, description: "Jaringan Dokumentasi dan Informasi Hukum: peraturan alat kesehatan, pengadaan, dan SDM elektromedis" },
   { label: "SMARTMFK", href: "/smart-mfk", icon: ShieldCheck, description: "Manajemen Fasilitas dan Keselamatan (akreditasi bab MFK)" },
   { label: "AVICENNA", href: "/avicenna", icon: Glasses, description: "Virtual Reality untuk pelatihan alat kesehatan" },
   { label: "TELEMEDICINE", href: dp("telemedicine"), icon: Video, description: "Konsultasi jarak jauh (dalam pengembangan)" },

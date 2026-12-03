@@ -66,6 +66,7 @@ services:
       TRILUXPLUS_BASE_URL: ${TRILUXPLUS_BASE_URL:-}
       TRILUXPLUS_USERNAME: ${TRILUXPLUS_USERNAME:-}
       TRILUXPLUS_PASSWORD: ${TRILUXPLUS_PASSWORD:-}
+      TRILUXPLUS_SYNC_CRON: ${TRILUXPLUS_SYNC_CRON:-30 2,13 * * *}
     volumes:
       - stars_data:/app/data
       - stars_uploads:/app/uploads

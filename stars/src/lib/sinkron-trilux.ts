@@ -8,7 +8,8 @@
  *     - hanya STARS yang berubah   → perubahan dibawa ke TRILUX;
  *     - keduanya berubah berbeda   → STARS menang (sumber utama), TRILUX ditimpa, dicatat sebagai "konflik" di audit.
  *  3. Baris baru di salah satu sisi disalin ke sisi lain. Bila kunci alami (kode/nomor seri/nama) sama, baris dipasangkan, bukan diduplikasi.
- *  4. Baris yang dihapus di STARS tetap disimpan di TRILUX sebagai arsip; baris yang hilang dari TRILUX dibuat ulang dari STARS.
+ *  4. Baris yang dihapus di STARS tetap disimpan di TRILUX sebagai arsip (pasangan ditandai asal "arsip" sehingga tidak diimpor ulang);
+ *     baris yang hilang dari TRILUX dibuat ulang dari STARS.
  *  5. Saat menulis ke STARS, hanya kolom yang benar-benar berbeda yang diubah, sehingga isian khusus STARS tidak tertimpa.
  *
  * Koneksi: env TRILUX_DB_URL (mysql://user:sandi@host:3306/trilux_lite). Kosong = fitur nonaktif.
@@ -296,20 +297,27 @@ const jadwal: Adaptor = {
 export const ADAPTOR = [ruangan, alat, suku, perintah, kalibrasi, keluhan, jadwal];
 
 /* ───────────── Mesin ───────────── */
+/** Penanda pasangan yang baris STARS-nya sudah dihapus: baris TRILUX tetap arsip, tidak dibawa kembali ke STARS. */
+export const ASAL_ARSIP = "arsip";
 async function jalankan(a: Adaptor, k: Konteks): Promise<HasilEntitas> {
   const h: HasilEntitas = { entitas: a.entitas, keTrilux: 0, keStars: 0, konflik: 0, dilewati: 0 };
   const [S, T, M] = await Promise.all([a.bacaStars(), a.bacaTrilux(k), prisma.sinkronTrilux.findMany({ where: { entitas: a.entitas } })]);
   const sId = new Map(S.map((x) => [x.id, x])), tId = new Map(T.map((x) => [Number(x.id), x]));
   const p = (k.peta[a.entitas] = { s2t: new Map(), t2s: new Map() });
-  for (const m of M) { p.s2t.set(m.idStars, m.idTrilux); p.t2s.set(m.idTrilux, m.idStars); }
+  for (const m of M) if (m.asal !== ASAL_ARSIP) { p.s2t.set(m.idStars, m.idTrilux); p.t2s.set(m.idTrilux, m.idStars); }
   const catat = async (idS: number, idT: number, hash: string, asal: string) => {
     await prisma.sinkronTrilux.upsert({ where: { entitas_idStars: { entitas: a.entitas, idStars: idS } }, update: { idTrilux: idT, hash }, create: { entitas: a.entitas, idStars: idS, idTrilux: idT, asal, hash } });
     p.s2t.set(idS, idT); p.t2s.set(idT, idS);
   };
   const terpasangT = new Set<number>();
   for (const m of M) {
+    // Baris arsip (sudah dihapus di STARS): baris TRILUX-nya dibiarkan sebagai arsip dan TIDAK diimpor ulang ke STARS.
+    if (m.asal === ASAL_ARSIP) { terpasangT.add(m.idTrilux); continue; }
     const s = sId.get(m.idStars), t = tId.get(m.idTrilux);
-    if (!s) { await prisma.sinkronTrilux.delete({ where: { id: m.id } }); p.s2t.delete(m.idStars); continue; } // dihapus di STARS → TRILUX tetap jadi arsip
+    if (!s) { // dihapus di STARS → pasangan ditandai arsip (bukan dihapus), supaya baris TRILUX tidak dibuat ulang di STARS
+      await prisma.sinkronTrilux.update({ where: { id: m.id }, data: { asal: ASAL_ARSIP } });
+      p.s2t.delete(m.idStars); p.t2s.delete(m.idTrilux); terpasangT.add(m.idTrilux); continue;
+    }
     if (!t) { // hilang dari TRILUX → buat ulang
       const u = a.dariStars(s, k); await prisma.sinkronTrilux.delete({ where: { id: m.id } });
       await catat(s.id, await a.tulisTrilux(u, null, k), sidik(u), m.asal); h.keTrilux++; continue;

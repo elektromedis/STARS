@@ -79,6 +79,20 @@ export async function notifikasiTugasDanSelesai(o: { unit: string | null; peran:
       isi: terakhirSukses ? `Sinkron sukses terakhir ${terakhirSukses.toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}.` : "Belum pernah ada sinkron sukses.",
       waktu: hariIni, href: "/admin/simgps", tingkat: "peringatan",
     });
+    // TRILUX CMMS PLUS (data kalibrasi)
+    const [tpReview, tpAkhir] = await Promise.all([
+      prisma.triluxPlusAlat.count({ where: { status: "PENDING_REVIEW" } }),
+      prisma.triluxPlusSyncRun.findFirst({ where: { dryRun: false, status: { not: "RUNNING" } }, orderBy: { startedAt: "desc" } }),
+    ]);
+    if (tpReview) item.push({
+      id: `triluxplus-review-${tgl(kini)}-${tpReview}`, jenis: "simgps", judul: "Review Alat TRILUX CMMS PLUS",
+      isi: `${tpReview} aset TRILUX CMMS PLUS belum tertaut ke alat STARS — kalibrasinya belum masuk sampai ditautkan.`,
+      waktu: hariIni, href: "/admin/triluxplus?tab=alat", tingkat: "peringatan",
+    });
+    if (tpAkhir?.status === "FAILED") item.push({
+      id: `triluxplus-gagal-${tpAkhir.id}`, jenis: "simgps", judul: "Sinkron TRILUX CMMS PLUS gagal",
+      isi: tpAkhir.errorMessage ?? "Sinkron terakhir gagal. Periksa akun TRILUX CMMS PLUS di server.", waktu: (tpAkhir.finishedAt ?? tpAkhir.startedAt).toISOString(), href: "/admin/triluxplus", tingkat: "bahaya",
+    });
   }
 
   /* ── Sudah selesai (48 jam terakhir) ── */

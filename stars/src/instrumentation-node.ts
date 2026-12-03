@@ -34,6 +34,24 @@ export async function mulai() {
       }, 20_000);
     }
   }
+  // Sinkron TRILUX CMMS PLUS (tarik hanya-baca data kalibrasi) — hanya bila TRILUXPLUS_SYNC_ENABLED=true.
+  // Jadwal: TRILUXPLUS_SYNC_CRON (WIB), bawaan "30 2,13 * * *" = 02:30 & 13:30 (bergeser 30 menit dari SIMGPS).
+  if (process.env.TRILUXPLUS_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet") {
+    const { cocokCron, cronValid } = await import("./lib/integrations/simgps/jadwal");
+    const { CRON_TP_BAWAAN } = await import("./lib/integrations/triluxplus/sync");
+    const expr = process.env.TRILUXPLUS_SYNC_CRON || CRON_TP_BAWAAN;
+    if (!cronValid(expr)) console.error(`[triluxplus] TRILUXPLUS_SYNC_CRON tidak valid: ${expr}`);
+    else {
+      let menitTerakhir = "";
+      setInterval(async () => {
+        const kini = new Date(), kunci = kini.toISOString().slice(0, 16);
+        if (kunci === menitTerakhir || !cocokCron(expr, kini)) return;
+        menitTerakhir = kunci;
+        const { sinkronTriluxPlus } = await import("./lib/integrations/triluxplus/sync");
+        sinkronTriluxPlus({ trigger: "CRON", log: (x) => console.log(`[triluxplus] ${x}`) }).catch((e) => console.error("[triluxplus] gagal:", (e as Error).message));
+      }, 20_000);
+    }
+  }
   // Kirim ringkasan perubahan data ke email/WA petugas (NOTIF_KIRIM_MENIT, bawaan 10; 0 = mati).
   const mNotif = Number(process.env.NOTIF_KIRIM_MENIT ?? 10);
   if (mNotif > 0) {

@@ -118,6 +118,19 @@ Berkas mentah setiap sumber disimpan 90 hari sebagai snapshot.
 | Alat tidak ikut berubah unit | Konfirmasi alias ruangannya di tab **Review Ruangan**. |
 | Data tidak berubah walau sudah sinkron | Lihat kolom *Konflik* di Review Alat. Field yang sudah diubah manual di STARS memang tidak ditimpa. |
 
+## Integrasi TRILUX CMMS PLUS (tarik hanya-baca data kalibrasi)
+
+STARS membaca riwayat kalibrasi tiap aset di TRILUX CMMS PLUS (`http://rsudcipayung.calibramed.cloud`, aplikasi Yii) dan mencatatnya di **Pengujian & Kalibrasi**. Halaman admin: **ADMIN › CMS Impor-Ekspor › Integrasi TRILUX CMMS PLUS** (`/admin/triluxplus`). Menu samping: **IMMIS › TRILUX CMMS PLUS** membuka aplikasinya di tab baru.
+
+- **Env** (di `deploy/.env` server): `TRILUXPLUS_BASE_URL`, `TRILUXPLUS_USERNAME`, `TRILUXPLUS_PASSWORD`, `TRILUXPLUS_SYNC_ENABLED=true` (penjadwal), `TRILUXPLUS_SYNC_CRON` (WIB, bawaan `30 2,13 * * *`).
+- **Keamanan**: situs hanya http, jadi kredensial terkirim tanpa enkripsi. Pakai akun khusus sinkron (hak lihat saja) dengan sandi unik.
+- **Hanya-baca**: klien (`src/lib/integrations/triluxplus/client.ts`) hanya mengirim `POST /site/login` dan `GET` ke `/inventarisr/list` (kueri `t`, `InventoryModel_page`), `/info/asset/<id>`, `/info/pemeliharaan/<id>`. Path lain ditolak sebelum dikirim, termasuk `/notif/readall` (menandai notifikasi terbaca) dan `/site/logout`. Jeda ±1 detik per permintaan; satu sinkron penuh ±5–10 menit untuk ±320 aset.
+- **Alur**: daftar aset → info aset (hanya aset baru) → panel *Data Kalibrasi* (tanggal, hasil LAIK/TIDAK LAIK, Exp) → cocokkan ke alat STARS lewat nomor seri (+ merk bila nomor seri dipakai beberapa alat) → aset `MATCHED` menjadi catatan `Kalibrasi` berkunci `triluxPlusId = "tpx:<id aset>:<yyyy-mm-dd>"`, kalibrator `TRILUX CMMS PLUS`. Bila alat sudah punya kalibrasi di tanggal (WIB) yang sama dari input manual/SIMGPS, tidak dibuat ganda. Tidak pernah membuat alat baru; sisanya di tab *Review Alat* (Tautkan dengan kode STARS / Abaikan).
+- **Tabel**: `TriluxPlusAlat` (aset + tautan + kalibrasi terakhir terbaca), `TriluxPlusSyncRun` (riwayat run).
+- **Uji**: `npm test` (tests/triluxplus — HTML tiruan, tanpa jaringan).
+
+> Beda dengan **TRILUX CMMS LITE** (menu CMMS): itu disinkronkan dua arah lewat basis data MySQL (`TRILUX_DB_URL`). Baris yang dihapus di STARS ditandai `asal = "arsip"` di `SinkronTrilux` sehingga tetap tersimpan di TRILUX tetapi tidak diimpor ulang ke STARS.
+
 ## API publik (hanya baca)
 
 | Endpoint | Keterangan |

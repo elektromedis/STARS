@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.8 — 2 Desember 2026";
+export const VERSI_PEDOMAN = "Versi 1.9 — 3 Desember 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -24,7 +24,10 @@ export const BAB: BabPedoman[] = [
     peran: "Semua pengguna; menu yang dimatikan untuk peran Anda disembunyikan.",
     dasar: ["Peraturan Presiden 95/2018 tentang Sistem Pemerintahan Berbasis Elektronik."],
     sop: [
-      "Menu samping: DASHBOARD (Dashboard & Dashboard 3D), ALLIES - AGEN AI KAMU, IMMIS › EMASCARE, SIMGPS & TRILUX CMMS PLUS, CMMS › TRILUX & SI-FARMALKES, EHR (situs RSUD Cipayung), ESP › SI-ALKES, MDM-IOT › LIS, BMS › SI-LOGGER, SCPS › SI-PENGADAAN, QMS › SI-TRACKING, RCD › NOMENKLATUR, WHO, JDIH, SMARTMFK, AVICENNA, TELEMEDICINE, TELEFARMA, TENTANG SAYA, ADMIN.",
+      "Menu samping: DASHBOARD (Dashboard & Dashboard 3D), ALLIES - AGEN AI KAMU, IMMIS › EMASCARE, SIMGPS & TRILUX CMMS PLUS, CMMS › TRILUX CMMS LITE & SI-FARMALKES, EHR (situs RSUD Cipayung), ESP › SI-ALKES, MDM-IOT › LIS, BMS › SI-LOGGER, SCPS › SI-PENGADAAN, QMS › SI-TRACKING, RCD › NOMENKLATUR, WHO FITUR, JDIH, SMARTMFK, AVICENNA, TELEMEDICINE, TELEFARMA, TENTANG SAYA, ADMIN.",
+      "Kepanjangan menu: IMMIS = Inventory and Maintenance Management Information System; CMMS = Computerized Maintenance Management System; EHR = Electronic Health Record atau SIMRS (Sistem Informasi Manajemen Rumah Sakit); ESP = Enterprise Resource Planning; MDM-IOT = Medical Device Management and IoT Platforms; BMS = Building Management Systems; SCPS = Supply Chain and Procurement Systems; QMS = Quality Management Systems; RCD = Regulatory and Compliance Database; WHO FITUR = Fitur World Health Organization; JDIH = Jaringan Dokumentasi dan Informasi Hukum.",
+      "Arahkan kursor (atau pindah dengan Tab) ke menu samping mana pun: muncul balon kaca berisi kepanjangan dan keterangan menu. Balon juga muncul di menu laci (tombol ☰) dan sub-menunya.",
+      "SIMGPS dan TRILUX CMMS PLUS di bawah IMMIS membuka aplikasinya di tab baru (akun terpisah). Datanya disinkronkan ke STARS lewat ADMIN › CMS Impor-Ekspor › Integrasi SIMGPS / Integrasi TRILUX CMMS PLUS.",
       "Menu bertanda panah membuka sub-menu mengambang saat diklik; tekan Esc atau klik di luar untuk menutup. Di HP sub-menu terbuka di bawahnya.",
       "Tema T1/T4: menu samping berupa dock yang muncul saat kursor dibawa ke tepi kiri layar.",
       "ADMIN: CMS Impor-Ekspor (Impor Excel, Ekspor & Template, Dokumen Paket & Unggah Massal), CMS Pemeliharaan (Lembar Kerja, Korektif/Perbaikan, Preventif, Pemantauan Fungsi/Inspeksi, Inventarisasi, Pembobotan), Kalibrasi, CMS WHO, Monitoring, Pengetahuan AI, Karyawan AI, Regulasi, Log Impor, CMS Situs, CMS JDIH, CMS Pengguna, Sistem.",
@@ -169,6 +172,33 @@ export const BAB: BabPedoman[] = [
     referensi: ["README › Integrasi SIMGPS (env, cara menjalankan, troubleshooting)."],
   },
   {
+    id: "triluxplus", judul: "Integrasi TRILUX CMMS PLUS (Data Kalibrasi)", menu: "IMMIS › TRILUX CMMS PLUS (aplikasi), ADMIN › CMS Impor-Ekspor › Integrasi TRILUX CMMS PLUS (alamat /admin/triluxplus)",
+    tujuan: "Membawa riwayat kalibrasi tiap alat dari TRILUX CMMS PLUS (calibramed.cloud) ke menu Pengujian dan Kalibrasi STARS tanpa mengetik ulang.",
+    peran: "Admin dan Super Admin. Sinkron berjalan otomatis pukul 02:30 dan 13:30 WIB bila diaktifkan di server. STARS hanya membaca dari TRILUX CMMS PLUS dan tidak pernah mengubah data di sana.",
+    dasar: ["Permenkes 54/2015 tentang Pengujian dan Kalibrasi Alat Kesehatan.", "Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan.", "UU 27/2022 tentang Pelindungan Data Pribadi (akun integrasi dengan hak minimum, kredensial hanya di server)."],
+    sop: [
+      "Minta akun TRILUX CMMS PLUS khusus sinkron (cukup hak lihat). Situsnya hanya http (tanpa enkripsi), jadi pakai sandi yang tidak dipakai di aplikasi lain.",
+      "Isi TRILUXPLUS_BASE_URL (http://rsudcipayung.calibramed.cloud), TRILUXPLUS_USERNAME, dan TRILUXPLUS_PASSWORD di deploy/.env server, lalu TRILUXPLUS_SYNC_ENABLED=true untuk sinkron otomatis. Jangan menulis sandi di chat, email, atau dokumen.",
+      "Tekan Sinkron sekarang. STARS membaca daftar inventaris, info aset (nomor seri, merk, tipe, lokasi), dan panel Data Kalibrasi tiap aset: tanggal, hasil (LAIK/TIDAK LAIK), dan tanggal kedaluwarsa. Butuh ±5–10 menit.",
+      "Aset dicocokkan ke alat STARS lewat nomor seri (dan merk bila nomor seri dipakai beberapa alat). Yang tidak pasti masuk tab Review Alat: isi kode alat STARS lalu Tautkan, atau Abaikan.",
+      "Kalibrasi dari aset yang tertaut tercatat di Pengujian dan Kalibrasi dengan kalibrator \"TRILUX CMMS PLUS\". Bila alat itu sudah punya kalibrasi di tanggal yang sama (input manual atau SIMGPS), tidak dibuat ganda.",
+      "Pengingat Review Alat dan sinkron gagal muncul di lonceng notifikasi Admin.",
+    ],
+    referensi: ["README › Integrasi TRILUX CMMS PLUS."],
+  },
+  {
+    id: "pengingat", judul: "Pengingat Tugas di Lonceng Notifikasi", menu: "Lonceng notifikasi (bilah atas / dock bawah) › Semua notifikasi",
+    tujuan: "Menampilkan pekerjaan yang perlu diselesaikan dan yang baru selesai sebagai pengingat, dihitung langsung dari data STARS.",
+    peran: "Semua pengguna sesuai unit kerjanya; butir persetujuan usulan WO dan integrasi (SIMGPS, TRILUX CMMS PLUS) hanya untuk Admin ke atas.",
+    dasar: ["Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan (ketepatan waktu tindak lanjut)."],
+    sop: [
+      "Perlu diselesaikan: perintah kerja belum ada teknisi, usulan WO menunggu persetujuan, laporan kerusakan tanpa perkembangan 7 hari, Review Alat/Ruangan SIMGPS, konflik data SIMGPS, preventive menunggu persetujuan di SIMGPS, Review Alat TRILUX CMMS PLUS, dan sinkron yang gagal atau basi lebih dari 48 jam.",
+      "Sudah selesai (48 jam terakhir): perintah kerja selesai, laporan kerusakan selesai, kalibrasi baru dicatat, relokasi/mutasi selesai, dan hasil sinkron SIMGPS.",
+      "Klik pengingat untuk langsung membuka halaman tindak lanjutnya. Pengingat hilang sendiri setelah pekerjaannya diselesaikan.",
+    ],
+    referensi: ["WHO. Medical equipment maintenance programme overview. Geneva: WHO; 2011 — §5.4 performance indicators."],
+  },
+  {
     id: "lapor", judul: "Lapor Kerusakan, Perintah Kerja, dan TTE", menu: "CMMS › SI-FARMALKES › Lapor Kerusakan, ADMIN › CMS Pemeliharaan › Pemeliharaan Korektif / Perbaikan, Riwayat",
     tujuan: "Melaporkan kerusakan tanpa akun, menindaklanjuti dengan perintah kerja (WO), dan mengesahkan hasil perbaikan secara elektronik.",
     peran: "Pelapor (siapa saja) → Operator/elektromedis → pelapor menyetujui hasil.",
@@ -233,7 +263,7 @@ export const BAB: BabPedoman[] = [
     referensi: ["Kementerian Dalam Negeri. Permendagri Nomor 47 Tahun 2021."],
   },
   {
-    id: "htm", judul: "Manajemen Teknologi Kesehatan (WHO 2025)", menu: "WHO (menu samping) / ADMIN › CMS WHO › HTM WHO 2025, Analitik WHO",
+    id: "htm", judul: "Manajemen Teknologi Kesehatan (WHO 2025)", menu: "WHO FITUR (menu samping) / ADMIN › CMS WHO › HTM WHO 2025, Analitik WHO",
     tujuan: "Nomenklatur EMDN/GMDN/UDI, uji terima, biaya total kepemilikan, prediksi kerusakan, kecukupan tenaga elektromedis, keberlanjutan, dan penghapusan alat.",
     peran: "Operator mengusulkan dan memverifikasi; Admin menyetujui atas nama Direktur.",
     dasar: ["Permenpan RB 28/2013 tentang Jabatan Fungsional Teknisi Elektromedis dan Angka Kreditnya (sebagian diubah Permenpan RB 1/2023).", "Permenkes 51/2015 tentang Petunjuk Teknis Jabatan Fungsional Teknisi Elektromedis.", "Permendagri 19/2016 (penghapusan BMD).", "Permenkes 7/2019 tentang Kesehatan Lingkungan Rumah Sakit (pengelolaan limbah)."],
