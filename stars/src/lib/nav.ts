@@ -72,6 +72,7 @@ export const NAV_SAMPING: NavItem[] = [
   { label: "IMMIS", href: "/imms", icon: HeartPulse, description: "Integrated Medical Equipment Management Information System", children: [
     { label: "EMASCARE", href: "/imms", icon: HeartPulse, description: "Keluhan alat, perintah kerja, dan usulan alat dari ruangan" },
     { label: "SIMGPS", href: "https://rsudcipayung.gps-inventory.com", external: true, icon: MapPin, description: "GPS Inventory: inventaris, kalibrasi, dan preventive (akun terpisah, tab baru) — riwayatnya disinkronkan ke STARS" },
+    { label: "TRILUX CMMS PLUS", href: "http://rsudcipayung.calibramed.cloud/message/inbox", external: true, icon: Gauge, description: "Computerized Maintenance Management System Plus (calibramed.cloud): data kalibrasi alat — akun terpisah, tab baru" },
   ] },
   { label: "CMMS", href: "/cmms", icon: Wrench, match: ["/pemeliharaan", "/alat", "/kalibrasi", "/lapor", "/kalender", "/peminjaman"], description: "Computerized Maintenance Management System", children: [
     { label: "TRILUX", href: "/cmms", icon: Wrench, description: "Aplikasi CMMS TRILUX (akun terpisah, tab baru)" },

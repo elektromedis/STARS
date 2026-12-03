@@ -24,7 +24,7 @@ export const BAB: BabPedoman[] = [
     peran: "Semua pengguna; menu yang dimatikan untuk peran Anda disembunyikan.",
     dasar: ["Peraturan Presiden 95/2018 tentang Sistem Pemerintahan Berbasis Elektronik."],
     sop: [
-      "Menu samping: DASHBOARD (Dashboard & Dashboard 3D), ALLIES - AGEN AI KAMU, IMMIS › EMASCARE & SIMGPS, CMMS › TRILUX & SI-FARMALKES, EHR (situs RSUD Cipayung), ESP › SI-ALKES, MDM-IOT › LIS, BMS › SI-LOGGER, SCPS › SI-PENGADAAN, QMS › SI-TRACKING, RCD › NOMENKLATUR, WHO, JDIH, SMARTMFK, AVICENNA, TELEMEDICINE, TELEFARMA, TENTANG SAYA, ADMIN.",
+      "Menu samping: DASHBOARD (Dashboard & Dashboard 3D), ALLIES - AGEN AI KAMU, IMMIS › EMASCARE, SIMGPS & TRILUX CMMS PLUS, CMMS › TRILUX & SI-FARMALKES, EHR (situs RSUD Cipayung), ESP › SI-ALKES, MDM-IOT › LIS, BMS › SI-LOGGER, SCPS › SI-PENGADAAN, QMS › SI-TRACKING, RCD › NOMENKLATUR, WHO, JDIH, SMARTMFK, AVICENNA, TELEMEDICINE, TELEFARMA, TENTANG SAYA, ADMIN.",
       "Menu bertanda panah membuka sub-menu mengambang saat diklik; tekan Esc atau klik di luar untuk menutup. Di HP sub-menu terbuka di bawahnya.",
       "Tema T1/T4: menu samping berupa dock yang muncul saat kursor dibawa ke tepi kiri layar.",
       "ADMIN: CMS Impor-Ekspor (Impor Excel, Ekspor & Template, Dokumen Paket & Unggah Massal), CMS Pemeliharaan (Lembar Kerja, Korektif/Perbaikan, Preventif, Pemantauan Fungsi/Inspeksi, Inventarisasi, Pembobotan), Kalibrasi, CMS WHO, Monitoring, Pengetahuan AI, Karyawan AI, Regulasi, Log Impor, CMS Situs, CMS JDIH, CMS Pengguna, Sistem.",

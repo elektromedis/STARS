@@ -61,6 +61,11 @@ services:
       SIMGPS_USERNAME: ${SIMGPS_USERNAME:-}
       SIMGPS_PASSWORD: ${SIMGPS_PASSWORD:-}
       SIMGPS_SYNC_CRON: ${SIMGPS_SYNC_CRON:-0 2,13 * * *}
+      # TRILUX CMMS PLUS (calibramed.cloud) — tarik hanya-baca data kalibrasi. Akun KHUSUS sinkron, hak minimum.
+      TRILUXPLUS_SYNC_ENABLED: ${TRILUXPLUS_SYNC_ENABLED:-false}
+      TRILUXPLUS_BASE_URL: ${TRILUXPLUS_BASE_URL:-}
+      TRILUXPLUS_USERNAME: ${TRILUXPLUS_USERNAME:-}
+      TRILUXPLUS_PASSWORD: ${TRILUXPLUS_PASSWORD:-}
     volumes:
       - stars_data:/app/data
       - stars_uploads:/app/uploads
