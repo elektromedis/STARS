@@ -11,12 +11,12 @@ export const USER_AGENT = "STARS-Sync/1.0 (RSUD Cipayung)";
 
 /** Path GET yang boleh diakses (dicocokkan persis pada pathname). */
 export const ALLOWLIST_GET = new Set([
-  "/", "/login", "/user/dashboard",
+  "/", "/user/login", "/user/dashboard",
   "/inventory/export", "/inventory/export-rekap-semua", "/inventory/export-riwayat-kalibrasi",
   "/record/export/raw", "/maintenance/schedule/export",
   "/maintenance", "/inspection", "/complain", "/condition",
 ]);
-export const ALLOWLIST_POST = new Set(["/login", "/logout"]);
+export const ALLOWLIST_POST = new Set(["/user/login", "/user/logout", "/logout"]);
 
 export class SimgpsDilarang extends Error {}
 export class SimgpsLoginGagal extends Error {}
@@ -124,7 +124,7 @@ export class SimgpsClient implements SumberSimgps {
 
   async login() {
     this.jar.clear();
-    const { r, url } = await this.ambil(new URL("login", this.base));
+    const { r, url } = await this.ambil(new URL("user/login", this.base));
     if (!r.ok) throw new SimgpsLoginGagal(`Halaman login SIMGPS menjawab ${r.status}.`);
     const f = bacaFormLogin(await r.text());
     if (!f) throw new SimgpsLoginGagal("Form login SIMGPS tidak ditemukan (struktur halaman berubah?).");
@@ -162,7 +162,7 @@ export class SimgpsClient implements SumberSimgps {
     if (!this.masuk) return;
     try {
       const token = this.jar.get("XSRF-TOKEN");
-      const r = await this.kirim("POST", new URL("logout", this.base), new URLSearchParams(token ? { _token: decodeURIComponent(token) } : {}));
+      const r = await this.kirim("POST", new URL("user/logout", this.base), new URLSearchParams(token ? { _token: decodeURIComponent(token) } : {}));
       await r.arrayBuffer().catch(() => null);
     } catch { /* abaikan */ }
     this.masuk = false;

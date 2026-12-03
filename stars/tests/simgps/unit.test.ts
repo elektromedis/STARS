@@ -124,8 +124,8 @@ test("rencanaField: tidak menimpa ubahan manual, isi yang kosong, catat konflik"
 test("allowlist: GET/POST terlarang melempar galat", () => {
   const b = new URL("https://simgps.example/");
   for (const p of ALLOWLIST_GET) assert.doesNotThrow(() => cekIzin("GET", new URL(p, b), b));
-  assert.doesNotThrow(() => cekIzin("POST", new URL("/login", b), b));
-  for (const [m, p] of [["GET", "/inventory/sync"], ["GET", "/inventory/edit/5"], ["GET", "/inventory/delete/5"], ["POST", "/inventory/image"], ["POST", "/schedule/update-date/3"], ["POST", "/maintenance"], ["PUT", "/login"], ["DELETE", "/inventory/export"], ["GET", "/approve/1"]])
+  assert.doesNotThrow(() => cekIzin("POST", new URL("/user/login", b), b));
+  for (const [m, p] of [["GET", "/inventory/sync"], ["GET", "/inventory/edit/5"], ["GET", "/inventory/delete/5"], ["POST", "/inventory/image"], ["POST", "/schedule/update-date/3"], ["POST", "/maintenance"], ["PUT", "/user/login"], ["DELETE", "/inventory/export"], ["GET", "/approve/1"]])
     assert.throws(() => cekIzin(m, new URL(p, b), b), SimgpsDilarang, `${m} ${p}`);
   assert.throws(() => cekIzin("GET", new URL("https://lain.example/login"), b), SimgpsDilarang);
 });
@@ -154,23 +154,23 @@ test("form login dibaca dari halaman (nama field tidak diasumsikan)", () => {
 test("klien: login, sesi habis → login ulang sekali, POST hanya login", async () => {
   const log: string[] = [];
   let sesi = 0, unduh = 0;
-  const loginHtml = fx("login.html").toString().replace("https://simgps.fixture/login", "/login");
+  const loginHtml = fx("login.html").toString().replace("https://simgps.fixture/login", "/user/login");
   const fetchFn = (async (u: URL | string, init?: RequestInit) => {
     const url = new URL(String(u)); const m = init?.method ?? "GET";
     log.push(`${m} ${url.pathname}`);
     const h = (o: Record<string, string>) => new Headers(o);
-    if (m === "GET" && url.pathname === "/login") return new Response(loginHtml, { status: 200, headers: h({ "content-type": "text/html", "set-cookie": "XSRF-TOKEN=abc; path=/" }) });
-    if (m === "POST" && url.pathname === "/login") {
+    if (m === "GET" && url.pathname === "/user/login") return new Response(loginHtml, { status: 200, headers: h({ "content-type": "text/html", "set-cookie": "XSRF-TOKEN=abc; path=/" }) });
+    if (m === "POST" && url.pathname === "/user/login") {
       const b = new URLSearchParams(String(init?.body));
-      if (b.get("email") !== "u" || b.get("password") !== "p" || b.get("_token") !== "tok123") return new Response("", { status: 302, headers: h({ location: "/login" }) });
+      if (b.get("email") !== "u" || b.get("password") !== "p" || b.get("_token") !== "tok123") return new Response("", { status: 302, headers: h({ location: "/user/login" }) });
       sesi++; return new Response("", { status: 302, headers: h({ location: "/user/dashboard", "set-cookie": `laravel_session=s${sesi}; path=/` }) });
     }
     if (m === "GET" && url.pathname === "/inventory/export") {
       unduh++;
-      if (unduh === 1) return new Response("", { status: 302, headers: h({ location: "/login" }) }); // sesi habis
+      if (unduh === 1) return new Response("", { status: 302, headers: h({ location: "/user/login" }) }); // sesi habis
       return new Response("XLSX", { status: 200, headers: h({ "content-type": "application/vnd.ms-excel" }) });
     }
-    if (m === "POST" && url.pathname === "/logout") return new Response("", { status: 302, headers: h({ location: "/login" }) });
+    if (m === "POST" && url.pathname === "/user/logout") return new Response("", { status: 302, headers: h({ location: "/user/login" }) });
     return new Response("", { status: 404 });
   }) as typeof fetch;
   const c = new SimgpsClient({ baseUrl: "https://simgps.example", username: "u", password: "p", jedaMs: 0, ulang: 0, fetchFn });
@@ -178,7 +178,7 @@ test("klien: login, sesi habis → login ulang sekali, POST hanya login", async 
   assert.equal(r.body.toString(), "XLSX");
   assert.equal(sesi, 2, "login ulang tepat sekali");
   await c.logout();
-  assert.ok(log.every((x) => x.startsWith("GET ") || x === "POST /login" || x === "POST /logout"), log.join(","));
+  assert.ok(log.every((x) => x.startsWith("GET ") || x === "POST /user/login" || x === "POST /user/logout"), log.join(","));
   const salah = new SimgpsClient({ baseUrl: "https://simgps.example", username: "u", password: "SALAH", jedaMs: 0, ulang: 0, fetchFn });
   await assert.rejects(salah.get("/inventory/export"), SimgpsLoginGagal);
   await assert.rejects(c.get("/inventory/delete/1"), SimgpsDilarang);
