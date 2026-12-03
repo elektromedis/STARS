@@ -1,4 +1,4 @@
-import { Globe, Cpu, FileHeart, HeartPulse, Library, Pill, ShoppingCart, Video, BadgeCheck, Activity, Landmark, ArrowLeftRight, CalendarDays, Glasses, Boxes, LifeBuoy, Bot, Radar, ClipboardList, Database, Gauge, LayoutDashboard, PackageSearch, Printer, Scale, Settings, ShieldCheck, Thermometer, Wallet, Wrench, type LucideIcon, Box } from "lucide-react";
+import { Globe, Cpu, FileHeart, HeartPulse, Library, Pill, ShoppingCart, Video, BadgeCheck, Activity, Landmark, ArrowLeftRight, CalendarDays, Glasses, Boxes, LifeBuoy, Bot, Radar, ClipboardList, Database, Gauge, LayoutDashboard, PackageSearch, Printer, Scale, Settings, ShieldCheck, Thermometer, Wallet, Wrench, type LucideIcon, Box, MapPin } from "lucide-react";
 
 export type NavItem = {
   label: string; href: string; icon: LucideIcon; description: string;
@@ -71,6 +71,7 @@ export const NAV_SAMPING: NavItem[] = [
   { label: "ALLIES - AGEN AI KAMU", en: "ALLIES - YOUR AI AGENT", href: "/allies", icon: Bot, description: "Agen AI pengelolaan alat medik: siklus alat dari analisa kebutuhan s.d. penghapusan, rekomendasi, dan tanya-jawab data STARS" },
   { label: "IMMIS", href: "/imms", icon: HeartPulse, description: "Integrated Medical Equipment Management Information System", children: [
     { label: "EMASCARE", href: "/imms", icon: HeartPulse, description: "Keluhan alat, perintah kerja, dan usulan alat dari ruangan" },
+    { label: "SIMGPS", href: "https://rsudcipayung.gps-inventory.com", external: true, icon: MapPin, description: "GPS Inventory: inventaris, kalibrasi, dan preventive (akun terpisah, tab baru) — riwayatnya disinkronkan ke STARS" },
   ] },
   { label: "CMMS", href: "/cmms", icon: Wrench, match: ["/pemeliharaan", "/alat", "/kalibrasi", "/lapor", "/kalender", "/peminjaman"], description: "Computerized Maintenance Management System", children: [
     { label: "TRILUX", href: "/cmms", icon: Wrench, description: "Aplikasi CMMS TRILUX (akun terpisah, tab baru)" },
