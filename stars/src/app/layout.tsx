@@ -11,7 +11,12 @@ export const metadata: Metadata = {
   description: "Sistem Terintegrasi Alat Kesehatan Rumah Sakit - RSUD Cipayung: perencanaan-pengadaan dan pemeliharaan alat kesehatan.",
   applicationName: "STARS",
   appleWebApp: { capable: true, title: "STARS", statusBarStyle: "default" },
-  icons: { apple: "/apple-touch-icon.png?v=2" },
+  // Ikon tab ditulis eksplisit: bila `icons` diisi, Next.js tidak lagi memasang app/icon.png otomatis (ikon tab sempat hilang).
+  icons: {
+    icon: [{ url: "/icon.png?v=3", type: "image/png", sizes: "128x128" }, { url: "/favicon.ico?v=3", sizes: "any" }],
+    shortcut: "/favicon.ico?v=3",
+    apple: "/apple-touch-icon.png?v=2",
+  },
   formatDetection: { telephone: false },
 };
 

@@ -16,7 +16,7 @@ export async function GET() {
   if (!s?.user) return NextResponse.json({ masuk: false, item: [] }, { headers: { "Cache-Control": "no-store" } });
   const kunci = await unitTerkunci();
   const [petugas, ubah] = await Promise.all([
-    notifikasiPetugas({ penggunaId: Number(s.user.id) || null, unit: kunci?.nama ?? null }),
+    notifikasiPetugas({ penggunaId: Number(s.user.id) || null, unit: kunci?.nama ?? null, peran: s.user.peran ?? null }),
     !cukup(s.user.peran, "Operator") ? Promise.resolve([]) : notifikasiPerubahan({ email: s.user.email ?? null }),
   ]);
   const item = [...petugas, ...ubah].sort((a, b) => b.waktu.localeCompare(a.waktu));

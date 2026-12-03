@@ -5,7 +5,7 @@ import type { ItemNotif } from "./notifikasi-jenis";
 
 const HARI = 86_400_000;
 
-export async function notifikasiPetugas(o: { penggunaId: number | null; unit: string | null }): Promise<ItemNotif[]> {
+export async function notifikasiPetugas(o: { penggunaId: number | null; unit: string | null; peran?: string | null }): Promise<ItemNotif[]> {
   const b = batasUnit(o.unit);
   const kini = new Date();
   const hariIni = new Date(`${kini.toISOString().slice(0, 10)}T00:00:00Z`).toISOString();
@@ -66,6 +66,9 @@ export async function notifikasiPetugas(o: { penggunaId: number | null; unit: st
   for (const c of (await bacaLog()).filter((c) => kini.getTime() - new Date(c.waktu).getTime() < HARI).slice(0, 10)) item.push({
     id: `kai-${c.id}`, jenis: "karyawan-ai", judul: `Karyawan AI · ${c.judul}`, isi: c.isi.slice(0, 2).join(" · "), waktu: c.waktu, href: c.href, tingkat: c.tingkat,
   });
+  // Tugas yang perlu diselesaikan & pekerjaan yang sudah selesai (48 jam).
+  const { notifikasiTugasDanSelesai } = await import("./notifikasi-tugas");
+  item.push(...(await notifikasiTugasDanSelesai({ unit: o.unit, peran: o.peran ?? null })));
   return item.sort((a, b2) => b2.waktu.localeCompare(a.waktu));
 }
 
