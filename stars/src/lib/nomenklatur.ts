@@ -162,6 +162,7 @@ export const ALIAS_RUANGAN: [RegExp, string][] = [
   [/^BEDAH\b/i, "OK"], [/^WORKSHOP ELEKTROMEDIK\b/i, "ELEKTROMEDIK"], [/^(REKAM MEDIK|LOKET PENDAFTARAN)\b/i, "RM"],
   [/^LOGISTIK GUDANG\b/i, "GUDANG LOGISTIK"], [/^MANAJEMEN GUDANG PERSIAPAN PEMUSNAHAN\b/i, "GUDANG PERSIAPAN PEMUSNAHAN"],
   [/^MANAJEMEN SERVER\b/i, "IT"], [/^LAKTASI\b/i, "PERINA"], [/^FARMASI GUDANG\b/i, "GUDANG FARMASI"],
+  [/^POLI (?!GIGI\b|OBGYN\b)/i, "RAJAL"], // poli tanpa unit sendiri (anak, TB, MCU, …) milik Rawat Jalan
 ];
 
 /** Tentukan unit kerja sebuah ruangan dari namanya: alias → awalan nama unit terpanjang → null (tinjau manual). */

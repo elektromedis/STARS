@@ -70,4 +70,6 @@ test("unitUntukRuangan: alias, awalan terpanjang, null", () => {
   assert.equal(unitUntukRuangan("IGD", unit), "IGD");
   assert.equal(unitUntukRuangan("IGDX", unit), null);
   assert.equal(unitUntukRuangan("GUDANG BARU", unit), null);
+  assert.equal(unitUntukRuangan("POLI TB NURSE STATION LT 1", ["RAJAL", "POLI GIGI"]), "RAJAL");
+  assert.equal(unitUntukRuangan("POLI GIGI LT 1", ["RAJAL", "POLI GIGI"]), "POLI GIGI");
 });
