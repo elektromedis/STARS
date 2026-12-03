@@ -1,7 +1,7 @@
 /**
  * Pengurai halaman TRILUX CMMS PLUS (Yii, HTML). Murni (tanpa I/O) agar mudah diuji.
  *  - Daftar inventaris  /inventarisr/list?t=0&InventoryModel_page=N → id aset + total.
- *  - Info aset          /info/asset/<id>        → nama, SN, merk, tipe, lokasi, ruangan.
+ *  - Info aset          /info/asset/<id>        → nama, SN, merk, tipe; "Lokasi" = RUANGAN, "Pelayanan" baris 1 = UNIT KERJA.
  *  - Info pemeliharaan  /info/pemeliharaan/<id> → panel "Data Kalibrasi": tanggal, hasil (LAIK/TIDAK LAIK), Exp.
  */
 import * as cheerio from "cheerio";
@@ -28,7 +28,8 @@ export function bacaDaftar(html: string): { ids: number[]; total: number | null 
   return { ids, total: t ? Number(t[1].replace(/[.,]/g, "")) : null };
 }
 
-export type AsetTp = { nama: string; nomorSeri: string | null; merek: string | null; tipe: string | null; lokasi: string | null; ruangan: string | null };
+/** Istilah RSUD Cipayung: "Lokasi" = RUANGAN, "Pelayanan" = UNIT KERJA. `lokasi` menyimpan teks Pelayanan lengkap (semua baris). */
+export type AsetTp = { nama: string; nomorSeri: string | null; merek: string | null; tipe: string | null; ruangan: string | null; unitKerja: string | null; lokasi: string | null };
 
 /** Halaman info aset: tabel label → nilai (SN, Merk, Tipe, Lokasi, Pelayanan[2 baris]). */
 export function bacaAset(html: string): AsetTp | null {
@@ -53,7 +54,7 @@ export function bacaAset(html: string): AsetTp | null {
   if (!nama) return null;
   const v = (k: string) => (nilai[k]?.[0] || null);
   const pel = (nilai["pelayanan"] ?? []).filter(Boolean);
-  return { nama, nomorSeri: v("sn"), merek: v("merk"), tipe: v("tipe"), lokasi: v("lokasi"), ruangan: pel[1] ?? pel[0] ?? null };
+  return { nama, nomorSeri: v("sn"), merek: v("merk"), tipe: v("tipe"), ruangan: v("lokasi"), unitKerja: pel[0] ?? null, lokasi: pel.length ? pel.join(" / ") : null };
 }
 
 export type KalTp = { tanggal: string; hasil: string | null; laik: boolean | null; berlaku: string | null };

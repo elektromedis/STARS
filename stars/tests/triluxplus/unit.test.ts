@@ -28,7 +28,7 @@ test("bacaAset: tabel SN, abaikan profil sidebar", () => {
   <tr><td>SN</td><td colspan="2">SN-001</td></tr><tr><td>Merk</td><td colspan="2">Merk A</td></tr><tr><td>Tipe</td><td colspan="2">T-1</td></tr>
   <tr><td>Tahun</td><td>2024</td><td>Prodc : 2024</td></tr><tr><td>Lokasi</td><td colspan="2">Kebidanan</td></tr>
   <tr><td rowspan="2">Pelayanan</td><td colspan="2">Instalasi X</td></tr><tr><td colspan="2">Ruang Y</td></tr></tbody></table></div></div>`;
-  assert.deepEqual(bacaAset(html), { nama: "Bed patient", nomorSeri: "SN-001", merek: "Merk A", tipe: "T-1", lokasi: "Kebidanan", ruangan: "Ruang Y" });
+  assert.deepEqual(bacaAset(html), { nama: "Bed patient", nomorSeri: "SN-001", merek: "Merk A", tipe: "T-1", ruangan: "Kebidanan", unitKerja: "Instalasi X", lokasi: "Instalasi X / Ruang Y" });
   assert.equal(bacaAset("<div>tanpa tabel</div>"), null);
 });
 

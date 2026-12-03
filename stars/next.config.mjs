@@ -17,7 +17,8 @@ const nextConfig = {
   serverExternalPackages: ["@prisma/client", "prisma", "bcryptjs", "qrcode", "mysql2"],
   experimental: {
     // Server action (formulir admin) — bawaan Next hanya 1 MB. Lapor Kerusakan (foto 5 MB + video 20 MB) memakai /api/lapor.
-    serverActions: { bodySizeLimit: "6mb" },
+    // Dinaikkan ke 32 MB untuk Impor Nomenklatur (workbook inventaris lengkap); formulir lain tetap kecil.
+    serverActions: { bodySizeLimit: "32mb" },
     // Unggahan ke /api/admin melewati middleware; bawaannya memotong badan permintaan di 10 MB (dokumen alat maks 30 MB).
     middlewareClientMaxBodySize: "32mb",
   },

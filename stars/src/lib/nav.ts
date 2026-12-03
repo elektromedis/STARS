@@ -94,8 +94,8 @@ export const NAV_SAMPING: NavItem[] = [
   { label: "QMS", href: "/tracking", icon: BadgeCheck, description: "Quality Management Systems", children: [
     { label: "SI-TRACKING", href: "/tracking", icon: Radar, description: "Lacak proses kerja: paket, laporan kerusakan, perintah kerja, kalibrasi" },
   ] },
-  { label: "RCD", href: dp("nomenklatur"), icon: Library, description: "Regulatory and Compliance Database", children: [
-    { label: "NOMENKLATUR", href: dp("nomenklatur"), icon: Library, description: "Nomenklatur alat kesehatan (dalam pengembangan)" },
+  { label: "RCD", href: "/nomenklatur", icon: Library, description: "Regulatory and Compliance Database", children: [
+    { label: "NOMENKLATUR", href: "/nomenklatur", icon: Library, description: "Nomenklatur & klasifikasi alat kesehatan per kategori: ASPAK, PERMENKES, KEPMENKES, PERGUB, INKADISKES, IKATEMI, RSUD" },
   ] },
   { label: "WHO FITUR", href: "/admin/htm", icon: Globe, description: "Fitur World Health Organization: audit inventaris, HTM WHO 2025, dan analitik WHO (perlu login)", children: [
     { label: "Audit Inventaris", href: "/admin/audit", icon: ClipboardList, description: "Audit inventaris alat kesehatan (WHO Medical Device Inventory)" },

@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       { href: "/admin/dokumen", label: "Dokumen Paket & Unggah Massal" },
       { href: "/admin/simgps", label: "Integrasi SIMGPS", tampil: adm },
       { href: "/admin/triluxplus", label: "Integrasi TRILUX CMMS PLUS", tampil: adm },
+      { href: "/admin/nomenklatur", label: "Impor Nomenklatur & Data Master", tampil: adm },
     ]) },
     { href: "", label: "CMS Pemeliharaan", icon: "wrench", item: sub([
       { href: "/admin/lembar-kerja", label: "Lembar Kerja" },

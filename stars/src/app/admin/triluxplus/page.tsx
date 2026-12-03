@@ -111,7 +111,7 @@ async function Riwayat() {
 async function ReviewAlat({ tulis, status }: { tulis: boolean; status?: string }) {
   const st = ["PENDING_REVIEW", "MATCHED", "IGNORED"].includes(status ?? "") ? status! : "PENDING_REVIEW";
   const [aset, total] = await Promise.all([
-    prisma.triluxPlusAlat.findMany({ where: { status: st }, orderBy: [{ ruangan: "asc" }, { nama: "asc" }], take: 80 }),
+    prisma.triluxPlusAlat.findMany({ where: { status: st }, orderBy: [{ unitKerja: "asc" }, { ruangan: "asc" }, { nama: "asc" }], take: 80 }),
     prisma.triluxPlusAlat.count({ where: { status: st } }),
   ]);
   const alatIds = aset.map((a) => a.alatId).filter((x): x is number => !!x);
@@ -142,7 +142,7 @@ async function ReviewAlat({ tulis, status }: { tulis: boolean; status?: string }
             <div key={a.id} className="grid gap-2 rounded-lg border p-3 text-sm lg:grid-cols-[1fr_auto]">
               <div>
                 <p className="font-medium">{a.nama} <span className="text-xs font-normal text-muted-foreground">· aset {a.id}</span> <Lencana s={a.status} /></p>
-                <p className="text-xs text-muted-foreground">SN {a.nomorSeri ?? "—"} · {[a.merek, a.tipe].filter(Boolean).join(" ") || "merk —"} · {[a.ruangan, a.lokasi].filter(Boolean).join(" / ") || "lokasi —"} · {n} kalibrasi</p>
+                <p className="text-xs text-muted-foreground">SN {a.nomorSeri ?? "—"} · {[a.merek, a.tipe].filter(Boolean).join(" ") || "merk —"} · {[a.unitKerja ? `unit ${a.unitKerja}` : null, a.ruangan ? `ruangan ${a.ruangan}` : null].filter(Boolean).join(" · ") || "ruangan —"} · {n} kalibrasi</p>
                 {a.alasan && <p className="text-xs text-amber-800">{a.alasan}</p>}
                 {t && <p className="text-xs">Tertaut ke <Link href={`/alat?kode=${encodeURIComponent(t.kode)}`} className="font-mono underline underline-offset-2">{t.kode}</Link> · {t.nama} {a.metode && <span className="text-muted-foreground">({a.metode})</span>}</p>}
                 {!t && kand.length > 0 && <p className="text-xs text-muted-foreground">Kandidat SN sama: {kand.slice(0, 6).map((k) => `${k.kode} (${k.merek ?? "—"}, ${k.unitKerja.nama})`).join(" · ")}</p>}

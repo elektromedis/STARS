@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.9 — 3 Desember 2026";
+export const VERSI_PEDOMAN = "Versi 1.10 — 3 Desember 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -179,12 +179,28 @@ export const BAB: BabPedoman[] = [
     sop: [
       "Minta akun TRILUX CMMS PLUS khusus sinkron (cukup hak lihat). Situsnya hanya http (tanpa enkripsi), jadi pakai sandi yang tidak dipakai di aplikasi lain.",
       "Isi TRILUXPLUS_BASE_URL (http://rsudcipayung.calibramed.cloud), TRILUXPLUS_USERNAME, dan TRILUXPLUS_PASSWORD di deploy/.env server, lalu TRILUXPLUS_SYNC_ENABLED=true untuk sinkron otomatis. Jangan menulis sandi di chat, email, atau dokumen.",
-      "Tekan Sinkron sekarang. STARS membaca daftar inventaris, info aset (nomor seri, merk, tipe, lokasi), dan panel Data Kalibrasi tiap aset: tanggal, hasil (LAIK/TIDAK LAIK), dan tanggal kedaluwarsa. Butuh ±5–10 menit.",
+      "Tekan Sinkron sekarang. STARS membaca daftar inventaris, info aset (nomor seri, merk, tipe; \"Lokasi\" dibaca sebagai RUANGAN dan \"Pelayanan\" sebagai UNIT KERJA), dan panel Data Kalibrasi tiap aset: tanggal, hasil (LAIK/TIDAK LAIK), dan tanggal kedaluwarsa. Butuh ±5–10 menit.",
       "Aset dicocokkan ke alat STARS lewat nomor seri (dan merk bila nomor seri dipakai beberapa alat). Yang tidak pasti masuk tab Review Alat: isi kode alat STARS lalu Tautkan, atau Abaikan.",
       "Kalibrasi dari aset yang tertaut tercatat di Pengujian dan Kalibrasi dengan kalibrator \"TRILUX CMMS PLUS\". Bila alat itu sudah punya kalibrasi di tanggal yang sama (input manual atau SIMGPS), tidak dibuat ganda.",
       "Pengingat Review Alat dan sinkron gagal muncul di lonceng notifikasi Admin.",
     ],
     referensi: ["README › Integrasi TRILUX CMMS PLUS."],
+  },
+  {
+    id: "nomenklatur", judul: "Nomenklatur & Data Master (RCD)", menu: "RCD › NOMENKLATUR (alamat /nomenklatur), ADMIN › CMS Impor-Ekspor › Impor Nomenklatur & Data Master (alamat /admin/nomenklatur)",
+    tujuan: "Menyediakan satu acuan nomenklatur dan klasifikasi alat kesehatan, serta daftar unit kerja dan ruangan yang sama untuk STARS, EMASCARE, SMARTMFK, dan TRILUX CMMS LITE.",
+    peran: "Tabel nomenklatur dapat dibaca siapa saja; kategori DATA MASTER (teknisi, distributor, dll.) hanya setelah masuk. Impor hanya untuk Admin dan Super Admin yang punya izin impor.",
+    dasar: ["Permenkes 4/2014, Kepmenkes 118/2014 (nomenklatur & klasifikasi alat kesehatan).", "Pergub DKI 27/2019 (golongan aset dan batas kapitalisasi).", "Instruksi Kadinkes DKI 24/2020.", "SK Ketum IKATEMI 1/2018 (fungsi & tingkat teknologi alat elektromedik).", "Nomenklatur Alat Kesehatan Kemenkes / ASPAK."],
+    sop: [
+      "Istilah baku: \"Lokasi\" = RUANGAN, \"Pelayanan\" = UNIT KERJA. Istilah ini dipakai di semua modul, termasuk saat membaca data TRILUX CMMS PLUS.",
+      "Unduh workbook Inventaris Alat Kesehatan dari Google Sheets (File › Download › Microsoft Excel .xlsx). Yang dibaca hanya sheet DATA VALIDASI dan sheet berawalan NOMENKLATUR (mis. NOMENKLATUR ALKES); sheet lain diabaikan. Ukuran maksimal 31 MB.",
+      "Buka Admin › Impor Nomenklatur & Data Master, pilih berkas, lalu Impor. Kolom DATA VALIDASI dikelompokkan per kategori: ASPAK (kategori › jenis › ruangan pelayanan, dan kode alat dari NOMENKLATUR ALKES), PERMENKES, KEPMENKES, PERGUB (dengan nilai aset), INKADISKES, IKATEMI (fungsi & teknologi), RSUD CIPAYUNG 2024/2025, dan DATA MASTER (bahan, satuan, merek, tipe, kondisi, sumber perolehan, distributor, negara pabrik, lantai, teknisi, nilai EM).",
+      "Impor hanya MENAMBAH dan MEMPERBARUI. Nomenklatur yang sudah ada diperbarui, unit kerja dan ruangan baru ditambahkan, yang lama tidak diubah atau dihapus. Kode alat ASPAK juga masuk tabel kode ASPAK.",
+      "Ruangan baru ditempatkan ke unit kerja menurut awal namanya (mis. \"BEDAH LT 2\" → OK, \"LOKET PENDAFTARAN\" → RM). Yang tidak dapat ditebak masuk unit \"TIDAK ADA\" dan ditandai perlu dicek: pindahkan lewat Admin › Ruangan. Akhiran \"LT n\" mengisi gedung/lantai.",
+      "Unit kerja dan ruangan baru langsung dipakai EMASCARE dan SMARTMFK (satu basis data) dan ikut terkirim ke TRILUX CMMS LITE pada sinkron berikutnya (tiap 15 menit). TRILUX CMMS PLUS tidak dapat diisi dari STARS karena integrasinya hanya membaca.",
+      "Riwayat impor (siapa, kapan, jumlah per kategori) tercatat di audit log dan tampil di halaman impor.",
+    ],
+    referensi: ["README › Nomenklatur & data master."],
   },
   {
     id: "pengingat", judul: "Pengingat Tugas di Lonceng Notifikasi", menu: "Lonceng notifikasi (bilah atas / dock bawah) › Semua notifikasi",

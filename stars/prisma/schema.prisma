@@ -1419,9 +1419,32 @@ model TriluxPlusAlat {
   metode     String? // SERIAL_BRAND | SERIAL | MANUAL
   alasan     String?
   kalibrasi  String? // JSON [{ tanggal, hasil, berlaku }] terakhir terbaca
+  unitKerja  String? // "Pelayanan" di TRILUX CMMS PLUS = UNIT KERJA STARS (field `ruangan` = "Lokasi" = RUANGAN)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
   @@index([status])
   @@index([alatId])
+}
+
+/// Nomenklatur & data master (menu RCD › NOMENKLATUR). Diimpor dari Excel (sheet DATA VALIDASI & NOMENKLATUR ALKES).
+model Nomenklatur {
+  id        Int      @id @default(autoincrement())
+  kunci     String   @unique // kategori|kelompok|kode|induk|subInduk|nama (huruf kecil) — kunci upsert
+  kategori  String // ASPAK | PERMENKES | KEPMENKES | PERGUB | INKADISKES | IKATEMI | RSUD | MASTER
+  sumber    String // mis. "Permenkes 4/2014", "Pergub DKI 27/2019", "Nomenklatur Alat Kesehatan Kemenkes"
+  kelompok  String // mis. "Klasifikasi alat", "Ruangan pelayanan", "Nomenklatur alat kesehatan", "Bahan", "Satuan"
+  kode      String?
+  nama      String
+  induk     String? // unit pelayanan / kategori pelayanan ASPAK
+  subInduk  String? // sub unit pelayanan / jenis pelayanan ASPAK
+  sinonim   String?
+  nilai     String? // mis. batas nilai aset (Pergub DKI 27/2019), kepanjangan satuan
+  urut      Int      @default(0)
+  aktif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kategori, kelompok])
+  @@index([kode])
 }

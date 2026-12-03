@@ -131,6 +131,13 @@ STARS membaca riwayat kalibrasi tiap aset di TRILUX CMMS PLUS (`http://rsudcipay
 
 > Beda dengan **TRILUX CMMS LITE** (menu CMMS): itu disinkronkan dua arah lewat basis data MySQL (`TRILUX_DB_URL`). Baris yang dihapus di STARS ditandai `asal = "arsip"` di `SinkronTrilux` sehingga tetap tersimpan di TRILUX tetapi tidak diimpor ulang ke STARS.
 
+## Nomenklatur & data master
+
+- Halaman publik **/nomenklatur** (menu RCD › NOMENKLATUR): tabel per kategori ASPAK, PERMENKES, KEPMENKES, PERGUB, INKADISKES, IKATEMI, RSUD, dan DATA MASTER (hanya setelah login), dengan saring kelompok, cari, dan halaman.
+- Impor di **/admin/nomenklatur** (Admin + izin impor): unggah .xlsx workbook Inventaris Alat Kesehatan. Hanya sheet `DATA VALIDASI` dan sheet berawalan `NOMENKLATUR` yang dibaca (`src/lib/nomenklatur.ts`), lalu disimpan oleh `src/lib/nomenklatur-simpan.ts`. Prosesnya hanya menambah/memperbarui: upsert tabel `Nomenklatur` per kunci, kode alat ke `AspakKode`, dan unit kerja/ruangan baru ke `UnitKerja`/`Ruangan`.
+- Istilah: "Lokasi" = RUANGAN, "Pelayanan" = UNIT KERJA. Ruangan baru ditebak unitnya dari awal nama (`unitUntukRuangan`); yang tidak cocok masuk unit "TIDAK ADA" untuk dicek.
+- Batas unggah server action: 32 MB (`next.config.mjs`).
+
 ## API publik (hanya baca)
 
 | Endpoint | Keterangan |
