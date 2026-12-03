@@ -1,7 +1,8 @@
 /** Unit test integrasi TRILUX CMMS PLUS (node:test lewat tsx): npm test. HTML di sini tiruan (bukan data asli). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bacaAset, bacaDaftar, bacaKalibrasi, halamanLoginTp, tanggalTp } from "../../src/lib/integrations/triluxplus/parse";
+import { bacaAset, bacaDaftar, bacaIdPustaka, bacaIsiFolder, bacaKalibrasi, bacaPohonFolder, halamanLoginTp, tanggalTp } from "../../src/lib/integrations/triluxplus/parse";
+import { pilihKalibrasi } from "../../src/lib/integrations/triluxplus/sertifikat";
 import { cekIzinTp, TpDilarang } from "../../src/lib/integrations/triluxplus/client";
 import { cocokkanTp } from "../../src/lib/integrations/triluxplus/sync";
 import { normKunci } from "../../src/lib/integrations/simgps/normalize";
@@ -51,7 +52,9 @@ test("halamanLoginTp", () => {
 test("cekIzinTp: hanya-baca", () => {
   for (const p of ["/inventarisr/list?t=0&InventoryModel_page=3", "/info/asset/320", "/info/pemeliharaan/320", "/site/login"]) cekIzinTp("GET", u(p), BASE);
   cekIzinTp("POST", u("/site/login"), BASE);
-  for (const p of ["/notif/readall", "/site/logout", "/lkmain/create_kalibrasi", "/inventaris/controlpanel/320", "/info/asset/abc", "/inventarisr/list?t=0&hapus=1"])
+  for (const p of ["/storage/default/index", "/storage/folder/view/if/123?id=3&p=0&t=50", "/storages/123/docs/sertifikat/11/a_b.pdf"]) cekIzinTp("GET", u(p), BASE);
+  for (const p of ["/notif/readall", "/site/logout", "/lkmain/create_kalibrasi", "/inventaris/controlpanel/320", "/info/asset/abc", "/inventarisr/list?t=0&hapus=1",
+    "/storage/file/delete/if/123", "/storage/folder/create/if/123", "/storage/file/upload/if/123", "/storages/123/docs/sertifikat/x.php", "/storage/folder/view/if/123?id=3&aksi=hapus"])
     assert.throws(() => cekIzinTp("GET", u(p), BASE), TpDilarang, p);
   assert.throws(() => cekIzinTp("POST", u("/info/asset/1"), BASE), TpDilarang);
   assert.throws(() => cekIzinTp("GET", new URL("http://lain.fixture/info/asset/1"), BASE), TpDilarang);
@@ -71,4 +74,32 @@ test("cocokkanTp: nomor seri (+merk), ragu → review", () => {
   assert.equal(cocokkanTp({ id: 12, nomorSeri: "D1", merek: "X" }, per, pakai).status, "PENDING_REVIEW");
   assert.equal(cocokkanTp({ id: 13, nomorSeri: "", merek: "X" }, per, pakai).status, "PENDING_REVIEW");
   assert.match(cocokkanTp({ id: 14, nomorSeri: "sn1", merek: null }, per, pakai).alasan ?? "", /sudah tertaut/);
+});
+
+test("Pustaka Digital: pohon folder, isi folder, nomor pustaka", () => {
+  const html = `<script>Url_loadcontent='/storage/folder/view/if/777';</script>
+    <a href="#" data-id="1" data-level="1" class="j-tree-folder"><i></i><span class="text"> Sertifikat</span></a>
+    <a href="#" data-id="2" data-level="2" class="j-tree-node"></a>
+    <a href="#" data-id="2"  data-level="2"
+       class="j-tree-folder"><i></i><span class="text">  ECG </span></a>
+    <a href="#" data-id="3"
+       data-level="3" class="j-tree-folder"><span class="text"> 0794-2007 </span></a>
+    <a href="#" data-id="6" data-level="2" class="j-tree-folder"><span class="text">Inkubator</span></a>
+    <a href="#" data-id="7" data-level="3" class="j-tree-folder"><span class="text">SN7</span></a>`;
+  assert.equal(bacaIdPustaka(html), "777");
+  assert.deepEqual(bacaPohonFolder(html), [{ id: 3, nama: "0794-2007", induk: "ECG" }, { id: 7, nama: "SN7", induk: "Inkubator" }]);
+  const isi = JSON.stringify({ success: true, data: { total: 2, html: `<li><a class="j-item-info j-item-file" data-url="http://tp.fixture/storages/777/docs/sertifikat/1/a.pdf" data-id="242" data-title="1-ECG - 07942007.pdf"><ul><li class="volatile">2025-07-18 02:45:49</li><li class="volatile">File pdf</li></ul></a></li>
+    <li><a class="j-item-info j-item-file" data-url="" data-id="9"></a></li>` } });
+  assert.deepEqual(bacaIsiFolder(isi), { berkas: [{ id: 242, url: "http://tp.fixture/storages/777/docs/sertifikat/1/a.pdf", judul: "1-ECG - 07942007.pdf", diunggah: "2025-07-18" }], total: 2 });
+  assert.throws(() => bacaIsiFolder("<html>"), /bukan JSON/);
+  assert.throws(() => bacaIsiFolder(JSON.stringify({ success: false })), /success=false/);
+});
+
+test("pilihKalibrasi: terbaru sebelum tanggal unggah, ≤ 18 bulan", () => {
+  const k = (s: string) => ({ tanggal: new Date(`${s}T00:00:00+07:00`), s });
+  const kal = [k("2023-01-10"), k("2024-09-01"), k("2025-07-10"), k("2025-07-30")];
+  assert.equal(pilihKalibrasi(kal, "2025-07-18")?.s, "2025-07-10");
+  assert.equal(pilihKalibrasi(kal, "2025-07-25")?.s, "2025-07-30"); // toleransi 7 hari setelah unggah
+  assert.equal(pilihKalibrasi([k("2023-01-10")], "2025-07-18"), null);
+  assert.equal(pilihKalibrasi(kal, null), null);
 });

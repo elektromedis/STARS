@@ -80,7 +80,7 @@ function Stat({ judul, isi }: { judul: string; isi: React.ReactNode }) {
   return <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">{judul}</p><div className="mt-1 text-sm font-semibold text-navy-900">{isi}</div></div>;
 }
 
-const LABEL: [keyof RingkasTp, string][] = [["aset", "Aset dibaca"], ["asetBaru", "Aset baru"], ["dicocokkan", "Tertaut"], ["menungguReview", "Perlu review"], ["kalibrasiDibaca", "Baris kalibrasi"], ["baru", "Kalibrasi baru"], ["diperbarui", "Diperbarui"], ["sudahAda", "Sudah ada (manual/SIMGPS)"], ["dihapus", "Dihapus"], ["galat", "Galat"]];
+const LABEL: [keyof RingkasTp, string][] = [["aset", "Aset dibaca"], ["asetBaru", "Aset baru"], ["dicocokkan", "Tertaut"], ["menungguReview", "Perlu review"], ["kalibrasiDibaca", "Baris kalibrasi"], ["baru", "Kalibrasi baru"], ["diperbarui", "Diperbarui"], ["sudahAda", "Sudah ada (manual/SIMGPS)"], ["dihapus", "Dihapus"], ["berkasBaru", "Sertifikat diunduh"], ["berkasMenunggu", "Sertifikat menunggu"], ["galat", "Galat"]];
 
 async function Riwayat() {
   const run = await prisma.triluxPlusSyncRun.findMany({ where: { dryRun: false }, orderBy: { startedAt: "desc" }, take: 20 });

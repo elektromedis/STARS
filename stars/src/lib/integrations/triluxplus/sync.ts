@@ -5,6 +5,7 @@
  *  3. Pencocokan ke alat STARS lewat nomor seri (+ merk). Tidak pernah membuat alat baru; yang ragu → PENDING_REVIEW.
  *  4. Aset MATCHED → catatan Kalibrasi (kunci "tpx:<id aset>:<tanggal>"). Bila alat itu sudah punya kalibrasi di tanggal yang
  *     sama (input manual / SIMGPS), tidak dibuat ganda.
+ *  5. Sertifikat kalibrasi dari Pustaka Digital → berkas Kalibrasi / Dokumen alat (lihat ./sertifikat.ts).
  * Penjadwal: TRILUXPLUS_SYNC_ENABLED=true, TRILUXPLUS_SYNC_CRON (WIB, bawaan "30 2,13 * * *").
  */
 import type { Prisma } from "@prisma/client";
@@ -12,13 +13,14 @@ import { prisma } from "@/lib/prisma";
 import { normKunci } from "@/lib/integrations/simgps/normalize";
 import { TriluxPlusClient, TpLoginGagal, type SumberTp } from "./client";
 import { bacaAset, bacaDaftar, bacaKalibrasi, type KalTp } from "./parse";
+import { unduhSertifikatTp } from "./sertifikat";
 
 export const CRON_TP_BAWAAN = "30 2,13 * * *";
 const MACET_MS = 2 * 3_600_000;
 const JENIS_DAFTAR = ["0", "1"]; // 0 = Inventaris Alat (medik), 1 = Inventaris Nonmedik
 
-export type RingkasTp = { aset: number; asetBaru: number; dicocokkan: number; menungguReview: number; kalibrasiDibaca: number; baru: number; diperbarui: number; sudahAda: number; dihapus: number; galat: number; catatan: string[] };
-const kosong = (): RingkasTp => ({ aset: 0, asetBaru: 0, dicocokkan: 0, menungguReview: 0, kalibrasiDibaca: 0, baru: 0, diperbarui: 0, sudahAda: 0, dihapus: 0, galat: 0, catatan: [] });
+export type RingkasTp = { aset: number; asetBaru: number; dicocokkan: number; menungguReview: number; kalibrasiDibaca: number; baru: number; diperbarui: number; sudahAda: number; dihapus: number; berkasBaru: number; berkasMenunggu: number; galat: number; catatan: string[] };
+const kosong = (): RingkasTp => ({ aset: 0, asetBaru: 0, dicocokkan: 0, menungguReview: 0, kalibrasiDibaca: 0, baru: 0, diperbarui: 0, sudahAda: 0, dihapus: 0, berkasBaru: 0, berkasMenunggu: 0, galat: 0, catatan: [] });
 const catat = (r: RingkasTp, s: string) => { if (r.catatan.length < 30) r.catatan.push(s); };
 
 export class TpSedangBerjalan extends Error {}
@@ -140,6 +142,14 @@ export async function sinkronTriluxPlus(o: OpsiTp): Promise<{ runId: number | nu
 
     // 4. Wujudkan ke Kalibrasi
     if (!o.dryRun) { await wujudkanKalibrasiTp(r); log(`kalibrasi: ${r.baru} baru, ${r.diperbarui} diperbarui, ${r.sudahAda} sudah ada (manual/SIMGPS), ${r.dihapus} dihapus`); }
+
+    // 5. Sertifikat dari Pustaka Digital
+    if (!o.dryRun && !o.maksAset) {
+      try { await unduhSertifikatTp(klien, r, log); } catch (e) {
+        if (e instanceof TpLoginGagal) throw e;
+        r.galat++; catat(r, `sertifikat Pustaka Digital: ${(e as Error).message}`);
+      }
+    }
     if (r.galat) status = "PARTIAL";
   } catch (e) {
     status = "FAILED"; errorMessage = (e as Error).message; log(`GAGAL — ${errorMessage}`);

@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FotoAlat } from "./foto-alat";
 import { DokumenAlatPanel, type DokumenRingkas } from "./dokumen-alat-panel";
+import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,7 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
   const laporanTerbuka = a.permintaan.filter((p) => ["Baru", "Ditinjau", "Diproses"].includes(p.status)).length;
   const kerusakan30 = await prisma.permintaanKerja.count({ where: { alatId: a.id, createdAt: { gte: new Date(Date.now() - 913 * 86_400_000) } } });
   const tipe = [a.merek, a.model].filter(Boolean).join(" ");
+  const kembar = await kembaranSeri(a.id, a.nomorSeri);
 
   const dokumen: DokumenRingkas[] = a.dokumen.map((d) => ({
     id: d.id, jenis: d.jenis, namaBerkas: d.namaBerkas, berkas: d.berkas, ukuran: d.ukuran, nomor: d.nomor, tanggal: d.tanggal?.toISOString() ?? null,
@@ -118,6 +120,7 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
             <Badge variant={badgeKondisi[a.kondisi] ?? "outline"}>{a.kondisi}</Badge>
             <Badge variant={stKal.variant} className={stKal.variant === "outline" ? "border-white/40 text-white" : undefined}>Kalibrasi: {stKal.label}</Badge>
             {!a.aktif && <Badge variant="danger">Nonaktif</Badge>}
+            {kembar.length > 0 && <Badge variant="warning"><a href="#seri-ganda">{LABEL_GANDA} ×{kembar.length + 1}</a></Badge>}
             {laporanTerbuka > 0 && <Badge variant="warning">{laporanTerbuka} laporan kerusakan sedang ditangani</Badge>}
           </div>
         </div>
@@ -125,7 +128,7 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
           <FotoAlat id={a.id} foto={a.foto} nama={a.nama} bolehKelola={bolehKelola} />
           <div className="grid content-start gap-4">
             <dl className="overflow-hidden rounded-lg border">
-              <Baris label="SN" mono>{isi(a.nomorSeri)}</Baris>
+              <Baris label="SN" mono>{isi(a.nomorSeri)}{kembar.length > 0 && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 font-sans text-xs font-semibold text-amber-900">{LABEL_GANDA}</span>}</Baris>
               <Baris label="Merk">{isi(a.merek)}</Baris>
               <Baris label="Tipe">{isi(a.model)}</Baris>
               <Baris label="Tahun">{tahun ?? "—"}{a.tahunPembukuan && a.tahunPembukuan !== tahun ? <span className="text-muted-foreground"> · pembukuan {a.tahunPembukuan}</span> : null}</Baris>
@@ -145,6 +148,17 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
           </div>
         </div>
       </Card>
+
+      {kembar.length > 0 && (
+        <section id="seri-ganda" role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+          <p className="font-semibold">{LABEL_GANDA}: nomor seri {a.nomorSeri} juga dipakai {kembar.length} alat lain</p>
+          <p className="mt-1 text-xs">Periksa apakah ini alat yang sama yang tercatat dua kali, atau nomor seri salah ketik. STARS tidak menghapus atau menggabungkan data secara otomatis.</p>
+          <ul className="mt-2 grid gap-1">
+            {kembar.map((k) => (
+              <li key={k.id}><Link href={`/alat?kode=${encodeURIComponent(k.kode)}`} className="font-mono text-xs text-teal-800 underline">{k.kode}</Link> — {k.nama}{k.merek ? ` · ${k.merek}` : ""}{k.model ? ` ${k.model}` : ""} · {k.unitKerja.nama}{k.ruangan ? ` · ${k.ruangan.nama}` : ""}{!k.aktif && " · nonaktif"}</li>))}
+          </ul>
+        </section>
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         {/* Pendanaan */}

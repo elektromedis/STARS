@@ -35,6 +35,8 @@ export type Alat = {
   pembuanganKhusus: boolean; tanggalInventarisasi: string | Date | null;
   ikatemiNama: string | null; ikatemiFungsi: string | null; ikatemiTeknologi: string | null; ikatemiRisiko: string | null;
   emFungsi: number | null; emRisiko: number | null; emPemeliharaan: number | null; emrMisiKritis: number | null; emrUtilisasi: number | null;
+  /** Jumlah alat ber-nomor seri sama (≥2 = Ganda (double)). */
+  ganda?: number;
 };
 
 const tglInput = (d: string | Date | null | undefined) => (d ? new Date(d).toISOString().slice(0, 10) : "");
@@ -243,6 +245,7 @@ function BarisAlat({ a, units, ruangan, bolehKelola, label, alamat }: { a: Alat;
         <QrAlat kode={a.kode} nama={a.nama} keterangan={`${a.unitKerja.nama}${a.ruangan ? ` · ${a.ruangan.nama}` : ""}`} alamat={alamat} labelHref={label} ukuran={34} />
         <span className="min-w-0 flex-1 truncate font-medium text-navy-800">{a.nama}{a.merek ? <span className="font-normal text-muted-foreground"> · {a.merek}{a.model ? ` ${a.model}` : ""}</span> : null}</span>
         <span className="hidden text-xs text-muted-foreground md:block">{a.unitKerja.nama}{a.ruangan ? ` · ${a.ruangan.nama}` : ""}</span>
+        {(a.ganda ?? 0) > 1 && <Badge variant="warning" title={`Nomor seri ${a.nomorSeri} dipakai ${a.ganda} alat — periksa apakah data dobel`}>Ganda (double) ×{a.ganda}</Badge>}
         <Badge variant={a.jenis === "Medik" ? "teal" : "outline"}>{a.jenis}</Badge>
         <Badge variant={badgeKondisi[a.kondisi] ?? "outline"}>{a.kondisi}</Badge>
         {a.statusOperasi === "Tidak beroperasi" && <Badge variant="danger" title={a.alasanTidakOperasi ?? undefined}>Tidak beroperasi</Badge>}

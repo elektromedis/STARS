@@ -79,3 +79,39 @@ export function bacaKalibrasi(html: string): KalTp[] {
 
 /** true bila HTML adalah halaman login (sesi habis). */
 export const halamanLoginTp = (html: string) => /id=["']gs_login_form["']|name=["']LoginForm\[password\]["']/.test(html);
+
+/** Pustaka Digital (/storage/default/index): folder level 3 (nama = nomor seri) beserta nama folder induk level 2 (nama alat). */
+export type FolderTp = { id: number; nama: string; induk: string | null };
+export function bacaPohonFolder(html: string): FolderTp[] {
+  const out: FolderTp[] = [];
+  let induk: string | null = null;
+  const re = /<a\b[^>]*\bdata-id=["'](\d+)["'][^>]*\bdata-level=["'](\d+)["'][^>]*\bclass=["'][^"']*\bj-tree-folder\b[^"']*["'][^>]*>([\s\S]*?)<\/a>/g;
+  for (const m of html.matchAll(re)) {
+    const nama = rapi(cheerio.load(m[3]).text());
+    if (m[2] === "2") induk = nama;
+    else if (m[2] === "3" && nama) out.push({ id: Number(m[1]), nama, induk });
+  }
+  return out;
+}
+
+/** Isi folder (/storage/folder/view/if/<n>?id=&p=&t=, JSON {success, data:{html,total}}): berkas + total. */
+export type BerkasTp = { id: number; url: string; judul: string; diunggah: string | null };
+export function bacaIsiFolder(teks: string): { berkas: BerkasTp[]; total: number } {
+  let j: { success?: boolean; data?: { html?: string; total?: number | string } };
+  try { j = JSON.parse(teks); } catch { throw new Error("isi folder Pustaka Digital bukan JSON"); }
+  if (!j.success) throw new Error("isi folder Pustaka Digital: success=false");
+  const $ = cheerio.load(j.data?.html ?? "");
+  const berkas: BerkasTp[] = [];
+  $("a.j-item-file").each((_, el) => {
+    const a = $(el), id = Number(a.attr("data-id")), url = (a.attr("data-url") ?? "").trim();
+    if (!id || !url) return;
+    const tgl = $(el).find("li.volatile").first().text().trim().match(/^(\d{4}-\d{2}-\d{2})/);
+    berkas.push({ id, url, judul: rapi(a.attr("data-title")) ?? `berkas-${id}`, diunggah: tgl ? tgl[1] : null });
+  });
+  return { berkas, total: Number(j.data?.total ?? berkas.length) || 0 };
+}
+
+/** Nomor pustaka di alamat isi folder ("Url_loadcontent='/storage/folder/view/if/2093200328'"). */
+export function bacaIdPustaka(html: string): string | null {
+  return html.match(/\/storage\/folder\/view\/if\/(\d+)/)?.[1] ?? null;
+}

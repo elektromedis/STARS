@@ -1,6 +1,7 @@
 /**
  * Klien HTTP TRILUX CMMS PLUS (calibramed.cloud, Yii, sesi cookie). HANYA-BACA:
- *  - POST hanya /site/login. GET hanya ke path yang cocok POLA_GET (daftar inventaris, info aset, info pemeliharaan).
+ *  - POST hanya /site/login. GET hanya ke path yang cocok POLA_GET (daftar inventaris, info aset, info pemeliharaan,
+ *    Pustaka Digital: pohon folder, isi folder, dan berkas PDF/JPG/PNG di /storages/<n>/docs/sertifikat/…).
  *    Path lain (termasuk /notif/readall yang menandai notifikasi terbaca, dan /site/logout) ditolak sebelum dikirim.
  *  - 1 request bersamaan, jeda ±1 detik, timeout 60 detik, ulang 3× dengan backoff.
  *  - Diarahkan ke /site/login atau menerima halaman login → login ulang sekali.
@@ -10,8 +11,11 @@
 import { halamanLoginTp } from "./parse";
 
 export const USER_AGENT_TP = "STARS-Sync/1.0 (RSUD Cipayung)";
-export const POLA_GET = [/^\/site\/login$/, /^\/inventarisr\/list$/, /^\/info\/asset\/\d+$/, /^\/info\/pemeliharaan\/\d+$/];
-const KUERI_BOLEH = new Set(["t", "InventoryModel_page"]);
+export const POLA_GET = [
+  /^\/site\/login$/, /^\/inventarisr\/list$/, /^\/info\/asset\/\d+$/, /^\/info\/pemeliharaan\/\d+$/,
+  /^\/storage\/default\/index$/, /^\/storage\/folder\/view\/if\/\d+$/, /^\/storages\/\d+\/docs\/sertifikat\/[^?#]+\.(pdf|jpe?g|png)$/i,
+];
+const KUERI_BOLEH = new Set(["t", "InventoryModel_page", "id", "p"]);
 
 export class TpDilarang extends Error {}
 export class TpLoginGagal extends Error {}
@@ -25,7 +29,11 @@ export function cekIzinTp(method: string, url: URL, base: URL) {
   throw new TpDilarang(`Request ${m} ${p}${url.search} ke TRILUX CMMS PLUS tidak diizinkan (hanya-baca).`);
 }
 
-export interface SumberTp { html(path: string, query?: Record<string, string>): Promise<string> }
+export interface SumberTp {
+  html(path: string, query?: Record<string, string>): Promise<string>;
+  /** Unduh berkas (GET) — URL absolut se-origin atau path. */
+  berkas?(url: string): Promise<{ body: Buffer; contentType: string }>;
+}
 
 type Opsi = { baseUrl: string; username: string; password: string; jedaMs?: number; timeoutMs?: number; ulang?: number; fetchFn?: typeof fetch; log?: (s: string) => void };
 
@@ -127,6 +135,19 @@ export class TriluxPlusClient implements SumberTp {
       }
       if (!r!.ok) throw new Error(`TRILUX CMMS PLUS ${url.pathname} menjawab ${r!.status}.`);
       return teks;
+    }
+    throw new Error("tidak terjangkau");
+  }
+
+  async berkas(alamat: string): Promise<{ body: Buffer; contentType: string }> {
+    const url = new URL(alamat.startsWith("http") ? alamat : alamat.replace(/^\//, ""), this.base);
+    cekIzinTp("GET", url, this.base);
+    if (!this.masuk) await this.login();
+    for (let coba = 0; coba < 2; coba++) {
+      const { r, keLogin } = await this.ambil(url);
+      if (keLogin) { if (coba === 0) { await this.login(); continue; } throw new TpLoginGagal("Sesi TRILUX CMMS PLUS terus kedaluwarsa setelah login ulang."); }
+      if (!r!.ok) { await r!.arrayBuffer().catch(() => null); throw new Error(`TRILUX CMMS PLUS ${url.pathname} menjawab ${r!.status}.`); }
+      return { body: Buffer.from(await r!.arrayBuffer()), contentType: r!.headers.get("content-type") ?? "" };
     }
     throw new Error("tidak terjangkau");
   }

@@ -10,6 +10,7 @@ import { AMBANG_EM, fmtTgl, fmtRp, hitungEm, kerusakanPerAlat, labelInterval } f
 import { FUNGSI_ALAT, RISIKO_FISIK, KEBUTUHAN_PEMELIHARAAN, faktorRiwayat } from "@/lib/risiko-who";
 import { simpanEm, buatInspeksiAlat } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
+import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
 
 export default async function Detail({ params }: { params: Promise<{ kode: string }> }) {
   await sesiImms();
@@ -33,6 +34,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
   const asal = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const qr = await QRCode.toDataURL(`${asal}/imms/inventaris/${encodeURIComponent(a.kode)}`, { margin: 1, width: 220 });
   const kal = a.kalibrasi[0];
+  const kembar = await kembaranSeri(a.id, a.nomorSeri);
   const baris = (k: string, v: React.ReactNode) => <div className="flex gap-3 py-1.5 text-[13px]"><dt className="redup w-40 shrink-0">{k}</dt><dd className="min-w-0 flex-1">{v ?? "—"}</dd></div>;
   return (
     <div className="space-y-4">
@@ -51,7 +53,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
           <dl className="grid md:grid-cols-2 md:gap-x-6">
             {baris("Kode / ID unik", a.kode)}{baris("Nama baku (IKATEMI)", a.ikatemiNama)}
             {baris("Merek", a.merek)}{baris("Tipe / model", a.model)}
-            {baris("Nomor seri", a.nomorSeri)}{baris("Produsen", a.produsen)}
+            {baris("Nomor seri", a.nomorSeri ? <>{a.nomorSeri}{kembar.length > 0 && <><span className="ml-1.5 whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900" title={`Juga dipakai: ${kembar.map((k) => k.kode).join(", ")}`}>{LABEL_GANDA}</span> <span className="redup text-[11px]">juga: {kembar.map((k, i) => <span key={k.id}>{i ? ", " : ""}<Link href={`/imms/inventaris/${encodeURIComponent(k.kode)}`} className="underline">{k.kode}</Link></span>)}</span></>}</> : null)}{baris("Produsen", a.produsen)}
             {baris("Unit kerja", a.unitKerja.nama)}{baris("Ruangan", a.ruangan?.nama ?? a.lokasi)}
             {baris("Tahun perolehan", a.tahunPerolehan)}{baris("Harga perolehan", fmtRp(a.hargaPerolehan))}
             {baris("Status kepemilikan / pendanaan", a.pendanaan)}{baris("Kelas risiko", a.kelasRisiko ?? a.risiko)}
