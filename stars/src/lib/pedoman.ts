@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.11 — 3 Desember 2026";
+export const VERSI_PEDOMAN = "Versi 1.12 — 5 Desember 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -170,6 +170,23 @@ export const BAB: BabPedoman[] = [
       "Periksa kotak peringatan di bagian atas halaman, misalnya sinkron sukses terakhir lebih dari 48 jam atau login SIMGPS gagal. Bila login gagal, periksa akun di deploy/.env.",
     ],
     referensi: ["README › Integrasi SIMGPS (env, cara menjalankan, troubleshooting)."],
+  },
+  {
+    id: "aspak-rekon", judul: "Rekonsiliasi ASPAK (Tahap 0, Hanya Baca)", menu: "ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK (alamat /admin/aspak-rekon)",
+    tujuan: "Membandingkan daftar alat di ASPAK (aspak.kemkes.go.id) dengan inventaris STARS, supaya terlihat alat yang sudah sama, yang datanya berbeda, yang hanya ada di ASPAK, dan yang belum diisi ke ASPAK.",
+    peran: "Admin dan Super Admin (penanggung jawab ASPAK RS). Tahap 0 hanya membaca ASPAK: tidak ada data yang dikirim ke ASPAK dan data alat STARS tidak diubah.",
+    dasar: ["Permenkes 31/2018 tentang Aplikasi Sarana, Prasarana, dan Alat Kesehatan (ASPAK).", "Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan.", "UU 27/2022 tentang Pelindungan Data Pribadi (akun ASPAK hanya di server)."],
+    sop: [
+      "Penanggung jawab ASPAK mengisi ASPAK_USERNAME dan ASPAK_PASSWORD di deploy/.env server (tanpa spasi setelah tanda =). Jangan menulis sandi di chat, email, atau dokumen.",
+      "Tekan Baca ulang ASPAK. STARS login, membaca Rincian Alat Kesehatan (nama, nomor seri, tipe, merek, tahun, sumber dana, kondisi, harga, ruangan), lalu logout. Bila login ditolak, STARS tidak mencoba ulang supaya akun tidak terkunci: periksa akun lalu coba lagi.",
+      "Baris ASPAK dicocokkan ke alat STARS lewat nomor seri, lalu lewat kemiripan nama, merek, tipe, tahun, dan harga. Hasilnya: Cocok, Perlu cek, Hanya di ASPAK, dan Hanya di STARS.",
+      "Tab Pasangan: periksa yang Perlu cek, tekan Benar atau Bukan pasangan. Filter Tahun beda dan Harga beda menunjukkan data yang perlu diselaraskan.",
+      "Tab Hanya di ASPAK: tautkan ke alat STARS dengan mengisi kode inventaris, atau Abaikan (mis. instrumen/BMHP yang di STARS tidak dicatat per unit). Pilih satu ruangan untuk memakai tombol abaikan semua BMHP (SN berawalan BMHP atau harga ≤ Rp1).",
+      "Tab Hanya di STARS: alat aktif STARS yang belum ada di ASPAK, yaitu calon yang diisi ke ASPAK pada tahap berikutnya. Alat tanpa kode ASPAK perlu diberi kode dulu.",
+      "Keputusan manual (tautkan, benar, bukan pasangan, abaikan) disimpan dan tetap dipakai saat baca ulang. Tombol Unduh Excel menghasilkan laporan rekonsiliasi.",
+      "Tahap berikutnya (mengisi ASPAK dari STARS) hanya aktif bila ASPAK_TULIS_AKTIF=true dan tiap kiriman disetujui dari halaman pratinjau, dimulai dengan satu alat (ASPAK_BATCH_MAKS=1).",
+    ],
+    referensi: ["README › Integrasi ASPAK.", "ASPAK › Data View › Rincian Data › Rincian Alat."],
   },
   {
     id: "triluxplus", judul: "Integrasi TRILUX CMMS PLUS (Data Kalibrasi)", menu: "IMMIS › TRILUX CMMS PLUS (aplikasi), ADMIN › CMS Impor-Ekspor › Integrasi TRILUX CMMS PLUS (alamat /admin/triluxplus)",

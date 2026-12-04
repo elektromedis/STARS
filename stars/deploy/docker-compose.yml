@@ -67,6 +67,11 @@ services:
       TRILUXPLUS_USERNAME: ${TRILUXPLUS_USERNAME:-}
       TRILUXPLUS_PASSWORD: ${TRILUXPLUS_PASSWORD:-}
       TRILUXPLUS_SYNC_CRON: ${TRILUXPLUS_SYNC_CRON:-30 2,13 * * *}
+      ASPAK_BASE_URL: ${ASPAK_BASE_URL:-https://aspak.kemkes.go.id/aplikasi}
+      ASPAK_USERNAME: ${ASPAK_USERNAME:-}
+      ASPAK_PASSWORD: ${ASPAK_PASSWORD:-}
+      ASPAK_TULIS_AKTIF: ${ASPAK_TULIS_AKTIF:-false}
+      ASPAK_BATCH_MAKS: ${ASPAK_BATCH_MAKS:-1}
     volumes:
       - stars_data:/app/data
       - stars_uploads:/app/uploads

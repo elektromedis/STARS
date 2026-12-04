@@ -132,6 +132,16 @@ STARS membaca riwayat kalibrasi tiap aset di TRILUX CMMS PLUS (`http://rsudcipay
 
 > Beda dengan **TRILUX CMMS LITE** (menu CMMS): itu disinkronkan dua arah lewat basis data MySQL (`TRILUX_DB_URL`). Baris yang dihapus di STARS ditandai `asal = "arsip"` di `SinkronTrilux` sehingga tetap tersimpan di TRILUX tetapi tidak diimpor ulang ke STARS.
 
+## Integrasi ASPAK (rekonsiliasi; tahap 0 hanya baca)
+
+Halaman **ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK** (`/admin/aspak-rekon`, Admin) membaca *Rincian Alat Kesehatan* RS di ASPAK (`https://aspak.kemkes.go.id/aplikasi`) lalu mencocokkannya ke alat STARS.
+
+- **Env** (`deploy/.env` server): `ASPAK_BASE_URL` (bawaan `https://aspak.kemkes.go.id/aplikasi`; akhiran `/site/index` dibuang), `ASPAK_USERNAME`, `ASPAK_PASSWORD`. Disiapkan untuk tahap berikutnya: `ASPAK_TULIS_AKTIF` (bawaan `false`) dan `ASPAK_BATCH_MAKS` (bawaan `1`). Tahap 0 belum memakai keduanya.
+- **Hanya-baca** (`src/lib/integrations/aspak/client.ts`): `POST /site/index?rid=p` (login) dan `GET` ke `/site/index`, `/site/logout`, `/mapdata/index`, `/mapdata/<idRs>`, `/mapdata/xload/<idRs>?tag=rincian`. Path lain, termasuk semua form isian `/nualatrs/*`, ditolak sebelum dikirim. Bila login ditolak, klien berhenti tanpa mencoba ulang supaya akun tidak terkunci.
+- **Pencocokan** (`cocok.ts`, murni): nomor seri sama → `COCOK` (nama jauh beda → `PERLU_CEK`; SN berawalan `BMHP` tidak dipakai). Sisanya diberi skor atribut (nama, merek, tipe, tahun, harga ±1%): skor ≥ 10 → `COCOK`, skor ≥ 7 dengan nama mirip → `PERLU_CEK`. Satu alat STARS hanya dipasangkan ke satu baris ASPAK.
+- **Tabel**: `AspakAlat` (snapshot baris ASPAK + pasangan; kunci stabil `jenisId|ruangan|SN|tipe|merek|tahun#urutan`, keputusan manual `metode = MANUAL` / `DIABAIKAN` dipertahankan saat baca ulang) dan `AspakSyncRun` (riwayat). Unduh Excel: `/admin/aspak-rekon/unduh`.
+- **Uji**: `npm test` (tests/aspak — HTML tiruan, tanpa jaringan).
+
 ## Nomenklatur & data master
 
 - Halaman publik **/nomenklatur** (menu RCD › NOMENKLATUR): tabel per kategori ASPAK, PERMENKES, KEPMENKES, PERGUB, INKADISKES, IKATEMI, RSUD, dan DATA MASTER (hanya setelah login), dengan saring kelompok, cari, dan halaman.

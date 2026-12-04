@@ -1203,6 +1203,50 @@ model AspakInventaris {
   @@index([snapshot])
 }
 
+// ── Rekonsiliasi ASPAK (aspak.kemkes.go.id/aplikasi; tahap 0 = hanya baca daftar alat lalu dicocokkan ke STARS) ──
+model AspakSyncRun {
+  id           Int       @id @default(autoincrement())
+  trigger      String // MANUAL | CRON
+  triggeredBy  String?
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  status       String    @default("RUNNING") // RUNNING | SUCCESS | FAILED
+  ringkasan    String? // JSON RingkasAspak
+  errorMessage String?
+
+  @@index([startedAt])
+}
+
+/// Satu baris "Rincian Alat Kesehatan" ASPAK dan pasangannya di STARS. Diganti tiap baca ulang; keputusan manual (metode MANUAL / DIABAIKAN) dipertahankan lewat `kunci`.
+model AspakAlat {
+  id          Int      @id @default(autoincrement())
+  kunci       String   @unique // jenisId|ruangan|SN|tipe|merek|tahun#urutan
+  jenisId     String? // data-id baris ASPAK (id jenis alat, bukan id unit)
+  kelompok    String?
+  pelayanan   String?
+  ruangan     String
+  nama        String
+  nomorSeri   String?
+  tipe        String?
+  merek       String?
+  distributor String?
+  tahun       Int?
+  sumberDana  String?
+  kondisi     String?
+  valid       Boolean  @default(false)
+  harga       Float?
+  keterangan  String?
+  alatId      Int?
+  status      String   @default("HANYA_ASPAK") // COCOK | PERLU_CEK | HANYA_ASPAK | DIABAIKAN
+  metode      String? // NOMOR_SERI | ATRIBUT | MANUAL
+  skor        Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([alatId])
+}
+
 /// 24 kompetensi RS (SIRS RS Online) + strata RS saat ini.
 model KompetensiRs {
   id       Int               @id // id SIRS 1..24

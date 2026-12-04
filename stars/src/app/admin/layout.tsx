@@ -43,6 +43,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       { href: "/admin/stok", label: "Sparepart & BHP-BMHP", seksi: "Inventarisasi" },
       { href: "/admin/aspak", label: "Kelengkapan Faskes (ASPAK & RS Online)", seksi: "Inventarisasi" },
       { href: "/admin/ruangan-aspak", label: "Padanan Ruang ASPAK", seksi: "Inventarisasi" },
+      { href: "/admin/aspak-rekon", label: "Rekonsiliasi ASPAK", seksi: "Inventarisasi", tampil: adm },
       { href: "/admin/status-kalibrasi", label: "Status Kalibrasi", seksi: "Inventarisasi" },
       { href: "/admin/perencanaan", label: "Perencanaan & Usia Alat", seksi: "Inventarisasi" },
       { href: "/admin/pengadaan", label: "Perencanaan Pengadaan", seksi: "Inventarisasi" },
