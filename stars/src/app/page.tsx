@@ -27,6 +27,7 @@ import { keputusan } from "@/lib/allies-siklus";
 import { badgeStatusPermintaan } from "@/lib/pemeliharaan";
 import { unitTerkunci } from "@/lib/akses";
 import { formatRupiah, formatNumber } from "@/lib/utils";
+import { sekejap } from "@/lib/cache-sekejap";
 
 export const dynamic = "force-dynamic";
 
@@ -63,7 +64,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const { filter, options } = await resolveFilter(sp);
   const kunci = await unitTerkunci();
-  const [ringkasan, perTahun, perKategori, perUnit, terbesar, pml, perTahap, mon, lintas, allies] = await Promise.all([
+  // Ringkasan lintas menu, ALLIES & kantor paling berat (±100–200 ms tiap kali) — disimpan sekejap 60 dtk per unit.
+  const kk = `${kunci?.id ?? "-"}|${kunci?.nama ?? "-"}`;
+  const [ringkasan, perTahun, perKategori, perUnit, terbesar, pml, perTahap, mon, lintas, allies, kantor] = await Promise.all([
     getRingkasan(filter),
     getNilaiPerTahun(filter),
     getNilaiPerKategori(filter),
@@ -72,8 +75,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     getRingkasanPemeliharaan(filter.unitTerkunci ? filter.unit : null),
     filter.tahap === SEMUA_TAHAP ? getPerbandinganTahap(filter) : Promise.resolve([]),
     ringkasanMonitoring(kunci?.id ?? null),
-    ringkasanLintasMenu(kunci),
-    ringkasanAllies(kunci?.id ?? null),
+    sekejap(`dash:lintas:${kk}`, () => ringkasanLintasMenu(kunci)),
+    sekejap(`dash:allies:${kk}`, () => ringkasanAllies(kunci?.id ?? null)),
+    sekejap(`dash:kantor:${kk}`, () => dataKantor(kunci?.id ?? null)),
   ]);
   const q = filterToQuery(filter);
   const kpis = [
@@ -101,7 +105,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <Panggung divisi={divisiPublik(await dataKantor((await unitTerkunci())?.id ?? null))} d={{
+      <Panggung divisi={divisiPublik(kantor)} d={{
         pagu: ringkasan.totalNilai, serapanPersen: ringkasan.realisasiPersen, paket: ringkasan.jumlahPaket,
         alat: pml.alatMedik + pml.alatNon, laporanTerbuka: pml.laporanTerbuka, woAktif: pml.woAktif, cakupanKal: lintas.kalibrasi.cakupan,
         titikPantau: mon.total, alarm: mon.alarm, produkHta: lintas.hta.produk, jenisHta: lintas.hta.jenis,
