@@ -100,7 +100,13 @@ export class AspakClient {
     for (let i = 0; i < 6; i++) {
       const r = await this.kirim("GET", u, undefined, ajax);
       const lok = r.headers.get("location");
-      if (r.status >= 300 && r.status < 400 && lok) { await r.arrayBuffer().catch(() => null); u = new URL(lok, u); continue; }
+      if (r.status >= 300 && r.status < 400 && lok) {
+        await r.arrayBuffer().catch(() => null);
+        u = new URL(lok, u);
+        // ASPAK kadang mengalihkan ke http:// host yang sama — naikkan kembali ke https (sesi/sandi tidak pernah lewat http).
+        if (u.protocol === "http:" && u.hostname === this.base.hostname) u.protocol = "https:";
+        continue;
+      }
       return { teks: await r.text(), akhir: u, status: r.status };
     }
     throw new Error("Terlalu banyak redirect dari ASPAK.");

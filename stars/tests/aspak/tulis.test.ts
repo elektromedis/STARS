@@ -99,7 +99,8 @@ test("AspakClient.tambahAlat: hanya bila tulis, tunduk batas, baca jawaban JSON"
     if (m === "POST") post.push(url.pathname + url.search);
     if (url.pathname.endsWith("/site/index") && m === "GET") return h(200, `<input name='LoginForm[password]'>`);
     if (url.pathname.endsWith("/site/index")) return h(200, "ok");
-    if (url.pathname.endsWith("/mapdata/index")) return h(302, "", { location: "/aplikasi/mapdata/777" });
+    if (url.protocol !== "https:") throw new Error("permintaan http!");
+    if (url.pathname.endsWith("/mapdata/index")) return h(302, "", { location: "http://aspak.fixture/aplikasi/mapdata/777" });
     if (url.pathname.endsWith("/mapdata/777")) return h(200, "<h4>Detail</h4>");
     if (url.pathname.endsWith("/nualatrs/add")) { assert.equal(new Headers(init?.headers).get("x-requested-with"), "XMLHttpRequest"); return h(200, JSON.stringify({ status: true, data: { ida: "1705", jumlah: 2 } })); }
     return h(404, "");
