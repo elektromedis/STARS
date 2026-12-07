@@ -1,6 +1,6 @@
 /**
- * Baca ulang ASPAK → tabel AspakAlat (tahap 0 rekonsiliasi; TIDAK menulis apa pun ke ASPAK maupun ke data alat STARS).
- *  1. Login, ambil "Rincian Alat Kesehatan", logout.
+ * Baca ulang ASPAK → tabel AspakAlat + AspakRuangRef (rekonsiliasi; TIDAK menulis apa pun ke ASPAK maupun ke data alat STARS).
+ *  1. Login, ambil "Rincian Alat Kesehatan" dan pohon ruang (Input Data › Alat), logout.
  *  2. Baris diberi kunci stabil; keputusan manual lama (metode MANUAL atau status DIABAIKAN) dipertahankan.
  *  3. Sisanya dicocokkan otomatis ke alat STARS (./cocok.ts). Baris yang sudah hilang dari ASPAK dihapus dari tabel.
  */
@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { AspakClient, type AspakDilarang } from "./client";
 import { bacaRincian, beriKunci } from "./parse";
 import { bedaPasangan, cocokkanAspak, type AlatCocok } from "./cocok";
+import { simpanPohonRuang } from "./kirim";
 
 export type RingkasAspak = {
   aspak: number; cocok: number; perluCek: number; hanyaAspak: number; diabaikan: number; manual: number;
@@ -18,7 +19,7 @@ export class AspakSedangBerjalan extends Error {}
 let berjalan = false;
 const MACET_MS = 3_600_000;
 
-type Opsi = { trigger: "MANUAL" | "CRON"; oleh?: string | null; log?: (s: string) => void; klien?: Pick<AspakClient, "rincianAlat" | "logout"> };
+type Opsi = { trigger: "MANUAL" | "CRON"; oleh?: string | null; log?: (s: string) => void; klien?: Pick<AspakClient, "rincianAlat" | "logout"> & Partial<Pick<AspakClient, "pohonRuang">> };
 
 export async function bacaUlangAspak(o: Opsi): Promise<RingkasAspak> {
   if (berjalan || (await prisma.aspakSyncRun.count({ where: { status: "RUNNING", startedAt: { gt: new Date(Date.now() - MACET_MS) } } }))) throw new AspakSedangBerjalan("Baca ASPAK lain sedang berjalan.");
@@ -27,12 +28,16 @@ export async function bacaUlangAspak(o: Opsi): Promise<RingkasAspak> {
   const log = o.log ?? (() => {});
   try {
     const k = o.klien ?? AspakClient.dariEnv(log);
-    let html: string;
-    try { html = await k.rincianAlat(); } finally { await k.logout(); }
+    let html: string, pohon: string | null = null;
+    try {
+      html = await k.rincianAlat();
+      try { pohon = (await k.pohonRuang?.()) ?? null; } catch (e) { log(`pohon ruang ASPAK tidak terbaca: ${(e as Error).message}`); }
+    } finally { await k.logout(); }
     const baris = beriKunci(bacaRincian(html));
     if (!baris.length) throw new Error("Rincian alat ASPAK terbaca kosong — tabel lama tidak diubah.");
     log(`${baris.length} baris alat ASPAK dibaca`);
     const r = await simpanRekon(baris);
+    if (pohon) { const n = await simpanPohonRuang(pohon); log(`${n} ruang ASPAK dibaca`); if (!n) r.catatan.push("Pohon ruang ASPAK terbaca kosong."); }
     await prisma.aspakSyncRun.update({ where: { id: run.id }, data: { status: "SUCCESS", finishedAt: new Date(), ringkasan: JSON.stringify(r) } });
     log(`selesai: ${r.cocok} cocok, ${r.perluCek} perlu cek, ${r.hanyaAspak} hanya di ASPAK, ${r.hanyaStarsAktif} hanya di STARS`);
     return r;

@@ -60,3 +60,37 @@ export function beriKunci<T extends BarisAspak>(baris: T[]): (T & { kunci: strin
     return { ...b, kunci: `${k}#${i}` };
   });
 }
+
+// ── Tahap 2 (isi ASPAK): halaman Input Data › Alat ──
+
+export type RuangAspak = { idKategori: number; nama: string; pelayanan: string; kelompok: string; aktif: boolean };
+
+/** Pohon ruang ASPAK (GET /nualatrs/index?if=<idRs>): kelompok (h5) › pelayanan (a.j-tree-node-active) › ruang (li.is-sub). Ruang "disabled" = belum diaktifkan di ASPAK. */
+export function bacaPohonRuang(html: string): RuangAspak[] {
+  const out: RuangAspak[] = [];
+  let kelompok = "", pelayanan = "";
+  const pola = /<h5[^>]*title=["']([^"']*)["']|<a[^>]*class=["']j-tree-node-active["'][^>]*>([\s\S]*?)<\/a>|<li class=["']([^"']*is-sub[^"']*)["'][^>]*>\s*<a\s+href=["'][^"']*\/nualatrs\/index\/(\d+)\?if=\d+["'][^>]*>([\s\S]*?)<\/a>/gi;
+  for (const m of html.matchAll(pola)) {
+    if (m[1] != null) { kelompok = teks(m[1]); continue; }
+    if (m[2] != null) { pelayanan = teks(m[2]); continue; }
+    out.push({ idKategori: Number(m[4]), nama: teks(m[5]), pelayanan, kelompok, aktif: !/\bdisabled\b/.test(m[3]) });
+  }
+  return out;
+}
+
+/** Unit ruang (idroom) dalam satu kategori ruang (GET /nualatrs/index/<idKategori>?if=<idRs>). Biasanya satu. */
+export function bacaUnitRuang(html: string, idKategori: number): { idRuangan: number; label: string }[] {
+  const pills = /<ul class=["']nav nav-pills["']>([\s\S]*?)<\/ul>/i.exec(html)?.[1] ?? "";
+  const out = new Map<number, string>();
+  for (const m of pills.matchAll(new RegExp(`href=["'][^"']*/nualatrs/index/${idKategori}\\?[^"']*idroom=(\\d+)["'](?:[^>]*?title=["']([^"']*)["'])?[^>]*>([\\s\\S]*?)</a>`, "gi")))
+    out.set(Number(m[1]), [teks(m[3]), m[2] ? `(${dekode(m[2])})` : ""].filter(Boolean).join(" "));
+  if (!out.size) for (const m of html.matchAll(/class=["']j-add-lainya["'][^>]*?data-idroom=["'](\d+)["']/gi)) out.set(Number(m[1]), "");
+  return [...out].map(([idRuangan, label]) => ({ idRuangan, label }));
+}
+
+/** Daftar unit satu jenis alat di satu ruang (GET /nualatrs/authoring/<idKategori>?ida=..&ju=1&if=..&idroom=..): nomor seri yang sudah ada + kode KFA baris tambah. */
+export function bacaAuthoring(html: string): { nomorSeri: string[]; kfa: string | null } {
+  const nomorSeri = [...html.matchAll(/data-field=["']no_seri["']\s+data-value=["']([^"']*)["']/gi)].map((m) => dekode(m[1]).trim());
+  const kfa = /class=["']j-add-row["'][^>]*?data-kfa-code=["']([^"']*)["']/i.exec(html)?.[1]?.trim() || null;
+  return { nomorSeri, kfa };
+}

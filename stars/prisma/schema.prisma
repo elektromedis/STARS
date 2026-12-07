@@ -1247,6 +1247,54 @@ model AspakAlat {
   @@index([alatId])
 }
 
+// ── Tahap 2: isi ASPAK dari STARS (POST /nualatrs/add; hanya bila ASPAK_TULIS_AKTIF=true) ──
+/// Ruang ASPAK (pohon Input Data › Alat), dibaca dari ASPAK saat baca ulang. aktif=false → ruang belum diaktifkan di ASPAK.
+model AspakRuangRef {
+  idKategori Int      @id
+  nama       String
+  pelayanan  String?
+  kelompok   String?
+  aktif      Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+}
+
+/// Padanan ruangan STARS → ruang ASPAK (ditetapkan Admin). idRuangan = unit ruang ASPAK (idroom) bila satu kategori punya lebih dari satu.
+model AspakPetaRuang {
+  ruanganId  Int      @id
+  idKategori Int
+  idRuangan  Int?
+  oleh       String?
+  updatedAt  DateTime @updatedAt
+}
+
+/// Padanan kode ASPAK di STARS (Alat.kodeAspak, mis. 20902005) → jenis alat ASPAK (id_alat, mis. 1705) (ditetapkan Admin).
+model AspakPetaJenis {
+  kodeAspak String   @id
+  idAlat    Int
+  namaAlat  String
+  oleh      String?
+  updatedAt DateTime @updatedAt
+}
+
+/// Log kiriman alat STARS ke ASPAK. TERKIRIM | GAGAL | DILEWATI (mis. nomor seri sudah ada di ruang itu).
+model AspakKirim {
+  id         Int      @id @default(autoincrement())
+  alatId     Int
+  kodeAlat   String
+  idKategori Int
+  idRuangan  Int?
+  idAlat     Int
+  nomorSeri  String?
+  isian      String // JSON isian AspakRsAlatModel (tanpa kredensial)
+  status     String
+  pesan      String?
+  oleh       String?
+  createdAt  DateTime @default(now())
+
+  @@index([alatId])
+  @@index([createdAt])
+}
+
 /// 24 kompetensi RS (SIRS RS Online) + strata RS saat ini.
 model KompetensiRs {
   id       Int               @id // id SIRS 1..24

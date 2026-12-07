@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
-import { AlertTriangle, CheckCircle2, Download, ExternalLink, RefreshCw } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, ExternalLink, RefreshCw, Send } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { sesiHalaman } from "@/lib/sesi";
 import { inp, rp } from "@/lib/aksi-admin";
@@ -55,7 +55,8 @@ export default async function AspakRekonPage({ searchParams }: { searchParams: P
           <CardTitle>Rekonsiliasi ASPAK</CardTitle>
           <CardDescription>
             STARS membaca daftar &quot;Rincian Alat Kesehatan&quot; di ASPAK (<a href="https://aspak.kemkes.go.id/aplikasi" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">aspak.kemkes.go.id <ExternalLink className="size-3" aria-hidden /></a>) lalu
-            mencocokkannya ke alat STARS lewat nomor seri, nama, merek, tipe, tahun, dan harga. <strong>Tahap 0 — hanya baca:</strong> tidak ada data yang dikirim ke ASPAK dan data alat STARS tidak diubah.
+            mencocokkannya ke alat STARS lewat nomor seri, nama, merek, tipe, tahun, dan harga. Membaca ulang tidak mengirim apa pun ke ASPAK dan tidak mengubah data alat STARS.
+            Alat yang hanya ada di STARS dapat ditambahkan ke ASPAK lewat <Link href={`${HAL}/kirim`} className="underline underline-offset-2">Kirim ke ASPAK</Link> (dengan pratinjau; hanya bila ASPAK_TULIS_AKTIF=true).
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -76,6 +77,7 @@ export default async function AspakRekonPage({ searchParams }: { searchParams: P
                 <Button variant="teal" disabled={berjalan}><RefreshCw className="size-4" /> {berjalan ? "Sedang membaca…" : "Baca ulang ASPAK"}</Button>
               </form>
             )}
+            <Link href={`${HAL}/kirim`} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"><Send className="size-4" aria-hidden /> Kirim ke ASPAK</Link>
             {totalAspak > 0 && <a href={`${HAL}/unduh`} className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-muted"><Download className="size-4" aria-hidden /> Unduh Excel</a>}
             <span className="text-xs text-muted-foreground">±5 permintaan ke ASPAK, ±15–30 detik. Keputusan manual Anda (tautkan, lepas, abaikan) tetap dipakai saat baca ulang.</span>
           </div>
@@ -127,7 +129,7 @@ async function Riwayat() {
   const run = await prisma.aspakSyncRun.findMany({ orderBy: { startedAt: "desc" }, take: 20 });
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Riwayat baca ASPAK</CardTitle><CardDescription>20 baca terakhir. Tahap berikutnya (mengisi ASPAK dari STARS) baru aktif bila ASPAK_TULIS_AKTIF=true dan tiap kiriman disetujui dari pratinjau.</CardDescription></CardHeader>
+      <CardHeader><CardTitle className="text-base">Riwayat baca ASPAK</CardTitle><CardDescription>20 baca terakhir. Kiriman alat ke ASPAK tercatat terpisah di halaman <Link href={`${HAL}/kirim`} className="underline underline-offset-2">Kirim ke ASPAK</Link>.</CardDescription></CardHeader>
       <CardContent className="grid gap-3">
         {!run.length && <p className="text-sm text-muted-foreground">Belum pernah membaca ASPAK. Tekan &quot;Baca ulang ASPAK&quot;.</p>}
         {run.map((r) => {
@@ -282,7 +284,7 @@ async function HanyaStars({ sp, kecuali }: { sp: SP; kecuali: number[] }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-base">Hanya di STARS (alat aktif)</CardTitle>
-        <CardDescription>Alat aktif STARS yang belum ada pasangannya di ASPAK — calon yang perlu diisi ke ASPAK (tahap berikutnya). Bila sebenarnya sudah ada di ASPAK, tautkan dari tab &quot;Hanya di ASPAK&quot;.</CardDescription>
+        <CardDescription>Alat aktif STARS yang belum ada pasangannya di ASPAK. Bila sebenarnya sudah ada di ASPAK, tautkan dari tab &quot;Hanya di ASPAK&quot;; bila belum, isikan ke ASPAK per ruangan lewat <Link href={`${HAL}/kirim`} className="font-medium underline underline-offset-2">Kirim ke ASPAK</Link>.</CardDescription>
         <Cari sp={sp} placeholder="Cari nama, kode, SN, merek…">
           <select name="unit" defaultValue={sp.unit ?? ""} className={cn(inp, "w-56")} aria-label="Unit kerja">
             <option value="">Semua unit kerja</option>

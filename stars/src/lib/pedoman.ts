@@ -4,7 +4,7 @@
  */
 export type BabPedoman = { id: string; judul: string; menu: string; tujuan: string; peran: string; dasar: string[]; sop: string[]; referensi: string[] };
 
-export const VERSI_PEDOMAN = "Versi 1.12 — 5 Desember 2026";
+export const VERSI_PEDOMAN = "Versi 1.13 — 7 Desember 2026";
 
 /** Dasar hukum umum yang berlaku untuk seluruh aplikasi. */
 export const DASAR_UMUM = [
@@ -172,9 +172,9 @@ export const BAB: BabPedoman[] = [
     referensi: ["README › Integrasi SIMGPS (env, cara menjalankan, troubleshooting)."],
   },
   {
-    id: "aspak-rekon", judul: "Rekonsiliasi ASPAK (Tahap 0, Hanya Baca)", menu: "ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK (alamat /admin/aspak-rekon)",
-    tujuan: "Membandingkan daftar alat di ASPAK (aspak.kemkes.go.id) dengan inventaris STARS, supaya terlihat alat yang sudah sama, yang datanya berbeda, yang hanya ada di ASPAK, dan yang belum diisi ke ASPAK.",
-    peran: "Admin dan Super Admin (penanggung jawab ASPAK RS). Tahap 0 hanya membaca ASPAK: tidak ada data yang dikirim ke ASPAK dan data alat STARS tidak diubah.",
+    id: "aspak-rekon", judul: "Rekonsiliasi & Pengisian ASPAK", menu: "ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK (alamat /admin/aspak-rekon; Kirim ke ASPAK di /admin/aspak-rekon/kirim)",
+    tujuan: "Membandingkan daftar alat di ASPAK (aspak.kemkes.go.id) dengan inventaris STARS, lalu menambahkan ke ASPAK alat yang baru ada di STARS, tanpa mengetik ulang.",
+    peran: "Admin dan Super Admin (penanggung jawab ASPAK RS). Baca ulang hanya membaca ASPAK. Kirim ke ASPAK hanya menambah alat (tidak mengubah atau menghapus data ASPAK), hanya bila ASPAK_TULIS_AKTIF=true di server, dan maksimal ASPAK_BATCH_MAKS alat per batch. Data alat STARS tidak diubah.",
     dasar: ["Permenkes 31/2018 tentang Aplikasi Sarana, Prasarana, dan Alat Kesehatan (ASPAK).", "Permenkes 15/2023 tentang Pemeliharaan Alat Kesehatan.", "UU 27/2022 tentang Pelindungan Data Pribadi (akun ASPAK hanya di server)."],
     sop: [
       "Penanggung jawab ASPAK mengisi ASPAK_USERNAME dan ASPAK_PASSWORD di deploy/.env server (tanpa spasi setelah tanda =). Jangan menulis sandi di chat, email, atau dokumen.",
@@ -182,9 +182,13 @@ export const BAB: BabPedoman[] = [
       "Baris ASPAK dicocokkan ke alat STARS lewat nomor seri, lalu lewat kemiripan nama, merek, tipe, tahun, dan harga. Hasilnya: Cocok, Perlu cek, Hanya di ASPAK, dan Hanya di STARS.",
       "Tab Pasangan: periksa yang Perlu cek, tekan Benar atau Bukan pasangan. Filter Tahun beda dan Harga beda menunjukkan data yang perlu diselaraskan.",
       "Tab Hanya di ASPAK: tautkan ke alat STARS dengan mengisi kode inventaris, atau Abaikan (mis. instrumen/BMHP yang di STARS tidak dicatat per unit). Pilih satu ruangan untuk memakai tombol abaikan semua BMHP (SN berawalan BMHP atau harga ≤ Rp1).",
-      "Tab Hanya di STARS: alat aktif STARS yang belum ada di ASPAK, yaitu calon yang diisi ke ASPAK pada tahap berikutnya. Alat tanpa kode ASPAK perlu diberi kode dulu.",
+      "Tab Hanya di STARS: alat aktif STARS yang belum ada di ASPAK, yaitu calon yang diisi ke ASPAK lewat tombol Kirim ke ASPAK. Alat tanpa kode ASPAK atau tanpa ruangan perlu dilengkapi dulu.",
       "Keputusan manual (tautkan, benar, bukan pasangan, abaikan) disimpan dan tetap dipakai saat baca ulang. Tombol Unduh Excel menghasilkan laporan rekonsiliasi.",
-      "Tahap berikutnya (mengisi ASPAK dari STARS) hanya aktif bila ASPAK_TULIS_AKTIF=true dan tiap kiriman disetujui dari halaman pratinjau, dimulai dengan satu alat (ASPAK_BATCH_MAKS=1).",
+      "Kirim ke ASPAK, langkah 1: pilih ruangan STARS, lalu tetapkan padanan ruang ASPAK-nya (saran diambil dari pasangan alat yang sudah cocok dan kesamaan nama). Daftar ruang ASPAK dimuat saat Baca ulang ASPAK; ruang bertanda belum aktif harus diaktifkan dulu di ASPAK.",
+      "Langkah 2: tetapkan jenis alat ASPAK untuk tiap kode ASPAK STARS (mis. kode 20902055 → 1705 Termometer digital). Padanan berlaku untuk semua alat berkode sama. Periksa saran bila lebih dari satu, karena kode lama Trilux kadang salah jenis.",
+      "Langkah 3: kolom Kesiapan menunjukkan kekurangan data (nomor seri kosong/ganda/sudah ada di ASPAK, merek/tipe, tahun, harga < Rp1.000, sumber dana kosong atau BUILT IN ALAT, afkir). Lengkapi di data alat STARS. Pilih Produk (dalam/luar negeri) dan Sumber daya (AC/DC/tanpa listrik) per alat atau untuk semua.",
+      "Langkah 4: centang alat yang siap, tekan Pratinjau, periksa isian yang akan dikirim, lalu tekan Kirim. Per alat STARS membaca unit ruang dan kode KFA dari ASPAK, melewati nomor seri yang sudah ada di ruang itu, mengirim, lalu memastikan nomor seri muncul di daftar ASPAK. Kiriman gagal pertama menghentikan batch. Keterangan di ASPAK diisi \"STARS <kode alat>\" sebagai penanda asal data.",
+      "Langkah 5: semua kiriman tercatat di Log kiriman beserta isiannya. Setelah batch, tekan Baca ulang ASPAK supaya alat yang terkirim berpasangan. Salah isi diperbaiki langsung di ASPAK (STARS tidak mengubah atau menghapus data ASPAK).",
     ],
     referensi: ["README › Integrasi ASPAK.", "ASPAK › Data View › Rincian Data › Rincian Alat."],
   },
