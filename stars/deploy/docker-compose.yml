@@ -50,7 +50,7 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
-      # Notifikasi perubahan data ke email/WA tiap N menit (0 = mati). WA lewat gateway HTTP (mis. Fonnte: https://api.fonnte.com/send)
+      # Notifikasi ke email/WA tiap N menit (0 = mati). WA lewat layanan "wa" bawaan (http://wa:3002/send) atau gateway HTTP lain (mis. Fonnte)
       NOTIF_KIRIM_MENIT: ${NOTIF_KIRIM_MENIT:-10}
       WA_GATEWAY_URL: ${WA_GATEWAY_URL:-}
       WA_GATEWAY_TOKEN: ${WA_GATEWAY_TOKEN:-}
@@ -109,6 +109,21 @@ services:
     volumes:
       - ollama_data:/root/.ollama
 
+  # Profil "wa": pengirim WhatsApp gratis lewat WA Web (Baileys). TIDAK RESMI - nomor bisa diblokir WhatsApp,
+  # pakai nomor khusus RS. Tanpa port ke luar; STARS memanggil http://wa:3002/send (WA_GATEWAY_URL).
+  # Tautkan nomor: Admin -> Sistem -> WhatsApp (scan QR dari HP: WhatsApp -> Perangkat tertaut).
+  wa:
+    build: ./wa
+    profiles: ["wa"]
+    restart: unless-stopped
+    mem_limit: ${WA_MEM:-300m}
+    environment:
+      WA_GATEWAY_TOKEN: ${WA_GATEWAY_TOKEN:-}
+      WA_MAKS_HARI: ${WA_MAKS_HARI:-150}
+      TZ: Asia/Jakarta
+    volumes:
+      - wa_data:/data
+
   # Otomasi n8n Community; hanya terbuka di 127.0.0.1 VPS, dibuka lewat terowongan SSH.
   n8n:
     image: docker.n8n.io/n8nio/n8n:stable
@@ -135,6 +150,7 @@ services:
       - app
 
 volumes:
+  wa_data:
   ollama_data:
   n8n_data:
   stars_data:

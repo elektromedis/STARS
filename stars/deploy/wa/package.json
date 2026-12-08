@@ -1,0 +1,10 @@
+{
+  "name": "stars-wa",
+  "private": true,
+  "type": "module",
+  "description": "Pengirim WhatsApp STARS lewat WA Web (Baileys). Tidak resmi: nomor bisa diblokir WhatsApp.",
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.1.1",
+    "pino": "^9.6.0"
+  }
+}

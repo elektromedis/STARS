@@ -10,6 +10,9 @@ import { formatNumber } from "@/lib/utils";
 import { getDatasets } from "@/lib/queries";
 import { HapusDataPaket } from "@/components/admin/hapus-data-paket";
 import { AturWaAdmin } from "@/components/admin/atur-wa-admin";
+import { PanelWa } from "@/components/admin/panel-wa";
+import { statusWa } from "@/lib/wa-layanan";
+import QRCode from "qrcode";
 import { KUNCI, bacaPengaturan } from "@/lib/pengaturan";
 import pkg from "../../../../package.json";
 
@@ -30,6 +33,10 @@ export default async function SistemPage() {
     getDatasets(),
   ]);
   const waAdmin = await bacaPengaturan(KUNCI.waAdminLapor);
+  const gwUrl = process.env.WA_GATEWAY_URL ?? "";
+  const gateway = !gwUrl ? "tidak" : /^http:\/\/wa:\d+\/send\/?$/.test(gwUrl) ? "bawaan" : "lain";
+  const stWa = gateway === "bawaan" ? await statusWa() : null;
+  const qrWa = stWa?.qr ? await QRCode.toDataURL(stWa.qr, { margin: 1, width: 240 }) : null;
   const db = (process.env.DATABASE_URL ?? "").startsWith("file:") ? "SQLite" : "PostgreSQL";
 
   return (
@@ -55,6 +62,14 @@ export default async function SistemPage() {
           <CardContent><Button asChild><a href="/api/admin/cadangan"><DatabaseBackup /> Unduh cadangan sekarang</a></Button></CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><MessageCircle className="size-5 text-teal-700" /> WhatsApp otomatis (konfirmasi &amp; pengingat)</CardTitle>
+          <CardDescription>Nomor WA RS yang mengirim konfirmasi pekerjaan, pengingat jadwal &amp; kalibrasi, dan ringkasan perubahan ke nomor WA tiap pengguna (diisi di CMS Pengguna atau Akun Saya).</CardDescription>
+        </CardHeader>
+        <CardContent><PanelWa gateway={gateway} qr={qrWa} status={stWa && { terhubung: stWa.terhubung, nomor: stWa.nomor, antrean: stWa.antrean, terkirimHari: stWa.terkirimHari, batasHari: stWa.batasHari }} /></CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

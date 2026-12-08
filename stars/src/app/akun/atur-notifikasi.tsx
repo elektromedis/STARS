@@ -21,7 +21,7 @@ export function AturNotifikasi({ email, wa, emailSiap, waSiap }: { email: boolea
       </div>
       {st?.ok && <p className="text-emerald-700" role="status">{st.ok}</p>}
       {st?.error && <p className="text-red-700" role="alert">{st.error}</p>}
-      {(!emailSiap || !waSiap) && <p className="text-xs text-muted-foreground">{!emailSiap && "Email belum aktif di server (SMTP belum diatur). "}{!waSiap && "WA belum aktif di server (gateway WA belum diatur Admin)."}</p>}
+      {(!emailSiap || !waSiap) && <p className="text-xs text-muted-foreground">{!emailSiap && "Email belum aktif di server (SMTP belum diatur). "}{!waSiap && "WA belum aktif di server (Admin belum menautkan nomor WA RS)."}</p>}
     </form>
   );
 }

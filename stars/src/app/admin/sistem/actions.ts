@@ -71,3 +71,29 @@ export async function simpanWaAdmin(_prev: StatusAksi, fd: FormData): Promise<St
   revalidatePath("/lapor");
   return { ok: nomor ? `Tersimpan. Laporan kerusakan akan diarahkan ke WhatsApp ${nomor}.` : "Nomor dikosongkan. Tombol 'Kirim ke WA admin' disembunyikan." };
 }
+
+/** Putuskan nomor WA yang tertaut ke layanan WA bawaan (QR baru akan muncul). */
+export async function putuskanWaAksi(_prev: StatusAksi, _fd: FormData): Promise<StatusAksi> {
+  const { sesi, tolak } = await sesiApi("Admin");
+  if (tolak) return { error: "Memerlukan peran Admin." };
+  const { putuskanWa } = await import("@/lib/wa-layanan");
+  if (!(await putuskanWa())) return { error: "Layanan WA tidak terjangkau." };
+  await audit("wa.putus", { email: sesi?.user?.email ?? null, ip: ipDari(await headers()) });
+  revalidatePath("/admin/sistem");
+  return { ok: "Nomor WA diputuskan. Pindai QR baru untuk menautkan nomor lain." };
+}
+
+/** Kirim pesan uji ke satu nomor lewat gateway WA. */
+export async function ujiWaAksi(_prev: StatusAksi, fd: FormData): Promise<StatusAksi> {
+  const { sesi, tolak } = await sesiApi("Admin");
+  if (tolak) return { error: "Memerlukan peran Admin." };
+  const { normalWa } = await import("@/lib/wa");
+  const { kirimWa, waSiap } = await import("@/lib/notif-kirim");
+  const no = normalWa(String(fd.get("wa") ?? ""));
+  if (!no) return { error: "Nomor WA tidak valid. Contoh: 0812xxxxxxx." };
+  if (!waSiap()) return { error: "Gateway WA belum diatur di server." };
+  try { await kirimWa(no, "Pesan uji dari STARS RSUD Cipayung. Pengiriman WhatsApp sudah berfungsi."); }
+  catch (e) { return { error: `Gagal: ${(e as Error).message}` }; }
+  await audit("wa.uji", { email: sesi?.user?.email ?? null, ip: ipDari(await headers()) });
+  return { ok: "Masuk antrean. Pesan terkirim dalam beberapa detik." };
+}

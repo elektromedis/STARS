@@ -57,6 +57,12 @@ export async function mulai() {
   if (mNotif > 0) {
     const { kirimNotifPerubahan } = await import("./lib/notif-kirim");
     setInterval(() => { kirimNotifPerubahan().catch((e) => console.error("[notif] gagal:", (e as Error).message)); }, mNotif * 60_000);
+    // Konfirmasi pekerjaan & pengingat jadwal/kalibrasi (sekali per peristiwa; pengingat 07.00-20.00 WIB).
+    if (process.env.STARS_MODE !== "internet") {
+      const { kirimNotifKerja } = await import("./lib/notif-kerja");
+      setTimeout(() => kirimNotifKerja().catch((e) => console.error("[notif-kerja] gagal:", (e as Error).message)), 90_000);
+      setInterval(() => { kirimNotifKerja().catch((e) => console.error("[notif-kerja] gagal:", (e as Error).message)); }, mNotif * 60_000);
+    }
   }
   // Karyawan AI otomatis: cek jadwal tiap menit (atur di Admin → Karyawan AI; KARYAWAN_AI=0 untuk mematikan penjadwal).
   if (process.env.KARYAWAN_AI !== "0" && process.env.STARS_MODE !== "internet") {

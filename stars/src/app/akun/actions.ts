@@ -45,7 +45,7 @@ export async function simpanNotifSaya(_prev: StatusNotif, fd: FormData): Promise
   const s = await auth();
   if (!s?.user?.email) return { error: "Sesi berakhir. Silakan masuk lagi." };
   const u = await prisma.pengguna.findUnique({ where: { email: s.user.email }, select: { id: true, nama: true, email: true, peran: true } });
-  if (!u || u.peran === "Viewer") return { error: "Notifikasi perubahan data untuk peran Operator ke atas." };
+  if (!u) return { error: "Akun tidak ditemukan." };
   const { normalWa } = await import("@/lib/wa");
   const mentah = String(fd.get("wa") ?? "").trim();
   const wa = mentah ? normalWa(mentah) : null;

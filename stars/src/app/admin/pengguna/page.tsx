@@ -7,6 +7,8 @@ import { FormPenggunaBaru, BarisPengguna, BarisPendaftar } from "@/components/ad
 import { SubTab } from "@/components/admin/sub-tab";
 import { bolehMenu } from "@/lib/role";
 import UserSystemBagian from "../user-system/bagian";
+import { KontakPengguna } from "@/components/admin/kontak-pengguna";
+import { bacaPref } from "@/lib/notif-kirim";
 
 export const metadata: Metadata = { title: "CMS Pengguna" };
 export const dynamic = "force-dynamic";
@@ -24,6 +26,7 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
     prisma.pengguna.findMany({ where: { menunggu: true }, orderBy: { createdAt: "asc" }, include: { unitKerja: { select: { nama: true } } } }),
   ]);
   const superAdmin = s.user.peran === "Super Admin";
+  const kontak = await Promise.all(pengguna.filter((p) => p.aktif).map(async (p) => { const r = await bacaPref(p.id); return { id: p.id, nama: p.nama, email: p.email, peran: p.peran, unit: p.unitKerja?.nama ?? null, wa: r.wa, kirimEmail: r.email }; }));
   const peranBoleh = superAdmin ? [...PERAN] : PERAN.filter((p) => p !== "Super Admin");
 
   return (
@@ -51,6 +54,14 @@ export default async function PenggunaPage({ searchParams }: { searchParams: Pro
           </CardDescription>
         </CardHeader>
         <CardContent><FormPenggunaBaru units={units} peranBoleh={peranBoleh} /></CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Nomor WhatsApp &amp; email notifikasi ({kontak.filter((k) => k.wa).length}/{kontak.length} berisi WA)</CardTitle>
+          <CardDescription>Dipakai untuk konfirmasi pekerjaan, pengingat jadwal &amp; kalibrasi, dan ringkasan perubahan. Pengguna juga dapat mengubahnya sendiri di Akun Saya. Pengirim WA diatur di Sistem → WhatsApp otomatis.</CardDescription>
+        </CardHeader>
+        <CardContent><KontakPengguna data={kontak} /></CardContent>
       </Card>
 
       <Card>

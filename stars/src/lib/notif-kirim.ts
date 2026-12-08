@@ -54,7 +54,7 @@ export async function kirimNotifPerubahan(): Promise<number> {
     if (akhir) await simpanPengaturan(KURSOR, String(akhir.id), "sistem");
     if (!log.length) return 0;
 
-    const dasar = (process.env.AUTH_URL || process.env.NEXTAUTH_URL || "").replace(/\/$/, "");
+    const dasar = (process.env.STARS_URL_PUBLIK || process.env.AUTH_URL || process.env.NEXTAUTH_URL || "").replace(/\/$/, "");
     const penerima = await prisma.pengguna.findMany({ where: { aktif: true, peran: { not: "Viewer" } }, select: { id: true, email: true, nama: true } });
     let n = 0;
     for (const p of penerima) {

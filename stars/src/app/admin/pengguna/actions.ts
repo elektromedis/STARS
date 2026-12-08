@@ -114,3 +114,23 @@ export async function tolakPendaftar(_prev: StatusAksi, fd: FormData): Promise<S
   revalidatePath("/admin/pengguna");
   return { ok: `Pendaftaran ${t.email} ditolak & dihapus.` };
 }
+
+/** Admin mengisi/mengubah nomor WhatsApp & sakelar email notifikasi milik pengguna mana pun. */
+export async function simpanKontakPengguna(_prev: StatusAksi, fd: FormData): Promise<StatusAksi> {
+  const { s, error } = await pemeriksa();
+  if (!s) return { error: error ?? "Ditolak." };
+  const id = Number(fd.get("id"));
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true } }) : null;
+  if (!u) return { error: "Pengguna tidak ditemukan." };
+  const { normalWa } = await import("@/lib/wa");
+  const mentah = String(fd.get("wa") ?? "").trim();
+  const wa = mentah ? normalWa(mentah) : null;
+  if (mentah && !wa) return { error: "Nomor WA tidak valid. Contoh: 0812xxxxxxx." };
+  const email = fd.get("email") === "on";
+  const { kunciPref } = await import("@/lib/notif-kirim");
+  const { simpanPengaturan } = await import("@/lib/pengaturan");
+  await simpanPengaturan(kunciPref(u.id), JSON.stringify({ email, wa }), s.user!.email ?? "admin");
+  await audit("pengguna.kontak", { email: s.user!.email ?? null, objek: u.email, ip: await ip(), detail: `email ${email ? "aktif" : "mati"}, WA ${wa ? "diisi" : "kosong"}` });
+  revalidatePath("/admin/pengguna");
+  return { ok: "Tersimpan." };
+}
