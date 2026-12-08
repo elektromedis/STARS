@@ -65,6 +65,8 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     const hariIni = tglWib(kini), besok = tglWib(new Date(kini.getTime() + HARI));
     const dasar = normalAlamat(process.env.STARS_URL_PUBLIK) ?? normalAlamat(process.env.AUTH_URL) ?? "";
     const kotak = new Kotak();
+    // Putaran pertama mencatat SEMUA peristiwa yang sudah ada (termasuk pengingat & kalibrasi) tanpa mengirim, berapa pun jamnya.
+    const ingat = perdana || bolehIngatkan(kini);
     const baru: string[] = [];
     const catat = (k: string) => { if (sudah[k]) return false; sudah[k] = hariIni; baru.push(k); return true; };
 
@@ -105,7 +107,7 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
         for (const p of orang(w.teknisiId)) kotak.tambah(p, { judul: `Usulan ${w.usulanStatus.toLowerCase()}`, isi: `${w.nomor}: ${a}${w.usulanCatatan ? ` — ${w.usulanCatatan.slice(0, 120)}` : ""}` });
 
       // pengingat jadwal (hanya WO terbuka yang punya jadwal)
-      if (w.status !== "Terbuka" || !w.tanggalMulai || !bolehIngatkan(kini)) continue;
+      if (w.status !== "Terbuka" || !w.tanggalMulai || !ingat) continue;
       const tg = tglWib(w.tanggalMulai);
       const tujuan = [...(w.teknisiId ? orang(w.teknisiId) : admin), ...unit(w.alat?.unitKerjaId)];
       const baris = `${pukul(w.tanggalMulai)} ${a}${u} (${w.nomor})${w.deskripsi.includes("IPM") ? ` — ${w.deskripsi.split(":")[0].slice(0, 80)}` : ""}`;
@@ -116,7 +118,7 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     }
 
     // --- kalibrasi: catatan terbaru tiap alat aktif yang berakhir <= 30 hari
-    if (bolehIngatkan(kini)) {
+    if (ingat) {
       const kal = await prisma.kalibrasi.findMany({
         where: { berlakuSampai: { not: null, lte: new Date(kini.getTime() + 30 * HARI) }, alat: { aktif: true } },
         orderBy: [{ tanggal: "desc" }, { id: "desc" }],
