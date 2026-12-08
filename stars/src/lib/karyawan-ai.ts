@@ -90,8 +90,10 @@ export async function kerjakan(id: IdKaryawan, manual = false): Promise<CatatanK
     if (aiAktif()) {
       try {
         const j = await jawabAI(`Susun ringkasan harian pengelolaan alat kesehatan (maks. 6 poin singkat, prioritas tertinggi dulu) dari laporan berikut:\n${isi.join("\n")}`, [], "umum", null);
-        const teks = j.blok.flatMap((b) => ("isi" in b && typeof b.isi === "string" ? [b.isi] : [])).join("\n").trim();
-        if (teks) { isi = teks.split("\n").map((x) => x.replace(/^[-*•\d.\s]+/, "").trim()).filter(Boolean).slice(0, 8); ai = true; }
+        // Pakai teks asli model (termasuk butir daftar); pesan cadangan non-AI tidak menggantikan laporan.
+        const teks = j.ai ? (j.asli ?? "").trim() : "";
+        if (teks) { isi = teks.split("\n").map((x) => x.replace(/^(?:[-*•]|\d+[.)])\s*/, "").replace(/\*\*/g, "").trim()).filter(Boolean).slice(0, 8); ai = true; }
+        else isi.push("(AI tidak tersedia; ringkasan berisi laporan apa adanya)");
       } catch (e) { isi.push(`(AI tidak tersedia: ${(e as Error).message})`); }
     }
     tingkat = log.some((c) => c.tingkat === "bahaya") ? "bahaya" : log.some((c) => c.tingkat === "peringatan") ? "peringatan" : "info"; href = "/admin/karyawan-ai";

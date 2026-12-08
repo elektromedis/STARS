@@ -91,12 +91,20 @@ const barisAlat = (a: AnalisaAlat) => {
   return `${x.kode}: ${x.nama}${x.merek ? ` ${x.merek}` : ""}, unit ${x.unit}, kondisi ${x.kondisi}, kalibrasi ${x.kalibrasi}${x.kalibrasi_berlaku ? ` s.d. ${x.kalibrasi_berlaku}` : ""}, keputusan ${x.keputusan}`;
 };
 
+/** Kode inventaris muncul utuh di teks: "17" tidak cocok di dalam "178" atau "a17b". */
+export function adaKode(teks: string, kode: string): boolean {
+  const k = kode.trim().toLowerCase();
+  if (!k) return false;
+  const esc = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:^|[^a-z0-9])${esc}(?![a-z0-9])`).test(teks.toLowerCase());
+}
+
 /** STARS memilih data dengan aturan tetap, sehingga model kecil tidak perlu memanggil fungsi. */
 async function kumpulkanData(pertanyaan: string, unitId: number | null, dilihat: Set<string>) {
   const q = pertanyaan.toLowerCase();
   const r = await ringkasanAllies(unitId);
   const daftar = (judul: string, x: AnalisaAlat[]) => ({ judul: `${judul}: ${x.length} alat${x.length > 8 ? ", 8 teratas" : ""}`, butir: x.slice(0, 8).map(barisAlat) });
-  const kode = r.semua.filter((a) => q.includes(a.kode.toLowerCase())).slice(0, 2);
+  const kode = r.semua.filter((a) => adaKode(q, a.kode)).slice(0, 2);
   if (kode.length) {
     kode.forEach((a) => dilihat.add(a.kode));
     return { judul: "Data alat di STARS", butir: kode.flatMap((a) => [barisAlat(a), `Alasan skor ${a.kode}: ${teksDaftar(a.alasan)}`, `Saran ${a.kode}: ${teksDaftar(a.saran)}`]) };
@@ -125,10 +133,11 @@ async function jawabLokal(pesan: string, riwayat: Riwayat, k: (typeof KARYAWAN)[
     ...(tautan.length ? [{ jenis: "tautan" as const, butir: tautan }] : []),
   ];
   const fakta = data ? `\n\n${data.judul}\n${data.butir.map((x) => `- ${x}`).join("\n")}` : "";
-  const hasil = (blok: BlokJawaban[], asli: string): Jawaban => ({ blok, saran: k.saran, ai: true, oleh: k.nama, asli: asli + fakta });
+  // ai=false bila teks tidak berasal dari model (pesan cadangan), agar tidak tercatat sebagai jawaban AI.
+  const hasil = (blok: BlokJawaban[], asli: string, ai = true): Jawaban => ({ blok, saran: k.saran, ai, oleh: k.nama, asli: asli + fakta });
   if (!data && !kb.length) {
     const isi = "Saya belum menemukan data atau dokumen yang cocok. Coba sebut kode inventaris, nama alat, atau topik seperti kalibrasi dan pemeliharaan.";
-    return hasil(keBlok(isi), isi);
+    return hasil(keBlok(isi), isi, false);
   }
   const konteks = data ? `${data.judul}\n${data.butir.join("\n")}` : kb.map((x) => `(${x.judul}, hlm. ${x.halaman}) ${x.kutipan.slice(0, 900)}`).join("\n");
   try {
@@ -147,7 +156,7 @@ async function jawabLokal(pesan: string, riwayat: Riwayat, k: (typeof KARYAWAN)[
   } catch {
     if (!data) throw new Error("LLM lokal gagal");
     const isi = "AI sedang tidak tersedia. Berikut data langsung dari STARS.";
-    return hasil([{ jenis: "teks", isi }, ...bukti], isi);
+    return hasil([{ jenis: "teks", isi }, ...bukti], isi, false);
   }
 }
 
