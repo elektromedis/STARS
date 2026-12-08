@@ -580,3 +580,6 @@ html.dark .balon-kaca::before { background: radial-gradient(120% 75% at 18% -10%
 html.dark .balon-kaca-ekor { background: rgba(51,65,95,.6); border-color: rgba(255,255,255,.2); }
 html.dark .balon-kaca .balon-judul { color: #fff; }
 html.dark .balon-kaca .balon-ket { color: #cbd5e1; }
+
+/* Ponsel sangat sempit (<360 px): header cukup menampilkan ikon STARS agar tidak terpotong atau mendorong halaman melebar. */
+@media screen and (max-width: 359px) { #logo-header .leading-tight { display: none; } }

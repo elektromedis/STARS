@@ -24,9 +24,10 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
     window.addEventListener("keydown", f); return () => window.removeEventListener("keydown", f);
   }, []);
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b bg-white/95 px-3 shadow-[0_1px_0_rgba(15,23,42,0.04),0_4px_16px_-8px_rgba(15,23,42,0.12)] backdrop-blur md:gap-4 md:px-6">
-      {/* Kiri: menu + logo STARS/RS bergantian */}
-      <div className="flex shrink-0 items-center gap-1 md:gap-2">
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-1 border-b bg-white/95 px-2 min-[400px]:gap-2 min-[400px]:px-3 shadow-[0_1px_0_rgba(15,23,42,0.04),0_4px_16px_-8px_rgba(15,23,42,0.12)] backdrop-blur md:gap-4 md:px-6">
+      {/* Kiri: menu + logo STARS/RS bergantian. Di layar sempit logo yang mengalah (menyempit), bukan halaman yang melebar:
+          header yang lebih lebar dari layar membuat ponsel memperkecil seluruh halaman. */}
+      <div className="flex min-w-0 shrink items-center gap-1 md:gap-2">
         <Button variant="ghost" size="icon" onClick={onMenuClick} aria-label="Buka menu" aria-haspopup="dialog" title="Menu" className="size-10 rounded-full [&_svg]:size-6">
           <Menu />
         </Button>
@@ -42,13 +43,13 @@ export function Header({ onMenuClick }: { onMenuClick: () => void }) {
       </form>
 
       {/* Kanan: aksi */}
-      <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:ml-0 md:gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1 min-[400px]:gap-1.5 sm:ml-0 md:gap-2">
         <Button variant="ghost" size="icon" className="hidden size-10 rounded-full min-[420px]:inline-flex sm:hidden" aria-label="Cari" asChild><a href="/paket"><Search className="size-5" /></a></Button>
         <TombolTampilan />
         <MenuAplikasi />
         <StatusSinkron className="hidden 2xl:inline-flex" />
         <PasangAplikasi />
-        <Button size="sm" asChild title="Masuk ke area administrasi" className="h-10 rounded-full bg-navy-800 px-3 text-white hover:bg-navy-900 sm:px-4">
+        <Button size="sm" asChild title="Masuk ke area administrasi" className="h-10 w-10 rounded-full bg-navy-800 px-0 text-white sm:w-auto hover:bg-navy-900 sm:px-4">
           <Link href="/admin" aria-label="Masuk"><LogIn /><span className="hidden sm:inline">Masuk</span></Link>
         </Button>
       </div>
