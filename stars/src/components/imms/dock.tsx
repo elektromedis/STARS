@@ -12,7 +12,7 @@ const MENU: { label: string; href: string; ikon: LucideIcon; warna: string }[] =
   { label: "Akun Saya", href: "/imms/akun", ikon: UserRound, warna: "linear-gradient(#94a3b8,#475569)" },
 ];
 
-/** Dock bawah EMASCARE (padanan menu bawah STARS): Beranda, Inventaris, Pindai QR, Notifikasi, Akun. */
+/** Dock bawah EMAS (padanan menu bawah STARS): Beranda, Inventaris, Pindai QR, Notifikasi, Akun. */
 const MENU_PUBLIK: typeof MENU = [
   { label: "Beranda", href: "/imms", ikon: Home, warna: "linear-gradient(#38bdf8,#2563eb)" },
   { label: "Lapor", href: "/imms/lapor", ikon: Wrench, warna: "linear-gradient(#fb923c,#ea580c)" },
@@ -31,9 +31,9 @@ export function DockEmas({ publik = false }: { publik?: boolean }) {
       <span className="emas-dock-label">{label}</span>
     </Link>
   );
-  if (publik) return <nav className="emas-dock kaca" aria-label="Menu cepat EMASCARE">{MENU_PUBLIK.map((m) => <Ubin key={m.href} {...m} />)}</nav>;
+  if (publik) return <nav className="emas-dock kaca" aria-label="Menu cepat EMAS">{MENU_PUBLIK.map((m) => <Ubin key={m.href} {...m} />)}</nav>;
   return (
-    <nav className="emas-dock kaca" aria-label="Menu cepat EMASCARE">
+    <nav className="emas-dock kaca" aria-label="Menu cepat EMAS">
       {MENU.slice(0, 2).map((m) => <Ubin key={m.href} {...m} />)}
       <button type="button" className="emas-dock-item" onClick={() => window.dispatchEvent(new Event(BUKA_PINDAI))} aria-label="Pindai QR alat">
         <span className="emas-dock-ubin" style={{ background: "linear-gradient(#22d3ee,#7c3aed)" }}><ScanQrCode aria-hidden /></span>

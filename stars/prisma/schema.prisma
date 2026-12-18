@@ -360,7 +360,7 @@ model PerintahKerja {
   ratingPada      DateTime?
   disetujuiOleh   String? // kepala IPSRS / PJ alkes
   disetujuiPada   DateTime?
-  // --- EMASCARE: konfirmasi ruangan setelah perbaikan ---
+  // --- EMAS: konfirmasi ruangan setelah perbaikan ---
   hasilRuangan     String? // Berfungsi | Belum berfungsi
   hasilRuanganOleh String?
   hasilRuanganPada DateTime?
@@ -1060,7 +1060,7 @@ model MasterTugas {
   @@index([jenis])
 }
 
-// ======================= EMASCARE dari TRILUX =======================
+// ======================= EMAS dari TRILUX =======================
 
 /// Percakapan pelapor ↔ teknisi pada satu laporan keluhan (setara messages TRILUX).
 model PesanKeluhan {

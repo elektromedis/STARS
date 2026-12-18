@@ -43,7 +43,7 @@ export default async function NomenklaturPage({ searchParams }: { searchParams: 
       <section className="rounded-2xl bg-gradient-to-br from-[#1e3a5f] to-teal-700 px-5 py-8 text-white md:px-10">
         <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-emerald-200"><Library className="size-5" aria-hidden /> RCD — Regulatory and Compliance Database</p>
         <h1 className="mt-2 text-2xl font-bold md:text-4xl">Nomenklatur Alat Kesehatan</h1>
-        <p className="mt-2 max-w-3xl text-sm opacity-90 md:text-base">Nomenklatur dan klasifikasi alat kesehatan menurut ASPAK, Permenkes, Kepmenkes, Pergub DKI, Inkadiskes, dan IKATEMI — acuan pengisian data inventaris di STARS, EMASCARE, SMARTMFK, dan TRILUX CMMS LITE.</p>
+        <p className="mt-2 max-w-3xl text-sm opacity-90 md:text-base">Nomenklatur dan klasifikasi alat kesehatan menurut ASPAK, Permenkes, Kepmenkes, Pergub DKI, Inkadiskes, dan IKATEMI — acuan pengisian data inventaris di STARS, EMAS, SMARTMFK, dan TRILUX CMMS LITE.</p>
         <form method="get" role="search" className="mt-5 flex max-w-3xl flex-wrap gap-2">
           <input type="hidden" name="kategori" value={kategori} />
           <label className="relative min-w-0 flex-1"><span className="sr-only">Kata kunci</span>

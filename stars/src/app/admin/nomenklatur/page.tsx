@@ -46,7 +46,7 @@ export default async function NomenklaturAdmin({ searchParams }: { searchParams:
               </Link>
             ))}
           </div>
-          <p className="text-xs text-muted-foreground">Unit kerja: {unit} · Ruangan: {ruang}. Ruangan baru otomatis ikut ke TRILUX CMMS LITE pada sinkron berikutnya; EMASCARE dan SMARTMFK memakai data yang sama.</p>
+          <p className="text-xs text-muted-foreground">Unit kerja: {unit} · Ruangan: {ruang}. Ruangan baru otomatis ikut ke TRILUX CMMS LITE pada sinkron berikutnya; EMAS dan SMARTMFK memakai data yang sama.</p>
         </CardContent>
       </Card>
       <Card>

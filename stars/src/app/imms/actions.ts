@@ -283,7 +283,7 @@ export async function cabutTautanTamu(): Promise<StatusTamu> {
   return { ok: "Tautan dicabut. Tautan lama tidak bisa dipakai lagi." };
 }
 
-/** Admin: nyalakan / matikan Mode Dosen Pembimbing (alamat EMASCARE langsung terbuka, baca saja). */
+/** Admin: nyalakan / matikan Mode Dosen Pembimbing (alamat EMAS langsung terbuka, baca saja). */
 export async function aturModeDosen(f: FormData) {
   const s = await sesiImms("Admin");
   const hari = Number(f.get("hari")) || 0;
@@ -293,7 +293,7 @@ export async function aturModeDosen(f: FormData) {
   revalidatePath("/imms/akun");
 }
 
-/** Keluar dari EMASCARE ke halaman masuk EMASCARE (bukan Beranda, agar Mode Dosen tidak langsung masuk lagi). */
+/** Keluar dari EMAS ke halaman masuk EMAS (bukan Beranda, agar Mode Dosen tidak langsung masuk lagi). */
 export async function keluarImms() {
   const { signOut } = await import("@/auth");
   await signOut({ redirect: false });

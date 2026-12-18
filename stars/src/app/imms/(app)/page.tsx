@@ -28,11 +28,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-5">
       {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
-      <section className="kaca panel emas-panggung text-center" aria-label="EMASCARE">
+      <section className="kaca panel emas-panggung text-center" aria-label="EMAS">
         <LogoEmas ukuran={96} className="mx-auto mb-3 block" />
         {dosen && <p className="mb-1 text-[12px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>DASHBOARD DOSEN PEMBIMBING</p>}
-        <h1 className="emas-teks text-4xl font-bold tracking-[.06em] md:text-6xl">EMASCARE</h1>
-        <p className="redup mt-2 text-[15px] md:text-lg">Electromedical Asset Management &amp; Service Care System</p>
+        <h1 className="emas-teks text-4xl font-bold tracking-[.06em] md:text-6xl">EMAS</h1>
+        <p className="redup mt-2 text-[15px] md:text-lg">Elektromedik: Manajemen Alat dan Servis</p>
         <p className="mt-1 text-[12px] font-semibold tracking-[.2em]" style={{ color: "var(--aksen)" }}>KENALI. RAWAT. KENDALIKAN.</p>
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {masuk ? (<>

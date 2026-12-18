@@ -1,4 +1,4 @@
-/** EMASCARE dari TRILUX — penilaian ruangan, percakapan keluhan, permintaan alat. Modul server biasa. */
+/** EMAS dari TRILUX — penilaian ruangan, percakapan keluhan, permintaan alat. Modul server biasa. */
 import { prisma } from "./prisma";
 
 export const HASIL_RUANGAN = ["Berfungsi", "Belum berfungsi"] as const;

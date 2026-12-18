@@ -1,5 +1,5 @@
 /**
- * Sinkronisasi dua arah STARS/EMASCARE ↔ TRILUX (arsip) tanpa bentrok.
+ * Sinkronisasi dua arah STARS/EMAS ↔ TRILUX (arsip) tanpa bentrok.
  *
  * Aturan:
  *  1. Setiap pasangan baris dicatat di tabel SinkronTrilux beserta `hash` = sidik isi bersama saat sinkron terakhir.

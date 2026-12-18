@@ -51,7 +51,7 @@ export function judulHalaman(path: string) {
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
-  return "EMASCARE";
+  return "EMAS";
 }
 
 export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, children }: { nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; children: React.ReactNode }) {
@@ -73,9 +73,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
   return (
     <>
       <div className="imms-menubar">
-        <Link href="/imms" className="flex items-center gap-2" aria-label="EMASCARE — kembali ke Beranda"><LogoEmas ukuran={20} />
-        <span className="emas-teks font-bold tracking-[.08em]">EMASCARE</span></Link>
-        <span className="sembunyi-hp redup">Electromedical Asset Management &amp; Service Care</span>
+        <Link href="/imms" className="flex items-center gap-2" aria-label="EMAS — kembali ke Beranda"><LogoEmas ukuran={20} />
+        <span className="emas-teks font-bold tracking-[.08em]">EMAS</span></Link>
+        <span className="sembunyi-hp redup">Elektromedik: Manajemen Alat dan Servis</span>
         <span className="ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}
           <button type="button" onClick={ganti} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun size={14} /> : <Moon size={14} />}</button>
@@ -83,9 +83,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
         </span>
       </div>
       <div className="imms-jendela kaca">
-        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} aria-label="Navigasi EMASCARE">
+        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} aria-label="Navigasi EMAS">
           <div className="flex items-center gap-2 px-2 pb-2"><div className="lampu" aria-hidden><i /><i /><i /></div></div>
-          <Link href="/imms" aria-label="Kembali ke Beranda" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMASCARE</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
+          <Link href="/imms" aria-label="Kembali ke Beranda" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
           {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (
             <nav key={g.judul} aria-label={g.judul}>
               <h6>{g.judul}</h6>

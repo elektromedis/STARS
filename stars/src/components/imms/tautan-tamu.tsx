@@ -13,7 +13,7 @@ export function TautanTamu({ aktif }: { aktif: { sampai: string; ket: string | n
   const berlaku = cabut?.ok ? null : st?.sampai ? { sampai: st.sampai, ket: null } : aktif;
   return (
     <div className="space-y-3 text-[13px]">
-      <p className="redup">Penerima tautan bisa melihat EMASCARE <b>tanpa akun</b>, hanya baca (setara Pengguna ruangan), dan tidak bisa membuka STARS atau mengubah data. Membuat tautan baru otomatis mematikan tautan lama.</p>
+      <p className="redup">Penerima tautan bisa melihat EMAS <b>tanpa akun</b>, hanya baca (setara Pengguna ruangan), dan tidak bisa membuka STARS atau mengubah data. Membuat tautan baru otomatis mematikan tautan lama.</p>
       <form action={buat} className="flex flex-wrap items-end gap-2">
         <div><label className="lbl" htmlFor="ket">Untuk siapa</label><input id="ket" name="ket" className="isian" placeholder="mis. Dosen pembimbing" maxLength={120} /></div>
         <div><label className="lbl" htmlFor="hari">Berlaku</label>

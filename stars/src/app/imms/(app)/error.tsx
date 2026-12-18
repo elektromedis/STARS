@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 
-/** Galat di halaman EMASCARE (mis. sesi baca-saja mencoba menyimpan, atau isian tidak sah). */
+/** Galat di halaman EMAS (mis. sesi baca-saja mencoba menyimpan, atau isian tidak sah). */
 export default function Galat({ reset }: { error: Error; reset: () => void }) {
   return (
     <section className="kaca panel space-y-3 text-[13px]" role="alert">

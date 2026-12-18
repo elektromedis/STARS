@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-/** Logo EMASCARE: atom dengan inti palang medis. Elektron mengorbit (CSS offset-path, ringan; berhenti bila "kurangi gerakan"). */
+/** Logo EMAS: atom dengan inti palang medis. Elektron mengorbit (CSS offset-path, ringan; berhenti bila "kurangi gerakan"). */
 const ORBIT = "M4,50 a46,17 0 1,0 92,0 a46,17 0 1,0 -92,0";
 const SUDUT = [90, 30, 150];
 

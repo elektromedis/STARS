@@ -3,7 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { fmtTgl } from "@/lib/imms";
-import { bintang, HASIL_RUANGAN, unitBatas } from "@/lib/emascare";
+import { bintang, HASIL_RUANGAN, unitBatas } from "@/lib/emas";
 import { nilaiPerbaikan } from "@/app/imms/actions-trilux";
 import { Kosong, Lencana, Tabel } from "@/components/imms/ui";
 

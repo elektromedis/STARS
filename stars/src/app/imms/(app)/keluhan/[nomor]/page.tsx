@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
 import { fmtTgl, PRIORITAS_WHO } from "@/lib/imms";
-import { bintang, unitBatas } from "@/lib/emascare";
+import { bintang, unitBatas } from "@/lib/emas";
 import { kirimPesanKeluhan } from "@/app/imms/actions-trilux";
 import { Lencana } from "@/components/imms/ui";
 

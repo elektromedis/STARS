@@ -19,11 +19,11 @@ export default async function Sinkron() {
   return (
     <div className="space-y-5">
       <section className="kaca panel text-[13px] leading-relaxed">
-        <h2>STARS · EMASCARE ↔ TRILUX</h2>
-        <p>STARS dan EMASCARE memakai satu basis data. TRILUX menjadi <b>arsip</b> yang disinkronkan dua arah secara otomatis:</p>
+        <h2>STARS · EMAS ↔ TRILUX</h2>
+        <p>STARS dan EMAS memakai satu basis data. TRILUX menjadi <b>arsip</b> yang disinkronkan dua arah secara otomatis:</p>
         <ul className="redup mt-1 list-disc pl-5">
-          <li>Data baru atau perubahan di STARS/EMASCARE dikirim ke TRILUX.</li>
-          <li>Data yang diisi atau diubah di TRILUX dibawa ke STARS/EMASCARE.</li>
+          <li>Data baru atau perubahan di STARS/EMAS dikirim ke TRILUX.</li>
+          <li>Data yang diisi atau diubah di TRILUX dibawa ke STARS/EMAS.</li>
           <li>Bila baris yang sama diubah di kedua sisi sebelum sinkron, isi STARS dipakai dan kejadiannya dicatat sebagai konflik. Tidak ada data yang terduplikasi.</li>
           <li>Data yang dihapus di STARS tetap tersimpan di TRILUX sebagai arsip dan tidak dibawa kembali ke STARS.</li>
         </ul>

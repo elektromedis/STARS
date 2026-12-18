@@ -8,7 +8,7 @@ import { cukup, type Peran } from "./peran";
 export async function sesiHalaman(minimal: Peran = "Viewer") {
   const s = await auth();
   if (!s?.user) redirect("/login");
-  if (s.user.peran === "Tamu" || s.user.peran === "Dosen") redirect("/imms?ditolak=" + encodeURIComponent("akun STARS")); // tautan pratinjau hanya untuk EMASCARE
+  if (s.user.peran === "Tamu" || s.user.peran === "Dosen") redirect("/imms?ditolak=" + encodeURIComponent("akun STARS")); // tautan pratinjau hanya untuk EMAS
   if (!cukup(s.user.peran, minimal)) redirect(`/admin?ditolak=${encodeURIComponent(minimal)}`);
   const path = (await headers()).get("x-stars-path");
   if (path && path !== "/admin") {

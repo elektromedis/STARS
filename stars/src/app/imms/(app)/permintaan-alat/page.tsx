@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
 import { fmtTgl } from "@/lib/imms";
-import { KEPUTUSAN_PERMINTAAN_ALAT, MAKS_ITEM, unitBatas } from "@/lib/emascare";
+import { KEPUTUSAN_PERMINTAAN_ALAT, MAKS_ITEM, unitBatas } from "@/lib/emas";
 import { ajukanPermintaanAlat, batalkanPermintaanAlat, catatTerpenuhi, putuskanPermintaanAlat } from "@/app/imms/actions-trilux";
 import { Kosong, Lencana } from "@/components/imms/ui";
 

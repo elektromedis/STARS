@@ -9,7 +9,7 @@ import { ImmsShell } from "@/components/imms/shell";
 export const dynamic = "force-dynamic";
 
 /**
- * Kerangka EMASCARE. Tanpa login hanya Beranda (ringkasan angka) yang terbuka, seperti dasbor publik STARS;
+ * Kerangka EMAS. Tanpa login hanya Beranda (ringkasan angka) yang terbuka, seperti dasbor publik STARS;
  * setiap halaman data memanggil sesiImms() sendiri sehingga pengunjung dialihkan ke halaman masuk.
  */
 export default async function Layout({ children }: { children: React.ReactNode }) {

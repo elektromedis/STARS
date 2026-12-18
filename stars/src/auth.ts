@@ -61,7 +61,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: u.peran, unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null };
       },
     }),
-    // Tautan pratinjau EMASCARE (baca saja) — lihat src/lib/tamu.ts.
+    // Tautan pratinjau EMAS (baca saja) — lihat src/lib/tamu.ts.
     Credentials({
       id: "tamu",
       name: "Tautan pratinjau",
@@ -70,11 +70,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "lokal";
         if (!batasi(`tamu:${ip}`, 10, KUNCI_MENIT * 60 * 1000).boleh) return null;
         if (!(await cekTamu((raw as { token?: unknown })?.token))) { await audit("login.tamu-gagal", { ip }); return null; }
-        await audit("login.tamu", { email: "tamu@emascare", ip });
-        return { id: "tamu", email: "tamu@emascare", name: "Tamu (pratinjau)", nama: "Tamu (pratinjau)", peran: PERAN_TAMU, unitKerjaId: null, unitKerja: null };
+        await audit("login.tamu", { email: "tamu@emas", ip });
+        return { id: "tamu", email: "tamu@emas", name: "Tamu (pratinjau)", nama: "Tamu (pratinjau)", peran: PERAN_TAMU, unitKerjaId: null, unitKerja: null };
       },
     }),
-    // Mode Dosen Pembimbing (diaktifkan Admin, berbatas waktu): masuk otomatis, baca saja, semua fitur EMASCARE.
+    // Mode Dosen Pembimbing (diaktifkan Admin, berbatas waktu): masuk otomatis, baca saja, semua fitur EMAS.
     Credentials({
       id: "dosen",
       name: "Dosen Pembimbing",
@@ -82,8 +82,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       async authorize(_raw, req) {
         if (!(await statusDosen())) return null;
         const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "lokal";
-        await audit("login.dosen", { email: "dosen@emascare", ip });
-        return { id: "dosen", email: "dosen@emascare", name: "Dosen Pembimbing", nama: "Dosen Pembimbing", peran: PERAN_DOSEN, unitKerjaId: null, unitKerja: null };
+        await audit("login.dosen", { email: "dosen@emas", ip });
+        return { id: "dosen", email: "dosen@emas", name: "Dosen Pembimbing", nama: "Dosen Pembimbing", peran: PERAN_DOSEN, unitKerjaId: null, unitKerja: null };
       },
     }),
   ],

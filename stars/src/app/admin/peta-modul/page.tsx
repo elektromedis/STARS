@@ -17,7 +17,7 @@ const PETA: Baris[] = [
   { fungsi: "Padanan ruang ASPAK", asal: "TRILUX Plus (Gedung-Ruangan)", href: "/admin/ruangan-aspak" },
   { fungsi: "Kelengkapan & pemenuhan standar", asal: "ASPAK · TRILUX Plus (Standar ASPAK)", href: "/admin/aspak" },
   { fungsi: "Prasarana, perizinan, mutu, SDM", asal: "ASPAK", href: "/admin/aspak?bagian=prasarana" },
-  { fungsi: "Laporan keluhan, penilaian, permintaan alat", asal: "EMASCARE · TRILUX", href: "/imms/keluhan", ket: "Menu EMASCARE" },
+  { fungsi: "Laporan keluhan, penilaian, permintaan alat", asal: "EMAS · TRILUX", href: "/imms/keluhan", ket: "Menu EMAS" },
   { fungsi: "Kinerja teknisi & rating WO", asal: "TRILUX Plus (SKP/Performa)", href: "/admin/kinerja" },
 ];
 
@@ -28,7 +28,7 @@ export default async function PetaModulPage() {
   return (
     <div className="grid gap-4">
       <Card>
-        <CardHeader><CardTitle>Peta Modul Terpadu</CardTitle><CardDescription>Fungsi dari TRILUX Lite/Plus, ASPAK, dan EMASCARE yang kini bernaung di satu aplikasi STARS. Data kompetensi SIRS RS Online diimpor lewat Kelengkapan Faskes (tanpa sambungan langsung ke SIRS).</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Peta Modul Terpadu</CardTitle><CardDescription>Fungsi dari TRILUX Lite/Plus, ASPAK, dan EMAS yang kini bernaung di satu aplikasi STARS. Data kompetensi SIRS RS Online diimpor lewat Kelengkapan Faskes (tanpa sambungan langsung ke SIRS).</CardDescription></CardHeader>
         <CardContent className="grid gap-3">
           <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">{ringkas.map(([k, n]) => <div key={k} className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">{k}</p><p className="text-xl font-semibold">{n}</p></div>)}</div>
           <table className="w-full text-sm"><thead><tr className="border-b text-left text-xs text-muted-foreground"><th className="py-2">Fungsi</th><th>Asal gagasan</th><th>Di STARS</th></tr></thead>

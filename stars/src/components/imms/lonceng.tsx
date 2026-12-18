@@ -7,7 +7,7 @@ import { useNotifikasi } from "@/components/layout/use-notifikasi";
 const WARNA: Record<string, string> = { bahaya: "var(--merah)", peringatan: "var(--kuning)", sukses: "var(--hijau)", info: "var(--aksen)" };
 const jam = (iso: string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 
-/** Lonceng notifikasi EMASCARE: sumber sama dengan STARS (/api/notifikasi), termasuk perubahan data lintas aplikasi & sinkron TRILUX. */
+/** Lonceng notifikasi EMAS: sumber sama dengan STARS (/api/notifikasi), termasuk perubahan data lintas aplikasi & sinkron TRILUX. */
 export function Lonceng() {
   const { item, belum, dibaca, tandai } = useNotifikasi();
   const [buka, setBuka] = useState(false);

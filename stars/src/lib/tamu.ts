@@ -1,7 +1,7 @@
 /**
- * Tautan pratinjau EMASCARE tanpa akun (mis. untuk dosen pembimbing / tamu): baca saja, berbatas waktu,
+ * Tautan pratinjau EMAS tanpa akun (mis. untuk dosen pembimbing / tamu): baca saja, berbatas waktu,
  * dibuat & dicabut Admin. Disimpan di Pengaturan "imms_tamu" berupa sidik SHA-256 token (token asli tidak disimpan).
- * Sesi tamu berperan "Tamu": lolos halaman EMASCARE tingkat Pengguna ruangan, ditolak di semua aksi tulis & seluruh STARS.
+ * Sesi tamu berperan "Tamu": lolos halaman EMAS tingkat Pengguna ruangan, ditolak di semua aksi tulis & seluruh STARS.
  */
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { bacaPengaturan, simpanPengaturan } from "./pengaturan";
@@ -36,7 +36,7 @@ export async function cekTamu(token: unknown): Promise<boolean> {
   } catch { return false; }
 }
 
-/* ───────── Mode Dosen Pembimbing: alamat EMASCARE langsung terbuka (baca saja, semua fitur) selama aktif ───────── */
+/* ───────── Mode Dosen Pembimbing: alamat EMAS langsung terbuka (baca saja, semua fitur) selama aktif ───────── */
 const KUNCI_DOSEN = "imms_dosen";
 export const PERAN_DOSEN = "Dosen";
 type Dosen = { sampai: string; oleh: string | null };

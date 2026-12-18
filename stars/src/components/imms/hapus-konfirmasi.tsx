@@ -1,6 +1,6 @@
 "use client";
 
-/** Tombol hapus EMASCARE dengan konfirmasi browser; aksi server dikirim lewat prop. */
+/** Tombol hapus EMAS dengan konfirmasi browser; aksi server dikirim lewat prop. */
 export function HapusKonfirmasi({ aksi, id, pesan, label = "Hapus" }: { aksi: (f: FormData) => Promise<void>; id: number; pesan: string; label?: string }) {
   return (
     <form action={aksi} onSubmit={(e) => { if (!window.confirm(pesan)) e.preventDefault(); }} className="inline">

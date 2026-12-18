@@ -92,7 +92,7 @@ export default async function AkunPage() {
         {pref && (
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><BellRing className="size-4 text-teal-700" /> Notifikasi email &amp; WhatsApp</CardTitle>
-              <CardDescription>Konfirmasi pekerjaan, pengingat jadwal &amp; kalibrasi alat di unit Anda{operator ? ", serta ringkasan perubahan data oleh orang lain di STARS, EMASCARE, dan TRILUX" : ""}.</CardDescription></CardHeader>
+              <CardDescription>Konfirmasi pekerjaan, pengingat jadwal &amp; kalibrasi alat di unit Anda{operator ? ", serta ringkasan perubahan data oleh orang lain di STARS, EMAS, dan TRILUX" : ""}.</CardDescription></CardHeader>
             <CardContent><AturNotifikasi email={pref.email} wa={pref.wa} emailSiap={emailSiap()} waSiap={waSiap()} /></CardContent>
           </Card>
         )}

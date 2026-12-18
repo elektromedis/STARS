@@ -1,5 +1,5 @@
 /**
- * Simpan hasil baca workbook nomenklatur ke basis data STARS (dipakai juga EMASCARE, SMARTMFK, dan disinkron ke TRILUX CMMS LITE).
+ * Simpan hasil baca workbook nomenklatur ke basis data STARS (dipakai juga EMAS, SMARTMFK, dan disinkron ke TRILUX CMMS LITE).
  * Hanya MENAMBAH/MEMPERBARUI: nomenklatur di-upsert per kunci; unit kerja & ruangan baru ditambahkan, yang lama tidak diubah/dihapus.
  */
 import type { Prisma } from "@prisma/client";

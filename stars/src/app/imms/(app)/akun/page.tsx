@@ -27,14 +27,14 @@ export default async function AkunEmas() {
       {pref && (
         <section className="kaca panel">
           <h2>Notifikasi email &amp; WhatsApp</h2>
-          <p className="redup mb-3 text-[12px]">Ringkasan perubahan data oleh orang lain di STARS, EMASCARE, dan hasil sinkron TRILUX.</p>
+          <p className="redup mb-3 text-[12px]">Ringkasan perubahan data oleh orang lain di STARS, EMAS, dan hasil sinkron TRILUX.</p>
           <AturNotifikasi email={pref.email} wa={pref.wa} emailSiap={emailSiap()} waSiap={waSiap()} />
         </section>
       )}
       {admin && (
         <section className="kaca panel">
           <h2>Mode Dosen Pembimbing</h2>
-          <p className="redup mb-3 text-[12px]">Saat aktif, siapa pun yang membuka alamat EMASCARE langsung masuk ke <b>Dashboard Dosen Pembimbing</b>: melihat semua fitur, tanpa akun, tanpa bisa mengubah data, dan tanpa akses STARS. Matikan setelah bimbingan/ujian selesai.</p>
+          <p className="redup mb-3 text-[12px]">Saat aktif, siapa pun yang membuka alamat EMAS langsung masuk ke <b>Dashboard Dosen Pembimbing</b>: melihat semua fitur, tanpa akun, tanpa bisa mengubah data, dan tanpa akses STARS. Matikan setelah bimbingan/ujian selesai.</p>
           {dosen ? (
             <form action={aturModeDosen} className="flex flex-wrap items-center gap-2 text-[13px]">
               <span>Aktif sampai <b>{new Date(dosen.sampai).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</b></span>

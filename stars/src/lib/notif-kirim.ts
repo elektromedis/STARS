@@ -1,5 +1,5 @@
 /**
- * Kirim ringkasan perubahan data (STARS · EMASCARE · TRILUX) ke email dan WhatsApp petugas.
+ * Kirim ringkasan perubahan data (STARS · EMAS · TRILUX) ke email dan WhatsApp petugas.
  * Berjalan berkala dari instrumentation-node (NOTIF_KIRIM_MENIT, bawaan 10; 0 = mati).
  *  - Email: memakai SMTP yang sama (src/lib/email.ts).
  *  - WhatsApp: lewat gateway HTTP (mis. Fonnte) — WA_GATEWAY_URL + WA_GATEWAY_TOKEN.
@@ -69,7 +69,7 @@ export async function kirimNotifPerubahan(): Promise<number> {
       if (lebih > 0) baris.unshift(`(${lebih} perubahan lebih lama tidak ditampilkan)`);
       const tautan = dasar ? `${dasar}/notifikasi` : "";
       if (pref.email && emailSiap()) {
-        const html = `<p>Halo ${aman(p.nama)}, ada perubahan data di STARS / EMASCARE / TRILUX:</p><ul style="font-size:14px">${daftar.map((i) => `<li><b>${aman(i.judul)}</b> <span style="color:#64748b">${jam(i.t)}</span><br>${aman(i.isi)}</li>`).join("")}</ul>${lebih > 0 ? `<p style="color:#64748b">${lebih} perubahan lebih lama tidak ditampilkan.</p>` : ""}${tautan ? `<p><a href="${tautan}">Buka notifikasi</a></p>` : ""}<p style="color:#64748b;font-size:12px">Atur penerimaan di menu Akun Saya. STARS • RSUD Cipayung</p>`;
+        const html = `<p>Halo ${aman(p.nama)}, ada perubahan data di STARS / EMAS / TRILUX:</p><ul style="font-size:14px">${daftar.map((i) => `<li><b>${aman(i.judul)}</b> <span style="color:#64748b">${jam(i.t)}</span><br>${aman(i.isi)}</li>`).join("")}</ul>${lebih > 0 ? `<p style="color:#64748b">${lebih} perubahan lebih lama tidak ditampilkan.</p>` : ""}${tautan ? `<p><a href="${tautan}">Buka notifikasi</a></p>` : ""}<p style="color:#64748b;font-size:12px">Atur penerimaan di menu Akun Saya. STARS • RSUD Cipayung</p>`;
         await kirimEmail(p.email, judul, `Halo ${p.nama},\n\n${baris.join("\n")}\n\n${tautan}\n\nAtur penerimaan di menu Akun Saya.`, html)
           .then(() => n++).catch((e) => console.error("[notif] email:", (e as Error).message));
       }

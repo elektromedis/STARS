@@ -15,8 +15,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     <div className="imms-masuk">
       <div className="kaca w-full max-w-[380px] rounded-[26px] p-7 text-center">
         <LogoEmas ukuran={84} className="mx-auto mb-4 block" />
-        <h1 className="emas-teks text-2xl font-bold tracking-[.1em]">EMASCARE</h1>
-        <p className="redup text-[12px]">Electromedical Asset Management &amp; Service Care System</p>
+        <h1 className="emas-teks text-2xl font-bold tracking-[.1em]">EMAS</h1>
+        <p className="redup text-[12px]">Elektromedik: Manajemen Alat dan Servis</p>
         <p className="mb-5 mt-2 text-[11px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>KENALI. RAWAT. KENDALIKAN.</p>
         {sp.tamu === "gagal" && <p className="mb-3 rounded-xl p-2 text-[12px]" style={{ background: "rgba(239,68,68,.12)" }} role="alert">Tautan pratinjau tidak berlaku atau sudah dicabut. Minta tautan baru ke Admin elektromedis.</p>}
         <FormMasuk />
@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
           <a href="/imms/lapor" className="kapsul w-full justify-center">Lapor kerusakan tanpa akun</a>
           <a href="/imms/riwayat" className="tautan mt-2 inline-block text-[12px]">Lacak laporan saya</a>
         </div>
-        <p className="redup2 mt-5 text-[11px]">EMAS: Electromedical Asset Management · CARE: Care, Maintenance, Reliability. Memakai akun STARS. Alur kerja: Permenkes 65/2016 · WHO IMMIS 2025</p>
+        <p className="redup2 mt-5 text-[11px]">EMAS: Elektromedik — Manajemen Alat dan Servis. Memakai akun STARS. Alur kerja: Permenkes 65/2016 · WHO IMMIS 2025</p>
       </div>
     </div>
   );

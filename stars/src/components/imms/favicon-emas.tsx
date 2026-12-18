@@ -2,7 +2,7 @@
 import { useEffect } from "react";
 
 /**
- * Favicon EMASCARE beranimasi: atom (3 orbit bergradasi, inti palang medis) dengan elektron mengorbit.
+ * Favicon EMAS beranimasi: atom (3 orbit bergradasi, inti palang medis) dengan elektron mengorbit.
  * Digambar di <canvas> ±8×/detik (Chrome tidak memutar SVG animasi di favicon). Berhenti saat tab tersembunyi / kurangi gerakan.
  */
 export function FaviconEmas() {

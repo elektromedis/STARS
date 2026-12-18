@@ -187,7 +187,7 @@ kosong untuk pengumpulan usulan tertulis dari unit sebelum disalin ke template E
 
 ## Pembaruan November 2026 (menu & fitur baru)
 
-- **Menu samping baru.** DASHBOARD, ALLIES - AGEN AI KAMU, IMMIS (EMASCARE), CMMS (TRILUX, SI-FARMALKES), EHR,
+- **Menu samping baru.** DASHBOARD, ALLIES - AGEN AI KAMU, IMMIS (EMAS), CMMS (TRILUX, SI-FARMALKES), EHR,
   ESP (SI-ALKES), MDM-IOT (LIS), BMS (SI-LOGGER), SCPS (SI-PENGADAAN), QMS (SI-TRACKING), RCD (NOMENKLATUR), WHO,
   JDIH, SMARTMFK, AVICENNA, TELEMEDICINE, TELEFARMA, TENTANG SAYA, ADMIN. Menu berpanah → klik untuk sub-menu.
 - **ADMIN dikelompokkan:**
@@ -211,7 +211,7 @@ kosong untuk pengumpulan usulan tertulis dari unit sebelum disalin ke template E
   Kinerja Pemeliharaan. **Kebutuhan sparepart** 90 hari tampil di menu Sparepart & BHP-BMHP.
 - **Kelengkapan Faskes (ASPAK & RS Online)** (Inventarisasi): pemenuhan alat per kompetensi RS dari SIRS RS Online,
   inventaris ASPAK + pemetaan ruang → unit kerja, prasarana, perizinan & mutu, tenaga kesehatan. Admin mengunggah CSV RS Online.
-- **EMASCARE:** Penilaian Perbaikan, percakapan per laporan keluhan, Permintaan Alat dari ruangan.
+- **EMAS:** Penilaian Perbaikan, percakapan per laporan keluhan, Permintaan Alat dari ruangan.
 - **Karyawan AI** (Admin): nyalakan sakelar, atur jam kerja → laporan otomatis tiap hari di Catatan kerja & notifikasi.
 - **Perencanaan (Inventarisasi):** Perencanaan Pengadaan (usulan ruangan → verifikasi & nominasi → pagu), Perencanaan &
   Usia Alat (perkiraan biaya pemeliharaan, usia teknis), Depresiasi & Inflasi (nilai buku & terinflasi), Status Kalibrasi,
