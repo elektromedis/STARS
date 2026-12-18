@@ -147,6 +147,8 @@ export async function getPaketForExport(f: Filter) {
     nama_paket: p.namaPaket, uraian: p.uraian ?? "", unit_kerja: p.unitKerja.nama, lokasi_asli: p.lokasiAsli ?? "", kode_barang: p.kodeBarang ?? "",
     vol1: p.vol1, satuan1: p.satuan1 ?? "", vol2: p.vol2, satuan2: p.satuan2 ?? "", harga_satuan: p.hargaSatuan, nilai: p.nilai,
     serapan: p.serapan ? "Ya" : "Tidak", prioritas: p.prioritas ?? "", kategori: p.kategori, keterangan: p.keterangan ?? "", link_harga: p.linkHarga ?? "",
+    nomor_sp: p.nomorSp ?? "", tanggal_sp: p.tanggalSp ? p.tanggalSp.toISOString().slice(0, 10) : "", penyedia: p.penyedia ?? "", nilai_serapan: p.nilaiSerapan ?? "",
+    sisa_pagu: p.nilaiSerapan == null ? "" : Math.round((p.nilai - p.nilaiSerapan) * 100) / 100, // dihitung; diabaikan saat impor
   }));
 }
 

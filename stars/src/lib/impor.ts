@@ -13,6 +13,7 @@ export const TAHAP_KODE: Record<string, string> = { Ranwal: "RW", Penetapan: "PN
 export const KOLOM_TEMPLATE = [
   "kode", "tahun", "tahap", "jenis", "sumber_dana", "nama_rekening", "nama_paket", "uraian", "unit_kerja", "lokasi_asli",
   "kode_barang", "vol1", "satuan1", "vol2", "satuan2", "harga_satuan", "nilai", "serapan", "prioritas", "kategori", "keterangan", "link_harga",
+  "nomor_sp", "tanggal_sp", "penyedia", "nilai_serapan",
 ] as const;
 export type KolomTemplate = (typeof KOLOM_TEMPLATE)[number];
 
@@ -32,6 +33,8 @@ const ALIAS_KOLOM: Record<string, KolomTemplate> = {
   jumlah_rp: "nilai", jumlah: "nilai", total: "nilai", total_rp: "nilai", nilai_rp: "nilai",
   terserap: "serapan", realisasi: "serapan",
   ket: "keterangan", link: "link_harga", link_e_katalog: "link_harga",
+  no_sp: "nomor_sp", nomor_surat_pesanan: "nomor_sp", tgl_sp: "tanggal_sp", tanggal_surat_pesanan: "tanggal_sp",
+  vendor: "penyedia", nama_penyedia: "penyedia", serapan_rp: "nilai_serapan", nilai_sp: "nilai_serapan",
 };
 
 export type BarisImpor = {
@@ -40,6 +43,7 @@ export type BarisImpor = {
   uraian: string | null; unitKerja: string; lokasiAsli: string | null; kodeBarang: string | null; vol1: number; satuan1: string | null;
   vol2: number; satuan2: string | null; hargaSatuan: number; nilai: number; serapan: boolean; prioritas: string | null; kategori: string;
   keterangan: string | null; linkHarga: string | null;
+  nomorSp: string | null; tanggalSp: Date | null; penyedia: string | null; nilaiSerapan: number | null;
 };
 export type Masalah = { baris: number; kolom: string; pesan: string };
 export type HasilValidasi = {
@@ -65,6 +69,22 @@ export function keAngka(v: unknown): number | null {
   else if (/^-?\d+,\d{1,2}$/.test(s)) s = s.replace(",", "."); // 1234,5
   const n = Number(s);
   return Number.isFinite(n) ? n : NaN;
+}
+
+/** Tanggal: serial Excel, Date, "2026-12-04", atau "04/12/2026" (hari/bulan/tahun). Kosong → null, tidak valid → NaN. */
+export function keTanggal(v: unknown): Date | null {
+  if (v === null || v === undefined || teks(v) === "") return null;
+  let d: Date;
+  if (v instanceof Date) d = v;
+  else if (typeof v === "number") d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000);
+  else {
+    const s = teks(v);
+    const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s), id = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(s);
+    if (iso) d = new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3]));
+    else if (id) d = new Date(Date.UTC(+id[3], +id[2] - 1, +id[1]));
+    else return new Date(NaN);
+  }
+  return d;
 }
 
 export function keBoolean(v: unknown): boolean | null {
@@ -102,7 +122,7 @@ export function bacaExcel(buffer: ArrayBuffer | Buffer) {
     const n = normHeader(h);
     const k = (KOLOM_TEMPLATE as readonly string[]).includes(n) ? (n as KolomTemplate) : ALIAS_KOLOM[n];
     if (k && !petaKolom.has(h) && ![...petaKolom.values()].includes(k)) petaKolom.set(h, k);
-    else if (!k && !/^__empty/i.test(h)) tidakDikenali.push(h);
+    else if (!k && !/^__empty/i.test(h) && n !== "sisa_pagu") tidakDikenali.push(h); // sisa_pagu hanya ada di ekspor (dihitung)
   }
   const baris = mentah.map((r) => {
     const o: Partial<Record<KolomTemplate, unknown>> = {};
@@ -181,6 +201,14 @@ export function validasi(baris: Partial<Record<KolomTemplate, unknown>>[], dafta
       serapan = false;
     }
 
+    const tanggalSp = keTanggal(r.tanggal_sp);
+    if (tanggalSp && Number.isNaN(tanggalSp.getTime())) e("tanggal_sp", `Tanggal SP tidak dikenali: "${teks(r.tanggal_sp)}" (pakai 2026-12-04 atau 04/12/2026)`);
+    const nilaiSerapan = keAngka(r.nilai_serapan);
+    if (nilaiSerapan !== null && (Number.isNaN(nilaiSerapan) || nilaiSerapan < 0)) e("nilai_serapan", `Nilai serapan bukan angka ≥ 0: "${teks(r.nilai_serapan)}"`);
+    else if (nilaiSerapan !== null && nilai !== null && !Number.isNaN(nilai) && nilaiSerapan > nilai) w("nilai_serapan", `Nilai serapan (${nilaiSerapan}) melebihi pagu (${nilai}); sisa pagu akan negatif`);
+    const nomorSp = opsional(r.nomor_sp);
+    if ((nilaiSerapan !== null && nilaiSerapan > 0) && !nomorSp) w("nomor_sp", "Nilai serapan terisi tetapi nomor SP kosong");
+
     const kode = opsional(r.kode);
     if (kode) {
       const dup = kodeTerpakai.get(kode);
@@ -199,6 +227,8 @@ export function validasi(baris: Partial<Record<KolomTemplate, unknown>>[], dafta
       hargaSatuan: Math.round((harga as number) * 100) / 100, nilai: Math.round((nilai as number) * 100) / 100, serapan,
       prioritas: opsional(r.prioritas), kategori: teks(r.kategori) || tebakKategori(namaRekening, uraian ?? "", namaPaket),
       keterangan: opsional(r.keterangan), linkHarga: opsional(r.link_harga),
+      nomorSp, tanggalSp: tanggalSp && !Number.isNaN(tanggalSp.getTime()) ? tanggalSp : null, penyedia: opsional(r.penyedia),
+      nilaiSerapan: nilaiSerapan !== null && !Number.isNaN(nilaiSerapan) ? Math.round(nilaiSerapan * 100) / 100 : null,
     });
   });
 

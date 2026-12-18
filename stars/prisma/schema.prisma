@@ -123,6 +123,11 @@ model Paket {
   linkHarga    String?
   keterangan   String?
   kategori     String    @default("Pemeliharaan Lainnya")
+  // Serapan berdasarkan Surat Pesanan (SP). `nilai` tetap pagu/perencanaan; sisa pagu = nilai - nilaiSerapan (dihitung, tidak disimpan).
+  nomorSp      String?
+  tanggalSp    DateTime?
+  penyedia     String?
+  nilaiSerapan Float?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

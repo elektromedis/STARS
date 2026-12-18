@@ -21,6 +21,7 @@ const skemaPaket = z.object({
   kodeBarang: z.string().nullable(), vol1: z.number(), satuan1: z.string().nullable(), vol2: z.number(), satuan2: z.string().nullable(),
   hargaSatuan: z.number(), nilai: z.number(), serapan: z.boolean(), prioritas: z.string().nullable(), linkHarga: z.string().nullable(),
   keterangan: z.string().nullable(), kategori: z.string(),
+  nomorSp: z.string().nullable().optional(), tanggalSp: z.string().nullable().optional(), penyedia: z.string().nullable().optional(), nilaiSerapan: z.number().nullable().optional(),
 });
 const skemaBody = z.object({ paket: z.array(skemaPaket).max(50_000), sumber: z.string().optional() });
 
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
   let dihapus = 0;
   await prisma.$transaction(async (tx) => {
     for (const { unitKerja, ...p } of paket) {
-      const data = { ...p, unitKerjaId: units.get(unitKerja) ?? fallback };
+      const data = { ...p, tanggalSp: p.tanggalSp ? new Date(p.tanggalSp) : null, unitKerjaId: units.get(unitKerja) ?? fallback };
       await tx.paket.upsert({ where: { kode: p.kode }, update: data, create: data });
     }
     if (grup.length) {
