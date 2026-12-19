@@ -50,6 +50,11 @@ function Baris({ label, children, mono }: { label: string; children: React.React
   );
 }
 const isi = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
+const JENIS_SIMGPS = [
+  { jenis: "SCHEDULE", label: "Jadwal" }, { jenis: "INSPECTION", label: "Inspeksi" },
+  { jenis: "COMPLAIN", label: "Komplain" }, { jenis: "CONDITION", label: "Kondisi" },
+] as const;
+const PER_JENIS_SIMGPS = 5;
 
 export default async function DetailAlatPage({ searchParams }: { searchParams: Promise<Sp> }) {
   const kode = (await searchParams).kode?.trim().slice(0, 120);
@@ -94,6 +99,10 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
   const kerusakan30 = await prisma.permintaanKerja.count({ where: { alatId: a.id, createdAt: { gte: new Date(Date.now() - 913 * 86_400_000) } } });
   const tipe = [a.merek, a.model].filter(Boolean).join(" ");
   const kembar = await kembaranSeri(a.id, a.nomorSeri);
+  // Catatan SIMGPS yang tidak punya padanan di STARS (kalibrasi & preventive selesai sudah tampil di tabel masing-masing).
+  const catatanSimgps = masuk
+    ? await prisma.simgpsRecord.findMany({ where: { alatId: a.id, jenis: { in: [...JENIS_SIMGPS.map((j) => j.jenis)] } }, orderBy: [{ tanggal: { sort: "desc", nulls: "last" } }, { id: "desc" }], take: 60, select: { id: true, jenis: true, tanggal: true, status: true, ringkas: true } })
+    : [];
 
   const dokumen: DokumenRingkas[] = a.dokumen.map((d) => ({
     id: d.id, jenis: d.jenis, namaBerkas: d.namaBerkas, berkas: d.berkas, ukuran: d.ukuran, nomor: d.nomor, tanggal: d.tanggal?.toISOString() ?? null,
@@ -324,6 +333,37 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
           </CardContent>
         </Card>
       )}
+      {catatanSimgps.length > 0 && (
+        <Card id="catatan-simgps">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2"><ClipboardList className="size-4 text-teal-700" /> Catatan SIMGPS</CardTitle>
+            <CardDescription>Jadwal, inspeksi, komplain, dan kondisi dari SIMGPS (GPS Inventory), hasil sinkron hanya-baca. Kalibrasi &amp; preventive selesai tampil di tabel masing-masing.</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
+            {JENIS_SIMGPS.map(({ jenis, label }) => {
+              const daftar = catatanSimgps.filter((c) => c.jenis === jenis);
+              if (!daftar.length) return null;
+              return (
+                <div key={jenis} className="grid content-start gap-1.5 text-sm">
+                  <p className="font-medium text-navy-800">{label} <span className="text-xs font-normal text-muted-foreground">({daftar.length}{daftar.length > PER_JENIS_SIMGPS ? `, ${PER_JENIS_SIMGPS} terbaru` : ""})</span></p>
+                  <ul className="divide-y rounded-lg border">
+                    {daftar.slice(0, PER_JENIS_SIMGPS).map((c) => (
+                      <li key={c.id} className="grid gap-0.5 px-3 py-2">
+                        <span className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-muted-foreground">{c.tanggal ? tglIndo(c.tanggal) : "tanpa tanggal"}</span>
+                          {c.status && <Badge variant="outline">{c.status}</Badge>}
+                        </span>
+                        {c.ringkas && <span className="line-clamp-3 whitespace-pre-line text-xs text-navy-800">{c.ringkas}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
         {/* Riwayat pemeliharaan */}
         <Card>

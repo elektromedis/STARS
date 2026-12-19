@@ -93,6 +93,20 @@ test("parser HTML: preventive (deskripsi multi-baris), complain & condition (jud
   assert.throws(() => parseKerja(Buffer.from("<table id='lain'></table>"), "PREVENTIVE", "table#maintenance"), KolomHilang);
 });
 
+test("parser HTML: format asli /complain (tanpa barcode) & /condition (id inventory)", () => {
+  const html = (id: string, th: string[], td: string[]) => Buffer.from(`<table id="${id}"><thead><tr>${th.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody><tr>${td.map((x) => `<td>${x}</td>`).join("")}</tr></tbody></table>`);
+  const c = parseBebas(html("device", ["Id", "User", "Ruangan", "Tanggal Tiket", "Status", "Durasi Respon", "Nama Alat", "Status Respon", "No. HP Pelapor", "No. HP Teknisi", "Action"],
+    ["9", "Perawat Uji", "GIZI LT 1", "2024-10-22", "", "0 hari, 2 jam", "Timbangan Uji", "Replied", "0812000000", "-", ""]), "COMPLAIN", "table#device").baris[0];
+  assert.equal(c.id, "9"); assert.equal(c.barcodeNorm, null); assert.equal(c.ruangan, "GIZI LT 1"); assert.equal(c.nama, "Timbangan Uji");
+  assert.equal(c.status, "Replied"); // kolom Status kosong → Status Respon
+  assert.equal(c.ringkas, "Pelapor: Perawat Uji · Ruangan: GIZI LT 1 · Durasi respon: 0 hari, 2 jam");
+  assert.doesNotMatch(c.ringkas ?? "", /0812/); // nomor HP tidak ikut ringkasan
+  const k = parseBebas(html("record", ["Id Inventory", "Barcode", "Nama Alat", "Tanggal Kejadian", "Status Alat", "Lembar Kerja"],
+    ["104", "0921 UJI-23-0005", "DR Mobile Uji", "2024-07-08", "Baik", "1732244576_LK.pdf"]), "CONDITION", "table#record").baris[0];
+  assert.equal(k.inventoryId, "104"); assert.equal(k.barcodeNorm, "0921UJI230005"); assert.equal(k.status, "Baik");
+  assert.equal(k.ringkas, "Lembar kerja: 1732244576_LK.pdf");
+});
+
 test("matcher: 4 jalur + kandidat ganda", () => {
   const alat = [
     { id: 1, kode: "UJI-SG-001", merek: "MerkA", nomorSeri: "SN-A-001" },

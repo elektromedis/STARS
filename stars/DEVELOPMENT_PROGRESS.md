@@ -43,7 +43,15 @@ Kode ada di `src/lib/integrations/simgps/`, halaman di `src/app/admin/simgps/`, 
 - `npm test`: 14 unit test (tanggal, normalisasi, parser + kolom hilang, matcher 4 jalur + kandidat ganda, aturan field, allowlist, sesi kedaluwarsa + login ulang, cron) dan 5 integration test (idempoten, konflik manual, review manual, PARTIAL, satu run, dry-run).
 - Uji nyata oleh pengguna: `npm run simgps:sync -- --dry-run` dengan kredensial asli. Angka acuan: inventori ±380, kalibrasi ±280, jadwal ±480, preventive ±537.
 
+### 19 Des 2026 — komplain/kondisi dengan format asli + kartu di detail alat
+- Format asli diperiksa dari data run 3 Des (cadangan VPS):
+  - `/complain`: Id, User, Ruangan, Tanggal Tiket, Status, Durasi Respon, Nama Alat, Status Respon, No. HP Pelapor/Teknisi. **Tanpa barcode.**
+  - `/condition`: Id Inventory, Barcode, Nama Alat, Tanggal Kejadian, Status Alat, Lembar Kerja.
+- `parseBebas` kini membaca `inventoryId` dan `ruangan`. Ringkasan tetap dari kolom keluhan/deskripsi bila ada; bila tidak, disusun dari kolom lain. Nomor HP dan kolom identitas tidak ikut.
+- Penautan: `id inventory` dipakai lebih dulu. Untuk komplain tanpa barcode dipakai nama alat + ruangan, hanya bila tepat satu alat (data 3 Des: 2 dari 3 komplain tertaut).
+- `/alat?kode=…` menampilkan kartu **Catatan SIMGPS** (jadwal, inspeksi, komplain, kondisi; 5 terbaru per jenis). Kartu hanya muncul untuk pengguna yang login.
+- Uji baru: `parser HTML: format asli /complain … & /condition …`.
+
 ### TODO
 - Mutasi (`/mutasi`) dan data non-medis SIMGPS: di luar cakupan tahap ini.
-- Tampilkan catatan SIMGPS (jadwal, inspeksi, komplain, kondisi) di halaman detail alat.
-- Verifikasi format kolom halaman `/complain` dan `/condition` dengan data asli. Judul kolomnya dibaca otomatis, tetapi pemetaan tanggal/status/ringkasan masih berupa tebakan pola.
+- VPS: isi `SIMGPS_BASE_URL`, `SIMGPS_USERNAME`, `SIMGPS_PASSWORD` di `deploy/.env`. Run 3 & 4 (18 Des) gagal karena kosong setelah pindah ke VPS.

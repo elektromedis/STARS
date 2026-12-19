@@ -151,7 +151,7 @@ const PROSES: Record<KodeSumber, Proses> = {
   CONDITION: ((rows: BarisBebas[], r) => simpanRecord("CONDITION", rows.map(bebasKeRecord), r)) as Proses,
 };
 const kerjaKeRecord = (x: BarisKerja) => ({ id: x.id, inventoryId: null, barcodeNorm: x.barcodeNorm, tanggal: x.tanggal, status: x.status, ringkas: x.deskripsi?.slice(0, 500) ?? x.result, data: x });
-const bebasKeRecord = (x: BarisBebas) => ({ id: x.id, inventoryId: null, barcodeNorm: x.barcodeNorm, tanggal: x.tanggal, status: x.status, ringkas: x.ringkas, data: x });
+const bebasKeRecord = (x: BarisBebas) => ({ id: x.id, inventoryId: x.inventoryId ?? null, barcodeNorm: x.barcodeNorm, tanggal: x.tanggal, status: x.status, ringkas: x.ringkas, data: x });
 
 type RecordMasuk = { id: string; inventoryId: string | null; barcodeNorm: string | null; tanggal: Date | null; status: string | null; ringkas: string | null; data: unknown };
 
@@ -256,15 +256,24 @@ async function prosesRiwayatKalibrasi(rows: BarisInventori[], r: Ringkas) {
 // ---------------------------------------------------------------------------
 
 export async function tautkanDanWujudkan(r: Ringkas = kosong()) {
-  const link = await prisma.simgpsEquipmentLink.findMany({ where: { matchStatus: "MATCHED", alatId: { not: null } }, select: { simgpsInventoryId: true, simgpsBarcodeNorm: true, alatId: true, data: true } });
+  const link = await prisma.simgpsEquipmentLink.findMany({ where: { matchStatus: "MATCHED", alatId: { not: null } }, select: { simgpsInventoryId: true, simgpsBarcodeNorm: true, alatId: true, data: true, nama: true, ruangan: true } });
   const perInv = new Map(link.map((l) => [l.simgpsInventoryId, l.alatId!]));
   const bcHitung = new Map<string, number[]>();
   for (const l of link) if (l.simgpsBarcodeNorm) bcHitung.set(l.simgpsBarcodeNorm, [...(bcHitung.get(l.simgpsBarcodeNorm) ?? []), l.alatId!]);
   const perBc = new Map([...bcHitung].filter(([, v]) => new Set(v).size === 1).map(([k, v]) => [k, v[0]]));
+  // Cadangan untuk komplain/kondisi tanpa id inventory & barcode (halaman /complain tidak memuat barcode):
+  // nama alat + ruangan, hanya bila tepat satu alat STARS yang cocok.
+  const kunciNR = (nama: unknown, ruangan: unknown) => (typeof nama === "string" && typeof ruangan === "string" && nama.trim() && ruangan.trim() ? `${nama} | ${ruangan}`.toLowerCase().replace(/\s+/g, " ").trim() : null);
+  const nrHitung = new Map<string, Set<number>>();
+  for (const l of link) { const k = kunciNR(l.nama, l.ruangan); if (k) nrHitung.set(k, (nrHitung.get(k) ?? new Set()).add(l.alatId!)); }
+  const perNR = new Map([...nrHitung].filter(([, v]) => v.size === 1).map(([k, v]) => [k, [...v][0]]));
+  const tanpaKunci = new Map((await prisma.simgpsRecord.findMany({ where: { jenis: { in: ["COMPLAIN", "CONDITION"] }, simgpsInventoryId: null, barcodeNorm: null }, select: { id: true, data: true } }))
+    .map((x) => { try { const d = JSON.parse(x.data) as { nama?: unknown; ruangan?: unknown }; return [x.id, kunciNR(d.nama, d.ruangan)] as const; } catch { return [x.id, null] as const; } }));
   const rec = await prisma.simgpsRecord.findMany({ select: { id: true, simgpsInventoryId: true, barcodeNorm: true, alatId: true } });
   const ubah = new Map<number | null, number[]>();
   for (const x of rec) {
-    const t = (x.simgpsInventoryId ? perInv.get(x.simgpsInventoryId) : undefined) ?? (x.barcodeNorm ? perBc.get(x.barcodeNorm) : undefined) ?? null;
+    const nr = tanpaKunci.get(x.id);
+    const t = (x.simgpsInventoryId ? perInv.get(x.simgpsInventoryId) : undefined) ?? (x.barcodeNorm ? perBc.get(x.barcodeNorm) : undefined) ?? (nr ? perNR.get(nr) : undefined) ?? null;
     if (t !== x.alatId) ubah.set(t, [...(ubah.get(t) ?? []), x.id]);
   }
   for (const [alatId, ids] of ubah) for (let i = 0; i < ids.length; i += 500) await prisma.simgpsRecord.updateMany({ where: { id: { in: ids.slice(i, i + 500) } }, data: { alatId } });
