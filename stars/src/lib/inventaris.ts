@@ -1,6 +1,7 @@
 /** Inventaris Alat Kesehatan (publik, menu Pemeliharaan): daftar alat aktif + status kalibrasi terbaru. */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { whereLingkup } from "./lingkup-alat";
 import { statusKalibrasi, type StatusKalibrasi } from "./kalibrasi";
 
 export const KOLOM_INVENTARIS = ["sn", "nama", "unit", "kondisi", "kalibrasi", "dokumen"] as const;
@@ -26,6 +27,7 @@ export async function getInventaris(o: OpsiInventaris) {
   const unit = o.kunci ?? o.unit;
   const where: Prisma.AlatWhereInput = {
     aktif: true,
+    ...(await whereLingkup()),
     ...(unit ? { unitKerja: { nama: unit } } : {}),
     ...(o.jenis ? { jenis: o.jenis } : {}),
     ...(o.kondisi ? { kondisi: o.kondisi } : {}),

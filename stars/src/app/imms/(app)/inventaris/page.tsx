@@ -2,6 +2,7 @@ import { sesiImms } from "@/lib/imms-sesi";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import { auth } from "@/auth";
 import { AMBANG_EM, hitungEm, kerusakanPerAlat } from "@/lib/imms";
 import { Cari, Hal, Kosong, Lencana, Tabel } from "@/components/imms/ui";
@@ -18,6 +19,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
   const unitTerkunci = s?.user.peran === "Viewer" ? s.user.unitKerjaId : null;
   const where: Prisma.AlatWhereInput = {
     aktif: true,
+    ...(await whereLingkup()),
     ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { merek: { contains: q } }, { model: { contains: q } }, { nomorSeri: { contains: q } }] } : {}),
     ...(unitTerkunci ? { unitKerjaId: unitTerkunci } : sp.unit ? { unitKerjaId: Number(sp.unit) } : {}),
     ...(sp.kondisi ? { kondisi: sp.kondisi } : {}),

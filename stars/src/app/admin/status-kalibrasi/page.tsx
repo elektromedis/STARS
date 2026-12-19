@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import { sesiHalaman } from "@/lib/sesi";
 import { inp, tgl } from "@/lib/aksi-admin";
 import { sisaBulan } from "@/lib/aspak";
@@ -16,7 +17,7 @@ export default async function StatusKalibrasiPage({ searchParams }: { searchPara
   const [unit, alat] = await Promise.all([
     prisma.unitKerja.findMany({ orderBy: { nama: "asc" } }),
     prisma.alat.findMany({
-      where: { aktif: true, ...(unitId ? { unitKerjaId: unitId } : {}) }, orderBy: [{ unitKerja: { nama: "asc" } }, { nama: "asc" }],
+      where: { aktif: true, ...(await whereLingkup()), ...(unitId ? { unitKerjaId: unitId } : {}) }, orderBy: [{ unitKerja: { nama: "asc" } }, { nama: "asc" }],
       select: { id: true, kode: true, nama: true, nomorSeri: true, unitKerja: { select: { nama: true } }, ruangan: { select: { nama: true } }, kalibrasi: { where: { jenis: "Kalibrasi" }, orderBy: { tanggal: "desc" }, take: 1 } },
     }),
   ]);

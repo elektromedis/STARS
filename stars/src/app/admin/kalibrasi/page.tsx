@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import { sesiHalaman } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { cukup } from "@/lib/peran";
@@ -27,7 +28,7 @@ export default async function KalibrasiPage({ searchParams }: { searchParams: Pr
     }),
     // Status alat = catatan TERBARU tiap alat aktif (seluruh riwayat, bukan hanya yang ditampilkan).
     prisma.kalibrasi.findMany({
-      where: { alat: { ...u, aktif: true } }, orderBy: [{ tanggal: "desc" }, { id: "desc" }],
+      where: { alat: { ...u, aktif: true, ...(await whereLingkup()) } }, orderBy: [{ tanggal: "desc" }, { id: "desc" }],
       select: { alatId: true, laik: true, berlakuSampai: true, alat: { select: { kode: true, nama: true, unitKerja: { select: { nama: true } } } } },
     }),
     bolehKelola

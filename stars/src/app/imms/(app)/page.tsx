@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtTgl, indikator, kerusakanPerAlat, hitungEm, PRIORITAS_WHO, batasSelesai } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
 import { LogoEmas } from "@/components/imms/logo";
@@ -11,8 +12,9 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const sesi = await auth();
   const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)), dosen = sesi?.user?.peran === "Dosen"; // tanpa login: hanya angka ringkasan, tanpa nama alat / perintah kerja
   const kini = new Date(), awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
+  const lk = await whereLingkup(); // bawaan: alat elektromedik saja
   const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, usulan, kpi, kor] = await Promise.all([
-    prisma.alat.findMany({ where: { aktif: true, jenis: "Medik" }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true } }),
+    prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true } }),
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lte: new Date(kini.getTime() + 30 * 86_400_000) } } }),
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lt: kini } } }),
     prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),

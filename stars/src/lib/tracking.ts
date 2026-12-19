@@ -4,6 +4,7 @@
  */
 import { prisma } from "./prisma";
 import { batasUnit } from "./pemeliharaan-ringkasan";
+import { lingkupAlat } from "./lingkup-alat";
 import { getDataKalibrasi } from "./kalibrasi-data";
 import { ringkasanAllies } from "./allies";
 import { SIKLUS } from "./allies-siklus";
@@ -15,7 +16,7 @@ export type Kejadian = { waktu: string; menu: string; teks: string; href: string
 const HARI = 86_400_000;
 
 export async function dataTracking(unit: { id: number | null; nama: string } | null) {
-  const b = batasUnit(unit?.nama ?? null);
+  const b = batasUnit(unit?.nama ?? null, await lingkupAlat());
   const kini = Date.now();
   const tahunIni = new Date().getFullYear();
   const wherePaket = { tahun: tahunIni, ...(unit ? { unitKerja: { nama: unit.nama } } : {}) };
@@ -118,7 +119,7 @@ export async function dataTracking(unit: { id: number | null; nama: string } | n
 
 /** Lacak satu nomor WR/WO: langkah-langkah prosesnya dengan waktu (tanpa data pelapor). */
 export async function lacakNomor(nomor: string, unit: { nama: string } | null) {
-  const b = batasUnit(unit?.nama ?? null);
+  const b = batasUnit(unit?.nama ?? null, await lingkupAlat());
   const q = nomor.trim().toUpperCase().slice(0, 40);
   if (!q) return null;
   const wr = await prisma.permintaanKerja.findFirst({ where: { ...b.permintaan, nomor: q }, select: { nomor: true, namaAlat: true, status: true, prioritas: true, createdAt: true, updatedAt: true, unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true, status: true, createdAt: true, tanggalMulai: true, tanggalSelesai: true } } } });

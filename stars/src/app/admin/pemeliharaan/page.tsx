@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { sesiHalaman } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
+import { lingkupAlat } from "@/lib/lingkup-alat";
 import { batasUnit } from "@/lib/pemeliharaan-ringkasan";
 import { cukup } from "@/lib/peran";
 import { StatCard } from "@/components/dashboard/stat-card";
@@ -17,7 +18,7 @@ export default async function PemeliharaanPage() {
   const s = await sesiHalaman("Viewer");
   const bolehKelola = cukup(s.user.peran, "Operator") && process.env.STARS_MODE !== "internet";
   const kunci = await unitTerkunci();
-  const b = batasUnit(kunci?.nama);
+  const b = batasUnit(kunci?.nama, await lingkupAlat());
 
   const [permintaan, perintah, teknisi, cBaru, cProses, cTerbuka, cSelesai] = await Promise.all([
     prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: [{ createdAt: "desc" }], take: 100, include: { unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true } } } }),

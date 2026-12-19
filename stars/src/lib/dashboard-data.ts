@@ -4,13 +4,14 @@
  */
 import { prisma } from "./prisma";
 import { batasUnit } from "./pemeliharaan-ringkasan";
+import { lingkupAlat } from "./lingkup-alat";
 import { daftarSubjek, kelompokJenis } from "./hta";
 import { getDataKalibrasi } from "./kalibrasi-data";
 
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 export async function ringkasanLintasMenu(unit: { id: number | null; nama: string } | null) {
-  const b = batasUnit(unit?.nama ?? null);
+  const b = batasUnit(unit?.nama ?? null, await lingkupAlat());
   const kini = new Date();
   const awal6 = new Date(Date.UTC(kini.getUTCFullYear(), kini.getUTCMonth() - 5, 1));
   const [kondisi, statusLapor, laporan6, terbaru, subjek, kal, jumlahPaket, jumlahAlat, jumlahDok, jumlahSertifikat] = await Promise.all([

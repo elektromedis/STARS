@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { tebakKategoriAlat } from "@/lib/kategori-inventaris";
+import { simpanPengaturan } from "@/lib/pengaturan";
+import { KUNCI_LINGKUP } from "@/lib/lingkup-alat";
 import { prisma } from "@/lib/prisma";
 import { cariIkatemi, tebakIkatemi } from "@/lib/klasifikasi-ikatemi";
 import { sesiApi } from "@/lib/sesi";
@@ -172,4 +174,14 @@ export async function kategorikanOtomatis(): Promise<StatusAksi> {
   await audit("alat.kategori.otomatis", { email: sesi.user.email, ip: ipDari(await headers()), detail: `${alat.length} alat dikategorikan` });
   revalidatePath("/admin/alat");
   return { ok: `${alat.length} alat dikategorikan otomatis: ${[...kel].map(([k, v]) => `${k} ${v.length}`).join(", ") || "-"}. Periksa & koreksi di form alat bila perlu.` };
+}
+
+/** Ganti lingkup data alat (elektromedik saja / semua alat) untuk beranda, pemeliharaan, kalibrasi & EMAS. */
+export async function ubahLingkupAlat(fd: FormData): Promise<void> {
+  const { sesi } = await penjaga();
+  if (!sesi) return;
+  const nilai = fd.get("lingkup") === "semua" ? "semua" : "elektromedik";
+  await simpanPengaturan(KUNCI_LINGKUP, nilai === "semua" ? "semua" : null, sesi.user.email ?? null); // kosong = bawaan elektromedik
+  await audit("alat.lingkup", { email: sesi.user.email, ip: await ip(), detail: `lingkup data alat: ${nilai}` });
+  revalidatePath("/", "layout");
 }

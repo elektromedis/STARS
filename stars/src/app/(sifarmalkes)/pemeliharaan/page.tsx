@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { formatNumber } from "@/lib/utils";
 import { batasUnit, getRingkasanPemeliharaan } from "@/lib/pemeliharaan-ringkasan";
 import { unitTerkunci } from "@/lib/akses";
+import { lingkupAlat } from "@/lib/lingkup-alat";
 import { auth } from "@/auth";
 import { adalahKolomInventaris, getInventaris, getUnitInventaris } from "@/lib/inventaris";
 import { JENIS_ALAT, KONDISI_ALAT } from "@/lib/pemeliharaan";
@@ -27,7 +28,7 @@ const pilih = <T extends string>(v: string, daftar: readonly T[]) => ((daftar as
 export default async function PemeliharaanPublikPage({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
   const kunci = await unitTerkunci();
-  const b = batasUnit(kunci?.nama);
+  const b = batasUnit(kunci?.nama, await lingkupAlat());
   const urut = satu(sp.urut);
   const pInv: ParamInventaris = {
     q: satu(sp.q).slice(0, 100), unit: satu(sp.unit).slice(0, 100), jenis: pilih(satu(sp.jenis), JENIS_ALAT), kondisi: pilih(satu(sp.kondisi), KONDISI_ALAT),

@@ -5,6 +5,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { whereLingkup } from "./lingkup-alat";
 import { AMBANG_SEGERA, HARI, statusKalibrasi, type StatusKalibrasi } from "./kalibrasi";
 
 export const JENIS_UJI = ["Kalibrasi", "Pengujian"] as const;
@@ -28,7 +29,7 @@ const cocok = (teks: (string | null | undefined)[], q: string) => {
 
 export async function getDataKalibrasi(o: { kunci: string | null; f: FilterKalibrasi; page: number; pageSize: number }) {
   const unitKunci = o.kunci ?? null;
-  const whereAlat: Prisma.AlatWhereInput = { aktif: true, ...(unitKunci ? { unitKerja: { nama: unitKunci } } : {}), OR: [{ jenis: "Medik" }, { kalibrasi: { some: {} } }] };
+  const whereAlat: Prisma.AlatWhereInput = { aktif: true, ...(await whereLingkup()), ...(unitKunci ? { unitKerja: { nama: unitKunci } } : {}), OR: [{ jenis: "Medik" }, { kalibrasi: { some: {} } }] };
   const [alat, catatan] = await Promise.all([
     prisma.alat.findMany({
       where: whereAlat,

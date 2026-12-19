@@ -2,13 +2,40 @@
 export const KATEGORI_ALAT = ["Alat Elektromedik Non Radiasi", "Alat Elektromedik Radiasi", "Alat Non Elektromedik"] as const;
 export const KATEGORI_STOK = ["Sparepart", "BHP-BMHP"] as const;
 export const KATEGORI_INVENTARIS = [...KATEGORI_ALAT, ...KATEGORI_STOK] as const;
+export type KategoriAlat = (typeof KATEGORI_ALAT)[number];
 
-const RADIASI = /x[\s-]?ray|rontgen|r[oö]ntgen|radiograf|fluoro|c[\s-]?arm|ct[\s-]?scan|\bct\b|mammo|panoram|cephalo|dental\s*x|cath\s*lab|angiograf|linac|bone\s*densit|dexa|spect|pet[\s-]?ct|brakhi|radioterapi|\bdr\b|\bcr\b/i;
-const NON_ELEKTRO = /tempat\s*tidur|bed\b|kursi|meja|lemari|troli|trolley|stretcher|brankar|tiang\s*infus|standar\s*infus|stetoskop|tensimeter\s*(air\s*raksa|aneroid)|gunting|pinset|klem|bak\s*instrumen|baskom|nierbeken|instrumen|set\b|timbangan\s*(bayi\s*)?manual|kruk|walker|tabung\s*oksigen|regulator|flowmeter|spekulum|kom\b|sterilisator\s*kering/i;
+/** Dua kategori yang menjadi target pemeliharaan elektromedis (lingkup bawaan STARS/EMAS). */
+export const KATEGORI_ELEKTROMEDIK: string[] = ["Alat Elektromedik Non Radiasi", "Alat Elektromedik Radiasi"];
+export const adalahElektromedik = (k: string | null | undefined) => !!k && KATEGORI_ELEKTROMEDIK.includes(k);
 
-/** Tebakan kategori dari nama/jenis alat (dipakai tombol "Kategorikan otomatis"). */
-export function tebakKategoriAlat(nama: string, jenis?: string | null): (typeof KATEGORI_ALAT)[number] {
-  if (RADIASI.test(nama)) return "Alat Elektromedik Radiasi";
-  if (jenis === "Non Medik" || NON_ELEKTRO.test(nama)) return "Alat Non Elektromedik";
+// Pesawat pemancar radiasi pengion. Penampil film, printer film & probe USG bukan pemancar radiasi.
+const RADIASI = /x[\s-]?ray|sinar[\s-]?x|rontgen|r[oö]ntgen|radiograf|fluoro|c[\s-]?arm|ct[\s-]?scan|\bct\b|mammo|panoram|cephalo|cath\s*lab|angiograf|linac|bone\s*densit|dexa|\bspect|pet[\s-]?ct|brakhi|radioterapi|\(dr\)|\bcr\b/i;
+// Alat elektromedik yang namanya memuat kata "set" dsb.
+const PASTI_ELEKTRO = /video\s*laring/i;
+const BUKAN_RADIASI = /film\s*viewer|printer|probe/i;
+
+// Alat bukan target: instrumen, furnitur, gas medis, aksesori/BHP, alat ukur lingkungan, alat uji bengkel.
+const NON_ELEKTRO = /tiang\s*infus|standar\s*(infus|waskom)|trolley|troley|trolly|stretcher|brankar|kursi\s*roda|meja|lemari|bed-side\s*cabinet|bed\s*screen|velbed|box\/tt|tempat\s*tidur|bed\s*patient$|gynecological\s*bed\/|stetoskop|\bset\b|bak\s*instrumen|nierbeken|\bkom\b|pinset|forcep|klem|gunting|retractor|curette|spatel|speculum|tenakulum|bein\s*lurus|bengkok|needle\s*holder|scalpel|kaca\s*mulut|nampan|pispot|urinal|badpan|flowmeter|regulator\s*oksigen|tabung\s*oksigen|central\s*oxygen|resusitator|reflex\s*hammer|pen\s*light|thermohygro|termometer\s*kulkas|thermometer\s*kulkas|themometer\s*tusuk|kulkas|rumah\s*tangga|cool\s*box|hepa\s*filter|scrub\s*up|lux\s*meter|sound\s*level|safety\s*analy[sz]er|mikropipet|gym\s*ball|footstep|easy\s*move|\bked\b|\blsb\b|straping|neck\s*collar|head\s*immobilizer|tas\s*emergency|iud\s*kit|mortu+ary|examination\s*stool|\bmms\b|^led$|bubble\s*cpap.*(babyflow|headgear|caps|mask|prong|circuit)|sphygmomanometer\s*switchsimplex|aneroid|anaeroid/i;
+
+// Elektronik sederhana / genggam: secara teknis elektromedik, tetapi di RSUD Cipayung tidak masuk target alat
+// elektromedik (dipegang ruangan). Bisa diubah satu per satu di form alat bila memang masuk target.
+const SEDERHANA = /termometer|thermometer|examination\s*(light|lamp)|lampu\s*periksa|hanging\s*lamp|tensimeter|timbangan|otoscope|laringoskop|film\s*viewer|oximet|oxymeter|oksigen\s*saturasi|glucose\s*meter|ph\s*meter|bed\s*patient\s*electric|gynecological\s*bed,?\s*electric/i;
+
+/** Tebakan kategori dari nama/jenis alat (tombol "Kategorikan otomatis" & skrip terapkan-kategori). */
+export function tebakKategoriAlat(nama: string, jenis?: string | null): KategoriAlat {
+  const n = (nama ?? "").trim();
+  if (RADIASI.test(n) && !BUKAN_RADIASI.test(n)) return "Alat Elektromedik Radiasi";
+  if (PASTI_ELEKTRO.test(n)) return "Alat Elektromedik Non Radiasi";
+  if (jenis === "Non Medik" || NON_ELEKTRO.test(n) || SEDERHANA.test(n)) return "Alat Non Elektromedik";
   return "Alat Elektromedik Non Radiasi";
+}
+
+/** Alasan singkat tebakan (untuk daftar usulan yang diperiksa petugas). */
+export function alasanKategoriAlat(nama: string, jenis?: string | null): string {
+  const n = (nama ?? "").trim();
+  if (RADIASI.test(n) && !BUKAN_RADIASI.test(n)) return "pesawat sinar-X / radiologi";
+  if (PASTI_ELEKTRO.test(n)) return "alat elektromedik (bertenaga listrik, perlu pemeliharaan/kalibrasi)";
+  if (jenis === "Non Medik" || NON_ELEKTRO.test(n)) return "alat non-listrik, instrumen, furnitur, gas medis, atau aksesori";
+  if (SEDERHANA.test(n)) return "elektronik sederhana / genggam, bisa diubah ke elektromedik bila masuk target";
+  return "alat elektromedik (bertenaga listrik, perlu pemeliharaan/kalibrasi)";
 }

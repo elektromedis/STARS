@@ -1,22 +1,29 @@
 /** Angka agregat modul pemeliharaan untuk dashboard publik (tanpa data pribadi/pelapor). */
 import { prisma } from "./prisma";
+import { lingkupAlat, whereLingkupDari, type Lingkup } from "./lingkup-alat";
 
 const HARI = 86_400_000;
 
-/** Klausa `where` per model untuk membatasi data pemeliharaan ke satu unit kerja (null = semua unit). */
-export function batasUnit(unit: string | null | undefined) {
+/**
+ * Klausa `where` per model untuk membatasi data pemeliharaan ke satu unit kerja (null = semua unit).
+ * `lingkup` "elektromedik" membatasi alat (dan data yang menempel ke alat: jadwal, kalibrasi, dokumen) ke alat elektromedik.
+ * Laporan kerusakan & perintah kerja tidak ikut dibatasi supaya tidak ada laporan yang tersembunyi.
+ */
+export function batasUnit(unit: string | null | undefined, lingkup: Lingkup = "semua") {
   const u = unit ? { unitKerja: { nama: unit } } : null;
+  const lk = whereLingkupDari(lingkup);
+  const alat = { ...(u ?? {}), ...lk };
   return {
-    alat: u ?? {},
+    alat,
     permintaan: u ?? {},
     perintah: u ? { OR: [{ alat: u }, { permintaan: u }] } : {},
-    viaAlat: u ? { alat: u } : {},
+    viaAlat: Object.keys(alat).length ? { alat } : {},
   };
 }
 
 export async function getRingkasanPemeliharaan(unit?: string | null) {
   const kini = new Date();
-  const b = batasUnit(unit);
+  const b = batasUnit(unit, await lingkupAlat());
   const [alatMedik, alatNon, laporanBaru, laporanProses, woAktif, preventifTempo, preventif30, kalibrasi] = await Promise.all([
     prisma.alat.count({ where: { ...b.alat, aktif: true, jenis: "Medik" } }),
     prisma.alat.count({ where: { ...b.alat, aktif: true, jenis: "Non Medik" } }),
