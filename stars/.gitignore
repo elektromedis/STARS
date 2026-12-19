@@ -14,3 +14,11 @@ next-env.d.ts
 # Salinan Trilux CAMS (kode pihak ketiga, referensi) - tidak ikut Git
 trilux_cams/
 deploy/vps-alamat.txt
+
+# Berkas sementara SQLite lokal
+prisma/dev.db-shm
+prisma/dev.db-wal
+# Alat bantu lokal (tokenmiser, Claude Code, workspace pribadi)
+.tokenmiser/
+.claude/
+docs/STARS.code-workspace
