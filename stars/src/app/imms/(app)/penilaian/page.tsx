@@ -1,4 +1,5 @@
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereViaAlatOpsional } from "@/lib/lingkup-alat";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -13,7 +14,7 @@ export default async function Penilaian({ searchParams }: { searchParams: Promis
   await sesiImms();
   const sp = await searchParams; const s = await auth();
   const unit = s?.user ? unitBatas(s.user) : null;
-  const dasar = { jenis: "Korektif", status: "Selesai", ...(unit ? { alat: { unitKerjaId: unit } } : {}) };
+  const dasar = { ...(await whereViaAlatOpsional()), jenis: "Korektif", status: "Selesai", ...(unit ? { alat: { unitKerjaId: unit } } : {}) };
   const sertakan = { alat: { select: { nama: true, kode: true, ruangan: { select: { nama: true } } } }, permintaan: { select: { nomor: true, pelapor: true } }, teknisi: { select: { nama: true } } } as const;
   const [menunggu, sudah] = await Promise.all([
     prisma.perintahKerja.findMany({ where: { ...dasar, hasilRuangan: null }, orderBy: { tanggalSelesai: "desc" }, take: 100, include: sertakan }),

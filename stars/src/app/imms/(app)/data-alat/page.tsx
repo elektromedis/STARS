@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import { simpanAlat } from "@/app/imms/actions";
 import { Cari, Lencana, Tabel } from "@/components/imms/ui";
 
@@ -9,6 +10,7 @@ export const metadata = { title: "Kelola Data Alat" };
 /** CMS input data alat. Menulis ke tabel Alat yang sama dengan STARS, jadi perubahan langsung tampil di kedua aplikasi. */
 export default async function DataAlat({ searchParams }: { searchParams: Promise<{ kode?: string; q?: string }> }) {
   await sesiImms("Operator");
+  const lk = await whereLingkup();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const [a, unit, ruangan, daftar] = await Promise.all([
@@ -16,7 +18,7 @@ export default async function DataAlat({ searchParams }: { searchParams: Promise
     prisma.unitKerja.findMany({ orderBy: { urut: "asc" }, select: { id: true, nama: true } }),
     prisma.ruangan.findMany({ orderBy: { nama: "asc" }, select: { id: true, nama: true, unitKerja: { select: { nama: true } } } }),
     prisma.alat.findMany({
-      where: q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { nomorSeri: { contains: q } }] } : {},
+      where: { ...lk, ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { nomorSeri: { contains: q } }] } : {}) },
       orderBy: { updatedAt: "desc" }, take: 30, select: { kode: true, nama: true, merek: true, kondisi: true, aktif: true, unitKerja: { select: { nama: true } } },
     }),
   ]);

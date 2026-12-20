@@ -1,4 +1,5 @@
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -9,11 +10,12 @@ import { Kosong, Lencana, Tabel } from "@/components/imms/ui";
 
 export default async function Jadwal({ searchParams }: { searchParams: Promise<{ rentang?: string }> }) {
   await sesiImms();
+  const lk = await whereLingkup();
   const { rentang = "90" } = await searchParams;
   const s = await auth(); const teknisi = cukup(s?.user.peran, "Operator");
   const kini = new Date(), sampai = rentang === "semua" ? undefined : new Date(kini.getTime() + Number(rentang) * 86_400_000);
   const jadwal = await prisma.jadwalPreventif.findMany({
-    where: { aktif: true, ...(sampai ? { berikutnya: { lte: sampai } } : {}), ...(s?.user.peran === "Viewer" && s.user.unitKerjaId ? { alat: { unitKerjaId: s.user.unitKerjaId } } : {}) },
+    where: { aktif: true, ...(sampai ? { berikutnya: { lte: sampai } } : {}), alat: { ...lk, ...(s?.user.peran === "Viewer" && s.user.unitKerjaId ? { unitKerjaId: s.user.unitKerjaId } : {}) } },
     orderBy: { berikutnya: "asc" }, take: 500,
     include: { alat: { select: { kode: true, nama: true, unitKerja: { select: { nama: true } } } }, perintah: { where: { status: { in: ["Terbuka", "Dikerjakan"] } }, select: { nomor: true, jenis: true } } },
   });

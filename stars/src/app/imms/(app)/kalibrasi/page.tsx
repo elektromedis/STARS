@@ -1,4 +1,5 @@
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { fmtTgl } from "@/lib/imms";
@@ -6,8 +7,9 @@ import { Kartu, Lencana, Tabel, Kosong } from "@/components/imms/ui";
 
 export default async function Kalibrasi() {
   await sesiImms("Operator");
+  const lk = await whereLingkup();
   const kini = new Date(), batas = new Date(kini.getTime() + 60 * 86_400_000);
-  const data = await prisma.kalibrasi.findMany({ orderBy: { tanggal: "desc" }, take: 2000, include: { alat: { select: { kode: true, nama: true, unitKerja: { select: { nama: true } } } } } });
+  const data = await prisma.kalibrasi.findMany({ where: { alat: lk }, orderBy: { tanggal: "desc" }, take: 2000, include: { alat: { select: { kode: true, nama: true, unitKerja: { select: { nama: true } } } } } });
   const terbaru = new Map<number, (typeof data)[number]>();
   for (const k of data) if (!terbaru.has(k.alatId)) terbaru.set(k.alatId, k); // data urut tanggal menurun → yang pertama = terbaru
   const akhir = [...terbaru.values()].sort((a, b) => (a.berlakuSampai?.getTime() ?? Infinity) - (b.berlakuSampai?.getTime() ?? Infinity));

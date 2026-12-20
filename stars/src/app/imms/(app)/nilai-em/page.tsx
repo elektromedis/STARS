@@ -1,4 +1,5 @@
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereLingkup } from "@/lib/lingkup-alat";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -13,7 +14,7 @@ export default async function NilaiEm({ searchParams }: { searchParams: Promise<
   const q = (sp.q ?? "").trim();
   const unit = s?.user.peran === "Viewer" ? s.user.unitKerjaId : null;
   const alat = await prisma.alat.findMany({
-    where: { aktif: true, jenis: "Medik", ...(unit ? { unitKerjaId: unit } : {}), ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }] } : {}) },
+    where: { ...(await whereLingkup()), aktif: true, jenis: "Medik", ...(unit ? { unitKerjaId: unit } : {}), ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }] } : {}) },
     orderBy: { nama: "asc" }, select: { id: true, kode: true, nama: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, unitKerja: { select: { nama: true } } },
   });
   const rusak = await kerusakanPerAlat();

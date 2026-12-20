@@ -13,8 +13,9 @@ export function periode(p: string | undefined) {
 
 /** Rekap pekerjaan per unit kerja (Permenkes 65/2016: laporan bulanan & rekap tahunan termasuk biaya per unit). */
 export async function rekapUnit(dari: Date, sampai: Date) {
+  const { whereViaAlatOpsional } = await import("./lingkup-alat");
   const wo = await prisma.perintahKerja.findMany({
-    where: { createdAt: { gte: dari, lt: sampai }, status: { not: "Batal" } },
+    where: { ...(await whereViaAlatOpsional()), createdAt: { gte: dari, lt: sampai }, status: { not: "Batal" } },
     select: { nomor: true, jenis: true, status: true, biaya: true, ujiFungsi: true, createdAt: true, tanggalSelesai: true, alat: { select: { nama: true, kode: true, unitKerja: { select: { nama: true } } } } },
     orderBy: { createdAt: "asc" },
   });

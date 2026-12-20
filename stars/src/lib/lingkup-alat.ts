@@ -24,3 +24,12 @@ export const whereLingkupDari = (l: Lingkup): Prisma.AlatWhereInput => (l === "s
 export async function whereLingkup(): Promise<Prisma.AlatWhereInput> {
   return whereLingkupDari(await lingkupAlat());
 }
+
+/**
+ * Untuk model yang alatnya opsional (laporan kerusakan, perintah kerja): data tanpa alat terdaftar tetap tampil,
+ * data dengan alat ikut lingkup. Kosong bila lingkup "semua".
+ */
+export async function whereViaAlatOpsional(): Promise<{ AND?: Array<Record<string, unknown>> }> {
+  const lk = await whereLingkup();
+  return Object.keys(lk).length ? { AND: [{ OR: [{ alatId: null }, { alat: lk }] }] } : {};
+}

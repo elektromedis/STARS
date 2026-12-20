@@ -1,4 +1,5 @@
 import { sesiImms } from "@/lib/imms-sesi";
+import { whereLingkup, whereViaAlatOpsional } from "@/lib/lingkup-alat";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -10,14 +11,15 @@ import { Kosong, Lencana, Tabel } from "@/components/imms/ui";
 
 export default async function Keluhan({ searchParams }: { searchParams: Promise<{ alat?: string; s?: string; dibuat?: string }> }) {
   await sesiImms();
+  const [lk, viaAlat] = await Promise.all([whereLingkup(), whereViaAlatOpsional()]);
   const sp = await searchParams; const s = await auth();
   const teknisi = cukup(s?.user.peran, "Operator"), admin = cukup(s?.user.peran, "Admin");
   const unit = s?.user.peran === "Viewer" ? s.user.unitKerjaId : null;
   const st = sp.s ?? "baru";
   const [alat, wr] = await Promise.all([
-    prisma.alat.findMany({ where: { aktif: true, ...(unit ? { unitKerjaId: unit } : {}) }, orderBy: { nama: "asc" }, select: { id: true, nama: true, kode: true, ruangan: { select: { nama: true } } }, take: 3000 }),
+    prisma.alat.findMany({ where: { ...lk, aktif: true, ...(unit ? { unitKerjaId: unit } : {}) }, orderBy: { nama: "asc" }, select: { id: true, nama: true, kode: true, ruangan: { select: { nama: true } } }, take: 3000 }),
     prisma.permintaanKerja.findMany({
-      where: { ...(unit ? { unitKerjaId: unit } : {}), status: st === "baru" ? { in: ["Baru", "Ditinjau"] } : st === "proses" ? "Diproses" : { in: ["Selesai", "Ditolak"] } },
+      where: { ...viaAlat, ...(unit ? { unitKerjaId: unit } : {}), status: st === "baru" ? { in: ["Baru", "Ditinjau"] } : st === "proses" ? "Diproses" : { in: ["Selesai", "Ditolak"] } },
       orderBy: { createdAt: "desc" }, take: 300, include: { perintah: { select: { nomor: true, status: true } }, unitKerja: { select: { nama: true } } },
     }),
   ]);

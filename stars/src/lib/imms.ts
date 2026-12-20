@@ -106,8 +106,9 @@ const jam = (ms: number) => Math.round((ms / 3_600_000) * 10) / 10;
 
 /** Indikator kinerja utama (WHO IMMIS 2025): MTTR, waktu tanggap, downtime, kepatuhan PM, MTBF. */
 export async function indikator(dari: Date, sampai: Date) {
+  const { whereViaAlatOpsional } = await import("./lingkup-alat");
   const wo = await prisma.perintahKerja.findMany({
-    where: { createdAt: { gte: dari, lt: sampai }, status: { not: "Batal" } },
+    where: { ...(await whereViaAlatOpsional()), createdAt: { gte: dari, lt: sampai }, status: { not: "Batal" } },
     select: { jenis: true, status: true, createdAt: true, tanggapanPada: true, tanggalMulai: true, tanggalSelesai: true, prioritas: true, alatId: true, biaya: true },
   });
   const kor = wo.filter((w) => w.jenis === "Korektif");
