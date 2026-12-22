@@ -32,6 +32,8 @@ function PilihanPeranUnit({ units, peranBoleh, peran, unitKerjaId, role }: { uni
         <Select name="role" value={jabatan} onChange={(e) => pilihRole(e.target.value)}>
           <option value="">— ikuti tingkatan —</option>
           {ROLE.filter((r) => peranBoleh.includes(r.tingkat) || r.nama === jabatan).map((r) => <option key={r.nama} value={r.nama}>{r.nama}</option>)}
+          {/* Peran tambahan (dibuat di EMAS → CMS Pengguna) tetap terpilih agar tidak terhapus saat disimpan dari sini. */}
+          {role && !ROLE.some((r) => r.nama === role) && <option value={role}>{role} (tambahan)</option>}
         </Select>
       </label>
       <label className="grid gap-1 text-xs font-medium text-muted-foreground">Tingkatan sistem

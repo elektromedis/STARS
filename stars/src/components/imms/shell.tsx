@@ -11,14 +11,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
 import { atau, terapkanMenu, TEKS_BAWAAN, urlMedia, type EmasCms } from "@/lib/emas-cms";
 
 /** Bagian CMS yang dipakai kerangka (dikirim dari layout server). */
-export type CmsKerangka = Pick<EmasCms, "identitas" | "menu" | "grup"> & { logo: string; bilahInfo: string };
+export type CmsKerangka = Pick<EmasCms, "identitas" | "menu" | "grup" | "halaman"> & { logo: string; bilahInfo: string; mati?: string[] };
 
 export const MENU: { judul: string; item: { href: string; label: string; ikon: typeof Home; min?: number }[] }[] = [
   { judul: "Ringkasan", item: [{ href: "/imms", label: "Beranda", ikon: Home }] },
@@ -46,7 +46,15 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
     { href: "/imms/audit", label: "Jejak Audit", ikon: FileClock, min: 2 },
     { href: "/imms/sinkron", label: "Sinkron TRILUX", ikon: RefreshCw, min: 2 },
   ] },
-  { judul: "Sistem", item: [{ href: "/imms/cms", label: "CMS Tampilan", ikon: PanelsTopLeft, min: 3 }] },
+  { judul: "CMS", item: [
+    { href: "/imms/cms/tampilan", label: "CMS Tampilan", ikon: PanelsTopLeft, min: 3 },
+    { href: "/imms/cms/inventaris", label: "CMS Inventaris", ikon: Boxes, min: 3 },
+    { href: "/imms/cms/pemeliharaan", label: "CMS Pemeliharaan", ikon: CalendarClock, min: 3 },
+    { href: "/imms/cms/perbaikan", label: "CMS Perbaikan", ikon: Wrench, min: 3 },
+    { href: "/imms/cms/logistik", label: "CMS Logistik", ikon: PackageSearch, min: 3 },
+    { href: "/imms/cms/laporan", label: "CMS Laporan", ikon: BarChart3, min: 3 },
+    { href: "/imms/cms/pengguna", label: "CMS Pengguna", ikon: UsersRound, min: 3 },
+  ] },
 ];
 
 export const MENU_PUBLIK: typeof MENU = [
@@ -55,11 +63,13 @@ export const MENU_PUBLIK: typeof MENU = [
 ];
 
 export function judulHalaman(path: string, cms?: CmsKerangka) {
+  if (cms?.halaman[path]?.judul) return cms.halaman[path].judul!;
   for (const g of MENU) for (const i of g.item) if (i.href === path) return atau(cms?.menu[i.href]?.label, i.label);
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";
+  if (path === "/imms/cms") return "CMS";
   return atau(cms?.identitas.nama, "EMAS");
 }
 
@@ -93,7 +103,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
     const g = !gelap; setGelap(g); document.documentElement.classList.toggle("dark", g);
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
-  const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length);
+  const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length);
   // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
   const navHp = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -168,6 +178,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
           </div>
           {(peran.startsWith("Tamu") || peran.startsWith("Dosen")) && <div className="emas-tamu" role="status"><b>{peran.startsWith("Dosen") ? "Dashboard Dosen Pembimbing" : "Mode pratinjau"}</b> — hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">Masuk dengan akun petugas</button></form></div>}
           {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
+          {cms?.halaman[path]?.petunjuk && <div className="emas-petunjuk" role="note"><Info aria-hidden size={15} /><span>{cms.halaman[path].petunjuk}</span></div>}
           <div className="emas-kemajuan" aria-hidden><i /></div>
           <div className="imms-gulir">{children}<KisahGulir /></div>
         </div>

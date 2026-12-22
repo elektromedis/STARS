@@ -7,9 +7,26 @@
  */
 
 export type MenuCms = { label?: string; sembunyi?: boolean; urut?: number };
+/** Teks per halaman: judul di bilah atas + petunjuk (kotak info di atas isi halaman). */
+export type HalamanCms = { judul?: string; petunjuk?: string };
 export type LangkahKisah = { kata: string; judul: string; teks: string };
-export type LangkahLapor = { judul: string; rinci: string };
-export type MediaCms = { id: string; berkas: string; jenis: "foto" | "video"; judul: string; keterangan: string; tampil: boolean; ukuran: number; diunggah: string };
+export type LangkahLapor = { judul: string; rinci: string; media: string };
+/** `aset` = berkas untuk logo/kartu Lapor (bukan isi galeri); selalu bisa dibuka tanpa login. */
+export type MediaCms = { id: string; berkas: string; jenis: "foto" | "video"; judul: string; keterangan: string; tampil: boolean; ukuran: number; diunggah: string; aset?: boolean };
+
+/** Pilihan animasi panggung Beranda (referensi gaya: Aceternity UI aurora/spotlight, Magic UI, Inspira UI partikel, hero 3D tilt). */
+export const ANIMASI = [
+  { kode: "bawaan", label: "Bawaan (kaca + logo hidup)" },
+  { kode: "morph", label: "Morph: gumpalan warna berubah bentuk" },
+  { kode: "hero", label: "Hero card 3D: miring mengikuti kursor + kilau" },
+  { kode: "3d", label: "3D real-time: bola titik berputar (ikut kursor)" },
+  { kode: "aurora", label: "Aurora: pita cahaya bergerak" },
+  { kode: "spotlight", label: "Spotlight: sorot cahaya ikut kursor" },
+  { kode: "partikel", label: "Partikel: jaringan titik terhubung" },
+  { kode: "gradasi", label: "Gradasi mengalir pada judul" },
+  { kode: "mati", label: "Tanpa animasi (paling ringan)" },
+] as const;
+export type KodeAnimasi = (typeof ANIMASI)[number]["kode"];
 
 export type EmasCms = {
   identitas: { nama: string; kepanjangan: string; tagline: string; instansi: string };
@@ -22,8 +39,9 @@ export type EmasCms = {
   kisah: LangkahKisah[];
   menu: Record<string, MenuCms>;
   grup: Record<string, string>;
+  halaman: Record<string, HalamanCms>;
   lapor: { judul: string; deskripsi: string; judulPanduan: string; langkah: LangkahLapor[] };
-  tampilan: { aksen: string; logo: string };
+  tampilan: { aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
     judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; item: MediaCms[];
@@ -31,6 +49,18 @@ export type EmasCms = {
 };
 
 export const KUNCI_CMS = "emas-cms";
+
+/** Sub menu CMS per modul EMAS: grup menu dan halaman yang diatur di sana (harus sama dengan MENU di shell.tsx). */
+export const MODUL_CMS = [
+  { slug: "inventaris", grup: "Inventaris", ket: "Inventaris alat, kelola data, nilai EM, kalibrasi", href: ["/imms/inventaris", "/imms/data-alat", "/imms/nilai-em", "/imms/kalibrasi"] },
+  { slug: "pemeliharaan", grup: "Pemeliharaan", ket: "Jadwal, pemeliharaan terencana, inspeksi", href: ["/imms/jadwal", "/imms/terencana", "/imms/inspeksi"] },
+  { slug: "perbaikan", grup: "Perbaikan", ket: "Keluhan, penilaian, permintaan alat, perintah kerja, persetujuan, Lapor Kerusakan", href: ["/imms/keluhan", "/imms/penilaian", "/imms/permintaan-alat", "/imms/perbaikan", "/imms/persetujuan", "/imms/lapor", "/imms/riwayat"] },
+  { slug: "logistik", grup: "Logistik", ket: "Suku cadang & BHP", href: ["/imms/suku-cadang"] },
+  { slug: "laporan", grup: "Laporan", ket: "Laporan & indikator, jejak audit, sinkron TRILUX", href: ["/imms/laporan", "/imms/audit", "/imms/sinkron"] },
+] as const;
+export type SlugModul = (typeof MODUL_CMS)[number]["slug"];
+export const HREF_MODUL: ReadonlySet<string> = new Set(MODUL_CMS.flatMap((m) => [...m.href]));
+export const GRUP_MODUL: ReadonlySet<string> = new Set(MODUL_CMS.map((m) => m.grup));
 export const BATAS_FOTO = 10 * 1024 * 1024; // 10 MB
 export const BATAS_VIDEO = 200 * 1024 * 1024; // 200 MB
 export const MAKS_MEDIA = 40;
@@ -47,8 +77,9 @@ export const CMS_BAWAAN: EmasCms = {
   kisah: [{ kata: "", judul: "", teks: "" }, { kata: "", judul: "", teks: "" }, { kata: "", judul: "", teks: "" }],
   menu: {},
   grup: {},
-  lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "" }, { judul: "", rinci: "" }, { judul: "", rinci: "" }] },
-  tampilan: { aksen: "", logo: "" },
+  halaman: {},
+  lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
+  tampilan: { aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
   media: { aktif: true, publik: true, posisi: "bawah-hero", judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
 };
 
@@ -120,19 +151,26 @@ export function bersihkanCms(masuk: unknown): EmasCms {
   for (const [href, v] of Object.entries(ob(d.menu)).slice(0, 80)) {
     if (!/^\/imms(\/[a-z0-9-]+)*$/.test(href)) continue;
     const m = ob(v), urut = Number(m.urut);
-    const isi: MenuCms = { label: tk(m.label, 40) || undefined, sembunyi: (m.sembunyi === true && href !== "/imms/cms") || undefined, urut: Number.isFinite(urut) && m.urut !== "" && m.urut != null ? Math.max(0, Math.min(99, Math.round(urut))) : undefined };
+    const isi: MenuCms = { label: tk(m.label, 40) || undefined, sembunyi: (m.sembunyi === true && !href.startsWith("/imms/cms")) || undefined, urut: Number.isFinite(urut) && m.urut !== "" && m.urut != null ? Math.max(0, Math.min(99, Math.round(urut))) : undefined };
     if (isi.label || isi.sembunyi || isi.urut != null) menu[href] = isi;
   }
   const grup: Record<string, string> = {};
   for (const [k, v] of Object.entries(ob(d.grup)).slice(0, 20)) { const t = tk(v, 40); if (t && k.length <= 40) grup[k] = t; }
+  const halaman: Record<string, HalamanCms> = {};
+  for (const [href, v] of Object.entries(ob(d.halaman)).slice(0, 80)) {
+    if (!/^\/imms(\/[a-z0-9-]+)*$/.test(href)) continue;
+    const h = ob(v), isi: HalamanCms = { judul: tk(h.judul, 60) || undefined, petunjuk: tk(h.petunjuk, 600) || undefined };
+    if (isi.judul || isi.petunjuk) halaman[href] = isi;
+  }
   const kisahMasuk = Array.isArray(d.kisah) ? d.kisah : [];
   const langkahMasuk = Array.isArray(la.langkah) ? la.langkah : [];
   const item: MediaCms[] = (Array.isArray(me.item) ? me.item : []).slice(0, MAKS_MEDIA).map((x) => ob(x)).filter((x) => typeof x.berkas === "string" && POLA_BERKAS_CMS.test(x.berkas)).map((x) => ({
     id: tk(x.id, 40) || String(x.berkas).split(".")[0], berkas: String(x.berkas), jenis: /\.(mp4|webm)$/i.test(String(x.berkas)) ? "video" : "foto",
     judul: tk(x.judul, 120), keterangan: tk(x.keterangan, 400), tampil: bo(x.tampil, true), ukuran: Math.max(0, Number(x.ukuran) || 0), diunggah: tk(x.diunggah, 40),
+    ...(x.aset === true ? { aset: true } : {}),
   }));
+  const berkasSah = (v: unknown, fotoSaja: boolean) => { const b = tk(v, 60); return POLA_BERKAS_CMS.test(b) && (!fotoSaja || !/\.(mp4|webm)$/i.test(b)) ? b : ""; };
   const posisi = me.posisi === "atas" || me.posisi === "bawah" ? me.posisi : "bawah-hero";
-  const logo = tk(ta.logo, 60);
   return {
     identitas: { nama: tk(id.nama, 24), kepanjangan: tk(id.kepanjangan, 100), tagline: tk(id.tagline, 60), instansi: tk(id.instansi, 80) },
     beranda: {
@@ -143,12 +181,15 @@ export function bersihkanCms(masuk: unknown): EmasCms {
       kartu: { alat: tk(ka.alat, 60), program: tk(ka.program, 60), jadwal: tk(ka.jadwal, 60), keluhan: tk(ka.keluhan, 60) },
     },
     kisah: [0, 1, 2].map((i) => { const k = ob(kisahMasuk[i]); return { kata: tk(k.kata, 20), judul: tk(k.judul, 100), teks: tk(k.teks, 400) }; }),
-    menu, grup,
+    menu, grup, halaman,
     lapor: {
       judul: tk(la.judul, 80), deskripsi: tk(la.deskripsi, 300), judulPanduan: tk(la.judulPanduan, 80),
-      langkah: [0, 1, 2].map((i) => { const l = ob(langkahMasuk[i]); return { judul: tk(l.judul, 40), rinci: tk(l.rinci, 500) }; }),
+      langkah: [0, 1, 2].map((i) => { const l = ob(langkahMasuk[i]); return { judul: tk(l.judul, 40), rinci: tk(l.rinci, 500), media: berkasSah(l.media, false) }; }),
     },
-    tampilan: { aksen: /^#[0-9a-f]{6}$/i.test(tk(ta.aksen, 7)) ? tk(ta.aksen, 7) : "", logo: POLA_BERKAS_CMS.test(logo) && !/\.(mp4|webm)$/i.test(logo) ? logo : "" },
+    tampilan: {
+      aksen: /^#[0-9a-f]{6}$/i.test(tk(ta.aksen, 7)) ? tk(ta.aksen, 7) : "", logo: berkasSah(ta.logo, true), logoInstansi: berkasSah(ta.logoInstansi, true),
+      animasi: (ANIMASI.find((a) => a.kode === ta.animasi)?.kode ?? "bawaan") as KodeAnimasi,
+    },
     media: {
       aktif: bo(me.aktif, B.media.aktif), publik: bo(me.publik, B.media.publik), posisi,
       judul: tk(me.judul, 80), keterangan: tk(me.keterangan, 300), otomatis: bo(me.otomatis, B.media.otomatis),

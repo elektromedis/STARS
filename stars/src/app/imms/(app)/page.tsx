@@ -10,9 +10,10 @@ import { sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { bacaCms } from "@/lib/emas-cms-server";
 import { atau, isiTempat, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
 import { GaleriEmas } from "@/components/imms/galeri-emas";
+import { AnimasiBeranda } from "@/components/imms/animasi-beranda";
 
-export default async function Beranda({ searchParams }: { searchParams: Promise<{ ditolak?: string }> }) {
-  const { ditolak } = await searchParams;
+export default async function Beranda({ searchParams }: { searchParams: Promise<{ ditolak?: string; tertutup?: string }> }) {
+  const { ditolak, tertutup } = await searchParams;
   const sesi = await auth();
   const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)), dosen = sesi?.user?.peran === "Dosen"; // tanpa login: hanya angka ringkasan, tanpa nama alat / perintah kerja
   const kini = new Date(), awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
@@ -33,7 +34,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const tidakOperasi = alat.filter((a) => a.statusOperasi !== "Beroperasi").length;
   const c = await bacaCms(), B = TEKS_BAWAAN, be = c.beranda;
   const nama = atau(c.identitas.nama, B.nama), tagline = atau(c.identitas.tagline, B.tagline);
-  const mediaTampil = c.media.item.filter((m) => m.tampil);
+  const mediaTampil = c.media.item.filter((m) => m.tampil && !m.aset);
   const galeri = c.media.aktif && mediaTampil.length > 0 && (c.media.publik || masuk) ? (
     <GaleriEmas judul={atau(c.media.judul, B.media.judul)} keterangan={c.media.keterangan} otomatis={c.media.otomatis} durasi={c.media.durasi} suara={c.media.suara}
       item={mediaTampil.map((m) => ({ id: m.id, src: urlMedia(m.berkas), jenis: m.jenis, judul: m.judul, keterangan: m.keterangan }))} />
@@ -45,14 +46,20 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   return (
     <div className="space-y-5">
       {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
+      {tertutup && <div className="kaca panel text-[13px]" role="alert">Halaman itu dimatikan untuk peran Anda. Hubungi Admin sistem bila perlu.</div>}
       {c.media.posisi === "atas" && galeri}
-      <section className="kaca panel emas-panggung text-center" aria-label="EMAS">
+      <AnimasiBeranda jenis={c.tampilan.animasi} className="kaca panel emas-panggung text-center" label={nama}>
         {c.tampilan.logo ? <img src={urlMedia(c.tampilan.logo)} alt="" width={112} height={112} className="emas-logo-cms mx-auto mb-3 block" style={{ width: 112, height: 112 }} /> : <LogoEmasHidup ukuran={112} className="mx-auto mb-3 block" />}
         {dosen && <p className="mb-1 text-[12px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>{atau(be.labelDosen, B.labelDosen)}</p>}
         <h1 className="emas-teks text-4xl font-bold tracking-[.06em] md:text-6xl">{nama}</h1>
         <p className="redup mt-2 text-[15px] md:text-lg">{atau(c.identitas.kepanjangan, B.kepanjangan)}</p>
         <p className="mt-1 text-[12px] font-semibold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{tagline}</p>
-        {c.identitas.instansi && <p className="redup2 mt-1 text-[12px]">{c.identitas.instansi}</p>}
+        {(c.identitas.instansi || c.tampilan.logoInstansi) && (
+          <p className="emas-instansi redup">
+            {c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" style={{ width: 32, height: 32, borderRadius: 6 }} />}
+            {c.identitas.instansi && <span>{c.identitas.instansi}</span>}
+          </p>
+        )}
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           {masuk ? (<>
             <Link href="/imms/inventaris" className="kapsul utama">Inventaris alat</Link>
@@ -65,7 +72,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             <a href="/imms/login" className="kapsul">Masuk petugas ›</a>
           </>)}
         </div>
-      </section>
+      </AnimasiBeranda>
       {c.media.posisi === "bawah-hero" && galeri}
       {be.tampilKisah && <KisahEmas teks={kisah} alat={alat.length} program={program} dinilai={dinilai} jatuhTempo={jatuhTempo} terlambat={terlambat} keluhan={keluhanBaru} wo={woTerbuka} kepatuhan={kpi.kepatuhanPm} />}
       {be.tampilKartu && <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan inventaris">

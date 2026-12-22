@@ -36,6 +36,8 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
 export const ROLE_PENUH = "Super Administrator";
 export const ROLE_NONAKTIF = "Pengguna Tidak Aktif";
 export const namaRole = new Set(ROLE.map((r) => r.nama));
+/** Peran tambahan buatan Super Admin (disimpan di Pengaturan "role_kustom"). */
+export type RoleKustom = { nama: string; tingkat: Peran; ket: string; kustom: true };
 export const roleBawaan = (peran: string): string =>
   peran === "Super Admin" ? "Super Administrator" : peran === "Admin" ? "Administrator" : peran === "Operator" ? "Elektromedis" : "Viewer";
 
@@ -57,6 +59,14 @@ export const MENU_AKSES: { grup: string; item: { href: string; label: string }[]
   { grup: "SI-ALKES", item: [{ href: "/nilai", label: "Nilai" }, { href: "/paket", label: "Paket" }, { href: "/data", label: "Data" }, { href: "/rkbu", label: "Cetak RKBU" }, { href: "/hta", label: "HTA" }] },
   { grup: "SI-FARMALKES", item: [{ href: "/pemeliharaan", label: "Pemeliharaan" }, { href: "/alat", label: "Detail Alat" }, { href: "/kalibrasi", label: "Pengujian & Kalibrasi" }, { href: "/kalender", label: "Kalender" }, { href: "/peminjaman", label: "Peminjaman" }] },
   { grup: "Modul", item: [{ href: "/cmms", label: "CMMS (TRILUX CMMS LITE)" }, { href: "/imms", label: "EMAS" }, { href: "/monitoring", label: "SI-LOGGER" }, { href: "/tracking", label: "SI-TRACKING" }, { href: "/avicenna", label: "AVICENNA" }, { href: "/smart-mfk", label: "SMART MFK" }, { href: "/jdih", label: "JDIH" }, { href: "/nomenklatur", label: "NOMENKLATUR (RCD)" }] },
+  // Halaman EMAS satu per satu (selain sakelar "/imms" di grup Modul yang menutup seluruh EMAS). Diatur juga dari EMAS → CMS Pengguna.
+  { grup: "EMAS", item: [
+    { href: "/imms/inventaris", label: "EMAS · Inventaris Alat" }, { href: "/imms/data-alat", label: "EMAS · Kelola Data Alat" }, { href: "/imms/nilai-em", label: "EMAS · Nilai EM" }, { href: "/imms/kalibrasi", label: "EMAS · Kalibrasi" },
+    { href: "/imms/jadwal", label: "EMAS · Jadwal" }, { href: "/imms/terencana", label: "EMAS · Pemeliharaan Terencana" }, { href: "/imms/inspeksi", label: "EMAS · Inspeksi" },
+    { href: "/imms/keluhan", label: "EMAS · Laporan Keluhan" }, { href: "/imms/penilaian", label: "EMAS · Penilaian Perbaikan" }, { href: "/imms/permintaan-alat", label: "EMAS · Permintaan Alat" }, { href: "/imms/perbaikan", label: "EMAS · Perintah Kerja" }, { href: "/imms/persetujuan", label: "EMAS · Persetujuan Usulan" },
+    { href: "/imms/suku-cadang", label: "EMAS · Suku Cadang & BHP" },
+    { href: "/imms/laporan", label: "EMAS · Laporan & Indikator" }, { href: "/imms/audit", label: "EMAS · Jejak Audit" }, { href: "/imms/sinkron", label: "EMAS · Sinkron TRILUX" },
+  ] },
   { grup: "Admin", item: [
     { href: "/admin/ekspor", label: "CMS Impor-Ekspor" }, { href: "/admin/impor", label: "· Impor Excel" }, { href: "/admin/dokumen", label: "Dokumen Paket" }, { href: "/admin/simgps", label: "· Integrasi SIMGPS" }, { href: "/admin/triluxplus", label: "· Integrasi TRILUX CMMS PLUS" }, { href: "/admin/nomenklatur", label: "· Impor Nomenklatur" },
     { href: "/admin/pemeliharaan", label: "Pemeliharaan (admin)" }, { href: "/admin/lembar-kerja", label: "Lembar Kerja" }, { href: "/admin/pengetahuan", label: "Pengetahuan AI" },
@@ -70,6 +80,11 @@ export const MENU_AKSES: { grup: string; item: { href: string; label: string }[]
 ];
 export const SEMUA_MENU = MENU_AKSES.flatMap((g) => g.item.map((i) => i.href));
 
+
+/** Semua href menu yang menutup alamat `path` (mis. "/imms" dan "/imms/jadwal"); satu saja OFF = tertutup. */
+export function menuPenutup(path: string) {
+  return SEMUA_MENU.filter((h) => path === h || path.startsWith(h + "/"));
+}
 
 /** Href menu yang menutup alamat `path` (awalan terpanjang), atau null bila tidak diatur. */
 export function menuUntuk(path: string) {

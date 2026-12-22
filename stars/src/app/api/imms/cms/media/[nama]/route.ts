@@ -17,9 +17,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ nama: st
   const { nama } = await params;
   if (!POLA_BERKAS_CMS.test(nama)) return new NextResponse("Tidak ditemukan", { status: 404 });
   const cms = await bacaCms();
-  const terdaftar = cms.media.item.some((m) => m.berkas === nama), logo = cms.tampilan.logo === nama;
-  if (!terdaftar && !logo) return new NextResponse("Tidak ditemukan", { status: 404 });
-  if (!logo && !cms.media.publik && !(await auth())?.user) return new NextResponse("Perlu masuk", { status: 401 });
+  const item = cms.media.item.find((m) => m.berkas === nama);
+  if (!item) return new NextResponse("Tidak ditemukan", { status: 404 });
+  // Aset (logo, kartu Lapor) selalu terbuka; isi galeri mengikuti pilihan "terlihat tanpa login".
+  const umumSelalu = item.aset || cms.tampilan.logo === nama || cms.tampilan.logoInstansi === nama || cms.lapor.langkah.some((l) => l.media === nama);
+  if (!umumSelalu && !cms.media.publik && !(await auth())?.user) return new NextResponse("Perlu masuk", { status: 401 });
   const jalur = join(folderCms(), nama);
   let ukuran: number;
   try { ukuran = (await stat(jalur)).size; } catch { return new NextResponse("Tidak ditemukan", { status: 404 }); }

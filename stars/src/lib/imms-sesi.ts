@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { cukup, type Peran } from "./peran";
 
@@ -16,6 +17,14 @@ export async function sesiImms(minimal: Peran = "Viewer") {
   // Tamu (tautan pratinjau) boleh membuka halaman tingkat Pengguna ruangan; aksi tulis menolak lewat tolakTamu().
   // Dosen Pembimbing melihat SEMUA halaman (baca saja); aksi tulis memakai sesiAksiImms() yang menolaknya.
   if (s.user.peran !== "Dosen" && !(minimal === "Viewer" && s.user.peran === "Tamu") && !cukup(s.user.peran, minimal)) redirect(`/imms?ditolak=${encodeURIComponent(PERAN_IMMS[minimal] ?? minimal)}`);
+  // Sakelar halaman per peran (EMAS → CMS Pengguna / Admin → User System). Tamu & Dosen tidak terpengaruh.
+  if (s.user.peran !== "Tamu" && s.user.peran !== "Dosen") {
+    const path = (await headers()).get("x-stars-path");
+    if (path && path !== "/imms" && !path.startsWith("/imms/cms")) {
+      const { bolehMenu } = await import("./role");
+      if (!(await bolehMenu(s.user.id, path))) redirect("/imms?tertutup=1");
+    }
+  }
   return s;
 }
 

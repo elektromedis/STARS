@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { sesiApi } from "@/lib/sesi";
 import { audit, ipDari } from "@/lib/audit";
-import { AKSI, ROLE_PENUH, SEMUA_MENU, namaRole, simpanAksesRole } from "@/lib/role";
+import { AKSI, ROLE_PENUH, SEMUA_MENU, roleDikenal, simpanAksesRole } from "@/lib/role";
 
 export type StatusUs = { ok?: string; error?: string } | undefined;
 
@@ -13,7 +13,7 @@ export async function simpanAksesPeran(_p: StatusUs, fd: FormData): Promise<Stat
   const { sesi, tolak } = await sesiApi("Admin");
   if (tolak) return { error: "Mengatur peran memerlukan tingkatan Admin." };
   const role = String(fd.get("role") ?? "");
-  if (!namaRole.has(role)) return { error: "Peran tidak dikenal." };
+  if (!(await roleDikenal(role))) return { error: "Peran tidak dikenal." };
   if (role === ROLE_PENUH) return { error: "Super Administrator selalu memiliki akses penuh." };
   const aksi = Object.fromEntries(AKSI.map((a) => [a.kode, fd.get(`aksi:${a.kode}`) === "1"]));
   const menu = Object.fromEntries(SEMUA_MENU.map((h) => [h, fd.get(`menu:${h}`) === "1"]));

@@ -54,7 +54,8 @@ export async function POST(req: Request) {
   const berkas = `${id}.${jenis!.ext}`;
   await rename(sementara, join(folderCms(), berkas));
   const namaAsli = decodeURIComponent(req.headers.get("x-nama-berkas") ?? "").replace(/\.[a-z0-9]+$/i, "").slice(0, 120);
-  const item: MediaCms = { id, berkas, jenis: jenis!.jenis, judul: namaAsli, keterangan: "", tampil: true, ukuran, diunggah: new Date().toISOString() };
+  const aset = req.headers.get("x-untuk") === "aset"; // logo / kartu Lapor: tidak masuk galeri
+  const item: MediaCms = { id, berkas, jenis: jenis!.jenis, judul: namaAsli, keterangan: "", tampil: !aset, ukuran, diunggah: new Date().toISOString(), ...(aset ? { aset: true } : {}) };
   await simpanCms((c) => ({ ...c, media: { ...c.media, item: [...c.media.item, item] } }), s.user.email ?? "");
   await audit("emas.cms.media", { email: s.user.email, ip: ipDari(req.headers), objek: berkas, detail: `${jenis!.jenis} ${(ukuran / 1048576).toFixed(1)} MB` });
   return NextResponse.json({ item });

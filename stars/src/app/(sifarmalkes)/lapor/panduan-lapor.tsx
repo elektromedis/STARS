@@ -60,7 +60,10 @@ function Adegan({ jenis }: { jenis: "scan" | "cerita" | "kirim" }) {
   );
 }
 
-function Kartu3D({ i, warna, adegan, judul, rinci }: { i: number; warna: string; adegan: "scan" | "cerita" | "kirim"; judul: string; rinci: readonly string[] }) {
+/** Media kartu dari CMS EMAS (foto/video), menggantikan adegan animasi bawaan. */
+type MediaKartu = { src: string; jenis: "foto" | "video" };
+
+function Kartu3D({ i, warna, adegan, judul, rinci, media }: { i: number; warna: string; adegan: "scan" | "cerita" | "kirim"; judul: string; rinci: readonly string[]; media?: MediaKartu }) {
   const ref = useRef<HTMLLIElement>(null);
   const bingkai = useRef(0);
   const gerak = (e: React.PointerEvent) => {
@@ -92,7 +95,11 @@ function Kartu3D({ i, warna, adegan, judul, rinci }: { i: number; warna: string;
       <div className="lapor3d-badan">
         <div className={cn("lapor3d-panggung", warna)} aria-hidden>
           <span className="lapor3d-cincin" />
-          <Adegan jenis={adegan} />
+          {media ? (media.jenis === "video"
+            ? <video src={media.src} autoPlay muted loop playsInline preload="metadata" className="lapor3d-media" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />
+            // eslint-disable-next-line @next/next/no-img-element
+            : <img src={media.src} alt="" loading="lazy" className="lapor3d-media" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", borderRadius: "inherit" }} />)
+            : <Adegan jenis={adegan} />}
           <span className="lapor3d-nomor">{i + 1}</span>
           <span className="lapor3d-kilau" />
         </div>
@@ -109,11 +116,11 @@ function Kartu3D({ i, warna, adegan, judul, rinci }: { i: number; warna: string;
 }
 
 /** `judul`/`langkah` dari CMS EMAS (opsional): isian kosong tetap memakai teks bawaan. Rinci = satu poin per baris. */
-export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { judul: string; rinci: string }[] } = {}) {
+export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { judul: string; rinci: string; media?: MediaKartu }[] } = {}) {
   const daftarLangkah = LANGKAH.map((L, i) => {
     const c = langkah?.[i];
     const rinci = c?.rinci.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
-    return { ...L, judul: c?.judul.trim() || L.judul, rinci: rinci?.length ? rinci : L.rinci };
+    return { ...L, judul: c?.judul.trim() || L.judul, rinci: rinci?.length ? rinci : L.rinci, media: c?.media };
   });
   const [buka, setBuka] = useState(true);
   const daftar = useRef<HTMLOListElement>(null);
@@ -139,8 +146,8 @@ export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { j
       </button>
       {buka && (
         <ol ref={daftar} id="isi-panduan-lapor" className="lapor3d mt-4 grid gap-4 sm:grid-cols-3" data-jalan="0">
-          {daftarLangkah.map(({ warna, adegan, judul, rinci }, i) => (
-            <Kartu3D key={i} i={i} warna={warna} adegan={adegan} judul={judul} rinci={rinci} />
+          {daftarLangkah.map(({ warna, adegan, judul, rinci, media }, i) => (
+            <Kartu3D key={i} i={i} warna={warna} adegan={adegan} judul={judul} rinci={rinci} media={media} />
           ))}
         </ol>
       )}

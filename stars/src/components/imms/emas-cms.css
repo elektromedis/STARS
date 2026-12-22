@@ -42,3 +42,49 @@
 .cms-tabel-menu { width: 100%; font-size: 13px; border-collapse: collapse; }
 .cms-tabel-menu th, .cms-tabel-menu td { padding: 6px; border-bottom: 1px solid var(--garis); text-align: left; vertical-align: middle; }
 .cms-simpan { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.emas-petunjuk { margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; display: flex; gap: 8px; align-items: flex-start;
+  background: var(--kaca-kuat); border: 1px solid var(--garis); white-space: pre-line; }
+.emas-petunjuk svg { color: var(--aksen); flex-shrink: 0; margin-top: 2px; }
+.cms-ubin { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.cms-ubin a { display: flex; flex-direction: column; gap: 4px; }
+.cms-saklar { display: inline-flex; align-items: center; width: 40px; height: 22px; border-radius: 22px; background: rgba(120,120,128,.35); padding: 2px; transition: background .2s; flex-shrink: 0; }
+.cms-saklar::after { content: ""; width: 18px; height: 18px; border-radius: 18px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.cms-saklar[aria-checked="true"] { background: var(--hijau); }
+.cms-saklar[aria-checked="true"]::after { transform: translateX(18px); }
+.cms-saklar:disabled { opacity: .5; }
+
+/* Animasi panggung Beranda (CMS Tampilan → Animasi dashboard) */
+.emas-anim { position: relative; overflow: hidden; isolation: isolate; }
+.emas-anim-isi { position: relative; z-index: 1; }
+.emas-anim-kanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: .55; pointer-events: none; }
+.emas-anim-morph, .emas-anim-aurora { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.emas-anim-morph i { position: absolute; width: 46%; aspect-ratio: 1; opacity: .38; background: linear-gradient(135deg, var(--aksen), #a855f7);
+  border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; animation: emas-morph 14s ease-in-out infinite alternate paused; will-change: transform, border-radius; }
+.emas-anim-morph i:nth-child(1) { left: -8%; top: -20%; }
+.emas-anim-morph i:nth-child(2) { right: -10%; top: 10%; background: linear-gradient(135deg, #22d3ee, var(--aksen)); animation-duration: 17s; animation-delay: -5s; }
+.emas-anim-morph i:nth-child(3) { left: 30%; bottom: -35%; background: linear-gradient(135deg, #f472b6, #fb923c); animation-duration: 20s; animation-delay: -9s; }
+@keyframes emas-morph {
+  0% { border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%; transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { border-radius: 70% 30% 46% 54% / 30% 39% 61% 70%; transform: translate(6%, 8%) rotate(60deg) scale(1.08); }
+  100% { border-radius: 33% 67% 58% 42% / 63% 68% 32% 37%; transform: translate(-6%, 4%) rotate(140deg) scale(.95); }
+}
+.emas-anim-aurora i { position: absolute; left: -25%; width: 150%; height: 38%; opacity: .32; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, var(--aksen), #22d3ee, #a855f7, transparent); animation: emas-aurora 12s ease-in-out infinite alternate paused; }
+.emas-anim-aurora i:nth-child(1) { top: 5%; } .emas-anim-aurora i:nth-child(2) { top: 35%; animation-duration: 15s; animation-delay: -4s; opacity: .22; }
+.emas-anim-aurora i:nth-child(3) { top: 62%; animation-duration: 18s; animation-delay: -8s; opacity: .18; }
+@keyframes emas-aurora { from { transform: translateX(-8%) skewY(-6deg) scaleY(.8); } to { transform: translateX(8%) skewY(6deg) scaleY(1.2); } }
+.emas-anim[data-jalan="1"] .emas-anim-morph i, .emas-anim[data-jalan="1"] .emas-anim-aurora i { animation-play-state: running; }
+.emas-anim-sorot { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 30%), var(--aksen-lembut), transparent 70%); }
+.emas-anim:hover .emas-anim-sorot { opacity: 1; }
+.emas-anim[data-anim="spotlight"] .emas-anim-sorot { opacity: .7; }
+.emas-anim[data-anim="hero"] { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; transform-style: preserve-3d; }
+.emas-anim[data-anim="hero"] .emas-anim-isi { transform: translateZ(40px); }
+.emas-anim[data-anim="gradasi"] .emas-teks { background-size: 300% 100%; animation: emas-gradasi 6s linear infinite paused; }
+.emas-anim[data-anim="gradasi"][data-jalan="1"] .emas-teks { animation-play-state: running; }
+@keyframes emas-gradasi { to { background-position: 300% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .emas-anim-morph i, .emas-anim-aurora i, .emas-anim .emas-teks { animation: none !important; }
+  .emas-anim[data-anim="hero"] { transform: none; }
+}
+.emas-instansi { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; }

@@ -5,7 +5,7 @@ import { KUNCI, bacaPengaturan } from "@/lib/pengaturan";
 import { LaporForm, type AlatQr, type SaranLokasi } from "./lapor-form";
 import { PanduanLapor } from "./panduan-lapor";
 import { bacaCms } from "@/lib/emas-cms-server";
-import { atau, TEKS_BAWAAN } from "@/lib/emas-cms";
+import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
 
 export const metadata: Metadata = { title: "Lapor Kerusakan Alat" };
 export const dynamic = "force-dynamic";
@@ -75,7 +75,7 @@ export default async function LaporPage({ searchParams }: { searchParams: Promis
           <p className="mt-1 text-sm text-navy-100">{atau(cl.deskripsi, TEKS_BAWAAN.lapor.deskripsi)}</p>
         </div>
       </section>
-      <PanduanLapor judul={cl.judulPanduan} langkah={cl.langkah} />
+      <PanduanLapor judul={cl.judulPanduan} langkah={cl.langkah.map((l) => ({ judul: l.judul, rinci: l.rinci, media: l.media ? { src: urlMedia(l.media), jenis: /\.(mp4|webm)$/i.test(l.media) ? "video" as const : "foto" as const } : undefined }))} />
       <LaporForm waAdmin={await bacaPengaturan(KUNCI.waAdminLapor)} units={units} lokasi={lokasi} kandidat={qr.kandidat} pesanQr={qr.pesan} />
     </div>
   );

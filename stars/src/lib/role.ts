@@ -10,15 +10,36 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { bacaPengaturan, simpanPengaturan } from "./pengaturan";
 
-import { AKSI, ROLE, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuUntuk, type KodeAksi } from "./role-daftar";
+import { AKSI, ROLE, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuPenutup, type KodeAksi, type RoleKustom } from "./role-daftar";
+import { adalahPeran, type Peran } from "./peran";
 export * from "./role-daftar";
 
 export type AksesRole = { aksi: Record<string, boolean>; menu: Record<string, boolean> };
 const KUNCI = "akses_role";
+const KUNCI_KUSTOM = "role_kustom";
+
+/** Peran tambahan (EMAS → CMS Pengguna). Nama tidak boleh sama dengan peran bawaan. */
+export async function bacaRoleKustom(): Promise<RoleKustom[]> {
+  try {
+    const d = JSON.parse((await bacaPengaturan(KUNCI_KUSTOM)) ?? "[]") as Partial<RoleKustom>[];
+    return d.filter((r) => typeof r.nama === "string" && r.nama.trim() && !namaRole.has(r.nama) && adalahPeran(r.tingkat))
+      .map((r) => ({ nama: r.nama!.trim().slice(0, 60), tingkat: r.tingkat as Peran, ket: String(r.ket ?? "").slice(0, 160), kustom: true as const }));
+  } catch { return []; }
+}
+export async function simpanRoleKustom(daftar: RoleKustom[], oleh: string) {
+  await simpanPengaturan(KUNCI_KUSTOM, JSON.stringify(daftar.map(({ nama, tingkat, ket }) => ({ nama, tingkat, ket }))), oleh);
+}
+/** Peran bawaan + peran tambahan. */
+export async function semuaRole(): Promise<{ nama: string; tingkat: Peran; ket: string; kustom?: true }[]> {
+  return [...ROLE, ...(await bacaRoleKustom())];
+}
+export async function roleDikenal(nama: string) {
+  return namaRole.has(nama) || (await bacaRoleKustom()).some((r) => r.nama === nama);
+}
 
 /** Bawaan: semua menu ON; aksi mengikuti tingkatan bawaan peran. */
-export function aksesBawaan(role: string): AksesRole {
-  const t = ROLE.find((r) => r.nama === role)?.tingkat ?? "Viewer";
+export function aksesBawaan(role: string, tingkat?: Peran): AksesRole {
+  const t = tingkat ?? ROLE.find((r) => r.nama === role)?.tingkat ?? "Viewer";
   const op = t !== "Viewer", ad = t === "Admin" || t === "Super Admin";
   return {
     aksi: { buat: op, ubah: op, hapus: ad, impor: op, ekspor: true, setujui: ad, proses: op },
@@ -29,8 +50,8 @@ export function aksesBawaan(role: string): AksesRole {
 export async function bacaSemuaAkses(): Promise<Record<string, AksesRole>> {
   let simpan: Record<string, Partial<AksesRole>> = {};
   try { simpan = JSON.parse((await bacaPengaturan(KUNCI)) ?? "{}"); } catch { simpan = {}; }
-  return Object.fromEntries(ROLE.map((r) => {
-    const b = aksesBawaan(r.nama), s = simpan[r.nama] ?? {};
+  return Object.fromEntries((await semuaRole()).map((r) => {
+    const b = aksesBawaan(r.nama, r.tingkat), s = simpan[r.nama] ?? {};
     return [r.nama, { aksi: { ...b.aksi, ...(s.aksi ?? {}) }, menu: { ...b.menu, ...(s.menu ?? {}) } }];
   }));
 }
@@ -48,16 +69,16 @@ export const aksesPengguna = cache(async (userId: string | undefined | null): Pr
   if (!Number.isInteger(id) || id <= 0) return null;
   const u = await prisma.pengguna.findUnique({ where: { id }, select: { role: true, peran: true } }).catch(() => null);
   if (!u) return null;
-  const role = u.role && namaRole.has(u.role) ? u.role : roleBawaan(u.peran);
+  const role = u.role && (await roleDikenal(u.role)) ? u.role : roleBawaan(u.peran);
   if (role === ROLE_PENUH) return null;
-  return { role, ...(await bacaSemuaAkses())[role] };
+  const akses = (await bacaSemuaAkses())[role];
+  return akses ? { role, ...akses } : null;
 });
 
 export async function bolehMenu(userId: string | undefined | null, path: string) {
   const a = await aksesPengguna(userId);
   if (!a) return true;
-  const h = menuUntuk(path);
-  return !h || a.menu[h] !== false;
+  return menuPenutup(path).every((h) => a.menu[h] !== false);
 }
 
 export async function bolehAksi(userId: string | undefined | null, aksi: KodeAksi) {
