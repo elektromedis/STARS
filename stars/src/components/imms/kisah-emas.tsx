@@ -9,12 +9,14 @@ type Langkah = { kata: string; judul: string; teks: string; angka: string; satua
  * Scrollytelling di Beranda: "KENALI. RAWAT. KENDALIKAN." diceritakan per langkah saat digulir.
  * Panel kiri menempel (sticky) dan bentuknya ber-morph (border-radius + gradasi) mengikuti langkah yang sedang dibaca.
  */
-export function KisahEmas({ alat, program, dinilai, jatuhTempo, terlambat, keluhan, wo, kepatuhan }: { alat: number; program: number; dinilai: number; jatuhTempo: number; terlambat: number; keluhan: number; wo: number; kepatuhan: number | null }) {
+export function KisahEmas({ teks, alat, program, dinilai, jatuhTempo, terlambat, keluhan, wo, kepatuhan }: { teks?: { kata: string; judul: string; teks: string }[]; alat: number; program: number; dinilai: number; jatuhTempo: number; terlambat: number; keluhan: number; wo: number; kepatuhan: number | null }) {
   const LANGKAH: Langkah[] = [
     { kata: "KENALI", judul: "Setiap alat tercatat dan dinilai", teks: `${alat} alat elektromedik aktif terdata lengkap. ${dinilai} sudah dinilai dengan nilai EM (fungsi, risiko, pemeliharaan); ${program} masuk program pemeliharaan.`, angka: String(alat), satuan: "alat aktif", ikon: Boxes },
     { kata: "RAWAT", judul: "Pemeliharaan terjadwal, bukan menunggu rusak", teks: `${jatuhTempo} jadwal pemeliharaan jatuh tempo dalam 30 hari${terlambat ? `, ${terlambat} di antaranya terlambat` : ", tidak ada yang terlambat"}.${kepatuhan == null ? "" : ` Kepatuhan PM bulan ini ${kepatuhan}%.`}`, angka: String(jatuhTempo), satuan: "jadwal ≤ 30 hari", ikon: CalendarClock },
     { kata: "KENDALIKAN", judul: "Keluhan cepat ditangani sampai tuntas", teks: `${keluhan} keluhan baru menunggu ditinjau dan ${wo} perintah kerja sedang berjalan. Setiap langkah tercatat sampai berita acara ditandatangani.`, angka: `${keluhan}/${wo}`, satuan: "keluhan / WO", ikon: Wrench },
   ];
+  // Isian CMS (bila diisi) menggantikan kata/judul/teks bawaan per langkah; angka besar tetap dari data.
+  teks?.forEach((t, i) => { const L = LANGKAH[i]; if (!L) return; if (t.kata.trim()) L.kata = t.kata.trim().toUpperCase(); if (t.judul.trim()) L.judul = t.judul; if (t.teks.trim()) L.teks = t.teks; });
   const [aktif, setAktif] = useState(0);
   const ref = useRef<(HTMLDivElement | null)[]>([]);
   useEffect(() => {

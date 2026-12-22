@@ -71,7 +71,13 @@ function Kartu3D({ i, warna, Ikon, Ikon2, judul, rinci }: { i: number; warna: st
   );
 }
 
-export function PanduanLapor() {
+/** `judul`/`langkah` dari CMS EMAS (opsional): isian kosong tetap memakai teks bawaan. Rinci = satu poin per baris. */
+export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { judul: string; rinci: string }[] } = {}) {
+  const daftarLangkah = LANGKAH.map((L, i) => {
+    const c = langkah?.[i];
+    const rinci = c?.rinci.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+    return { ...L, judul: c?.judul.trim() || L.judul, rinci: rinci?.length ? rinci : L.rinci };
+  });
   const [buka, setBuka] = useState(true);
   const daftar = useRef<HTMLOListElement>(null);
   useEffect(() => { try { if (localStorage.getItem(KUNCI) === "1") setBuka(false); } catch { /* mode privat */ } }, []);
@@ -90,14 +96,14 @@ export function PanduanLapor() {
   return (
     <section aria-labelledby="judul-panduan-lapor" className="mb-5 rounded-2xl border bg-card/95 p-4 shadow-card sm:p-5">
       <button type="button" onClick={ubah} aria-expanded={buka} aria-controls="isi-panduan-lapor" className="flex w-full items-center gap-2 text-left">
-        <span id="judul-panduan-lapor" className="text-base font-bold text-navy-800 dark:text-white">Cara melapor dalam 3 langkah</span>
+        <span id="judul-panduan-lapor" className="text-base font-bold text-navy-800 dark:text-white">{judul?.trim() || "Cara melapor dalam 3 langkah"}</span>
         <span className="text-xs text-muted-foreground">± 1 menit</span>
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-300">{buka ? "Sembunyikan" : "Tampilkan"} <ChevronDown className={cn("size-4 transition", buka && "rotate-180")} aria-hidden /></span>
       </button>
       {buka && (
         <ol ref={daftar} id="isi-panduan-lapor" className="lapor3d mt-4 grid gap-4 sm:grid-cols-3" data-jalan="0">
-          {LANGKAH.map(({ warna, ikon, ikon2, judul, rinci }, i) => (
-            <Kartu3D key={judul} i={i} warna={warna} Ikon={ikon} Ikon2={ikon2} judul={judul} rinci={rinci} />
+          {daftarLangkah.map(({ warna, ikon, ikon2, judul, rinci }, i) => (
+            <Kartu3D key={i} i={i} warna={warna} Ikon={ikon} Ikon2={ikon2} judul={judul} rinci={rinci} />
           ))}
         </ol>
       )}

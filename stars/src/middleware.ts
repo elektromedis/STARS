@@ -54,4 +54,4 @@ export default async function middleware(req: NextRequest, ev: NextFetchEvent) {
   return NextResponse.next({ request: { headers: h } });
 }
 
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|api/imms/cms/media).*)"] };

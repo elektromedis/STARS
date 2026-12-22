@@ -11,12 +11,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
+import { atau, terapkanMenu, TEKS_BAWAAN, urlMedia, type EmasCms } from "@/lib/emas-cms";
 
-const MENU: { judul: string; item: { href: string; label: string; ikon: typeof Home; min?: number }[] }[] = [
+/** Bagian CMS yang dipakai kerangka (dikirim dari layout server). */
+export type CmsKerangka = Pick<EmasCms, "identitas" | "menu" | "grup"> & { logo: string; bilahInfo: string };
+
+export const MENU: { judul: string; item: { href: string; label: string; ikon: typeof Home; min?: number }[] }[] = [
   { judul: "Ringkasan", item: [{ href: "/imms", label: "Beranda", ikon: Home }] },
   { judul: "Inventaris", item: [
     { href: "/imms/inventaris", label: "Inventaris Alat", ikon: Boxes },
@@ -42,23 +46,26 @@ const MENU: { judul: string; item: { href: string; label: string; ikon: typeof H
     { href: "/imms/audit", label: "Jejak Audit", ikon: FileClock, min: 2 },
     { href: "/imms/sinkron", label: "Sinkron TRILUX", ikon: RefreshCw, min: 2 },
   ] },
+  { judul: "Sistem", item: [{ href: "/imms/cms", label: "CMS Tampilan", ikon: PanelsTopLeft, min: 3 }] },
 ];
 
-const MENU_PUBLIK: typeof MENU = [
+export const MENU_PUBLIK: typeof MENU = [
   { judul: "Ringkasan", item: [{ href: "/imms", label: "Beranda", ikon: Home }] },
   { judul: "Tanpa akun", item: [{ href: "/imms/lapor", label: "Lapor Kerusakan", ikon: Activity }, { href: "/imms/riwayat", label: "Lacak Laporan", ikon: FileClock }] },
 ];
 
-export function judulHalaman(path: string) {
-  for (const g of MENU) for (const i of g.item) if (i.href === path) return i.label;
+export function judulHalaman(path: string, cms?: CmsKerangka) {
+  for (const g of MENU) for (const i of g.item) if (i.href === path) return atau(cms?.menu[i.href]?.label, i.label);
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";
-  return "EMAS";
+  return atau(cms?.identitas.nama, "EMAS");
 }
 
-export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, children }: { nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; children: React.ReactNode }) {
+export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms, children }: { nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; cms?: CmsKerangka; children: React.ReactNode }) {
+  const namaApp = atau(cms?.identitas.nama, TEKS_BAWAAN.nama), kepanjangan = atau(cms?.identitas.kepanjangan, TEKS_BAWAAN.kepanjangan), tagline = atau(cms?.identitas.tagline, TEKS_BAWAAN.tagline);
+  const logoKecil = (u: number) => (cms?.logo ? <img src={urlMedia(cms.logo)} alt="" width={u} height={u} className="emas-logo-cms" style={{ width: u, height: u }} /> : <LogoEmas ukuran={u} />);
   const path = usePathname() ?? "/imms";
   const [buka, setBuka] = useState(false);
   const [gelap, setGelap] = useState(false);
@@ -83,7 +90,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
     const g = !gelap; setGelap(g); document.documentElement.classList.toggle("dark", g);
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
-  const daftarMenu = (publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length);
+  const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length);
   // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
   const navHp = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -95,9 +102,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
   return (
     <>
       <div className="imms-menubar">
-        <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label="EMAS — ke Dashboard"><LogoEmas ukuran={20} />
-        <span className="emas-teks font-bold tracking-[.08em]">EMAS</span></Link>
-        <span className="sembunyi-hp redup">Elektromedik: Manajemen Alat dan Servis</span>
+        <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label={`${namaApp} — ke Dashboard`}>{logoKecil(20)}
+        <span className="emas-teks font-bold tracking-[.08em]">{namaApp}</span></Link>
+        <span className="sembunyi-hp redup">{kepanjangan}</span>
         <span className="imms-menubar-kanan ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}
           <button type="button" onClick={ganti} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun size={14} /> : <Moon size={14} />}</button>
@@ -109,8 +116,8 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
           onMouseEnter={bukaMenu} onMouseLeave={tutupMenu}>
           <div className="imms-samping-kepala">
             <button type="button" className="imms-samping-logo" onClick={() => (terbuka || sematan ? setTerbuka(false) : bukaMenu())}
-              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? "Sembunyikan menu EMAS" : "Tampilkan menu EMAS"}><LogoEmasHidup ukuran={44} /></button>
-            <Link href="/imms" aria-label="EMAS — ke Dashboard" className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">KENALI. RAWAT. KENDALIKAN.</div></Link>
+              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? `Sembunyikan menu ${namaApp}` : `Tampilkan menu ${namaApp}`}>{cms?.logo ? logoKecil(44) : <LogoEmasHidup ukuran={44} />}</button>
+            <Link href="/imms" aria-label={`${namaApp} — ke Dashboard`} className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">{namaApp}</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">{tagline}</div></Link>
             <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
           </div>
           {daftarMenu.map((g) => (
@@ -146,7 +153,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
           </nav>
           <div className="imms-alat">
             <button type="button" className="kapsul tombol-menu-hp" style={{ padding: "0 10px" }} onClick={(e) => { e.stopPropagation(); setBuka(true); }} aria-label="Buka menu"><Menu /></button>
-            <h1>{judulHalaman(path)}</h1>
+            <h1>{judulHalaman(path, cms)}</h1>
             <span className="ml-auto" />
 {!publik && (<>
             <PindaiKamera />
@@ -157,11 +164,12 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
             </>)}
           </div>
           {(peran.startsWith("Tamu") || peran.startsWith("Dosen")) && <div className="emas-tamu" role="status"><b>{peran.startsWith("Dosen") ? "Dashboard Dosen Pembimbing" : "Mode pratinjau"}</b> — hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">Masuk dengan akun petugas</button></form></div>}
+          {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
           <div className="emas-kemajuan" aria-hidden><i /></div>
           <div className="imms-gulir">{children}<KisahGulir /></div>
         </div>
       </div>
-      <DockEmas publik={publik} />
+      <DockEmas publik={publik} menu={cms?.menu} />
       <AksiEmas publik={publik} />
     </>
   );

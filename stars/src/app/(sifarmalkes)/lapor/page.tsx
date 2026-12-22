@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { KUNCI, bacaPengaturan } from "@/lib/pengaturan";
 import { LaporForm, type AlatQr, type SaranLokasi } from "./lapor-form";
 import { PanduanLapor } from "./panduan-lapor";
+import { bacaCms } from "@/lib/emas-cms-server";
+import { atau, TEKS_BAWAAN } from "@/lib/emas-cms";
 
 export const metadata: Metadata = { title: "Lapor Kerusakan Alat" };
 export const dynamic = "force-dynamic";
@@ -62,17 +64,18 @@ export default async function LaporPage({ searchParams }: { searchParams: Promis
     saranLokasi(),
     searchParams.then(cariAlatQr),
   ]);
+  const cl = (await bacaCms()).lapor;
   return (
     <div className="mx-auto max-w-3xl">
       <section className="mb-6 flex items-start gap-4 rounded-2xl bg-gradient-to-br from-navy-800 to-teal-800 p-6 text-white shadow-card">
         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/15"><Wrench className="size-6" aria-hidden /></div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-teal-100">RSUD Cipayung</p>
-          <h1 className="text-2xl font-bold">Lapor Kerusakan Alat</h1>
-          <p className="mt-1 text-sm text-navy-100">Laporkan alat kesehatan atau sarana yang rusak/bermasalah. Tidak perlu akun — cukup isi formulir di bawah, atau scan QR pada alat.</p>
+          <h1 className="text-2xl font-bold">{atau(cl.judul, TEKS_BAWAAN.lapor.judul)}</h1>
+          <p className="mt-1 text-sm text-navy-100">{atau(cl.deskripsi, TEKS_BAWAAN.lapor.deskripsi)}</p>
         </div>
       </section>
-      <PanduanLapor />
+      <PanduanLapor judul={cl.judulPanduan} langkah={cl.langkah} />
       <LaporForm waAdmin={await bacaPengaturan(KUNCI.waAdminLapor)} units={units} lokasi={lokasi} kandidat={qr.kandidat} pesanQr={qr.pesan} />
     </div>
   );

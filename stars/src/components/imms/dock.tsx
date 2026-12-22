@@ -4,8 +4,9 @@ import { usePathname } from "next/navigation";
 import { Bell, Boxes, History, Home, LogIn, ScanQrCode, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { useNotifikasi } from "@/components/layout/use-notifikasi";
 import { BUKA_PINDAI } from "./pindai-kamera";
+import { atau, type MenuCms } from "@/lib/emas-cms";
 
-const MENU: { label: string; href: string; ikon: LucideIcon; warna: string }[] = [
+export const MENU_DOCK: { label: string; href: string; ikon: LucideIcon; warna: string }[] = [
   { label: "Beranda", href: "/imms", ikon: Home, warna: "linear-gradient(#38bdf8,#2563eb)" },
   { label: "Inventaris", href: "/imms/inventaris", ikon: Boxes, warna: "linear-gradient(#a78bfa,#6d28d9)" },
   { label: "Notifikasi", href: "/imms/notifikasi", ikon: Bell, warna: "linear-gradient(#fb7185,#dc2626)" },
@@ -13,18 +14,20 @@ const MENU: { label: string; href: string; ikon: LucideIcon; warna: string }[] =
 ];
 
 /** Dock bawah EMAS (padanan menu bawah STARS): Beranda, Inventaris, Pindai QR, Notifikasi, Akun. */
-const MENU_PUBLIK: typeof MENU = [
+export const MENU_DOCK_PUBLIK: typeof MENU_DOCK = [
   { label: "Beranda", href: "/imms", ikon: Home, warna: "linear-gradient(#38bdf8,#2563eb)" },
   { label: "Lapor", href: "/imms/lapor", ikon: Wrench, warna: "linear-gradient(#fb923c,#ea580c)" },
   { label: "Lacak", href: "/imms/riwayat", ikon: History, warna: "linear-gradient(#fbbf24,#d97706)" },
   { label: "Masuk", href: "/imms/login", ikon: LogIn, warna: "linear-gradient(#94a3b8,#475569)" },
 ];
 
-export function DockEmas({ publik = false }: { publik?: boolean }) {
+export function DockEmas({ publik = false, menu }: { publik?: boolean; menu?: Record<string, MenuCms> }) {
+  const MENU = MENU_DOCK.map((m) => ({ ...m, label: atau(menu?.[m.href]?.label, m.label) })).filter((m) => !menu?.[m.href]?.sembunyi);
+  const MENU_PUBLIK = MENU_DOCK_PUBLIK.map((m) => ({ ...m, label: atau(menu?.[m.href]?.label, m.label) })).filter((m) => !menu?.[m.href]?.sembunyi);
   const path = usePathname() ?? "/imms";
   const { belum } = useNotifikasi();
   const aktif = (h: string) => (h === "/imms" ? path === "/imms" : path === h || path.startsWith(h + "/"));
-  const Ubin = ({ label, href, ikon: Ikon, warna }: (typeof MENU)[number]) => (
+  const Ubin = ({ label, href, ikon: Ikon, warna }: (typeof MENU_DOCK)[number]) => (
     <Link href={href} className="emas-dock-item" aria-current={aktif(href) ? "page" : undefined} aria-label={href.endsWith("notifikasi") && belum ? `${label}, ${belum} belum dibaca` : label}>
       <span className="emas-dock-ubin" style={{ background: warna }}><Ikon aria-hidden />
         {href.endsWith("notifikasi") && belum > 0 && <span className="emas-titik" aria-hidden>{belum > 9 ? "9+" : belum}</span>}</span>

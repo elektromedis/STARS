@@ -1,0 +1,44 @@
+/* CMS EMAS: galeri dashboard, bilah info, logo unggahan, dan halaman /imms/cms. Berkas terpisah dari imms.css agar tidak bentrok. */
+.emas-logo-cms { object-fit: contain; border-radius: 22%; display: inline-block; }
+.emas-bilah-info { margin: 0 0 10px; padding: 8px 14px; border-radius: 14px; font-size: 13px; background: var(--aksen-lembut); color: var(--teks); border: 1px solid var(--garis); }
+
+.emas-galeri { position: relative; }
+.emas-galeri-kepala { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.emas-galeri-bingkai { position: relative; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; background: #0b0d12; }
+.emas-galeri-slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+.emas-galeri-slide[data-aktif="1"] { opacity: 1; pointer-events: auto; }
+.emas-galeri-slide img, .emas-galeri-slide video { width: 100%; height: 100%; object-fit: contain; display: block; background: #0b0d12; }
+.emas-galeri-slide figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 18px 14px; color: #fff; font-size: 14px; display: flex; flex-direction: column; gap: 2px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .72)); }
+.emas-galeri-slide figcaption b { font-size: 16px; }
+.emas-galeri-panah { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 40px; display: grid; place-items: center;
+  background: rgba(0, 0, 0, .38); color: #fff; opacity: .75; transition: opacity .2s; }
+.emas-galeri-panah:hover, .emas-galeri-panah:focus-visible { opacity: 1; }
+.emas-galeri-panah.kiri { left: 10px; } .emas-galeri-panah.kanan { right: 10px; }
+.emas-galeri .emas-slide-titik { margin-left: 0; }
+.emas-galeri[data-penuh="1"] { border-radius: 0; padding: 12px; background: #000; display: flex; flex-direction: column; }
+.emas-galeri[data-penuh="1"] .emas-galeri-kepala { color: #fff; }
+.emas-galeri[data-penuh="1"] .emas-galeri-bingkai { flex: 1; aspect-ratio: auto; border-radius: 0; }
+.emas-galeri[data-penuh="1"] figcaption { font-size: 18px; } .emas-galeri[data-penuh="1"] figcaption b { font-size: 24px; }
+@media (prefers-reduced-motion: reduce) { .emas-galeri-slide { transition: none; } }
+
+/* Halaman CMS */
+.cms-tab { display: flex; flex-wrap: wrap; gap: 6px; }
+.cms-tab button[aria-selected="true"] { background: var(--aksen); color: #fff; border-color: transparent; }
+.cms-baris { display: grid; gap: 4px; font-size: 13px; }
+.cms-baris > span { font-weight: 600; }
+.cms-baris small { color: var(--teks3); font-size: 11.5px; }
+.cms-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cms-cek { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.cms-media { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.cms-media-kartu { border: 1px solid var(--garis); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.cms-media-kartu .pratinjau { aspect-ratio: 16 / 9; background: #0b0d12; }
+.cms-media-kartu .pratinjau img, .cms-media-kartu .pratinjau video { width: 100%; height: 100%; object-fit: contain; }
+.cms-media-kartu[data-tampil="0"] .pratinjau { opacity: .4; }
+.cms-unggah { border: 2px dashed var(--garis); border-radius: 16px; padding: 18px; text-align: center; font-size: 13px; }
+.cms-unggah[data-seret="1"] { border-color: var(--aksen); background: var(--aksen-lembut); }
+.cms-kemajuan { height: 6px; border-radius: 6px; background: var(--garis); overflow: hidden; }
+.cms-kemajuan i { display: block; height: 100%; background: var(--aksen); transition: width .2s; }
+.cms-tabel-menu { width: 100%; font-size: 13px; border-collapse: collapse; }
+.cms-tabel-menu th, .cms-tabel-menu td { padding: 6px; border-bottom: 1px solid var(--garis); text-align: left; vertical-align: middle; }
+.cms-simpan { position: sticky; bottom: 12px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
