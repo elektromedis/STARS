@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CheckCircle2, FileDown, History, MessageCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { normalWa, tampilWa, tautanWa } from "@/lib/wa";
+import { useTautanEmas } from "@/lib/tautan-emas";
 
 export type RingkasanLapor = {
   nomor: string; kode: string; namaAlat: string; kodeAlat: string | null; unit: string | null; lokasi: string | null;
@@ -17,6 +18,7 @@ export function SuksesLapor({ r, waAdmin }: { r: RingkasanLapor; waAdmin: string
   const urlPdf = `${asal}/api/lapor/${encodeURIComponent(r.nomor)}/pdf?kode=${encodeURIComponent(r.kode)}`;
   const waPelapor = normalWa(r.kontak);
   const sudah = useRef(false);
+  const { ubah } = useTautanEmas(); // di EMAS: Riwayat, Lapor lagi, Beranda tetap di halaman EMAS
 
   // Unduh PDF otomatis sekali saat layar ini muncul.
   useEffect(() => {
@@ -80,9 +82,9 @@ export function SuksesLapor({ r, waAdmin }: { r: RingkasanLapor; waAdmin: string
 
       <p className="mt-5 text-sm text-muted-foreground">Status laporan bisa dipantau di menu <strong>Riwayat</strong> dan <strong>Notifikasi</strong> pada perangkat ini. Untuk kerusakan darurat, tetap hubungi petugas secara langsung.</p>
       <div className="mt-4 flex flex-wrap justify-center gap-2">
-        <Button variant="teal" asChild><Link href="/riwayat"><History /> Lacak di Riwayat</Link></Button>
-        <Button variant="outline" asChild><a href="/lapor">Lapor lagi</a></Button>
-        <Button variant="outline" asChild><Link href="/">Kembali ke beranda</Link></Button>
+        <Button variant="teal" asChild><Link href={ubah("/riwayat") ?? "/riwayat"}><History /> Lacak di Riwayat</Link></Button>
+        <Button variant="outline" asChild><a href={ubah("/lapor") ?? "/lapor"}>Lapor lagi</a></Button>
+        <Button variant="outline" asChild><Link href={ubah("/") ?? "/"}>Kembali ke beranda</Link></Button>
       </div>
     </div>
   );

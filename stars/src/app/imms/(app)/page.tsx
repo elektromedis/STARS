@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtTgl, indikator, kerusakanPerAlat, hitungEm, PRIORITAS_WHO, batasSelesai } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
-import { LogoEmas } from "@/components/imms/logo";
+import { LogoEmasHidup } from "@/components/imms/logo-hidup";
+import { KisahEmas } from "@/components/imms/kisah-emas";
 import { auth } from "@/auth";
 import { sesiBacaBerlaku } from "@/lib/imms-sesi";
 
@@ -31,7 +32,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     <div className="space-y-5">
       {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
       <section className="kaca panel emas-panggung text-center" aria-label="EMAS">
-        <LogoEmas ukuran={96} className="mx-auto mb-3 block" />
+        <LogoEmasHidup ukuran={112} className="mx-auto mb-3 block" />
         {dosen && <p className="mb-1 text-[12px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>DASHBOARD DOSEN PEMBIMBING</p>}
         <h1 className="emas-teks text-4xl font-bold tracking-[.06em] md:text-6xl">EMAS</h1>
         <p className="redup mt-2 text-[15px] md:text-lg">Elektromedik: Manajemen Alat dan Servis</p>
@@ -49,6 +50,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           </>)}
         </div>
       </section>
+      <KisahEmas alat={alat.length} program={program} dinilai={dinilai} jatuhTempo={jatuhTempo} terlambat={terlambat} keluhan={keluhanBaru} wo={woTerbuka} kepatuhan={kpi.kepatuhanPm} />
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Ringkasan inventaris">
         <Kartu judul="Alat elektromedik aktif" nilai={alat.length} ket={`${tidakOperasi} tidak beroperasi`} href={masuk ? "/imms/inventaris" : undefined} />
         <Kartu judul={`Masuk program (EM ≥ ${AMBANG_EM})`} nilai={program} ket={`${dinilai} dari ${alat.length} sudah dinilai`} nada="biru" href={masuk ? "/imms/nilai-em" : undefined} />

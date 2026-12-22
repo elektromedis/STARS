@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BadgeCheck, BellOff, BellRing, CalendarClock, CheckCheck, ClipboardList, Gauge, LogIn, Loader2, Wrench, RefreshCw, ListTodo, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNotifikasi } from "@/components/layout/use-notifikasi";
+import { useTautanEmas } from "@/lib/tautan-emas";
 import type { ItemNotif } from "@/lib/notifikasi-jenis";
 import { waktuDibaca } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ function relatif(iso: string) {
 
 export function NotifikasiKlien() {
   const { item, masuk, tandai } = useNotifikasi();
+  const { ubah } = useTautanEmas();
   // Sorot item yang belum dibaca saat halaman dibuka, lalu tandai semua sudah dibaca.
   const dibacaAwal = useRef<string | null>(null);
   if (dibacaAwal.current === null && typeof window !== "undefined") dibacaAwal.current = waktuDibaca();
@@ -40,7 +42,7 @@ export function NotifikasiKlien() {
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
           <BellRing className="size-5 shrink-0" aria-hidden />
           <p className="min-w-0 flex-1">Petugas Unit Elektromedik: masuk untuk menerima notifikasi laporan baru, perintah kerja, preventif, dan kalibrasi.</p>
-          <Button size="sm" variant="teal" asChild><Link href="/login?callbackUrl=%2Fnotifikasi"><LogIn /> Masuk</Link></Button>
+          <Button size="sm" variant="teal" asChild><Link href={ubah("/login?callbackUrl=%2Fnotifikasi") ?? "/login?callbackUrl=%2Fnotifikasi"}><LogIn /> Masuk</Link></Button>
         </div>
       )}
       {item.length === 0 ? (
@@ -59,9 +61,12 @@ export function NotifikasiKlien() {
             {item.map((n) => {
               const Ikon = IKON[n.jenis];
               const baru = !batas || n.waktu > batas;
+              // Di EMAS: tautan STARS → halaman EMAS; tanpa padanan → STARS di tab baru (tab EMAS tidak berpindah).
+              const ke = ubah(n.href);
               return (
                 <li key={n.id}>
-                  <Link href={n.href} className={cn("flex gap-3 p-4 transition hover:bg-muted/40", baru && "bg-teal-50/50")}>
+                  {ke ? (
+<Link href={ke} className={cn("flex gap-3 p-4 transition hover:bg-muted/40", baru && "bg-teal-50/50")}>
                     <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", WARNA[n.tingkat])}><Ikon className="size-5" aria-hidden /></span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-2">
@@ -72,6 +77,19 @@ export function NotifikasiKlien() {
                       <span className="mt-1 block text-xs text-muted-foreground">{relatif(n.waktu)}</span>
                     </span>
                   </Link>
+) : (
+<a href={n.href} target="_blank" rel="noopener" className={cn("flex gap-3 p-4 transition hover:bg-muted/40", baru && "bg-teal-50/50")}>
+                    <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", WARNA[n.tingkat])}><Ikon className="size-5" aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-semibold leading-snug text-navy-800">{n.judul}</span>
+                        {baru && <span className="mt-1 size-2 shrink-0 rounded-full bg-red-600" aria-label="baru" />}
+                      </span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{n.isi}</span>
+                      <span className="mt-1 block text-xs text-muted-foreground">{relatif(n.waktu)}</span>
+                    </span>
+                  </a>
+)}
                 </li>
               );
             })}

@@ -3,7 +3,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 import { authConfig } from "./auth.config";
 
 /**
- * 1) Domain IMMS (IMMS_HOST, atau host berawalan "imms."/"cmms."): semua halaman dipetakan ke /imms/* sehingga
+ * 1) Domain IMMS/EMAS (IMMS_HOST, atau host berawalan "imms."/"cmms."/"emas."): semua halaman dipetakan ke /imms/* sehingga
  *    aplikasi Inventaris & Pemeliharaan tampil mandiri di domainnya sendiri, tetapi tetap memakai basis data & akun STARS.
  * 2) Melindungi /admin dan /api/admin: tanpa sesi → /login (halaman) atau 401 (API).
  *    Pemeriksaan PERAN dilakukan di setiap halaman/route lewat src/lib/sesi.ts, bukan di sini.
@@ -15,7 +15,7 @@ export function hostImms(host: string | null) {
   const lengkap = (host ?? "").split(",")[0].trim().toLowerCase();
   const nama = lengkap.split(":")[0];
   const daftar = (process.env.IMMS_HOST ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
-  return daftar.some((d) => (d.includes(":") ? lengkap === d : nama === d)) || /^(imms|cmms)\./.test(nama);
+  return daftar.some((d) => (d.includes(":") ? lengkap === d : nama === d)) || /^(imms|cmms|emas)\./.test(nama);
 }
 
 /** Alamat STARS (STARS_URL_PUBLIK) bila berbeda dari host EMAS yang sedang dibuka; null bila tidak diisi/tidak valid. */

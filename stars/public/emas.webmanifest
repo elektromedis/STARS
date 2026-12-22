@@ -1,0 +1,19 @@
+{
+  "name": "EMAS — Elektromedik: Manajemen Alat dan Servis",
+  "short_name": "EMAS",
+  "description": "Inventaris dan pemeliharaan peralatan elektromedik RSUD Cipayung.",
+  "id": "/imms",
+  "start_url": "/imms",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "id",
+  "background_color": "#ffffff",
+  "theme_color": "#0b2545",
+  "icons": [
+    { "src": "/emas.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Lapor kerusakan", "url": "/imms/lapor" },
+    { "name": "Lacak laporan", "url": "/imms/riwayat" }
+  ]
+}

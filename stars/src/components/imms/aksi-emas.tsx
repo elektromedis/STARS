@@ -1,0 +1,56 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { ChevronUp, CircleHelp, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
+import { Aksesibilitas } from "@/components/layout/aksesibilitas";
+import { useSitus } from "@/components/layout/use-situs";
+
+/**
+ * Tombol mengambang EMAS (meniru STARS): Bantuan, Aksesibilitas, Presentasi langsung, dan Kembali ke atas.
+ * Semua tautan tetap di halaman EMAS (/imms); panel aksesibilitas memakai widget yang sama dengan STARS.
+ */
+export function AksiEmas({ publik = false }: { publik?: boolean }) {
+  const { info } = useSitus();
+  const [bantuan, setBantuan] = useState(false);
+  const [keAtas, setKeAtas] = useState(false);
+  useEffect(() => {
+    const f = (e: Event) => setKeAtas(((e as CustomEvent<number>).detail ?? 0) > 320);
+    window.addEventListener("emas:gulir", f);
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setBantuan(false); if (e.altKey && e.key.toLowerCase() === "h") setBantuan((b) => !b); };
+    window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("emas:gulir", f); window.removeEventListener("keydown", esc); };
+  }, []);
+  const naik = () => {
+    const g = document.querySelector<HTMLElement>(".imms-gulir, .emas-publik");
+    g?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  const wa = info.whatsapp ? `https://wa.me/${info.whatsapp}?text=${encodeURIComponent("Halo Unit Elektromedik, saya butuh bantuan terkait EMAS.")}` : null;
+  return (
+    <>
+      <div className="emas-aksi" role="group" aria-label="Bantuan cepat">
+        <button type="button" className="emas-aksi-tombol" onClick={() => setBantuan(true)} aria-label="Bantuan" title="Bantuan (Alt+H)"><CircleHelp aria-hidden /><span>Bantuan</span></button>
+        <button type="button" className="emas-aksi-tombol" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
+        <Link href="/imms/presentasi" className="emas-aksi-tombol" aria-label="Presentasi langsung" title="Presentasi langsung"><MonitorPlay aria-hidden /><span>Presentasi</span></Link>
+        {keAtas && <button type="button" className="emas-aksi-tombol emas-aksi-atas" onClick={naik} aria-label="Kembali ke atas" title="Kembali ke atas"><ChevronUp aria-hidden /></button>}
+      </div>
+      {bantuan && (
+        <div className="emas-bantuan kaca" role="dialog" aria-modal="false" aria-labelledby="judul-bantuan-emas">
+          <div className="mb-2 flex items-center gap-2"><CircleHelp size={18} style={{ color: "var(--aksen)" }} aria-hidden /><b id="judul-bantuan-emas" className="flex-1 text-[15px]">Bantuan EMAS</b>
+            <button type="button" onClick={() => setBantuan(false)} aria-label="Tutup bantuan" className="kapsul" style={{ height: 28, padding: "0 8px" }}><X size={14} /></button></div>
+          <ol className="grid gap-2 text-[13px]">
+            <li><b>Lapor kerusakan:</b> buka <Link className="tautan" href="/imms/lapor" onClick={() => setBantuan(false)}>Lapor Kerusakan</Link>, scan QR pada alat atau cari namanya, tulis gejalanya, lalu kirim. Tidak perlu akun.</li>
+            <li><b>Lacak laporan:</b> nomor laporan tersimpan di perangkat ini; lihat statusnya di <Link className="tautan" href="/imms/riwayat" onClick={() => setBantuan(false)}>Lacak Laporan</Link>.</li>
+            {!publik && <li><b>Cari alat:</b> ketik atau pindai barcode di kotak pencarian kanan atas.</li>}
+            <li><b>Presentasi:</b> tombol Presentasi menampilkan ringkasan EMAS layar penuh yang diperbarui otomatis. Panah kiri/kanan untuk berpindah, F untuk layar penuh.</li>
+            <li><b>Tampilan:</b> tombol Aksesibilitas mengatur ukuran teks, kontras, dan menghentikan animasi. Tombol bulan/matahari di bilah atas mengganti mode gelap.</li>
+          </ol>
+          {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="kapsul utama mt-3 w-full"><MessageCircle aria-hidden /> Hubungi Unit Elektromedik</a>
+            : <p className="redup2 mt-3 text-[12px]">Untuk kerusakan darurat, hubungi petugas Unit Elektromedik secara langsung.</p>}
+          <p className="redup2 mt-2 text-[11px]">Pintasan: Alt+H bantuan, Alt+A aksesibilitas, Esc tutup.</p>
+        </div>
+      )}
+      <Aksesibilitas />
+    </>
+  );
+}

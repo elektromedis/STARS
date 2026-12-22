@@ -1,4 +1,5 @@
-import { LogoEmas } from "@/components/imms/logo";
+import Link from "next/link";
+import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -14,7 +15,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   return (
     <div className="imms-masuk">
       <div className="kaca w-full max-w-[380px] rounded-[26px] p-7 text-center">
-        <LogoEmas ukuran={84} className="mx-auto mb-4 block" />
+        <Link href="/imms" aria-label="EMAS — ke Dashboard" className="mx-auto mb-4 block w-fit"><LogoEmasHidup ukuran={84} className="block" /></Link>
         <h1 className="emas-teks text-2xl font-bold tracking-[.1em]">EMAS</h1>
         <p className="redup text-[12px]">Elektromedik: Manajemen Alat dan Servis</p>
         <p className="mb-5 mt-2 text-[11px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>KENALI. RAWAT. KENDALIKAN.</p>

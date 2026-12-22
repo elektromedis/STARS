@@ -48,7 +48,7 @@ export default async function DataAlat({ searchParams }: { searchParams: Promise
           <FotoAlat id={a.id} foto={a.foto} nama={a.nama} bolehKelola />
           <DokumenAlatPanel alat={{ id: a.id, kode: a.kode, nama: a.nama, tipe: [a.merek, a.model].filter(Boolean).join(" ") }} dokumen={dokumen}
             sertifikat={sertifikat ? { id: sertifikat.id, namaBerkas: sertifikat.namaBerkas ?? "Sertifikat", tanggal: sertifikat.tanggal.toISOString(), jenis: sertifikat.jenis } : null}
-            masuk bolehKelola sejenis={sejenis} dipakaiBersama={dipakaiBersama} />
+            masuk bolehKelola diEmas sejenis={sejenis} dipakaiBersama={dipakaiBersama} />
         </section>
       ) : <p className="redup text-[12px]">Foto dan dokumen alat (BA penerimaan, AKD/AKL, manual, garansi, dll.) bisa diunggah setelah alat disimpan.</p>}
       <section className="kaca panel">

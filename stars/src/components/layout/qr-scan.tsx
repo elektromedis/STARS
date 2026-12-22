@@ -11,6 +11,7 @@ import { badgeKondisi } from "@/lib/pemeliharaan";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
 import { catatScan, PERISTIWA_SCAN } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
+import { useTautanEmas } from "@/lib/tautan-emas";
 
 type Detektor = { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 type Hasil =
@@ -109,18 +110,25 @@ export function QrScan() {
     if (daftar.length === 1) catatScan({ kode: daftar[0].kode, nama: daftar[0].nama, keterangan: [daftar[0].unit, daftar[0].ruangan].filter(Boolean).join(" · ") });
   }, []);
 
+  // Di EMAS hasil scan dibuka di halaman EMAS (dulu /alat dan /lapor STARS); tanpa padanan → STARS di tab baru.
+  const { ubah } = useTautanEmas();
+  const keHalaman = useCallback((href: string) => {
+    const ke = ubah(href);
+    if (ke) router.push(ke); else window.open(href, "_blank", "noopener");
+  }, [ubah, router]);
+
   const tangani = useCallback(async (isi: string) => {
     jedaPindai();
     if ("vibrate" in navigator) try { navigator.vibrate(60); } catch { /* opsional */ }
     const u = urai(isi);
     if (!u) { setHasil({ jenis: "tidak-ada", isi }); return; }
-    if ("buka" in u) { tutup(); router.push(u.buka); return; }
+    if ("buka" in u) { tutup(); keHalaman(u.buka); return; }
     if ("luar" in u) { setHasil({ jenis: "luar", url: u.luar }); return; }
     setHasil({ jenis: "mencari" });
     const daftar = await cariAlat("kode" in u ? { kode: u.kode } : { aspak: u.aspak }).catch(() => []);
     if (daftar.length) tampilkanAlat(daftar);
     else setHasil({ jenis: "tidak-ada", isi: "kode" in u ? u.kode : `kode alat ASPAK ${u.aspak}` });
-  }, [jedaPindai, router, tutup, tampilkanAlat]);
+  }, [jedaPindai, keHalaman, tutup, tampilkanAlat]);
 
   const mulaiKamera = useCallback(async () => {
     hentikan();
@@ -188,7 +196,7 @@ export function QrScan() {
     if (m === "ketik") { hentikan(); setStatus("siap"); } else mulaiKamera();
   }
 
-  function pergi(href: string) { tutup(); router.push(href); }
+  function pergi(href: string) { tutup(); keHalaman(href); }
 
   // buka dari mana saja
   useEffect(() => {

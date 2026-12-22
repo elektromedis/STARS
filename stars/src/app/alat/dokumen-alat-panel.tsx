@@ -24,9 +24,11 @@ type Sertifikat = { id: number; namaBerkas: string; tanggal: string; jenis: stri
  * Dokumen alat ala Trilux: File Penerimaan, File Pendukung, File Lainnya. Kotak abu-abu bertanda ⦸ = belum ada.
  * Daftar dokumen publik; MEMBUKA berkas wajib login. Operator+ dapat mengunggah & menghapus.
  */
-export function DokumenAlatPanel({ alat, dokumen, sertifikat, masuk, bolehKelola, sejenis, dipakaiBersama }: {
+export function DokumenAlatPanel({ alat, dokumen, sertifikat, masuk, bolehKelola, sejenis, dipakaiBersama, diEmas = false }: {
   alat: { id: number; kode: string; nama: string; tipe: string }; dokumen: DokumenRingkas[]; sertifikat: Sertifikat;
   masuk: boolean; bolehKelola: boolean; sejenis: number; dipakaiBersama: Record<string, number>;
+  /** Dipakai di EMAS: input kalibrasi hanya ada di STARS, jadi dibuka di tab baru agar tab EMAS tidak berpindah ke STARS. */
+  diEmas?: boolean;
 }) {
   const [terbuka, setTerbuka] = useState<string | null>(null);
   const [unggah, setUnggah] = useState<string | null>(null);
@@ -78,7 +80,9 @@ export function DokumenAlatPanel({ alat, dokumen, sertifikat, masuk, bolehKelola
                     <p className="text-sm font-semibold text-navy-800">{pilihan.label}</p>
                     <div className="flex gap-2">
                       {bolehKelola && !pilihan.dariKalibrasi && <Button size="sm" variant="outline" onClick={() => setUnggah(pilihan.kode)}><Plus /> Tambah berkas</Button>}
-                      {bolehKelola && pilihan.dariKalibrasi && <Button size="sm" variant="outline" asChild><Link href={`/admin/kalibrasi?alat=${alat.id}#input-kalibrasi`}><Plus /> Catat di CMS Kalibrasi</Link></Button>}
+                      {bolehKelola && pilihan.dariKalibrasi && <Button size="sm" variant="outline" asChild>{diEmas
+                        ? <a href={`/admin/kalibrasi?alat=${alat.id}#input-kalibrasi`} target="_blank" rel="noopener"><ExternalLink /> Catat di STARS (tab baru)</a>
+                        : <Link href={`/admin/kalibrasi?alat=${alat.id}#input-kalibrasi`}><Plus /> Catat di CMS Kalibrasi</Link>}</Button>}
                       <Button size="sm" variant="ghost" onClick={() => setTerbuka(null)} aria-label="Tutup daftar"><X /></Button>
                     </div>
                   </div>

@@ -3,6 +3,8 @@ import { LogoEmas } from "./logo";
 import { Lonceng } from "./lonceng";
 import { DockEmas } from "./dock";
 import { PindaiKamera } from "./pindai-kamera";
+import { AksiEmas } from "./aksi-emas";
+import { KisahGulir } from "./kisah-gulir";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -51,6 +53,7 @@ export function judulHalaman(path: string) {
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
+  if (path === "/imms/presentasi") return "Presentasi";
   return "EMAS";
 }
 
@@ -73,7 +76,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
   return (
     <>
       <div className="imms-menubar">
-        <Link href="/imms" className="flex items-center gap-2" aria-label="EMAS — kembali ke Beranda"><LogoEmas ukuran={20} />
+        <Link href="/imms" className="flex items-center gap-2" aria-label="EMAS — ke Dashboard"><LogoEmas ukuran={20} />
         <span className="emas-teks font-bold tracking-[.08em]">EMAS</span></Link>
         <span className="sembunyi-hp redup">Elektromedik: Manajemen Alat dan Servis</span>
         <span className="ml-auto flex items-center gap-3">
@@ -85,7 +88,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
       <div className="imms-jendela kaca">
         <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} aria-label="Navigasi EMAS">
           <div className="flex items-center gap-2 px-2 pb-2"><div className="lampu" aria-hidden><i /><i /><i /></div></div>
-          <Link href="/imms" aria-label="Kembali ke Beranda" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
+          <Link href="/imms" aria-label="EMAS — ke Dashboard" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
           {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (
             <nav key={g.judul} aria-label={g.judul}>
               <h6>{g.judul}</h6>
@@ -121,10 +124,12 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
             </>)}
           </div>
           {(peran.startsWith("Tamu") || peran.startsWith("Dosen")) && <div className="emas-tamu" role="status"><b>{peran.startsWith("Dosen") ? "Dashboard Dosen Pembimbing" : "Mode pratinjau"}</b> — hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">Masuk dengan akun petugas</button></form></div>}
-          <div className="imms-gulir">{children}</div>
+          <div className="emas-kemajuan" aria-hidden><i /></div>
+          <div className="imms-gulir">{children}<KisahGulir /></div>
         </div>
       </div>
       <DockEmas publik={publik} />
+      <AksiEmas publik={publik} />
     </>
   );
 }

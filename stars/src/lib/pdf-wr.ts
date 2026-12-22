@@ -5,6 +5,8 @@
  * pelapor (coretan di layar saat melapor), teknisi pelaksana (QR TTE), penanggung jawab alat/ruangan (QR TTE).
  * Kotak yang belum ditandatangani tetap punya garis untuk tanda tangan basah.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { gambarQr } from "./label-qr";
@@ -33,6 +35,15 @@ export type DataPdfWr = {
   alamatLacak?: string | null;
 };
 
+/** Logo kop (public/label): RSUD Cipayung (607×367) dan EMAS (persegi). Dibaca sekali, null bila berkas tidak ada. */
+let logoKop: { rsud: Buffer | null; emas: Buffer | null } | null = null;
+function bacaLogoKop() {
+  if (logoKop) return logoKop;
+  const baca = (f: string) => { try { return readFileSync(join(process.cwd(), "public", "label", f)); } catch { return null; } };
+  logoKop = { rsud: baca("logo-rsud-cipayung.png"), emas: baca("logo-emas.png") };
+  return logoKop;
+}
+
 const tgl = (d: Date | null | undefined, jam = true) =>
   d ? d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", ...(jam ? { hour: "2-digit", minute: "2-digit" } : {}) }).replace(/\./g, ":") + (jam ? " WIB" : "") : "-";
 
@@ -56,15 +67,20 @@ export function laporanKerusakanPdf(l: DataPdfWr): Buffer {
   const kepala = { fillColor: NAVY, textColor: 255, fontStyle: "bold", fontSize: 8.5 } as const;
   const kolomLabel: { cellWidth: number; fontStyle: "bold"; fillColor: [number, number, number] } = { cellWidth: 38, fontStyle: "bold", fillColor: [241, 245, 249] };
 
-  // ── Kop ──
-  doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(...NAVY).text("RSUD CIPAYUNG", m, 15);
-  doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(60).text("Unit Elektromedik", m, 20);
-  doc.setFontSize(7.5).setTextColor(120).text("EMAS - Elektromedik Manajemen Alat dan Servis", m, 24);
-  doc.setFont("helvetica", "bold").setFontSize(14).setTextColor(...NAVY).text("LAPORAN KERUSAKAN ALAT", W - m, 15, { align: "right" });
-  doc.setFontSize(10).text(`No. ${l.nomor}`, W - m, 20.5, { align: "right" });
-  doc.setFont("helvetica", "normal").setFontSize(8).setTextColor(90).text(`Dilaporkan ${tgl(l.createdAt)} · Status: ${l.status}`, W - m, 24.5, { align: "right" });
-  doc.setDrawColor(...TEAL).setLineWidth(0.7).line(m, 27, W - m, 27);
-  y = 31;
+  // ── Kop: logo RSUD Cipayung di kiri, logo EMAS di kanan ──
+  const logo = bacaLogoKop();
+  let xTeks = m, kanan = W - m;
+  if (logo.rsud) { const h = 15, w = h * (607 / 367); doc.addImage(logo.rsud, "PNG", m, 8.5, w, h, "logo-rsud-cipayung"); xTeks = m + w + 3.5; }
+  if (logo.emas) { const s = 15; doc.addImage(logo.emas, "PNG", W - m - s, 8.5, s, s, "logo-emas"); kanan = W - m - s - 3; }
+  if (logo.rsud) doc.setDrawColor(...ABU).setLineWidth(0.3).line(xTeks - 1.8, 10, xTeks - 1.8, 22.5);
+  doc.setFont("helvetica", "bold").setFontSize(11).setTextColor(...NAVY).text("RSUD CIPAYUNG", xTeks, 13.5);
+  doc.setFont("helvetica", "normal").setFontSize(9).setTextColor(60).text("Unit Elektromedik", xTeks, 18);
+  doc.setFontSize(7).setTextColor(120).text("EMAS - Elektromedik: Manajemen", xTeks, 21.5).text("Alat dan Servis", xTeks, 24.5);
+  doc.setFont("helvetica", "bold").setFontSize(13).setTextColor(...NAVY).text("LAPORAN KERUSAKAN ALAT", kanan, 13.5, { align: "right" });
+  doc.setFontSize(10).text(`No. ${l.nomor}`, kanan, 19, { align: "right" });
+  doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(90).text(`Dilaporkan ${tgl(l.createdAt)}`, kanan, 22.5, { align: "right" }).text(`Status: ${l.status}`, kanan, 25.5, { align: "right" });
+  doc.setDrawColor(...TEAL).setLineWidth(0.7).line(m, 28, W - m, 28);
+  y = 32;
 
   // ── Kotak centang ──
   const centang = (x: number, yy: number, aktif: boolean, label: string) => {

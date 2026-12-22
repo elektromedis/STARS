@@ -68,7 +68,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
     ...KELOMPOK_KERJA.map((k) => ({ ...k, daftar: a.perintah.filter((w) => w.jenis === k.kode) })),
     { kode: "Lainnya", judul: "Pekerjaan lainnya", ket: "Jenis pekerjaan selain di atas.", daftar: a.perintah.filter((w) => !KELOMPOK_KERJA.some((k) => k.kode === w.jenis)) },
   ];
-  const kelolaStars = `/alat?kode=${encodeURIComponent(a.kode)}`;
+  const kelolaDokumen = `/imms/data-alat?kode=${encodeURIComponent(a.kode)}`; // halaman EMAS (dulu /alat di STARS → 404 di domain EMAS)
 
   const baris = (k: string, v: React.ReactNode) => <div className="flex gap-3 py-1.5 text-[13px]"><dt className="redup w-40 shrink-0">{k}</dt><dd className="min-w-0 flex-1">{v ?? "—"}</dd></div>;
   const isi = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
@@ -184,7 +184,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <div className="mb-2 flex flex-wrap items-baseline gap-2">
           <h2 className="!mb-0">Dokumen alat</h2>
           <span className="redup2 text-[12px]">Dokumen penerimaan, pendukung, dan sertifikat kalibrasi terbaru.</span>
-          {teknisi && <Link href={`${kelolaStars}#dokumen`} className="kapsul ml-auto !h-7">Unggah / kelola dokumen</Link>}
+          {teknisi && <Link href={kelolaDokumen} className="kapsul ml-auto !h-7">Unggah / kelola dokumen</Link>}
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {KELOMPOK_DOKUMEN_ALAT.map((g) => (

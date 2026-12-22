@@ -1,0 +1,44 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Boxes, CalendarClock, Wrench } from "lucide-react";
+
+type Langkah = { kata: string; judul: string; teks: string; angka: string; satuan: string; ikon: typeof Boxes };
+
+/**
+ * Scrollytelling di Beranda: "KENALI. RAWAT. KENDALIKAN." diceritakan per langkah saat digulir.
+ * Panel kiri menempel (sticky) dan bentuknya ber-morph (border-radius + gradasi) mengikuti langkah yang sedang dibaca.
+ */
+export function KisahEmas({ alat, program, dinilai, jatuhTempo, terlambat, keluhan, wo, kepatuhan }: { alat: number; program: number; dinilai: number; jatuhTempo: number; terlambat: number; keluhan: number; wo: number; kepatuhan: number | null }) {
+  const LANGKAH: Langkah[] = [
+    { kata: "KENALI", judul: "Setiap alat tercatat dan dinilai", teks: `${alat} alat elektromedik aktif terdata lengkap. ${dinilai} sudah dinilai dengan nilai EM (fungsi, risiko, pemeliharaan); ${program} masuk program pemeliharaan.`, angka: String(alat), satuan: "alat aktif", ikon: Boxes },
+    { kata: "RAWAT", judul: "Pemeliharaan terjadwal, bukan menunggu rusak", teks: `${jatuhTempo} jadwal pemeliharaan jatuh tempo dalam 30 hari${terlambat ? `, ${terlambat} di antaranya terlambat` : ", tidak ada yang terlambat"}.${kepatuhan == null ? "" : ` Kepatuhan PM bulan ini ${kepatuhan}%.`}`, angka: String(jatuhTempo), satuan: "jadwal ≤ 30 hari", ikon: CalendarClock },
+    { kata: "KENDALIKAN", judul: "Keluhan cepat ditangani sampai tuntas", teks: `${keluhan} keluhan baru menunggu ditinjau dan ${wo} perintah kerja sedang berjalan. Setiap langkah tercatat sampai berita acara ditandatangani.`, angka: `${keluhan}/${wo}`, satuan: "keluhan / WO", ikon: Wrench },
+  ];
+  const [aktif, setAktif] = useState(0);
+  const ref = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    const root = ref.current[0]?.closest<HTMLElement>(".imms-gulir") ?? null;
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) setAktif(Number((e.target as HTMLElement).dataset.i)); }, { root, rootMargin: "-45% 0px -45% 0px" });
+    ref.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  const L = LANGKAH[aktif], Ikon = L.ikon;
+  return (
+    <section className="emas-kisah" aria-label="Cara kerja EMAS" data-langkah={aktif}>
+      <div className="emas-kisah-panggung" aria-hidden>
+        <div className="emas-kisah-bentuk"><Ikon className="size-9" /><b key={L.angka} className="emas-kisah-angka">{L.angka}</b><span>{L.satuan}</span></div>
+        <ol className="emas-kisah-titik">{LANGKAH.map((x, i) => <li key={x.kata} data-aktif={i === aktif}>{x.kata}</li>)}</ol>
+      </div>
+      <div className="emas-kisah-teks">
+        {LANGKAH.map((x, i) => (
+          <div key={x.kata} ref={(el) => { ref.current[i] = el; }} data-i={i} data-aktif={i === aktif} className="emas-kisah-langkah kaca panel">
+            <p className="text-[12px] font-bold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{i + 1}. {x.kata}</p>
+            <h3 className="mt-1 text-[18px] font-bold">{x.judul}</h3>
+            <p className="redup mt-1 text-[14px] leading-relaxed">{x.teks}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Building2, Camera, Check, ExternalLink, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Camera, Check, Circle, ExternalLink, Lightbulb, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -15,6 +15,7 @@ import { bukaScan, tambahLaporanSaya } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
 import { SuksesLapor, type RingkasanLapor } from "./sukses-lapor";
 import { TtdCoret } from "@/components/ttd-coret";
+import { useTautanEmas } from "@/lib/tautan-emas";
 
 type Unit = { id: number; nama: string };
 export type SaranLokasi = { teks: string; unitKerjaId: number; gedung: string | null };
@@ -45,9 +46,31 @@ const LANGKAH = [
   { judul: "Pelapor & kirim", ket: "Kontak dan periksa ulang" },
 ] as const;
 
+/** Contoh gejala yang sering dilaporkan: sekali ketuk menambah kalimat awal di uraian keluhan. */
+const CONTOH_GEJALA = ["Alat tidak menyala", "Alarm terus berbunyi", "Muncul pesan error di layar", "Hasil/pembacaan tidak akurat", "Baterai cepat habis", "Bagian fisik rusak/patah", "Bunyi atau bau tidak wajar"] as const;
+
+/** Kotak arahan per langkah: daftar hal yang membuat laporan lengkap, dicentang otomatis saat terpenuhi. */
+function ArahanLangkah({ butir }: { butir: { ok: boolean; teks: React.ReactNode; wajib?: boolean }[] }) {
+  const kurang = butir.filter((b) => !b.ok).length;
+  return (
+    <div role="status" aria-live="polite" className={cn("rounded-xl border p-3 text-sm", kurang ? "border-amber-200 bg-amber-50/80 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100" : "border-teal-200 bg-teal-50/80 text-teal-950 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-100")}>
+      <p className="mb-1.5 flex items-center gap-1.5 font-semibold"><Lightbulb className="size-4 shrink-0" aria-hidden /> {kurang ? "Agar laporan lengkap dan cepat ditangani:" : "Langkah ini sudah lengkap. Lanjutkan."}</p>
+      <ul className="grid gap-1">
+        {butir.map((b, i) => (
+          <li key={i} className={cn("flex items-start gap-2", b.ok && "opacity-70")}>
+            {b.ok ? <Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden /> : <Circle className="mt-0.5 size-4 shrink-0 opacity-50" aria-hidden />}
+            <span>{b.teks}{b.wajib && !b.ok && <span className="ml-1 text-red-600">(wajib)</span>}<span className="sr-only">{b.ok ? " — sudah" : " — belum"}</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 type Kirim = { tahap: "isi" | "kirim" | "selesai"; persen: number; error: string | null; nomor?: string; ringkasan?: RingkasanLapor };
 
 export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr = null, waAdmin = null }: { units: Unit[]; lokasi: SaranLokasi[]; kandidat?: AlatQr[]; pesanQr?: string | null; waAdmin?: string | null }) {
+  const { ubah: ubahTautan } = useTautanEmas();
   const awal = kandidat.length === 1 ? kandidat[0] : null;
   const [alat, setAlat] = useState<AlatQr | null>(awal);
   const [namaAlat, setNamaAlat] = useState(awal?.nama ?? kandidat[0]?.nama ?? "");
@@ -64,7 +87,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
   const formRef = useRef<HTMLFormElement>(null);
   const [langkah, setLangkah] = useState(0);
-  const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "" });
+  const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "", kontak: "" });
   const langkahRef = useRef<(HTMLDivElement | null)[]>([]);
 
   const fotoUrl = useMemo(() => (foto ? URL.createObjectURL(foto) : null), [foto]);
@@ -173,6 +196,27 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
   const mengirim = kirim.tahap === "kirim";
   const akhir = langkah === LANGKAH.length - 1;
+  const kel = isian.keluhan.trim();
+  const arahan = [
+    [
+      { ok: Boolean(alat), teks: <>Pilih alat dari daftar saran (atau <b>Scan QR</b> pada stiker alat) agar laporan tertaut ke data inventaris.</> },
+      { ok: Boolean(namaAlat.trim()), teks: "Tulis nama/jenis alat bila alat tidak ada di daftar.", wajib: true },
+      { ok: Boolean(unitId), teks: "Pilih unit kerja tempat alat berada." },
+      { ok: lokasi.trim().length >= 3, teks: "Isi rincian ruangan, mis. \"Ruang ICU, bed 3\", supaya teknisi langsung menemukan alat." },
+    ],
+    [
+      { ok: kel.length >= 15, teks: "Jelaskan gejalanya (minimal satu kalimat). Ketuk contoh gejala di bawah bila perlu.", wajib: true },
+      { ok: /sejak|tadi|pagi|siang|sore|malam|kemarin|hari|jam|pukul|minggu|bulan/i.test(kel), teks: "Sebutkan kapan mulai terjadi (mis. \"sejak pagi ini\")." },
+      { ok: /pasien|layanan|pelayanan|tidak bisa dipakai|tidak dapat dipakai|terganggu|ditunda|cadangan|dipindah/i.test(kel), teks: "Sebutkan dampaknya ke pelayanan (mis. \"pasien dipindah ke alat cadangan\")." },
+      { ok: Boolean(foto || video), teks: "Lampirkan foto layar/bagian yang rusak, atau video singkat saat alarm berbunyi." },
+    ],
+    [
+      { ok: isian.pelapor.trim().length >= 3, teks: "Tulis nama lengkap Anda.", wajib: true },
+      { ok: /\d{9,}/.test(isian.kontak.replace(/\D/g, "")), teks: "Isi nomor WhatsApp agar teknisi bisa menghubungi dan Anda menerima salinan laporan." },
+      { ok: Boolean(ttd), teks: "Goreskan tanda tangan (opsional, tercetak di PDF laporan)." },
+    ],
+  ][langkah];
+  const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
   const panel = (k: number) => cn("grid gap-4 sm:grid-cols-2 [&>*]:min-w-0", langkah !== k && "hidden");
   return (
     <form ref={formRef} onSubmit={kirimLaporan} noValidate className="grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">
@@ -221,6 +265,8 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           <p className="flex items-start gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900"><ScanQrCode className="mt-0.5 size-4 shrink-0" /> {pesanQr}</p>
         )}
 
+        <ArahanLangkah butir={arahan} />
+
         {/* Langkah 1 — alat & lokasi */}
         <div ref={(el) => { langkahRef.current[0] = el; }} className={panel(0)}>
         {kandidat.length > 1 && (
@@ -249,7 +295,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
               <div className="min-w-0 flex-1 text-xs text-muted-foreground">
                 <p className="truncate text-sm font-semibold text-navy-800">{alat.nama}</p>
                 <p className="truncate">{alat.nomorSeri ? <>SN <span className="font-mono">{alat.nomorSeri}</span> · </> : null}{alat.unit}{alat.lokasi ? ` · ${alat.lokasi}` : ""}</p>
-                <Link href={urlDetailAlat(alat.kode)} className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline">Lihat detail inventaris <ExternalLink className="size-3" /></Link>
+                <Link href={ubahTautan(urlDetailAlat(alat.kode)) ?? urlDetailAlat(alat.kode)} className="inline-flex items-center gap-1 font-medium text-teal-700 hover:underline">Lihat detail inventaris <ExternalLink className="size-3" /></Link>
               </div>
               <Button type="button" variant="ghost" size="sm" onClick={() => { setAlat(null); setNamaAlat(""); }} aria-label="Bukan alat ini, ganti"><X /> Ganti</Button>
             </div>
@@ -289,12 +335,17 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
         {/* Langkah 2 — keluhan & bukti */}
         <div ref={(el) => { langkahRef.current[1] = el; }} className={panel(1)}>
-        <label className={cn(L, "sm:col-span-2")}>
-          Uraian keluhan / kerusakan <span className="text-red-600">*</span>
-          <textarea name="keluhan" required value={isian.keluhan} onChange={(e) => setIsian((s) => ({ ...s, keluhan: e.target.value }))} maxLength={2000} rows={4}
+        <div className={cn(L, "sm:col-span-2")}>
+          <label htmlFor="lapor-keluhan">Uraian keluhan / kerusakan <span className="text-red-600">*</span></label>
+          <textarea id="lapor-keluhan" name="keluhan" required value={isian.keluhan} onChange={(e) => setIsian((s) => ({ ...s, keluhan: e.target.value }))} maxLength={2000} rows={4}
             className="flex w-full rounded-md border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground"
-            placeholder="Jelaskan gejala, kapan terjadi, dan dampaknya ke pelayanan." />
-        </label>
+            placeholder={"Contoh: Infusion pump alarm \"occlusion\" terus berbunyi walau selang sudah dicek, sejak pagi ini. Pasien dipindah ke pump cadangan."} />
+          <span className="flex flex-wrap gap-1.5 font-normal" aria-label="Contoh gejala">
+            {CONTOH_GEJALA.map((g) => (
+              <button key={g} type="button" onClick={() => tambahGejala(g)} className="rounded-full border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs text-teal-800 transition hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-100">+ {g}</button>
+            ))}
+          </span>
+        </div>
         <label className={L}>
           Tingkat urgensi
           <Select name="prioritas" value={isian.prioritas} onChange={(e) => setIsian((s) => ({ ...s, prioritas: e.target.value }))}>
@@ -347,7 +398,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
         </label>
         <label className={L}>
           No. WhatsApp / kontak
-          <Input name="kontak" maxLength={120} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
+          <Input name="kontak" maxLength={120} value={isian.kontak} onChange={(e) => setIsian((s) => ({ ...s, kontak: e.target.value }))} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
         </label>
         <div className="sm:col-span-2"><TtdCoret onUbah={setTtd} ket="Opsional. Goreskan tanda tangan dengan jari; dicetak di PDF laporan." /></div>
           <dl className="grid gap-2 rounded-xl border bg-muted/40 p-3 text-sm sm:col-span-2 sm:grid-cols-2">
