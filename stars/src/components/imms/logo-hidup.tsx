@@ -80,6 +80,7 @@ export function LogoEmasHidup({ ukuran = 96, className = "" }: { ukuran?: number
     }
     const lihat = () => { if (!document.hidden && tampak) jalan(); };
     document.addEventListener("visibilitychange", lihat);
+    gambar(performance.now()); // bingkai pertama langsung, agar logo tidak pernah tampak kosong
     jalan();
     return () => { cancelAnimationFrame(rafId); io.disconnect(); document.removeEventListener("visibilitychange", lihat); };
   }, [diam, ukuran]);

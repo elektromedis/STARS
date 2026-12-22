@@ -421,3 +421,9 @@ html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .im
   .emas-nav-hp-item .lencana { margin-left: 2px; }
 }
 @media print { .emas-nav-hp { display: none !important; } }
+
+/* Logo EMAS di bilah kiri selalu terlihat: kepala menu menempel di atas walau daftar menu digulir */
+@media (min-width: 768px) {
+  .imms-samping-kepala { position: sticky; top: -10px; z-index: 3; margin: -10px -10px 0; padding: 10px 10px 8px; background: inherit; border-radius: 22px 22px 0 0; }
+  .imms-samping[data-terbuka="0"]:not(:has(:focus-visible)) .imms-samping-kepala { background: transparent; }
+}

@@ -80,6 +80,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
   useEffect(() => setTerbuka(false), [path]);
   const bukaMenu = () => { clearTimeout(tunda.current); setTerbuka(true); };
   const tutupMenu = () => { clearTimeout(tunda.current); tunda.current = setTimeout(() => setTerbuka(false), 280); };
+  // Saat menu tertutup, kembalikan gulir menu ke atas agar lingkaran logo selalu memperlihatkan logo EMAS.
+  const samping = useRef<HTMLElement>(null);
+  useEffect(() => { if (!terbuka && !sematan && samping.current) samping.current.scrollTop = 0; }, [terbuka, sematan, path]);
   const gantiSematan = () => { const v = !sematan; setSematan(v); if (!v) setTerbuka(false); try { localStorage.setItem("emas-menu-sematan", v ? "1" : "0"); } catch {} };
   useEffect(() => {
     setGelap(document.documentElement.classList.contains("dark"));
@@ -112,11 +115,11 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
         </span>
       </div>
       <div className="imms-jendela kaca" data-sematan={sematan ? "1" : "0"}>
-        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} data-terbuka={terbuka || sematan ? "1" : "0"} aria-label="Navigasi EMAS"
+        <aside ref={samping} className="imms-samping kaca" data-buka={buka ? "1" : "0"} data-terbuka={terbuka || sematan ? "1" : "0"} aria-label="Navigasi EMAS"
           onMouseEnter={bukaMenu} onMouseLeave={tutupMenu}>
           <div className="imms-samping-kepala">
             <button type="button" className="imms-samping-logo" onClick={() => (terbuka || sematan ? setTerbuka(false) : bukaMenu())}
-              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? `Sembunyikan menu ${namaApp}` : `Tampilkan menu ${namaApp}`}>{cms?.logo ? logoKecil(44) : <LogoEmasHidup ukuran={44} />}</button>
+              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? `Sembunyikan menu ${namaApp}` : `Tampilkan menu ${namaApp}`}><LogoEmasHidup ukuran={44} /></button>
             <Link href="/imms" aria-label={`${namaApp} — ke Dashboard`} className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">{namaApp}</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">{tagline}</div></Link>
             <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
           </div>
