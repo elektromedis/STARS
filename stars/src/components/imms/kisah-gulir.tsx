@@ -22,8 +22,12 @@ export function KisahGulir() {
         const maks = gulir.scrollHeight - gulir.clientHeight;
         const p = maks > 0 ? gulir.scrollTop / maks : 0;
         if (bilah) bilah.style.transform = `scaleX(${p})`;
-        gulir.dataset.tergulir = gulir.scrollTop > 320 ? "1" : "0";
-        window.dispatchEvent(new CustomEvent("emas:gulir", { detail: gulir.scrollTop }));
+        // Hanya ubah atribut & kirim event saat ambang terlewati, agar gulir tidak memicu hitung ulang gaya tiap frame.
+        const lewat = gulir.scrollTop > 320 ? "1" : "0";
+        if (gulir.dataset.tergulir !== lewat) {
+          gulir.dataset.tergulir = lewat;
+          window.dispatchEvent(new CustomEvent("emas:gulir", { detail: gulir.scrollTop }));
+        }
       });
     };
     gulir.addEventListener("scroll", kemajuan, { passive: true }); kemajuan();

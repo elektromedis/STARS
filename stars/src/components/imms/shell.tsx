@@ -63,6 +63,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
   const [gelap, setGelap] = useState(false);
   const [jam, setJam] = useState("");
   useEffect(() => setBuka(false), [path]);
+  // Menu kiri tampil penuh sebentar saat halaman dibuka, lalu memudar (muncul lagi saat kursor diarahkan ke menu).
+  const [awal, setAwal] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setAwal(false), 2500); return () => clearTimeout(t); }, []);
   useEffect(() => {
     setGelap(document.documentElement.classList.contains("dark"));
     const f = () => setJam(new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date()));
@@ -86,7 +89,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
         </span>
       </div>
       <div className="imms-jendela kaca">
-        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} aria-label="Navigasi EMAS">
+        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} data-awal={awal ? "1" : "0"} aria-label="Navigasi EMAS">
           <div className="flex items-center gap-2 px-2 pb-2"><div className="lampu" aria-hidden><i /><i /><i /></div></div>
           <Link href="/imms" aria-label="EMAS — ke Dashboard" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
           {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (

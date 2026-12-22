@@ -31,7 +31,7 @@ export function LogoEmasHidup({ ukuran = 96, className = "" }: { ukuran?: number
     io.observe(c);
     const gelap = () => document.documentElement.classList.contains("dark");
     const ORBIT = [{ sudut: 90, cepat: 0.9 }, { sudut: 30, cepat: 1.15 }, { sudut: 150, cepat: 0.75 }];
-    const JEJAK = 14;
+    const JEJAK = 8; // jejak cahaya lebih pendek: lebih ringan digambar
     function gambar(now: number) {
       const t = (now - t0) / 1000, k = S / 100;
       ctx!.clearRect(0, 0, S, S);
@@ -73,7 +73,9 @@ export function LogoEmasHidup({ ukuran = 96, className = "" }: { ukuran?: number
     }
     function jalan() {
       cancelAnimationFrame(rafId);
-      const langkah = (now: number) => { if (!tampak || document.hidden) return; gambar(now); rafId = requestAnimationFrame(langkah); };
+      let akhir = 0;
+      // Dibatasi ±30 fps: gerak tetap halus, beban CPU separuhnya.
+      const langkah = (now: number) => { if (!tampak || document.hidden) return; if (now - akhir >= 32) { akhir = now; gambar(now); } rafId = requestAnimationFrame(langkah); };
       rafId = requestAnimationFrame(langkah);
     }
     const lihat = () => { if (!document.hidden && tampak) jalan(); };

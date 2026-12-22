@@ -312,3 +312,36 @@ html.dark .emas-presentasi { background: radial-gradient(1000px 600px at 15% 10%
 @keyframes emas-waktu { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .emas-slide, .emas-kisah-angka { animation: none; } .emas-kisah-bentuk, .emas-kisah-langkah { transition: none; } }
 html.a11y-diam .emas-morph-masuk, html.a11y-diam .imms::before, html.a11y-diam .imms::after { animation: none !important; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Mode ringan (23 Des 2026): tampilan kaca tetap, tetapi beban gambar dikurangi.
+   - Latar gumpalan diam (tanpa animasi & tanpa filter blur): kaca di atasnya tidak perlu dihitung ulang tiap frame.
+   - Blur kaca lebih kecil dan hanya di lapisan luar (jendela, bilah atas, dock); kaca di dalam jendela cukup warna semi-bening.
+   - Animasi morph & scrollytelling hanya memakai transform/opacity (dikerjakan GPU), tanpa filter blur/clip-path.
+   ─────────────────────────────────────────────────────────────────────────── */
+.imms::before, .imms::after { filter: none; will-change: auto; animation: none !important; opacity: .7; }
+.imms::before { background: radial-gradient(circle at 40% 40%, rgba(56, 189, 248, .55), rgba(99, 102, 241, .28) 40%, rgba(99, 102, 241, 0) 68%); }
+.imms::after { background: radial-gradient(circle at 60% 60%, rgba(244, 114, 182, .45), rgba(168, 85, 247, .26) 40%, rgba(168, 85, 247, 0) 68%); }
+html.dark .imms::before { opacity: .45; } html.dark .imms::after { opacity: .4; }
+.kaca, .emas-dock { backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); }
+.imms-gulir .kaca, .imms-samping.kaca, .kapsul, .emas-publik .bg-card, .emas-bantuan { backdrop-filter: none; -webkit-backdrop-filter: none; }
+.imms-samping.kaca { background: var(--kilau), rgba(255, 255, 255, .4); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 6px 20px -12px rgba(30, 41, 79, .3); }
+html.dark .imms-samping.kaca { background: var(--kilau), rgba(30, 32, 42, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.emas-publik .bg-card { background: var(--kilau), rgba(255, 255, 255, .82); }
+html.dark .emas-publik .bg-card { background: var(--kilau), rgba(36, 38, 50, .88); }
+@keyframes emas-morph-masuk { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes emas-angka { from { opacity: 0; transform: translateY(10px) scale(.9); } }
+.imms-gulir[data-kisah-siap="1"] [data-kisah-pasang]:not([data-tampak]), .emas-publik[data-kisah-siap="1"] [data-kisah-pasang]:not([data-tampak]) { filter: none; }
+[data-kisah-pasang] { transition: opacity .6s ease var(--kisah-tunda, 0ms), transform .7s cubic-bezier(.2, .8, .2, 1) var(--kisah-tunda, 0ms); }
+.imms-gulir .panel { transition: transform .25s ease; }
+
+/* Menu kiri memudar saat tidak dipakai dan muncul kembali (dengan morph sudut) saat kursor diarahkan ke menu.
+   Hanya di layar lebar dengan mouse; di HP/tablet sentuh menu tetap seperti biasa. Fokus keyboard juga memunculkannya. */
+@media (min-width: 768px) and (hover: hover) {
+  .imms-samping { transition: opacity .45s ease, transform .5s cubic-bezier(.2, .8, .2, 1), border-radius .5s cubic-bezier(.2, .8, .2, 1); transform-origin: left center; }
+  .imms-samping:not(:hover):not(:focus-within):not([data-awal="1"]) { opacity: .18; transform: translateX(-6px) scale(.985); border-radius: 30px; }
+  .imms-samping:hover, .imms-samping:focus-within { opacity: 1; }
+}
+@media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: reduce) { .imms-samping { transition: opacity .2s linear; } .imms-samping:not(:hover):not(:focus-within):not([data-awal="1"]) { transform: none; border-radius: 20px; } }
+html.a11y-diam .imms-samping { transition: opacity .2s linear !important; transform: none !important; }
+@media print { .imms-samping { opacity: 1 !important; } }
