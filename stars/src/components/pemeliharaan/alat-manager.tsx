@@ -48,7 +48,7 @@ function Pesan({ status }: { status: StatusAksi }) {
     : <p className="flex items-center gap-1.5 text-xs text-emerald-700"><CheckCircle2 className="size-3.5" /> {status.ok}</p>;
 }
 
-function Medan({ a, units, ruangan }: { a?: Alat; units: Unit[]; ruangan: RuanganRingkas[] }) {
+export function Medan({ a, units, ruangan }: { a?: Alat; units: Unit[]; ruangan: RuanganRingkas[] }) {
   const L = "grid gap-1 text-xs text-muted-foreground";
   return (
     <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-4">

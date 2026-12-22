@@ -310,6 +310,7 @@ model PermintaanKerja {
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   pesan          PesanKeluhan[]
+  lampiran       LampiranBukti[]
 
   @@index([status])
   @@index([createdAt])
@@ -365,6 +366,7 @@ model PerintahKerja {
   hasilRuanganOleh String?
   hasilRuanganPada DateTime?
   simgpsRecordId   String?  @unique // "pm:<id SIMGPS>" bila berasal dari sinkron SIMGPS
+  lampiran         LampiranBukti[]
 
   @@index([status])
   @@index([teknisiId])
@@ -1544,4 +1546,24 @@ model Nomenklatur {
 
   @@index([kategori, kelompok])
   @@index([kode])
+}
+
+/// Bukti berupa foto, video, atau dokumen untuk laporan kerusakan (WR) atau perintah kerja (WO). Berkas di UPLOAD_DIR/bukti.
+model LampiranBukti {
+  id           Int              @id @default(autoincrement())
+  permintaan   PermintaanKerja? @relation(fields: [permintaanId], references: [id], onDelete: Cascade)
+  permintaanId Int?
+  perintah     PerintahKerja?   @relation(fields: [perintahId], references: [id], onDelete: Cascade)
+  perintahId   Int?
+  jenis        String // foto | video | dokumen
+  namaBerkas   String // nama asli dari pengunggah
+  berkas       String // <uuid>.<ext>
+  tipe         String // MIME
+  ukuran       Int
+  keterangan   String?
+  diunggahOleh String?
+  createdAt    DateTime         @default(now())
+
+  @@index([permintaanId])
+  @@index([perintahId])
 }

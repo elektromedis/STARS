@@ -8,6 +8,8 @@ import { fmtTgl, PRIORITAS_WHO } from "@/lib/imms";
 import { bintang, unitBatas } from "@/lib/emas";
 import { kirimPesanKeluhan } from "@/app/imms/actions-trilux";
 import { Lencana } from "@/components/imms/ui";
+import { DaftarBukti } from "@/components/imms/daftar-bukti";
+import { UnggahBukti } from "@/components/imms/bukti";
 
 export const dynamic = "force-dynamic";
 const waktu = (d: Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(d);
@@ -16,7 +18,7 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
   await sesiImms();
   const nomor = decodeURIComponent((await params).nomor);
   const s = await auth();
-  const wr = await prisma.permintaanKerja.findUnique({ where: { nomor }, include: { pesan: { orderBy: { createdAt: "asc" }, take: 500 }, perintah: { select: { nomor: true, status: true, rating: true, hasilRuangan: true } }, unitKerja: { select: { nama: true } } } });
+  const wr = await prisma.permintaanKerja.findUnique({ where: { nomor }, include: { lampiran: { orderBy: { createdAt: "asc" } }, pesan: { orderBy: { createdAt: "asc" }, take: 500 }, perintah: { select: { nomor: true, status: true, rating: true, hasilRuangan: true } }, unitKerja: { select: { nama: true } } } });
   if (!wr) notFound();
   const batas = s?.user ? unitBatas(s.user) : null;
   if (batas && wr.unitKerjaId !== batas) notFound();
@@ -30,6 +32,11 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
         <p className="mt-1 whitespace-pre-wrap text-[13px]">{wr.keluhan}</p>
         <div className="redup2 mt-1 text-[12px]">Pelapor {wr.pelapor} · {fmtTgl(wr.createdAt)} · prioritas {PRIORITAS_WHO[wr.prioritas]?.label ?? wr.prioritas}{wr.perintah && <> · <Link className="tautan" href={`/imms/perbaikan/${wr.perintah.nomor}`}>{wr.perintah.nomor}</Link> ({wr.perintah.status}){wr.perintah.rating ? ` · ${bintang(wr.perintah.rating)}` : ""}</>}</div>
         {wr.catatanPetugas && <div className="mt-1 text-[12px]"><b>Catatan petugas:</b> {wr.catatanPetugas}</div>}
+      </section>
+      <section className="kaca panel space-y-4" aria-label="Bukti laporan">
+        <h2 className="!mb-0">Bukti ({(wr.foto ? 1 : 0) + (wr.video ? 1 : 0) + wr.lampiran.length})</h2>
+        <DaftarBukti foto={wr.foto} video={wr.video} lampiran={wr.lampiran} bolehHapus={cukup(s?.user.peran, "Admin") ? "admin" : staf ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />
+        {!baca && <UnggahBukti permintaanId={wr.id} judul="Tambah foto, video, atau dokumen" />}
       </section>
       <section className="kaca panel" aria-label="Percakapan">
         <h2>Percakapan ({wr.pesan.length})</h2>

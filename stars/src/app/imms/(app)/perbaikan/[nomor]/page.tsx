@@ -10,6 +10,8 @@ import { HapusKonfirmasi } from "@/components/imms/hapus-konfirmasi";
 import { hapusPerintahImms, batalkanPerintah, mulaiPerbaikan, setujuiUsulan, tolakUsulan, selesaikanPerbaikan, selesaikanTerencana, simpanAnalisis, simpanInspeksi } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { TombolCetak } from "@/components/imms/cetak";
+import { DaftarBukti } from "@/components/imms/daftar-bukti";
+import { UnggahBukti } from "@/components/imms/bukti";
 
 type Inspeksi = Record<string, string>;
 
@@ -17,7 +19,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
   await sesiImms();
   const nomor = decodeURIComponent((await params).nomor);
   const s = await auth();
-  const w = await prisma.perintahKerja.findUnique({ where: { nomor }, include: { alat: { include: { unitKerja: true, ruangan: true } }, permintaan: true, teknisi: { select: { nama: true } }, jadwal: true } });
+  const w = await prisma.perintahKerja.findUnique({ where: { nomor }, include: { alat: { include: { unitKerja: true, ruangan: true } }, permintaan: { include: { lampiran: { orderBy: { createdAt: "asc" } } } }, lampiran: { orderBy: { createdAt: "asc" } }, teknisi: { select: { nama: true } }, jadwal: true } });
   if (!w) notFound();
   if (s?.user.peran === "Viewer" && s.user.unitKerjaId && w.alat && s.user.unitKerjaId !== w.alat.unitKerjaId) notFound();
   const teknisi = cukup(s?.user.peran, "Operator"), pimpinan = cukup(s?.user.peran, "Admin");
@@ -166,6 +168,16 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
           ) : <p className="redup text-[13px]">Belum dikerjakan.</p>}
         </section>
       )}
+
+      <section className="kaca panel space-y-4" aria-label="Bukti pekerjaan">
+        <h2 className="!mb-0">Bukti pekerjaan ({w.lampiran.length})</h2>
+        <DaftarBukti lampiran={w.lampiran} bolehHapus={pimpinan ? "admin" : teknisi ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />
+        {teknisi && s?.user.peran !== "Dosen" && <div className="cetak-sembunyi"><UnggahBukti perintahId={w.id} judul="Unggah foto, video, atau dokumen pekerjaan (sebelum/sesudah, lembar kerja, berita acara)" /></div>}
+        {w.permintaan && (w.permintaan.foto || w.permintaan.video || w.permintaan.lampiran.length > 0) && (<>
+          <h3 className="text-[13px] font-semibold">Bukti dari laporan {w.permintaan.nomor}</h3>
+          <DaftarBukti foto={w.permintaan.foto} video={w.permintaan.video} lampiran={w.permintaan.lampiran} />
+        </>)}
+      </section>
 
       {pimpinan && !tutup && (
         <form action={batalkanPerintah} className="cetak-sembunyi flex flex-wrap gap-2"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan pembatalan" className="isian max-w-xs" aria-label="Alasan pembatalan" /><button className="kapsul bahaya">Batalkan perintah kerja</button></form>
