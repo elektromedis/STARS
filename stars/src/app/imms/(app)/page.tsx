@@ -41,7 +41,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             <Link href="/imms/inventaris" className="kapsul utama">Inventaris alat</Link>
             <Link href="/imms/keluhan" className="kapsul">Lapor keluhan ›</Link>
             <Link href="/imms/jadwal" className="kapsul">Jadwal pemeliharaan ›</Link>
-            {dosen ? <Link href="/imms/laporan" className="kapsul">Laporan &amp; indikator ›</Link> : <a href="/admin" className="kapsul">Buka STARS ›</a>}
+            {dosen ? <Link href="/imms/laporan" className="kapsul">Laporan &amp; indikator ›</Link> : <a href="/admin" target="_blank" rel="noopener" className="kapsul">Buka STARS ›</a>}
           </>) : (<>
             <Link href="/imms/lapor" className="kapsul utama">Lapor kerusakan ›</Link>
             <Link href="/imms/riwayat" className="kapsul">Lacak laporan ›</Link>
