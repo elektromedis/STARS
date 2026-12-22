@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Maximize2, Pause, Play, X } from "lucide-react";
 import { LogoEmasHidup } from "@/components/imms/logo-hidup";
@@ -23,7 +24,7 @@ export function Presentasi({ d }: { d: DataPresentasi }) {
   const [i, setI] = useState(0);
   const [jalan, setJalan] = useState(true);
   const SLIDE: { judul: string; isi: React.ReactNode }[] = [
-    { judul: "EMAS", isi: (<div className="grid place-items-center gap-4 text-center"><LogoEmasHidup ukuran={180} /><h1 className="emas-teks text-6xl font-bold tracking-[.08em] md:text-8xl">EMAS</h1>
+    { judul: "Pembuka", isi: (<div className="grid place-items-center gap-4 text-center"><LogoEmasHidup ukuran={180} /><h1 className="emas-teks text-6xl font-bold tracking-[.08em] md:text-8xl">EMAS</h1>
       <p className="text-xl md:text-2xl">Elektromedik: Manajemen Alat dan Servis</p><p className="text-sm font-semibold tracking-[.3em]" style={{ color: "var(--aksen)" }}>KENALI. RAWAT. KENDALIKAN.</p><p className="redup">Unit Elektromedik · RSUD Cipayung</p></div>) },
     { judul: "Inventaris alat elektromedik", isi: (<div className="emas-slide-angka"><Angka v={d.alat} k="alat aktif" /><Angka v={d.tidakOperasi} k="tidak beroperasi" nada={d.tidakOperasi ? "merah" : undefined} />
       {d.kondisi.map(([k, v]) => <Angka key={k} v={v} k={`kondisi ${k.toLowerCase()}`} kecil />)}</div>) },
@@ -51,7 +52,11 @@ export function Presentasi({ d }: { d: DataPresentasi }) {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [maju, router]);
   const s = SLIDE[i];
-  return (
+  // Dipasang langsung di akar .imms (bukan di dalam jendela kaca) agar benar-benar layar penuh di atas dock dan tombol mengambang.
+  const [akar, setAkar] = useState<HTMLElement | null>(null);
+  useEffect(() => setAkar(document.querySelector<HTMLElement>(".imms")), []);
+  if (!akar) return null;
+  return createPortal(
     <div ref={wadah} className="emas-presentasi" role="region" aria-roledescription="presentasi" aria-label="Presentasi EMAS">
       <div className="emas-presentasi-atas">
         <span className="emas-teks font-bold tracking-[.08em]">EMAS</span><span className="redup text-[13px]">{s.judul}</span>
@@ -67,7 +72,8 @@ export function Presentasi({ d }: { d: DataPresentasi }) {
         <button type="button" className="kapsul" onClick={() => router.push("/imms")} aria-label="Tutup presentasi"><X /></button>
       </div>
       {jalan && <i key={`b${i}`} className="emas-slide-waktu" style={{ animationDuration: `${DURASI}ms` }} aria-hidden />}
-    </div>
+    </div>,
+    akar,
   );
 }
 
