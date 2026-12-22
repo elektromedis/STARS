@@ -10,6 +10,7 @@ import { kirimPesanKeluhan } from "@/app/imms/actions-trilux";
 import { Lencana } from "@/components/imms/ui";
 import { DaftarBukti } from "@/components/imms/daftar-bukti";
 import { UnggahBukti } from "@/components/imms/bukti";
+import { PanelTtd } from "@/components/imms/panel-ttd";
 
 export const dynamic = "force-dynamic";
 const waktu = (d: Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(d);
@@ -33,6 +34,7 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
         <div className="redup2 mt-1 text-[12px]">Pelapor {wr.pelapor} · {fmtTgl(wr.createdAt)} · prioritas {PRIORITAS_WHO[wr.prioritas]?.label ?? wr.prioritas}{wr.perintah && <> · <Link className="tautan" href={`/imms/perbaikan/${wr.perintah.nomor}`}>{wr.perintah.nomor}</Link> ({wr.perintah.status}){wr.perintah.rating ? ` · ${bintang(wr.perintah.rating)}` : ""}</>}</div>
         {wr.catatanPetugas && <div className="mt-1 text-[12px]"><b>Catatan petugas:</b> {wr.catatanPetugas}</div>}
       </section>
+      <PanelTtd nomor={wr.nomor} pengguna={s?.user} />
       <section className="kaca panel space-y-4" aria-label="Bukti laporan">
         <h2 className="!mb-0">Bukti ({(wr.foto ? 1 : 0) + (wr.video ? 1 : 0) + wr.lampiran.length})</h2>
         <DaftarBukti foto={wr.foto} video={wr.video} lampiran={wr.lampiran} bolehHapus={cukup(s?.user.peran, "Admin") ? "admin" : staf ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />

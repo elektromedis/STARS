@@ -47,3 +47,16 @@ export function alamatQr(h: Headers, isian?: string | null, cadangan?: string): 
 export const tautanLapor = (alamat: string, kode: string) => `${alamat.replace(/\/+$/, "")}/lapor?alat=${encodeURIComponent(kode)}`;
 /** Isi QR satu alat (sejak 13 Nov 2026): halaman detail inventaris alat, berisi tombol Lapor Kerusakan. */
 export const tautanAlat = (alamat: string, kode: string) => `${alamat.replace(/\/+$/, "")}/alat?kode=${encodeURIComponent(kode)}`;
+
+/**
+ * Alamat EMAS untuk tautan di dokumen (QR verifikasi, lacak laporan): host EMAS yang sedang dibuka,
+ * atau host pertama di IMMS_HOST bila dokumen dibuka dari alamat lain. null bila EMAS tidak dikonfigurasi.
+ */
+export function alamatEmas(h: Headers): string | null {
+  const daftar = (process.env.IMMS_HOST ?? "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean);
+  const host = (h.get("x-forwarded-host") ?? h.get("host") ?? "").split(",")[0].trim().toLowerCase();
+  const nama = host.split(":")[0];
+  if (host && POLA_HOST.test(host) && (daftar.some((d) => (d.includes(":") ? host === d : nama === d)) || /^(imms|cmms|emas)\./.test(nama))) return asalPermintaan(h);
+  const d = daftar.find((x) => POLA_HOST.test(x) && !x.includes(":"));
+  return d ? `https://${d}` : null;
+}

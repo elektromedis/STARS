@@ -54,7 +54,7 @@ export function SuksesLapor({ r, waAdmin }: { r: RingkasanLapor; waAdmin: string
     `PDF laporan: ${urlPdf}`,
   ];
   const teksAdmin = isi.join("\n");
-  const teksPelapor = [`Salinan laporan kerusakan Anda (${r.nomor}) di STARS RSUD Cipayung.`, "", ...isi.slice(1), "", `Pantau status: ${asal}/riwayat`].join("\n");
+  const teksPelapor = [`Salinan laporan kerusakan Anda (${r.nomor}) — Unit Elektromedik RSUD Cipayung.`, "", ...isi.slice(1), "", `Pantau status: ${asal}/riwayat`].join("\n");
 
   return (
     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
@@ -75,7 +75,7 @@ export function SuksesLapor({ r, waAdmin }: { r: RingkasanLapor; waAdmin: string
         </Button>
         <Button asChild variant="outline" className="h-11"><a href={`${urlPdf}&unduh=1`} download={`Laporan-${r.nomor}.pdf`}><FileDown /> Unduh PDF</a></Button>
       </div>
-      {!waAdmin && <p className="mt-2 text-xs text-muted-foreground">Nomor WA admin belum diatur (ADMIN › Sistem). Laporan tetap sudah tercatat di STARS.</p>}
+      {!waAdmin && <p className="mt-2 text-xs text-muted-foreground">Nomor WA admin belum diatur (ADMIN › Sistem). Laporan tetap sudah tercatat.</p>}
       <p className="mt-2 text-xs text-muted-foreground">WhatsApp terbuka dengan pesan sudah terisi — tinggal tekan <strong>Kirim</strong>. Tautan PDF hanya dapat dibuka oleh pemegang pesan ini.</p>
 
       <p className="mt-5 text-sm text-muted-foreground">Status laporan bisa dipantau di menu <strong>Riwayat</strong> dan <strong>Notifikasi</strong> pada perangkat ini. Untuk kerusakan darurat, tetap hubungi petugas secara langsung.</p>

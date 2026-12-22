@@ -169,7 +169,7 @@ function DataWho({ a }: { a?: Alat }) {
         <label className={L}>Kontak penanggung jawab<Input name="kontakPenanggungJawab" defaultValue={a?.kontakPenanggungJawab ?? ""} maxLength={120} className="h-9" placeholder="HP / ext." /></label>
         <label className={L}>Tanggal instalasi<Input name="tanggalInstalasi" type="date" defaultValue={tglInput(a?.tanggalInstalasi)} className="h-9" /></label>
         <label className={`${L} sm:col-span-2`}>Hasil uji terima (acceptance test)<Input name="hasilUjiTerima" defaultValue={a?.hasilUjiTerima ?? ""} maxLength={500} className="h-9" placeholder="mis. Lulus, sesuai spesifikasi" /></label>
-        <label className={L}>Penyedia servis<Input name="penyediaServis" defaultValue={a?.penyediaServis ?? ""} maxLength={160} className="h-9" placeholder="vendor / IPSRS" /></label>
+        <label className={L}>Penyedia servis<Input name="penyediaServis" defaultValue={a?.penyediaServis ?? ""} maxLength={160} className="h-9" placeholder="vendor / Unit Elektromedik" /></label>
         <label className={L}>Kontrak servis<Input name="kontrakServis" defaultValue={a?.kontrakServis ?? ""} maxLength={300} className="h-9" placeholder="nomor / ringkasan" /></label>
         <label className={L}>Kontrak servis sampai<Input name="kontrakServisSampai" type="date" defaultValue={tglInput(a?.kontrakServisSampai)} className="h-9" /></label>
         <label className={L}>Terakhir diinventarisasi<Input name="tanggalInventarisasi" type="date" defaultValue={tglInput(a?.tanggalInventarisasi)} className="h-9" /></label>

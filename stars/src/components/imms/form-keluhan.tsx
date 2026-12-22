@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { TtdCoret } from "@/components/ttd-coret";
 import { useRouter } from "next/navigation";
 import { Search, Send, X } from "lucide-react";
 import { PRIORITAS_WHO } from "@/lib/imms";
@@ -23,6 +24,7 @@ export function FormKeluhan({ alat, units, lokasi: daftarLokasi, unitTetap, nama
   const [unitId, setUnitId] = useState(String(unitTetap ?? awal?.unitKerjaId ?? ""));
   const [lokasi, setLokasi] = useState(awal?.lokasi ?? "");
   const [berkas, setBerkas] = useState<File[]>([]);
+  const [ttd, setTtd] = useState<Blob | null>(null);
   const [persen, setPersen] = useState<number | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
 
@@ -46,6 +48,7 @@ export function FormKeluhan({ alat, units, lokasi: daftarLokasi, unitTetap, nama
     fd.set("unitKerjaId", unitId);
     fd.delete("bukti");
     berkas.forEach((f) => fd.append("bukti", f));
+    if (ttd) fd.set("ttd", ttd, "ttd.png");
     setGalat(null); setPersen(0);
     const r = await kirimDenganProgres("/api/imms/keluhan", fd, setPersen);
     setPersen(null);
@@ -101,6 +104,7 @@ export function FormKeluhan({ alat, units, lokasi: daftarLokasi, unitTetap, nama
         <div><label className="lbl" htmlFor="k-pelapor">Nama pelapor *</label><input id="k-pelapor" name="pelapor" className="isian" required maxLength={120} defaultValue={namaPelapor} autoComplete="name" /></div>
         <div><label className="lbl" htmlFor="k-kontak">No. WhatsApp / kontak</label><input id="k-kontak" name="kontak" className="isian" maxLength={120} defaultValue={kontakPelapor} inputMode="tel" placeholder="mis. 0812xxxxxxx" /></div>
       </div>
+      <TtdCoret onUbah={setTtd} ket="Opsional. Goreskan tanda tangan pelapor dengan jari; dicetak di PDF laporan kerusakan." />
       {mengirim && berkas.length > 0 && (
         <div aria-live="polite"><div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--garis)" }}><div className="h-full rounded-full" style={{ width: `${persen}%`, background: "var(--aksen)" }} /></div>
           <p className="redup2 mt-1 text-[11px]">Mengunggah bukti… {persen}%</p></div>

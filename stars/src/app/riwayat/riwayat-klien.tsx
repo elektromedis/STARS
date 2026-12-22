@@ -184,7 +184,7 @@ function Langkah({ status, wo }: { status?: string; wo?: string }) {
   const tahap = ["Baru", "Ditinjau", "Diproses", "Selesai"];
   const label = ["Terkirim", "Ditinjau", "Diproses", "Selesai"];
   const i = status === "Ditolak" ? -1 : Math.max(tahap.indexOf(status), wo === "Dikerjakan" ? 2 : 0);
-  if (i < 0) return <p className="text-xs text-red-700">Laporan ditutup/ditolak petugas. Hubungi IPSRS/Elektromedik bila masih bermasalah.</p>;
+  if (i < 0) return <p className="text-xs text-red-700">Laporan ditutup/ditolak petugas. Hubungi Unit Elektromedik bila masih bermasalah.</p>;
   return (
     <ol className="mt-1 grid grid-cols-4 gap-1" aria-label={`Tahap laporan: ${label[i]}`}>
       {label.map((l, n) => (

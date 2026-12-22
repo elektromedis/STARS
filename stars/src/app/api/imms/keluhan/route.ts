@@ -7,6 +7,7 @@ import { sesiApi } from "@/lib/sesi";
 import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { nomorBerikut, skemaPermintaan } from "@/lib/pemeliharaan";
+import { bacaTtdCoret, simpanTtdCoret } from "@/lib/ttd-coret";
 import { folderPermintaan } from "@/lib/lapor-simpan";
 import { bacaBukti, simpanBukti, type BuktiSiap } from "@/lib/bukti-simpan";
 
@@ -48,6 +49,8 @@ export async function POST(req: NextRequest) {
 
   const bukti = await bacaBukti(fd);
   if ("error" in bukti) return NextResponse.json({ error: bukti.error }, { status: 400 });
+  const ttd = await bacaTtdCoret(fd.get("ttd"));
+  if (ttd && "error" in ttd) return NextResponse.json({ error: ttd.error }, { status: 400 });
   // Foto & video pertama → kolom laporan (dilihat STARS di menu Pemeliharaan); sisanya → LampiranBukti.
   const ambil = (j: "foto" | "video") => { const i = bukti.findIndex((b) => b.jenis === j); return i < 0 ? null : bukti.splice(i, 1)[0]; };
   const utama = { foto: ambil("foto"), video: ambil("video") };
@@ -62,10 +65,12 @@ export async function POST(req: NextRequest) {
   };
   try {
     const foto = await tulis(utama.foto), video = await tulis(utama.video);
+    const ttdPelapor = ttd ? await simpanTtdCoret(ttd) : null;
+    if (ttdPelapor) tertulis.push(ttdPelapor);
     const wr = await prisma.permintaanKerja.create({ data: {
       nomor: await nomorBerikut("WR"), namaAlat: d.namaAlat, alatId: d.alatId ?? null, unitKerjaId, lokasi: d.lokasi || null,
       pelapor: d.pelapor, kontak: d.kontak || sesi.user.email || null, keluhan: d.keluhan, prioritas: d.prioritas,
-      foto, video, status: "Ditinjau",
+      foto, video, ttdPelapor, status: "Ditinjau",
     } });
     const n = await simpanBukti(bukti, { permintaanId: wr.id }, sesi.user.nama ?? sesi.user.email ?? null);
     const jumlah = (foto ? 1 : 0) + (video ? 1 : 0) + n;

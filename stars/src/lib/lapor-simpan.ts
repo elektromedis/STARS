@@ -7,6 +7,7 @@ import { audit } from "./audit";
 import { batasi } from "./rate-limit";
 import { nomorBerikut, skemaPermintaan } from "./pemeliharaan";
 import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR } from "./lapor-media";
+import { bacaTtdCoret, simpanTtdCoret } from "./ttd-coret";
 
 export const folderPermintaan = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "permintaan");
 
@@ -40,7 +41,7 @@ async function periksa(berkas: FormDataEntryValue | null, jenis: "foto" | "video
 const gagal = (v: unknown): v is Gagal => typeof v === "object" && v !== null && "error" in v;
 
 export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ nomor: string; kodeLacak: string } | Gagal> {
-  if (process.env.STARS_MODE === "internet") return { error: "Server ini baca saja. Silakan lapor dari jaringan RS atau hubungi IPSRS/Elektromedik.", status: 403 };
+  if (process.env.STARS_MODE === "internet") return { error: "Server ini baca saja. Silakan lapor dari jaringan RS atau hubungi Unit Elektromedik.", status: 403 };
   const batas = batasi(`lapor:${ip ?? "lokal"}`, 10, 30 * 60 * 1000);
   if (!batas.boleh) return { error: `Terlalu banyak laporan dari perangkat ini. Coba lagi dalam ${Math.ceil(batas.sisaDetik / 60)} menit, atau hubungi petugas langsung.`, status: 429 };
 
@@ -58,6 +59,8 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
   if (gagal(foto)) return foto;
   const video = await periksa(fd.get("video"), "video");
   if (gagal(video)) return video;
+  const ttd = await bacaTtdCoret(fd.get("ttd"));
+  if (ttd && "error" in ttd) return { error: ttd.error, status: 400 };
 
   const tersimpan: string[] = [];
   const simpan = async (b: { buf: Buffer; ext: string } | null) => {
@@ -72,16 +75,18 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
   try {
     const namaFoto = await simpan(foto);
     const namaVideo = await simpan(video);
+    const namaTtd = ttd ? await simpanTtdCoret(ttd) : null;
+    if (namaTtd) tersimpan.push(namaTtd);
     const kodeLacak = randomBytes(9).toString("base64url");
     const nomor = await nomorBerikut("WR");
     await prisma.permintaanKerja.create({
       data: {
         nomor, namaAlat: d.namaAlat, alatId: d.alatId ?? null, unitKerjaId: d.unitKerjaId ?? null,
         lokasi: d.lokasi || null, pelapor: d.pelapor, kontak: d.kontak || null, keluhan: d.keluhan,
-        prioritas: d.prioritas, foto: namaFoto, video: namaVideo, kodeLacak, status: "Baru",
+        prioritas: d.prioritas, foto: namaFoto, video: namaVideo, ttdPelapor: namaTtd, kodeLacak, status: "Baru",
       },
     });
-    await audit("permintaan.buat", { email: null, ip, objek: nomor, detail: `${d.namaAlat} — ${d.prioritas}${namaFoto ? " +foto" : ""}${namaVideo ? " +video" : ""}` });
+    await audit("permintaan.buat", { email: null, ip, objek: nomor, detail: `${d.namaAlat} — ${d.prioritas}${namaFoto ? " +foto" : ""}${namaVideo ? " +video" : ""}${namaTtd ? " +ttd" : ""}` });
     return { nomor, kodeLacak };
   } catch (err) {
     await Promise.all(tersimpan.map((n) => unlink(join(folderPermintaan(), n)).catch(() => {})));

@@ -33,8 +33,8 @@ export async function notifHasilPendaftaran(p: { nama: string; email: string; di
         `<p>Halo ${aman(p.nama)},</p><p>Akun STARS Anda telah <b>disetujui</b> Admin dengan peran <b>${aman(p.peran ?? "Viewer")}</b>. Silakan masuk memakai email dan sandi yang Anda buat saat mendaftar.</p>${url ? tombol(url, "Masuk ke STARS") : ""}<p style="color:#64748b;font-size:12px">${kaki}</p>`);
     } else {
       await kirimEmail(p.email, "Pendaftaran akun STARS",
-        `Halo ${p.nama},\n\nMohon maaf, pendaftaran akun STARS Anda belum dapat disetujui. Hubungi Instalasi Elektromedik RSUD Cipayung untuk informasi lebih lanjut.\n\n${kaki}`,
-        `<p>Halo ${aman(p.nama)},</p><p>Mohon maaf, pendaftaran akun STARS Anda belum dapat disetujui. Hubungi Instalasi Elektromedik RSUD Cipayung untuk informasi lebih lanjut.</p><p style="color:#64748b;font-size:12px">${kaki}</p>`);
+        `Halo ${p.nama},\n\nMohon maaf, pendaftaran akun STARS Anda belum dapat disetujui. Hubungi Unit Elektromedik RSUD Cipayung untuk informasi lebih lanjut.\n\n${kaki}`,
+        `<p>Halo ${aman(p.nama)},</p><p>Mohon maaf, pendaftaran akun STARS Anda belum dapat disetujui. Hubungi Unit Elektromedik RSUD Cipayung untuk informasi lebih lanjut.</p><p style="color:#64748b;font-size:12px">${kaki}</p>`);
     }
   } catch (e) { console.error("[notif-akun] hasil:", e instanceof Error ? e.message : e); }
 }

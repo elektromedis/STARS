@@ -6,18 +6,30 @@ import { prisma } from "@/lib/prisma";
 import { ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
 import { sesiApi } from "@/lib/sesi";
-import { laporanKerusakanPdf } from "@/lib/pdf";
+import { laporanKerusakanPdf, type GambarPdf, type TteWr } from "@/lib/pdf-wr";
 import { folderPermintaan } from "@/lib/lapor-simpan";
-import { tteUntuk, urlVerifikasi } from "@/lib/tte";
-import { normalAlamat } from "@/lib/alamat";
+import { folderBukti } from "@/lib/bukti-simpan";
+import { muatTtdCoret } from "@/lib/ttd-coret";
+import { tteUntuk } from "@/lib/tte";
+import { alamatEmas, normalAlamat } from "@/lib/alamat";
+import { PRIORITAS_WHO } from "@/lib/imms";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const sama = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
+async function gambar(folder: string, nama: string | null | undefined): Promise<GambarPdf | null> {
+  if (!nama || !/^[\w-]+\.(jpe?g|png)$/i.test(nama)) return null;
+  try { return { data: await readFile(join(folder, nama)), jenis: /\.png$/i.test(nama) ? "PNG" : "JPEG" }; } catch { return null; }
+}
+
+const JABATAN: Record<string, string> = { Teknisi: "Teknisi Elektromedis", Pelapor: "Pelapor", KepalaRuangan: "Penanggung jawab ruangan" };
+/** Identitas TTE lama berisi email yang disamarkan: jangan dicetak, pakai nama jabatan. */
+const jabatan = (peran: string, identitas: string | null) => (identitas && !/[@•]/.test(identitas) ? identitas : JABATAN[peran] ?? null);
+
 /**
- * GET /api/lapor/<nomor>/pdf?kode=<kodeLacak> — PDF bukti laporan kerusakan.
+ * GET /api/lapor/<nomor>/pdf?kode=<kodeLacak> — PDF Laporan Kerusakan Alat (dokumen EMAS, Unit Elektromedik).
  * Akses: pemegang kode lacak (pelapor & penerima pesan WhatsApp-nya) atau petugas yang login (Viewer ke atas).
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ nomor: string }> }) {
@@ -27,29 +39,54 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
   const kode = req.nextUrl.searchParams.get("kode")?.slice(0, 40) ?? "";
   const l = await prisma.permintaanKerja.findUnique({
     where: { nomor },
-    include: { unitKerja: { select: { nama: true } }, alat: { select: { kode: true, nomorSeri: true } }, perintah: { select: { nomor: true, status: true, tindakan: true, tanggalSelesai: true, teknisi: { select: { nama: true } } } } },
+    include: {
+      unitKerja: { select: { nama: true } },
+      alat: { select: { kode: true, merek: true, model: true, nomorSeri: true, garansiSampai: true, kontrakServis: true, kontrakServisSampai: true, penyediaServis: true, penanggungJawab: true } },
+      lampiran: { select: { jenis: true, berkas: true }, orderBy: { createdAt: "asc" } },
+      perintah: { include: { teknisi: { select: { nama: true } }, lampiran: { select: { jenis: true, berkas: true }, orderBy: { createdAt: "asc" } } } },
+    },
   });
   const bolehKode = !!(l?.kodeLacak && kode && sama(l.kodeLacak, kode));
   if (!l || !(bolehKode || !(await sesiApi("Viewer")).tolak)) return NextResponse.json({ error: "Laporan tidak ditemukan atau kode tidak cocok." }, { status: 404 });
 
-  let foto: { data: Buffer; jenis: "JPEG" | "PNG" } | null = null;
-  if (l.foto && /\.(jpe?g|png)$/i.test(l.foto) && !l.foto.includes("/") && !l.foto.includes("\\")) {
-    try { foto = { data: await readFile(join(folderPermintaan(), l.foto)), jenis: /\.png$/i.test(l.foto) ? "PNG" : "JPEG" }; } catch { foto = null; }
-  }
-  const dasar = normalAlamat(process.env.STARS_URL_PUBLIK) ?? req.nextUrl.origin;
+  const sebelum = (await gambar(folderPermintaan(), l.foto)) ?? (await gambar(folderBukti(), l.lampiran.find((x) => x.jenis === "foto" && /\.(jpe?g|png)$/i.test(x.berkas))?.berkas));
+  const fotoSesudah = l.perintah?.lampiran.find((x) => x.jenis === "foto" && /\.(jpe?g|png)$/i.test(x.berkas));
+  const sesudah = await gambar(folderBukti(), fotoSesudah?.berkas);
+  const coret = await muatTtdCoret(l.ttdPelapor);
+
+  // Dokumen milik EMAS: QR verifikasi & tautan lacak menunjuk ke alamat EMAS (cadangan: alamat STARS / alamat yang dibuka).
+  const emas = alamatEmas(req.headers);
+  const dasar = emas ? `${emas}/imms` : normalAlamat(process.env.STARS_URL_PUBLIK) ?? req.nextUrl.origin;
   const ttd = await tteUntuk(l.nomor);
-  const keTte = (t: Awaited<ReturnType<typeof tteUntuk>>["teknisi"]) => (t ? { nama: t.nama, waktu: t.waktu, token: t.token, url: urlVerifikasi(dasar, t.token) } : null);
+  const keTte = (t: Awaited<ReturnType<typeof tteUntuk>>["teknisi"]): TteWr | null =>
+    t ? { nama: t.nama, jabatan: jabatan(t.peran, t.identitas), waktu: t.waktu, token: t.token, url: `${dasar}/verifikasi?t=${encodeURIComponent(t.token)}` } : null;
+  const kini = l.createdAt;
+  const w = l.perintah;
   const pdf = laporanKerusakanPdf({
-    nomor: l.nomor, createdAt: l.createdAt, status: l.status, prioritas: l.prioritas, namaAlat: l.namaAlat,
-    kodeAlat: l.alat?.kode ?? null, nomorSeri: l.alat?.nomorSeri ?? null, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
-    pelapor: l.pelapor, kontak: l.kontak, keluhan: l.keluhan, adaVideo: !!l.video, foto, alamatLacak: `${dasar}/riwayat`,
-    wo: l.perintah ? { nomor: l.perintah.nomor, status: l.perintah.status, tindakan: l.perintah.tindakan, teknisi: l.perintah.teknisi?.nama ?? ttd.teknisi?.nama ?? null, tanggalSelesai: l.perintah.tanggalSelesai } : null,
-    tte: { teknisi: keTte(ttd.teknisi), pelapor: keTte(ttd.pelapor) },
+    nomor: l.nomor, createdAt: l.createdAt, status: l.status, prioritas: l.prioritas, prioritasLabel: PRIORITAS_WHO[l.prioritas]?.label ?? null,
+    namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
+    catatanPetugas: l.catatanPetugas, adaVideo: !!l.video,
+    jumlahBuktiLain: l.lampiran.length + (w?.lampiran.length ?? 0) - (sebelum && !l.foto ? 1 : 0) - (sesudah ? 1 : 0),
+    alat: l.alat ? {
+      kode: l.alat.kode, merek: l.alat.merek, model: l.alat.model, nomorSeri: l.alat.nomorSeri,
+      garansi: l.alat.garansiSampai ? l.alat.garansiSampai >= kini : null,
+      kontrak: l.alat.kontrakServis ? !l.alat.kontrakServisSampai || l.alat.kontrakServisSampai >= kini : null,
+      penyediaServis: l.alat.penyediaServis, penanggungJawab: l.alat.penanggungJawab,
+    } : null,
+    wo: w ? {
+      nomor: w.nomor, jenis: w.jenis, status: w.status, teknisi: w.teknisi?.nama ?? ttd.teknisi?.nama ?? null, analisis: w.analisis, pelaksana: w.pelaksana,
+      tindakan: w.tindakan, sukuCadang: w.sukuCadang, biaya: w.biaya, perluSukuCadang: w.perluSukuCadang, usulanStatus: w.usulanStatus,
+      ujiFungsi: w.ujiFungsi, tanggapanPada: w.tanggapanPada, tanggalMulai: w.tanggalMulai, tanggalSelesai: w.tanggalSelesai,
+      hasilRuangan: w.hasilRuangan, hasilRuanganPada: w.hasilRuanganPada,
+    } : null,
+    fotoSebelum: sebelum, fotoSesudah: sesudah,
+    ttd: { pelaporCoret: coret ? { data: coret, jenis: "PNG" } : null, pelapor: keTte(ttd.pelapor), teknisi: keTte(ttd.teknisi), penanggungJawab: keTte(ttd.penanggungJawab) },
+    alamatLacak: emas ? `${emas}/imms/riwayat` : `${dasar}/riwayat`,
   });
   return new NextResponse(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${req.nextUrl.searchParams.get("unduh") === "1" ? "attachment" : "inline"}; filename="Laporan-${l.nomor}.pdf"`,
+      "Content-Disposition": `${req.nextUrl.searchParams.get("unduh") === "1" ? "attachment" : "inline"}; filename="Laporan-Kerusakan-${l.nomor}-EMAS.pdf"`,
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex",
     },

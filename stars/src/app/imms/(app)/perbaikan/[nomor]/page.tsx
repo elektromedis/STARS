@@ -12,6 +12,7 @@ import { Lencana } from "@/components/imms/ui";
 import { TombolCetak } from "@/components/imms/cetak";
 import { DaftarBukti } from "@/components/imms/daftar-bukti";
 import { UnggahBukti } from "@/components/imms/bukti";
+import { PanelTtd } from "@/components/imms/panel-ttd";
 
 type Inspeksi = Record<string, string>;
 
@@ -169,6 +170,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
         </section>
       )}
 
+      {w.permintaan && <PanelTtd nomor={w.permintaan.nomor} pengguna={s?.user} />}
       <section className="kaca panel space-y-4" aria-label="Bukti pekerjaan">
         <h2 className="!mb-0">Bukti pekerjaan ({w.lampiran.length})</h2>
         <DaftarBukti lampiran={w.lampiran} bolehHapus={pimpinan ? "admin" : teknisi ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />

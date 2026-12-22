@@ -1,5 +1,5 @@
 /**
- * Tanda tangan elektronik (TTE) STARS untuk laporan kerusakan (WR) — server saja.
+ * Tanda tangan elektronik (TTE) STARS/EMAS untuk laporan kerusakan (WR) — server saja.
  * Alur WHO "inspection and return to service": teknisi menandatangani penyelesaian perintah kerja,
  * lalu pelapor menyetujui hasil perbaikan (serah terima). Setiap TTE menyimpan sidik SHA-256 isi dokumen
  * saat ditandatangani; halaman /verifikasi membandingkannya dengan isi terkini untuk mendeteksi perubahan.
@@ -62,7 +62,7 @@ export async function buatTte(o: { nomor: string; peran: PeranTte; nama: string;
 
 export async function tteUntuk(nomor: string) {
   const r = await prisma.tandaTangan.findMany({ where: { nomor } });
-  return { teknisi: r.find((t) => t.peran === "Teknisi") ?? null, pelapor: r.find((t) => t.peran === "Pelapor") ?? null };
+  return { teknisi: r.find((t) => t.peran === "Teknisi") ?? null, pelapor: r.find((t) => t.peran === "Pelapor") ?? null, penanggungJawab: r.find((t) => t.peran === "KepalaRuangan") ?? null };
 }
 
 export const urlVerifikasi = (dasar: string, token: string) => `${dasar.replace(/\/+$/, "")}/verifikasi?t=${encodeURIComponent(token)}`;

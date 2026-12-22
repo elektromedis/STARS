@@ -31,7 +31,7 @@ async function cariAlatQr(sp: Sp): Promise<{ kandidat: AlatQr[]; pesan: string |
   const aspak = sp.aspak?.trim().slice(0, 40);
   if (aspak) {
     const daftar = await prisma.alat.findMany({ where: { aktif: true, kodeAspak: aspak }, select: pilih, orderBy: [{ unitKerja: { urut: "asc" } }, { nama: "asc" }], take: 100 });
-    if (daftar.length === 0) return { kandidat: [], pesan: `QR Trilux (kode alat ${aspak}) belum cocok dengan Daftar Alat STARS. Silakan isi formulir secara manual.` };
+    if (daftar.length === 0) return { kandidat: [], pesan: `QR Trilux (kode alat ${aspak}) belum cocok dengan daftar alat. Silakan isi formulir secara manual.` };
     return { kandidat: daftar.map(keQr), pesan: daftar.length === 1 ? `Alat dari QR Trilux: ${daftar[0].nama}. Data alat sudah terisi.` : `QR Trilux menunjuk jenis alat ${daftar[0].nama} — ada ${daftar.length} unit terdaftar, pilih yang dimaksud.` };
   }
   return { kandidat: [], pesan: null };

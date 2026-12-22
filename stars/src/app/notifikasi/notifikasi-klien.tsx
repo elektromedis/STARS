@@ -39,7 +39,7 @@ export function NotifikasiKlien() {
       {!masuk && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900">
           <BellRing className="size-5 shrink-0" aria-hidden />
-          <p className="min-w-0 flex-1">Petugas Elektromedik/IPSRS: masuk untuk menerima notifikasi laporan baru, perintah kerja, preventif, dan kalibrasi.</p>
+          <p className="min-w-0 flex-1">Petugas Unit Elektromedik: masuk untuk menerima notifikasi laporan baru, perintah kerja, preventif, dan kalibrasi.</p>
           <Button size="sm" variant="teal" asChild><Link href="/login?callbackUrl=%2Fnotifikasi"><LogIn /> Masuk</Link></Button>
         </div>
       )}

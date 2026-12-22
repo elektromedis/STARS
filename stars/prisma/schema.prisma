@@ -303,6 +303,7 @@ model PermintaanKerja {
   prioritas      String         @default("Normal") // Rendah | Normal | Tinggi | Darurat
   foto           String?
   video          String? // video opsional (maks 20 MB), UPLOAD_DIR/permintaan
+  ttdPelapor     String? // tanda tangan coretan pelapor (PNG), UPLOAD_DIR/permintaan
   kodeLacak      String? // token acak untuk pelapor melacak status tanpa akun (Riwayat/Notifikasi)
   status         String         @default("Baru") // Baru | Ditinjau | Diproses | Selesai | Ditolak
   catatanPetugas String?

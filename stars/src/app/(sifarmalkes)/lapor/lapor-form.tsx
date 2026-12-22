@@ -14,6 +14,7 @@ import { urlDetailAlat } from "@/lib/dokumen-alat";
 import { bukaScan, tambahLaporanSaya } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
 import { SuksesLapor, type RingkasanLapor } from "./sukses-lapor";
+import { TtdCoret } from "@/components/ttd-coret";
 
 type Unit = { id: number; nama: string };
 export type SaranLokasi = { teks: string; unitKerjaId: number; gedung: string | null };
@@ -57,6 +58,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   // true = isi lokasi berasal dari alat terpilih (boleh ditimpa saat alat diganti); false = diketik/dipilih pengguna
   const [lokasiDariAlat, setLokasiDariAlat] = useState(Boolean(awal?.lokasi));
   const [foto, setFoto] = useState<File | null>(null);
+  const [ttd, setTtd] = useState<Blob | null>(null);
   const [video, setVideo] = useState<File | null>(null);
   const [pesanMedia, setPesanMedia] = useState<string | null>(null);
   const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
@@ -143,6 +145,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     fd.set("unitKerjaId", unitId);
     if (foto) fd.set("foto", foto);
     if (video) fd.set("video", video);
+    if (ttd) fd.set("ttd", ttd, "ttd.png");
     setKirim({ tahap: "kirim", persen: 0, error: null });
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/lapor");
@@ -346,6 +349,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           No. WhatsApp / kontak
           <Input name="kontak" maxLength={120} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
         </label>
+        <div className="sm:col-span-2"><TtdCoret onUbah={setTtd} ket="Opsional. Goreskan tanda tangan dengan jari; dicetak di PDF laporan." /></div>
           <dl className="grid gap-2 rounded-xl border bg-muted/40 p-3 text-sm sm:col-span-2 sm:grid-cols-2">
             <div className="min-w-0"><dt className="text-xs text-muted-foreground">Alat</dt><dd className="truncate font-medium">{alat?.nama ?? (namaAlat || "—")}</dd></div>
             <div className="min-w-0"><dt className="text-xs text-muted-foreground">Unit · lokasi</dt><dd className="truncate font-medium">{[namaUnitTerpilih, lokasi].filter(Boolean).join(" · ") || "—"}</dd></div>

@@ -40,7 +40,7 @@ export default async function DataAlat({ searchParams }: { searchParams: Promise
           <h2 className="!mb-0">{a ? `Ubah alat ${a.kode}` : "Tambah alat baru"}</h2>
           {a && <Link href="/imms/data-alat" className="kapsul ml-auto">+ Alat baru</Link>}
         </div>
-        <p className="redup mb-3 text-[12px]">Isian sama dengan formulir Alat di STARS dan tersimpan di basis data bersama, jadi langsung tampil di kedua aplikasi.</p>
+        <p className="redup mb-3 text-[12px]">Isian tersimpan di basis data alat bersama, jadi langsung tampil di semua menu.</p>
         <FormAlatEmas key={a?.id ?? "baru"} a={a ?? undefined} units={unit} ruangan={ruangan} />
       </section>
       {a ? (
