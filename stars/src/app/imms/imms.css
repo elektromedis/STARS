@@ -345,3 +345,7 @@ html.dark .emas-publik .bg-card { background: var(--kilau), rgba(36, 38, 50, .88
 @media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: reduce) { .imms-samping { transition: opacity .2s linear; } .imms-samping:not(:hover):not(:focus-within):not([data-awal="1"]) { transform: none; border-radius: 20px; } }
 html.a11y-diam .imms-samping { transition: opacity .2s linear !important; transform: none !important; }
 @media print { .imms-samping { opacity: 1 !important; } }
+
+/* Latar langit STARS (5 lapis gambar beranimasi dari tata letak induk) tertutup penuh oleh EMAS:
+   disembunyikan agar tidak ikut diunduh (±315 KB) dan tidak terus dianimasikan di belakang kaca. */
+body:has(.imms) .langit { display: none !important; }
