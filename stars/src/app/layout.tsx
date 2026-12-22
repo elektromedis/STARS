@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppShell } from "@/components/layout/app-shell";
 import { SKRIP_TAMPILAN } from "@/lib/tampilan-skrip";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// Inter (lisensi SIL OFL) disimpan di repo: build tidak lagi bergantung pada unduhan Google Fonts yang sering habis waktu di server.
+const inter = localFont({ src: "./fonts/inter-latin.woff2", weight: "100 900", style: "normal", variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "STARS — Sistem Terintegrasi Alat Kesehatan Rumah Sakit", template: "%s | STARS" },
