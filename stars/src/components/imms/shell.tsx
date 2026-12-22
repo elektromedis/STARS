@@ -83,14 +83,22 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
     const g = !gelap; setGelap(g); document.documentElement.classList.toggle("dark", g);
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
+  const daftarMenu = (publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length);
+  // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
+  const navHp = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = navHp.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    const n = navHp.current;
+    if (el && n && n.scrollWidth > n.clientWidth) n.scrollTo({ left: el.offsetLeft - (n.clientWidth - el.offsetWidth) / 2 });
+  }, [path]);
   const aktif = (href: string) => (href === "/imms" ? path === "/imms" : path === href || path.startsWith(href + "/"));
   return (
     <>
       <div className="imms-menubar">
-        <Link href="/imms" className="flex items-center gap-2" aria-label="EMAS — ke Dashboard"><LogoEmas ukuran={20} />
+        <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label="EMAS — ke Dashboard"><LogoEmas ukuran={20} />
         <span className="emas-teks font-bold tracking-[.08em]">EMAS</span></Link>
         <span className="sembunyi-hp redup">Elektromedik: Manajemen Alat dan Servis</span>
-        <span className="ml-auto flex items-center gap-3">
+        <span className="imms-menubar-kanan ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}
           <button type="button" onClick={ganti} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun size={14} /> : <Moon size={14} />}</button>
           <span className="sembunyi-hp tabular-nums">{jam}</span>
@@ -105,7 +113,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
             <Link href="/imms" aria-label="EMAS — ke Dashboard" className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">KENALI. RAWAT. KENDALIKAN.</div></Link>
             <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
           </div>
-          {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (
+          {daftarMenu.map((g) => (
             <nav key={g.judul} aria-label={g.judul}>
               <h6>{g.judul}</h6>
               {g.item.map(({ href, label, ikon: Ikon }) => (
@@ -127,6 +135,15 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
           </div>
         </aside>
         <div className="imms-isi" onClick={() => buka && setBuka(false)}>
+          <nav ref={navHp} className="emas-nav-hp" aria-label="Menu EMAS">
+            {daftarMenu.flatMap((g) => g.item).map(({ href, label, ikon: Ikon }) => (
+              <Link key={href} href={href} className="emas-nav-hp-item" aria-current={aktif(href) ? "page" : undefined}>
+                <Ikon aria-hidden size={14} /> {label}
+                {href === "/imms/persetujuan" && menunggu > 0 && <span className="lencana merah">{menunggu}</span>}
+              </Link>
+            ))}
+            {!publik && <form action={keluar}><button className="emas-nav-hp-item" type="submit"><LogOut aria-hidden size={14} /> Keluar</button></form>}
+          </nav>
           <div className="imms-alat">
             <button type="button" className="kapsul tombol-menu-hp" style={{ padding: "0 10px" }} onClick={(e) => { e.stopPropagation(); setBuka(true); }} aria-label="Buka menu"><Menu /></button>
             <h1>{judulHalaman(path)}</h1>

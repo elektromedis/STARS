@@ -394,3 +394,30 @@ html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .im
   .imms-samping-logo > * { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
   .imms-samping[data-terbuka="1"] .imms-samping-logo > * { transform: rotate(-14deg) scale(.9); }
 }
+
+/* Tampilan HP ala apple.com: logo EMAS di tengah atas, menu fitur di bilah atas rata tengah (bisa digeser), tanpa panel samping */
+.emas-nav-hp { display: none; }
+@media (max-width: 767px) {
+  .imms-menubar { height: 46px; justify-content: center; }
+  .imms-menubar-logo { font-size: 15px; }
+  .imms-menubar-kanan { position: absolute; right: 14px; top: 0; bottom: 0; margin: 0; }
+  .imms-jendela { inset: 46px 0 0; }
+  .imms-samping, .tombol-menu-hp { display: none !important; }
+  .emas-nav-hp {
+    display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+    padding: 6px 12px; border-bottom: 1px solid var(--garis); background: rgba(255, 255, 255, .82); flex-shrink: 0;
+  }
+  html.dark .emas-nav-hp { background: rgba(24, 26, 34, .9); }
+  .emas-nav-hp::-webkit-scrollbar { display: none; }
+  .emas-nav-hp > :first-child { margin-left: auto; }
+  .emas-nav-hp > :last-child { margin-right: auto; }
+  .emas-nav-hp form { display: contents; }
+  .emas-nav-hp-item {
+    display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; padding: 6px 11px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 500; color: var(--teks2, inherit); transition: background .2s, color .2s;
+  }
+  .emas-nav-hp-item[aria-current="page"] { background: var(--aksen); color: #fff; font-weight: 600; }
+  .emas-nav-hp-item:not([aria-current="page"]):active { background: rgba(120, 120, 128, .16); }
+  .emas-nav-hp-item .lencana { margin-left: 2px; }
+}
+@media print { .emas-nav-hp { display: none !important; } }
