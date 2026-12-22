@@ -102,7 +102,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
           <div className="imms-samping-kepala">
             <button type="button" className="imms-samping-logo" onClick={() => (terbuka || sematan ? setTerbuka(false) : bukaMenu())}
               aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? "Sembunyikan menu EMAS" : "Tampilkan menu EMAS"}><LogoEmasHidup ukuran={44} /></button>
-            <Link href="/imms" aria-label="EMAS — ke Dashboard" className="rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></Link>
+            <Link href="/imms" aria-label="EMAS — ke Dashboard" className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">KENALI. RAWAT. KENDALIKAN.</div></Link>
             <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
           </div>
           {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (
