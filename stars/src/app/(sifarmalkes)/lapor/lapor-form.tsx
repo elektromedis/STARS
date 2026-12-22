@@ -41,9 +41,9 @@ async function perkecilFoto(f: File): Promise<File> {
 }
 
 const LANGKAH = [
-  { judul: "Alat & lokasi", ket: "Alat apa dan di mana" },
-  { judul: "Keluhan & bukti", ket: "Gejala, urgensi, foto/video" },
-  { judul: "Pelapor & kirim", ket: "Kontak dan periksa ulang" },
+  { judul: "Scan atau cari", ket: "Alat apa dan di mana" },
+  { judul: "Cerita masalah", ket: "Gejala, urgensi, foto/video" },
+  { judul: "Nama dan kirim", ket: "Kontak dan periksa ulang" },
 ] as const;
 
 /** Contoh gejala yang sering dilaporkan: sekali ketuk menambah kalimat awal di uraian keluhan. */

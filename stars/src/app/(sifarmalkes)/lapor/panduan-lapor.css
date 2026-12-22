@@ -1,6 +1,6 @@
 /* Panduan Lapor 3 langkah: kartu hero 3D. Hanya transform/opacity yang dianimasikan (dikerjakan GPU, tanpa repaint). */
 .lapor3d { perspective: 1000px; }
-.lapor3d-kartu { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; list-style: none; transform-style: preserve-3d; }
+.lapor3d-kartu { --rx: 0deg; --ry: 0deg; --px: 0px; --py: 0px; --mx: 50%; --my: 30%; list-style: none; transform-style: preserve-3d; }
 .lapor3d-badan {
   height: 100%; border-radius: 18px; border: 1px solid hsl(var(--border)); background: hsl(var(--background));
   padding: 12px; transform-style: preserve-3d;
@@ -20,26 +20,17 @@
 .lapor3d-jingga { background: linear-gradient(135deg, #fbbf24, #f97316 55%, #c2410c); }
 .lapor3d-ungu { background: linear-gradient(135deg, #c084fc, #8b5cf6 55%, #4f46e5); }
 
-/* Lapisan bergerak sendiri-sendiri (parallax) mengikuti kemiringan kartu */
-.lapor3d-ikon, .lapor3d-ikon2, .lapor3d-nomor, .lapor3d-cincin { position: absolute; will-change: transform; }
-.lapor3d-ikon {
-  inset: 0; display: grid; place-items: center;
-  transform: translate3d(calc(var(--ry) * .9), calc(var(--rx) * -.9), 0) scale(1.02);
-  transition: transform .6s cubic-bezier(.2,.8,.2,1);
-}
-.lapor3d-ikon svg { width: 52px; height: 52px; filter: drop-shadow(0 8px 10px rgb(0 0 0 / .25)); animation: lapor3d-melayang 6s ease-in-out infinite; animation-delay: var(--tunda); animation-play-state: paused; }
-.lapor3d-ikon2 {
-  right: 10px; bottom: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px;
-  background: rgb(255 255 255 / .26); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35);
-  transform: translate3d(calc(var(--ry) * 1.6), calc(var(--rx) * -1.6), 0);
-  transition: transform .6s cubic-bezier(.2,.8,.2,1);
-}
-.lapor3d-ikon2 svg { width: 17px; height: 17px; }
+/* Lapisan bergerak sendiri-sendiri (parallax) mengikuti posisi kursor; memakai properti translate agar tidak bentrok dengan animasi */
+.lapis1, .lapis2, .lapis3, .lapor3d-nomor { transition: translate .6s cubic-bezier(.2,.8,.2,1); }
+.lapis1 { translate: calc(var(--px) * .7) calc(var(--py) * .7); }
+.lapis2 { translate: calc(var(--px) * 1.4) calc(var(--py) * 1.4); }
+.lapis3 { translate: calc(var(--px) * 2.1) calc(var(--py) * 2.1); }
+.lapor3d-kartu[data-aktif="1"] :is(.lapis1, .lapis2, .lapis3, .lapor3d-nomor) { transition: translate .12s linear; }
+.lapor3d-cincin { position: absolute; }
 .lapor3d-nomor {
   left: 10px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
   background: #fff; color: #0f172a; font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgb(0 0 0 / .2);
-  transform: translate3d(calc(var(--ry) * 1.3), calc(var(--rx) * -1.3), 0);
-  transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  translate: calc(var(--px) * 1.6) calc(var(--py) * 1.6); z-index: 2;
 }
 .lapor3d-cincin {
   width: 150px; height: 150px; border-radius: 999px; border: 1.5px dashed rgb(255 255 255 / .35);
@@ -52,24 +43,89 @@
   transition: opacity .4s;
 }
 .lapor3d-kartu[data-aktif="1"] .lapor3d-kilau { opacity: 1; }
-.lapor3d-kartu[data-aktif="1"] .lapor3d-ikon, .lapor3d-kartu[data-aktif="1"] .lapor3d-ikon2, .lapor3d-kartu[data-aktif="1"] .lapor3d-nomor { transition: transform .12s linear; }
 .lapor3d-teks { padding: 12px 4px 2px; transform: translateZ(8px); }
 
 /* Saat diam: kartu bergoyang pelan bergantian (hero card) */
 .lapor3d-kartu { animation: lapor3d-goyang 9s ease-in-out infinite; animation-delay: var(--tunda); animation-play-state: paused; }
-.lapor3d[data-jalan="1"] .lapor3d-kartu:not([data-aktif="1"]), .lapor3d[data-jalan="1"] .lapor3d-ikon svg, .lapor3d[data-jalan="1"] .lapor3d-cincin { animation-play-state: running; }
+.lapor3d[data-jalan="1"] .lapor3d-kartu:not([data-aktif="1"]), .lapor3d[data-jalan="1"] .lapor3d-cincin { animation-play-state: running; }
+.lapor3d:not([data-jalan="1"]) .adg * { animation-play-state: paused !important; }
 
 @keyframes lapor3d-goyang {
   0%, 100% { transform: rotateX(3deg) rotateY(-5deg) translateY(0); }
   50% { transform: rotateX(-2deg) rotateY(5deg) translateY(-4px); }
 }
-@keyframes lapor3d-melayang { 0%, 100% { transform: translateY(2px) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
 @keyframes lapor3d-putar { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .lapor3d-kartu, .lapor3d-ikon svg, .lapor3d-cincin { animation: none !important; }
-  .lapor3d-badan, .lapor3d-ikon, .lapor3d-ikon2, .lapor3d-nomor { transform: none !important; transition: none !important; }
+  .lapor3d-kartu, .lapor3d-cincin, .adg * { animation: none !important; }
+  .lapor3d-badan { transform: none !important; transition: none !important; }
+  .lapis1, .lapis2, .lapis3, .lapor3d-nomor { translate: none !important; }
 }
-html.a11y-diam .lapor3d-kartu, html.a11y-diam .lapor3d-ikon svg, html.a11y-diam .lapor3d-cincin { animation: none !important; }
-html.a11y-diam .lapor3d-badan, html.a11y-diam .lapor3d-ikon, html.a11y-diam .lapor3d-ikon2, html.a11y-diam .lapor3d-nomor { transform: none !important; }
+html.a11y-diam .lapor3d-kartu, html.a11y-diam .lapor3d-cincin, html.a11y-diam .adg * { animation: none !important; }
+html.a11y-diam .lapor3d-badan { transform: none !important; }
 @media print { .lapor3d-kartu { animation: none !important; } .lapor3d-badan { transform: none !important; box-shadow: none; } .lapor3d-cincin { display: none; } }
+
+/* ===== Adegan tiap langkah. Keadaan dasar = gambar akhir yang utuh (dipakai saat gerak dikurangi). ===== */
+.adg { position: absolute; inset: 0; transform-style: preserve-3d; }
+
+/* 1. Scan atau cari: ponsel memindai QR, kaca pembesar mencari */
+.adg-hp {
+  position: absolute; left: 50%; top: 50%; width: 64px; height: 92px; margin: -46px 0 0 -44px; border-radius: 14px;
+  background: #fff; box-shadow: 0 12px 24px -8px rgb(0 0 0 / .45), inset 0 0 0 3px #0f172a; display: grid; place-items: center; overflow: hidden;
+}
+.adg-qr { width: 42px; height: 42px; fill: #0f172a; }
+.adg-garis-scan {
+  position: absolute; left: 8px; right: 8px; top: 24px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #22d3ee, transparent); box-shadow: 0 0 10px 2px rgb(34 211 238 / .7);
+  animation: adg-pindai 2.2s ease-in-out infinite alternate;
+}
+.adg-kaca {
+  position: absolute; left: 50%; top: 50%; margin: -4px 0 0 10px; width: 42px; height: 42px; border-radius: 99px;
+  display: grid; place-items: center; background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .7), 0 8px 18px -6px rgb(0 0 0 / .4);
+  animation: adg-cari 5s ease-in-out infinite;
+}
+.adg-kaca svg { width: 22px; height: 22px; }
+@keyframes adg-pindai { from { transform: translateY(0); } to { transform: translateY(42px); } }
+@keyframes adg-cari { 0%, 100% { transform: translate(0, 0) rotate(0); } 30% { transform: translate(-30px, -22px) rotate(-12deg); } 60% { transform: translate(-12px, 6px) rotate(8deg); } }
+
+/* 2. Cerita masalah: balon percakapan muncul bergantian, titik-titik sedang mengetik, foto bukti */
+.adg-balon {
+  position: absolute; display: flex; align-items: center; gap: 4px; background: #fff; color: #c2410c; border-radius: 14px;
+  box-shadow: 0 10px 20px -8px rgb(0 0 0 / .4); transform-origin: 0 100%;
+}
+.adg-balon::after { content: ""; position: absolute; bottom: -5px; left: 12px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.adg-balon.b1 { left: 18%; top: 16px; width: 92px; height: 38px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 12px; gap: 5px; animation: adg-balon1 6s ease-out infinite; }
+.adg-balon.b1 i { display: block; height: 5px; width: 100%; border-radius: 4px; background: #fdba74; }
+.adg-balon.b1 i.pendek { width: 55%; }
+.adg-balon.b2 { right: 16%; top: 50px; padding: 9px 12px; transform-origin: 100% 100%; animation: adg-balon2 6s ease-out infinite; }
+.adg-balon.b2::after { left: auto; right: 12px; }
+.adg-balon.b2 b { width: 7px; height: 7px; border-radius: 99px; background: #f97316; animation: adg-ketik 1.2s ease-in-out infinite; }
+.adg-balon.b2 b:nth-child(2) { animation-delay: .15s; } .adg-balon.b2 b:nth-child(3) { animation-delay: .3s; }
+.adg-balon.b3 { left: 26%; bottom: 14px; padding: 7px 10px; animation: adg-balon3 6s ease-out infinite; }
+.adg-balon.b3 svg { width: 18px; height: 18px; }
+@keyframes adg-balon1 { 0% { opacity: 0; transform: scale(.4); } 8%, 86% { opacity: 1; transform: scale(1); } 94%, 100% { opacity: 0; transform: scale(.9); } }
+@keyframes adg-balon2 { 0%, 18% { opacity: 0; transform: scale(.4); } 26%, 86% { opacity: 1; transform: scale(1); } 94%, 100% { opacity: 0; transform: scale(.9); } }
+@keyframes adg-balon3 { 0%, 38% { opacity: 0; transform: scale(.4); } 46%, 86% { opacity: 1; transform: scale(1); } 94%, 100% { opacity: 0; transform: scale(.9); } }
+@keyframes adg-ketik { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* 3. Nama dan kirim: tanda tangan tergores di kertas, lalu pesawat kertas terbang */
+.adg-kertas {
+  position: absolute; left: 50%; top: 50%; width: 118px; height: 66px; margin: -36px 0 0 -70px; border-radius: 10px; background: #fff;
+  box-shadow: 0 12px 22px -8px rgb(0 0 0 / .45); rotate: -4deg; padding: 8px 10px;
+}
+.adg-ttd { width: 100%; height: 38px; stroke: #4f46e5; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 300; stroke-dashoffset: 0; animation: adg-gores 5s ease-in-out infinite; }
+.adg-garis-nama { display: block; height: 2px; margin-top: 2px; border-radius: 2px; background: #c7d2fe; }
+.adg-pesawat {
+  position: absolute; left: 50%; top: 50%; margin: 4px 0 0 34px; width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 99px; background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .7);
+  animation: adg-terbang 5s ease-in-out infinite;
+}
+.adg-pesawat svg { width: 20px; height: 20px; }
+@keyframes adg-gores { 0% { stroke-dashoffset: 300; } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes adg-terbang {
+  0%, 50% { transform: translate(0, 0) scale(1); opacity: 1; }
+  56% { transform: translate(-4px, 4px) scale(.92); opacity: 1; }
+  78% { transform: translate(70px, -70px) scale(.6) rotate(-10deg); opacity: 0; }
+  79%, 88% { transform: translate(0, 10px) scale(.6); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}

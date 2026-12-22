@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, ChevronDown, MessageSquareText, ScanQrCode, Search, Send, UserRound } from "lucide-react";
+import { Camera, ChevronDown, Search, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import "./panduan-lapor.css";
 
@@ -11,20 +11,56 @@ const KUNCI = "lapor-panduan-tutup";
  *  dan melayang pelan saat diam; animasi berhenti di luar layar, saat tab tersembunyi, dan bila pengguna memilih gerak dikurangi. */
 const LANGKAH = [
   {
-    warna: "lapor3d-biru", ikon: ScanQrCode, ikon2: Search, judul: "Scan atau cari",
+    warna: "lapor3d-biru", adegan: "scan", judul: "Scan atau cari",
     rinci: ["Arahkan kamera ke stiker QR pada alat.", "Atau ketik nama, merek, atau nomor seri lalu pilih dari daftar.", "Pastikan unit kerja dan ruangan, mis. \"ICU, bed 3\"."],
   },
   {
-    warna: "lapor3d-jingga", ikon: MessageSquareText, ikon2: Camera, judul: "Cerita masalah",
+    warna: "lapor3d-jingga", adegan: "cerita", judul: "Cerita masalah",
     rinci: ["Tulis gejala dan sejak kapan terjadi.", "Sebutkan dampaknya ke pelayanan pasien.", "Lampirkan foto layar error atau video singkat bila ada."],
   },
   {
-    warna: "lapor3d-ungu", ikon: UserRound, ikon2: Send, judul: "Nama dan kirim",
+    warna: "lapor3d-ungu", adegan: "kirim", judul: "Nama dan kirim",
     rinci: ["Tulis nama dan nomor WhatsApp agar teknisi bisa menghubungi.", "Goreskan tanda tangan bila mau.", "Periksa ringkasan, lalu tekan Kirim laporan."],
   },
 ] as const;
 
-function Kartu3D({ i, warna, Ikon, Ikon2, judul, rinci }: { i: number; warna: string; Ikon: typeof Search; Ikon2: typeof Search; judul: string; rinci: readonly string[] }) {
+/** Modul QR sederhana 9x9 (tiga penanda sudut + pola isi) untuk adegan pindai. */
+const QR = [
+  "111101111", "100101001", "101111101", "100100001", "111010111", "000110010", "111011010", "100100111", "111101101",
+];
+
+/** Adegan 3D tiap langkah: digambar dengan CSS/SVG ringan, bergerak hanya lewat transform/opacity. */
+function Adegan({ jenis }: { jenis: "scan" | "cerita" | "kirim" }) {
+  if (jenis === "scan") return (
+    <div className="adg adg-scan">
+      <div className="adg-hp lapis1">
+        <svg viewBox="0 0 9 9" className="adg-qr" shapeRendering="crispEdges">
+          {QR.flatMap((baris, y) => [...baris].map((b, x) => b === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" /> : null))}
+        </svg>
+        <i className="adg-garis-scan" />
+      </div>
+      <span className="adg-kaca lapis2"><Search strokeWidth={2.4} /></span>
+    </div>
+  );
+  if (jenis === "cerita") return (
+    <div className="adg adg-cerita">
+      <span className="adg-balon b1 lapis1"><i /><i /><i className="pendek" /></span>
+      <span className="adg-balon b2 lapis2"><b /><b /><b /></span>
+      <span className="adg-balon b3 lapis3"><Camera /></span>
+    </div>
+  );
+  return (
+    <div className="adg adg-kirim">
+      <div className="adg-kertas lapis1">
+        <svg viewBox="0 0 120 50" className="adg-ttd" fill="none"><path d="M6 36c10-22 18-26 20-14s-6 18 2 8 14-24 18-16-4 20 4 12 10-14 16-10 2 12 10 8 12-8 18-6 10 2 20-2" /></svg>
+        <i className="adg-garis-nama" />
+      </div>
+      <span className="adg-pesawat lapis3"><Send strokeWidth={2.2} /></span>
+    </div>
+  );
+}
+
+function Kartu3D({ i, warna, adegan, judul, rinci }: { i: number; warna: string; adegan: "scan" | "cerita" | "kirim"; judul: string; rinci: readonly string[] }) {
   const ref = useRef<HTMLLIElement>(null);
   const bingkai = useRef(0);
   const gerak = (e: React.PointerEvent) => {
@@ -36,6 +72,8 @@ function Kartu3D({ i, warna, Ikon, Ikon2, judul, rinci }: { i: number; warna: st
     bingkai.current = requestAnimationFrame(() => {
       el.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(2)}deg`);
       el.style.setProperty("--rx", `${((0.5 - y) * 14).toFixed(2)}deg`);
+      el.style.setProperty("--px", `${((x - 0.5) * 12).toFixed(1)}px`);
+      el.style.setProperty("--py", `${((y - 0.5) * 12).toFixed(1)}px`);
       el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
       el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
       el.dataset.aktif = "1";
@@ -45,7 +83,7 @@ function Kartu3D({ i, warna, Ikon, Ikon2, judul, rinci }: { i: number; warna: st
     const el = ref.current;
     if (!el) return;
     cancelAnimationFrame(bingkai.current);
-    el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); el.style.removeProperty("--mx"); el.style.removeProperty("--my");
+    el.style.removeProperty("--rx"); el.style.removeProperty("--ry"); el.style.removeProperty("--mx"); el.style.removeProperty("--my"); el.style.removeProperty("--px"); el.style.removeProperty("--py");
     delete el.dataset.aktif;
   };
   return (
@@ -54,8 +92,7 @@ function Kartu3D({ i, warna, Ikon, Ikon2, judul, rinci }: { i: number; warna: st
       <div className="lapor3d-badan">
         <div className={cn("lapor3d-panggung", warna)} aria-hidden>
           <span className="lapor3d-cincin" />
-          <span className="lapor3d-ikon"><Ikon strokeWidth={1.6} /></span>
-          <span className="lapor3d-ikon2"><Ikon2 /></span>
+          <Adegan jenis={adegan} />
           <span className="lapor3d-nomor">{i + 1}</span>
           <span className="lapor3d-kilau" />
         </div>
@@ -102,8 +139,8 @@ export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { j
       </button>
       {buka && (
         <ol ref={daftar} id="isi-panduan-lapor" className="lapor3d mt-4 grid gap-4 sm:grid-cols-3" data-jalan="0">
-          {daftarLangkah.map(({ warna, ikon, ikon2, judul, rinci }, i) => (
-            <Kartu3D key={i} i={i} warna={warna} Ikon={ikon} Ikon2={ikon2} judul={judul} rinci={rinci} />
+          {daftarLangkah.map(({ warna, adegan, judul, rinci }, i) => (
+            <Kartu3D key={i} i={i} warna={warna} adegan={adegan} judul={judul} rinci={rinci} />
           ))}
         </ol>
       )}
