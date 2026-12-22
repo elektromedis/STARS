@@ -13,6 +13,7 @@ import { RingkasInventaris, PeringatanSeriGanda } from "@/components/pemeliharaa
 import { TombolKategori } from "@/components/pemeliharaan/tombol-kategori";
 import { TombolIkatemi } from "@/components/pemeliharaan/tombol-ikatemi";
 import { petaGanda, LABEL_GANDA } from "@/lib/alat-ganda";
+import { alamatEmasPublik } from "@/lib/alamat";
 
 export const metadata: Metadata = { title: "Inventarisasi Alat Kesehatan" };
 export const dynamic = "force-dynamic";
@@ -81,7 +82,7 @@ export default async function AlatPage({ searchParams }: { searchParams: Promise
       <PeringatanSeriGanda unit={kunci?.nama ?? null} />
       {bolehKelola && <TombolKategori belum={belumKategori} />}
       {bolehKelola && <TombolIkatemi total={aktifTotal} belum={belumIkatemi} />}
-      <AlatManager data={data.map((a) => ({ ...a, ganda: ganda.get(a.id) ?? 0 }))} units={units} ruangan={ruangan} bolehKelola={bolehKelola} alamatPublik={process.env.STARS_URL_PUBLIK ?? ""}
+      <AlatManager data={data.map((a) => ({ ...a, ganda: ganda.get(a.id) ?? 0 }))} units={units} ruangan={ruangan} bolehKelola={bolehKelola} alamatPublik={alamatEmasPublik() ?? process.env.STARS_URL_PUBLIK ?? ""}
         total={total} saring={saring} halaman={pages > 1 ? <Pagination page={page} pages={pages} total={total} pageSize={PER_HALAMAN} query={query} satuan="alat" jangkar="daftar-alat" /> : null} />
     </div>
   );

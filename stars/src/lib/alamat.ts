@@ -43,6 +43,22 @@ export function alamatQr(h: Headers, isian?: string | null, cadangan?: string): 
   return normalAlamat(isian) ?? normalAlamat(process.env.STARS_URL_PUBLIK) ?? asalPermintaan(h, cadangan);
 }
 
+/**
+ * Alamat publik EMAS untuk isi QR alat dan pesan pemeliharaan (sejak 23 Des 2026, tahap 1b pemisahan EMAS):
+ * EMAS_URL_PUBLIK → host pertama di IMMS_HOST (https). null bila EMAS tidak dikonfigurasi.
+ */
+export function alamatEmasPublik(): string | null {
+  const env = normalAlamat(process.env.EMAS_URL_PUBLIK);
+  if (env) return env;
+  const d = (process.env.IMMS_HOST ?? "").toLowerCase().split(",").map((x) => x.trim()).find((x) => x && POLA_HOST.test(x) && !x.includes(":"));
+  return d ? `https://${d}` : null;
+}
+
+/** Alamat yang ditanam di QR ALAT: isian formulir → alamat EMAS → STARS_URL_PUBLIK → alamat yang sedang dibuka. */
+export function alamatQrAlat(h: Headers, isian?: string | null, cadangan?: string): string {
+  return normalAlamat(isian) ?? alamatEmasPublik() ?? alamatQr(h, null, cadangan);
+}
+
 /** Tautan formulir Lapor Kerusakan yang langsung terisi alat tersebut (isi QR label lama — tetap dilayani). */
 export const tautanLapor = (alamat: string, kode: string) => `${alamat.replace(/\/+$/, "")}/lapor?alat=${encodeURIComponent(kode)}`;
 /** Isi QR satu alat (sejak 13 Nov 2026): halaman detail inventaris alat, berisi tombol Lapor Kerusakan. */

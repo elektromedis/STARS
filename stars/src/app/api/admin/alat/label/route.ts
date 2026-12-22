@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sesiApi } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { audit, ipDari } from "@/lib/audit";
-import { alamatQr } from "@/lib/alamat";
+import { alamatQrAlat } from "@/lib/alamat";
 import { pdfLabelQr, UKURAN_LABEL, type LogoLabel, type UkuranLabel } from "@/lib/label-qr";
 
 /** Logo RSUD & STARS untuk label (public/label/*.png), dibaca sekali lalu disimpan di memori. */
@@ -22,8 +22,8 @@ export const runtime = "nodejs";
 
 const MAKS = 2000;
 
-/** Alamat yang ditanam di QR: ?alamat= (dari formulir) → STARS_URL_PUBLIK → alamat permintaan ini. Hanya http/https. */
-const alamatPublik = (req: NextRequest) => alamatQr(req.headers, req.nextUrl.searchParams.get("alamat"), req.nextUrl.origin);
+/** Alamat yang ditanam di QR: ?alamat= (dari formulir) → alamat EMAS → STARS_URL_PUBLIK → alamat permintaan ini. Hanya http/https. */
+const alamatPublik = (req: NextRequest) => alamatQrAlat(req.headers, req.nextUrl.searchParams.get("alamat"), req.nextUrl.origin);
 
 /**
  * GET /api/admin/alat/label?id=1,2 | unit=<nama>&ruangan=<id> & ukuran=kecil|besar & mulai=1 & alamat=https://…

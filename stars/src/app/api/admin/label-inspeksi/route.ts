@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sesiApi } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { audit, ipDari } from "@/lib/audit";
-import { alamatQr, tautanAlat } from "@/lib/alamat";
+import { alamatQrAlat, tautanAlat } from "@/lib/alamat";
 import { hitungSkor, intervalWho } from "@/lib/risiko-who";
 import { pdfLabelInspeksi, JENIS_LABEL_INSPEKSI, type JenisLabelInspeksi } from "@/lib/label-inspeksi";
 import type { LogoLabel } from "@/lib/label-qr";
@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
   });
   if (!alat.length) return NextResponse.json({ error: "Tidak ada alat untuk pilihan ini." }, { status: 404 });
   if (alat.length > 1000) return NextResponse.json({ error: "Terlalu banyak (maks. 1000). Pilih per unit kerja." }, { status: 400 });
-  const dasar = alamatQr(req.headers, null, req.nextUrl.origin);
+  const dasar = alamatQrAlat(req.headers, null, req.nextUrl.origin);
   const buf = pdfLabelInspeksi(alat.map((a) => ({
     kode: a.kode, nama: a.nama, merek: a.merek, unit: a.unitKerja.nama, ruangan: a.ruangan?.nama ?? a.lokasi, url: tautanAlat(dasar, a.kode),
     ulangBulan: intervalWho(hitungSkor(a).em, a.emPemeliharaan)?.inspeksiBulan ?? null,

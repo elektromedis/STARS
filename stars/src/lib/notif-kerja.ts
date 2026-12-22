@@ -16,7 +16,7 @@ import { emailSiap, kirimEmail } from "./email";
 import { bacaPengaturan, simpanPengaturan } from "./pengaturan";
 import { bacaPref, kirimWa, waSiap } from "./notif-kirim";
 import { normalWa } from "./wa";
-import { normalAlamat } from "./alamat";
+import { alamatEmasPublik, normalAlamat } from "./alamat";
 
 const SIMPAN = "notif_kerja_terkirim";
 const HARI = 86_400_000;
@@ -63,7 +63,10 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     let sudah: Record<string, string> = {};
     try { sudah = mentah ? JSON.parse(mentah) : {}; } catch { sudah = {}; }
     const hariIni = tglWib(kini), besok = tglWib(new Date(kini.getTime() + HARI));
-    const dasar = normalAlamat(process.env.STARS_URL_PUBLIK) ?? normalAlamat(process.env.AUTH_URL) ?? "";
+    // Pesan pemeliharaan menunjuk EMAS (sejak 23 Des 2026); STARS hanya cadangan bila EMAS belum dikonfigurasi.
+    const emas = alamatEmasPublik();
+    const dasar = emas ? `${emas}/imms` : normalAlamat(process.env.STARS_URL_PUBLIK) ?? normalAlamat(process.env.AUTH_URL) ?? "";
+    const aplikasi = emas ? "EMAS" : "STARS";
     const kotak = new Kotak();
     // Putaran pertama mencatat SEMUA peristiwa yang sudah ada (termasuk pengingat & kalibrasi) tanpa mengirim, berapa pun jamnya.
     const ingat = perdana || bolehIngatkan(kini);
@@ -95,7 +98,7 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
       if (w.teknisiId && w.status !== "Selesai" && catat(`t:${w.id}:${w.teknisiId}`))
         for (const p of orang(w.teknisiId)) kotak.tambah(p, { judul: "Tugas baru untuk Anda", isi: `${w.nomor} ${w.jenis}: ${a}${u} — ${jadwal}` });
       if (w.status === "Selesai" && catat(`s:${w.id}`)) {
-        const isi = `${w.nomor}: ${a}${u}${w.tindakan ? ` — ${w.tindakan.slice(0, 120)}` : ""}. Mohon konfirmasi alat sudah berfungsi${dasar ? `: ${dasar}/imms/penilaian` : " di STARS"}`;
+        const isi = `${w.nomor}: ${a}${u}${w.tindakan ? ` — ${w.tindakan.slice(0, 120)}` : ""}. Mohon konfirmasi alat sudah berfungsi${emas ? `: ${dasar}/penilaian` : dasar ? `: ${dasar}/imms/penilaian` : " di STARS"}`;
         for (const p of unit(w.alat?.unitKerjaId)) kotak.tambah(p, { judul: "Pekerjaan selesai", isi });
         const k = w.permintaan?.kontak?.trim();
         if (k) {
@@ -147,10 +150,10 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     let n = 0;
     for (const { p, baris } of kotak.isi) {
       const teks = susunPesan(baris);
-      const kaki = `${dasar ? `\n\n${dasar}` : ""}\n\nSTARS · RSUD Cipayung${p.kunci.startsWith("u") ? " — atur notifikasi di menu Akun Saya" : ""}`;
+      const kaki = `${dasar ? `\n\n${dasar}` : ""}\n\n${aplikasi} · RSUD Cipayung${p.kunci.startsWith("u") ? " — atur notifikasi di menu Akun Saya" : ""}`;
       if (p.email && emailSiap()) {
-        const html = `<p>Halo ${aman(p.nama)},</p>${teks.split("\n\n").map((g) => { const [j, ...b] = g.split("\n"); return `<p><b>${aman(j.replace(/\*/g, ""))}</b></p><ul style="font-size:14px">${b.map((x) => `<li>${aman(x.replace(/^• /, ""))}</li>`).join("")}</ul>`; }).join("")}${dasar ? `<p><a href="${dasar}">Buka STARS</a></p>` : ""}<p style="color:#64748b;font-size:12px">STARS · RSUD Cipayung</p>`;
-        await kirimEmail(p.email, `STARS: ${baris[0].judul}${baris.length > 1 ? ` (+${baris.length - 1})` : ""}`, `Halo ${p.nama},\n\n${teks.replace(/\*/g, "")}${kaki}`, html)
+        const html = `<p>Halo ${aman(p.nama)},</p>${teks.split("\n\n").map((g) => { const [j, ...b] = g.split("\n"); return `<p><b>${aman(j.replace(/\*/g, ""))}</b></p><ul style="font-size:14px">${b.map((x) => `<li>${aman(x.replace(/^• /, ""))}</li>`).join("")}</ul>`; }).join("")}${dasar ? `<p><a href="${dasar}">Buka ${aplikasi}</a></p>` : ""}<p style="color:#64748b;font-size:12px">${aplikasi} · RSUD Cipayung</p>`;
+        await kirimEmail(p.email, `${aplikasi}: ${baris[0].judul}${baris.length > 1 ? ` (+${baris.length - 1})` : ""}`, `Halo ${p.nama},\n\n${teks.replace(/\*/g, "")}${kaki}`, html)
           .then(() => n++).catch((e) => console.error("[notif-kerja] email:", (e as Error).message));
       }
       if (p.wa && waSiap()) await kirimWa(p.wa, `Halo ${p.nama},\n\n${teks}${kaki}`).then(() => n++).catch((e) => console.error("[notif-kerja] WA:", (e as Error).message));
