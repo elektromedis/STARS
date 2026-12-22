@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { LogoEmas } from "./logo";
 
 /**
- * Logo EMAS yang dirender langsung (real-time) di <canvas>: tiga orbit atom berputar dalam ruang 3D semu,
- * elektron meninggalkan jejak cahaya, inti berdenyut dengan palang medis. Berhenti saat tidak terlihat
+ * Logo EMAS yang dirender langsung (real-time 3D) di <canvas>: tiga orbit atom dimiringkan di ruang dan berputar
+ * dengan proyeksi perspektif; orbit/elektron di belakang inti tertutup inti, yang di depan lebih tebal dan terang. Berhenti saat tidak terlihat
  * (IntersectionObserver / tab tersembunyi) dan diganti logo SVG statis bila "kurangi gerakan" aktif.
  */
 export function LogoEmasHidup({ ukuran = 96, className = "" }: { ukuran?: number; className?: string }) {
@@ -30,45 +30,67 @@ export function LogoEmasHidup({ ukuran = 96, className = "" }: { ukuran?: number
     const io = new IntersectionObserver(([e]) => { tampak = e.isIntersecting; if (tampak) jalan(); });
     io.observe(c);
     const gelap = () => document.documentElement.classList.contains("dark");
-    const ORBIT = [{ sudut: 90, cepat: 0.9 }, { sudut: 30, cepat: 1.15 }, { sudut: 150, cepat: 0.75 }];
-    const JEJAK = 8; // jejak cahaya lebih pendek: lebih ringan digambar
+    // Model 3D: tiga orbit (lingkaran) dimiringkan di ruang, seluruh atom berputar pelan pada sumbu tegak,
+    // lalu diproyeksikan dengan perspektif. Bagian orbit/elektron di belakang inti digambar lebih dulu dan lebih redup.
+    const ORBIT = [{ az: 0, cepat: 0.9 }, { az: Math.PI / 3, cepat: 1.15 }, { az: (2 * Math.PI) / 3, cepat: 0.75 }];
+    const MIRING = 1.2, R = 40, F = 220, N = 56;
+    type T = { x: number; y: number; z: number };
+    const putar = (p: T, yaw: number, pitch: number): T => {
+      const x1 = p.x * Math.cos(yaw) + p.z * Math.sin(yaw), z1 = -p.x * Math.sin(yaw) + p.z * Math.cos(yaw);
+      const y2 = p.y * Math.cos(pitch) - z1 * Math.sin(pitch), z2 = p.y * Math.sin(pitch) + z1 * Math.cos(pitch);
+      return { x: x1, y: y2, z: z2 };
+    };
+    const titikOrbit = (az: number, th: number): T => {
+      // lingkaran di bidang XY, dimiringkan pada sumbu X, lalu diputar az pada sumbu Z
+      const x0 = R * Math.cos(th), y0 = R * Math.sin(th) * Math.cos(MIRING), z0 = R * Math.sin(th) * Math.sin(MIRING);
+      return { x: x0 * Math.cos(az) - y0 * Math.sin(az), y: x0 * Math.sin(az) + y0 * Math.cos(az), z: z0 };
+    };
     function gambar(now: number) {
       const t = (now - t0) / 1000, k = S / 100;
+      const yaw = t * 0.55, pitch = 0.32 + Math.sin(t * 0.4) * 0.12;
+      const proyek = (p: T) => { const q = putar(p, yaw, pitch), s2 = F / (F + q.z); return { x: q.x * s2 * k, y: q.y * s2 * k, z: q.z, s: s2 }; };
       ctx!.clearRect(0, 0, S, S);
       ctx!.save(); ctx!.translate(S / 2, S / 2);
-      const goyang = Math.sin(t * 0.6) * 0.12; // kemiringan 3D semu
-      ORBIT.forEach((o, i) => {
-        const a = (o.sudut * Math.PI) / 180 + Math.sin(t * 0.25 + i) * 0.05;
-        const ry = 17 * (1 + goyang * (i - 1));
-        const g = ctx!.createLinearGradient(-46 * k, -46 * k, 46 * k, 46 * k);
-        g.addColorStop(0, "#22d3ee"); g.addColorStop(0.5, "#3b82f6"); g.addColorStop(1, "#8b5cf6");
-        ctx!.save(); ctx!.rotate(a);
-        ctx!.beginPath(); ctx!.ellipse(0, 0, 46 * k, ry * k, 0, 0, Math.PI * 2);
-        ctx!.strokeStyle = g; ctx!.lineWidth = 3.6 * k; ctx!.globalAlpha = 0.85; ctx!.stroke();
-        // elektron + jejak cahaya
-        for (let j = JEJAK; j >= 0; j--) {
-          const th = t * o.cepat * 2 + i * 2.1 - j * 0.045;
-          const x = 46 * k * Math.cos(th), y = ry * k * Math.sin(th);
-          const depan = Math.sin(th) > 0; // separuh orbit di depan inti
-          ctx!.globalAlpha = j === 0 ? 1 : (1 - j / JEJAK) * 0.35;
-          ctx!.beginPath(); ctx!.arc(x, y, (j === 0 ? 6 : 5 - j * 0.25) * k * (depan ? 1.08 : 0.9), 0, Math.PI * 2);
-          ctx!.fillStyle = j === 0 ? "#2dd4bf" : "#67e8f9"; ctx!.fill();
-          if (j === 0) { ctx!.lineWidth = 1.5 * k; ctx!.strokeStyle = gelap() ? "#0b0d14" : "#ffffff"; ctx!.stroke(); }
+      const garis = ctx!.createLinearGradient(-46 * k, -46 * k, 46 * k, 46 * k);
+      garis.addColorStop(0, "#22d3ee"); garis.addColorStop(0.5, "#3b82f6"); garis.addColorStop(1, "#8b5cf6");
+      const elektron = ORBIT.map((o, i) => proyek(titikOrbit(o.az, t * o.cepat * 2 + i * 2.1)));
+      const gambarOrbit = (depan: boolean) => ORBIT.forEach((o) => {
+        let prev = proyek(titikOrbit(o.az, 0));
+        for (let j = 1; j <= N; j++) {
+          const cur = proyek(titikOrbit(o.az, (j / N) * Math.PI * 2));
+          const zTengah = (prev.z + cur.z) / 2;
+          if ((zTengah < 0) === depan) {
+            ctx!.beginPath(); ctx!.moveTo(prev.x, prev.y); ctx!.lineTo(cur.x, cur.y);
+            ctx!.strokeStyle = garis; ctx!.lineCap = "round";
+            ctx!.lineWidth = (depan ? 3.8 : 2.6) * k * ((prev.s + cur.s) / 2);
+            ctx!.globalAlpha = depan ? 0.95 : 0.4; ctx!.stroke();
+          }
+          prev = cur;
         }
-        ctx!.restore();
       });
-      // inti berdenyut
+      const gambarElektron = (depan: boolean) => elektron.forEach((e) => {
+        if ((e.z < 0) !== depan) return;
+        ctx!.globalAlpha = depan ? 1 : 0.55;
+        const r = 6 * k * e.s;
+        const g = ctx!.createRadialGradient(e.x - r * 0.3, e.y - r * 0.3, r * 0.1, e.x, e.y, r);
+        g.addColorStop(0, "#a7f3d0"); g.addColorStop(1, "#14b8a6");
+        ctx!.beginPath(); ctx!.arc(e.x, e.y, r, 0, Math.PI * 2); ctx!.fillStyle = g; ctx!.fill();
+        ctx!.lineWidth = 1.4 * k; ctx!.strokeStyle = gelap() ? "#0b0d14" : "#ffffff"; ctx!.stroke();
+      });
+      gambarOrbit(false); gambarElektron(false);
+      // inti: bola bercahaya dengan palang medis
       const r = 15 * k * (1 + Math.sin(t * 2.1) * 0.05);
       ctx!.globalAlpha = 0.35; ctx!.beginPath(); ctx!.arc(0, 0, r * 1.6, 0, Math.PI * 2);
       const halo = ctx!.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.6); halo.addColorStop(0, "rgba(45,212,191,.7)"); halo.addColorStop(1, "rgba(45,212,191,0)");
       ctx!.fillStyle = halo; ctx!.fill();
       ctx!.globalAlpha = 1;
-      const inti = ctx!.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r);
-      inti.addColorStop(0, "#5eead4"); inti.addColorStop(1, "#0891b2");
+      const inti = ctx!.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r);
+      inti.addColorStop(0, "#99f6e4"); inti.addColorStop(0.55, "#14b8a6"); inti.addColorStop(1, "#0e7490");
       ctx!.beginPath(); ctx!.arc(0, 0, r, 0, Math.PI * 2); ctx!.fillStyle = inti; ctx!.fill();
-      ctx!.lineWidth = 3 * k; ctx!.strokeStyle = "#3b82f6"; ctx!.stroke();
+      ctx!.lineWidth = 2.6 * k; ctx!.strokeStyle = "#3b82f6"; ctx!.stroke();
       const p = r / 15; ctx!.fillStyle = "#fff";
       ctx!.fillRect(-4 * k * p, -10 * k * p, 8 * k * p, 20 * k * p); ctx!.fillRect(-10 * k * p, -4 * k * p, 20 * k * p, 8 * k * p);
+      gambarOrbit(true); gambarElektron(true);
       ctx!.restore();
     }
     function jalan() {

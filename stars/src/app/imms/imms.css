@@ -427,3 +427,16 @@ html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .im
   .imms-samping-kepala { position: sticky; top: -10px; z-index: 3; margin: -10px -10px 0; padding: 10px 10px 8px; background: inherit; border-radius: 22px 22px 0 0; }
   .imms-samping[data-terbuka="0"]:not(:has(:focus-visible)) .imms-samping-kepala { background: transparent; }
 }
+
+/* Logo EMAS tepat di pusat bulatan menu: tombol logo diletakkan di titik tengah lingkaran (--rel/2), dengan bulatan latarnya sendiri */
+@media (min-width: 768px) {
+  .imms-samping-kepala { min-height: var(--rel); padding-left: calc(var(--rel) - 2px); }
+  .imms-samping-logo {
+    position: absolute; left: calc(var(--rel) / 2 - 1px); top: calc(var(--rel) / 2 - 1px); translate: -50% -50%;
+    width: 60px; height: 60px;
+    background: radial-gradient(circle at 35% 30%, #ffffff, #eaf2ff 65%, #dbe6fa);
+    box-shadow: inset 0 0 0 1px rgba(59, 130, 246, .16), 0 6px 14px -6px rgba(30, 41, 79, .35);
+  }
+  html.dark .imms-samping-logo { background: radial-gradient(circle at 35% 30%, #343849, #1c1f2b 70%, #151720); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 14px -6px rgba(0, 0, 0, .6); }
+  .imms-samping-logo .emas-logo-hidup { filter: drop-shadow(0 3px 6px rgba(34, 211, 238, .35)); }
+}

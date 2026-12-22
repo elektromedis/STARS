@@ -129,7 +129,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
           onMouseEnter={bukaMenu} onMouseLeave={tutupMenu}>
           <div className="imms-samping-kepala">
             <button type="button" className="imms-samping-logo" onClick={() => (terbuka || sematan ? setTerbuka(false) : bukaMenu())}
-              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? `Sembunyikan menu ${namaApp}` : `Tampilkan menu ${namaApp}`}><LogoEmasHidup ukuran={44} /></button>
+              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? `Sembunyikan menu ${namaApp}` : `Tampilkan menu ${namaApp}`}><LogoEmasHidup ukuran={50} /></button>
             <Link href="/imms" aria-label={`${namaApp} — ke Dashboard`} className="min-w-0 flex-1 rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">{namaApp}</div><div className="redup2 whitespace-nowrap text-[8.5px] font-semibold tracking-[.02em]">{tagline}</div></Link>
             <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
           </div>
