@@ -335,17 +335,61 @@ html.dark .emas-publik .bg-card { background: var(--kilau), rgba(36, 38, 50, .88
 [data-kisah-pasang] { transition: opacity .6s ease var(--kisah-tunda, 0ms), transform .7s cubic-bezier(.2, .8, .2, 1) var(--kisah-tunda, 0ms); }
 .imms-gulir .panel { transition: transform .25s ease; }
 
-/* Menu kiri memudar saat tidak dipakai dan muncul kembali (dengan morph sudut) saat kursor diarahkan ke menu.
-   Hanya di layar lebar dengan mouse; di HP/tablet sentuh menu tetap seperti biasa. Fokus keyboard juga memunculkannya. */
-@media (min-width: 768px) and (hover: hover) {
-  .imms-samping { transition: opacity .45s ease, transform .5s cubic-bezier(.2, .8, .2, 1), border-radius .5s cubic-bezier(.2, .8, .2, 1); transform-origin: left center; }
-  .imms-samping:not(:hover):not(:focus-within):not([data-awal="1"]) { opacity: .18; transform: translateX(-6px) scale(.985); border-radius: 30px; }
-  .imms-samping:hover, .imms-samping:focus-within { opacity: 1; }
-}
-@media (min-width: 768px) and (hover: hover) and (prefers-reduced-motion: reduce) { .imms-samping { transition: opacity .2s linear; } .imms-samping:not(:hover):not(:focus-within):not([data-awal="1"]) { transform: none; border-radius: 20px; } }
-html.a11y-diam .imms-samping { transition: opacity .2s linear !important; transform: none !important; }
-@media print { .imms-samping { opacity: 1 !important; } }
 
 /* Latar langit STARS (5 lapis gambar beranimasi dari tata letak induk) tertutup penuh oleh EMAS:
    disembunyikan agar tidak ikut diunduh (±315 KB) dan tidak terus dianimasikan di belakang kaca. */
 body:has(.imms) .langit { display: none !important; }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Mode ringan tahap 2 (23 Des 2026)
+   - Tanpa backdrop-filter sama sekali: latar sudah diam, jadi kaca cukup warna semi-bening berkilau (tampak sama, jauh lebih ringan).
+   - Baris tabel panjang di luar layar tidak digambar sampai mendekati layar (content-visibility).
+   ─────────────────────────────────────────────────────────────────────────── */
+.imms .kaca, .imms .emas-dock, .imms-menubar, .imms .kapsul, .imms .emas-publik .bg-card, .emas-aksi-tombol, .emas-presentasi * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.imms-jendela.kaca { background: var(--kilau), rgba(246, 248, 253, .74); }
+html.dark .imms-jendela.kaca { background: var(--kilau), rgba(18, 20, 28, .82); }
+.imms-gulir .kaca { background: var(--kilau), rgba(255, 255, 255, .8); }
+html.dark .imms-gulir .kaca { background: var(--kilau), rgba(34, 36, 48, .86); }
+.imms .emas-dock { background: var(--kilau), rgba(255, 255, 255, .78); }
+html.dark .imms .emas-dock { background: var(--kilau), rgba(30, 32, 42, .86); }
+.imms-menubar { background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .5)); }
+html.dark .imms-menubar { background: linear-gradient(180deg, rgba(30, 32, 42, .8), rgba(20, 22, 30, .6)); }
+.imms-gulir table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+
+/* Kerangka muat: muncul seketika saat pindah menu, sebelum data halaman selesai disiapkan server */
+.emas-muat { display: grid; gap: 14px; }
+.emas-muat i { display: block; border-radius: 18px; background: linear-gradient(90deg, rgba(148, 163, 184, .16), rgba(148, 163, 184, .28), rgba(148, 163, 184, .16)); background-size: 200% 100%; }
+@media (prefers-reduced-motion: no-preference) { .emas-muat i { animation: emas-kilap 1.2s linear infinite; } }
+@keyframes emas-kilap { to { background-position: -200% 0; } }
+
+/* ── Menu kiri: tersembunyi menjadi logo EMAS hidup (lingkaran), terbuka dengan morph menjadi panel ──
+   Hanya layar ≥768px. Morph memakai clip-path (lingkaran → panel) + transform/opacity, tanpa mengubah tata letak isi. */
+.imms-samping-kepala { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 2px 8px; }
+.imms-samping-logo { position: relative; flex-shrink: 0; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 99px; cursor: pointer; }
+.imms-samping-logo:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px; }
+.imms-samping-sematan { margin-left: auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--teks3); }
+.imms-samping-sematan:hover { background: rgba(120, 120, 128, .14); color: var(--aksen); }
+.imms-samping-sematan[aria-pressed="true"] { color: var(--aksen); }
+@media (max-width: 767px) { .imms-samping-sematan { display: none; } }
+@media (min-width: 768px) {
+  .imms-jendela { --rel: 72px; }
+  .imms-samping { position: absolute; z-index: 25; left: 10px; top: 10px; bottom: 10px; width: 236px; margin: 0; padding: 10px 10px 14px;
+    clip-path: inset(0 0 0 0 round 22px); transition: clip-path .55s cubic-bezier(.2, .8, .2, 1), box-shadow .3s; overflow-x: hidden; }
+  .imms-samping[data-terbuka="1"] { box-shadow: 0 24px 60px -20px rgba(30, 41, 79, .45); }
+  .imms-samping > :not(.imms-samping-kepala), .imms-samping-kepala > :not(.imms-samping-logo) { transition: opacity .3s ease .12s, transform .45s cubic-bezier(.2, .8, .2, 1) .08s; }
+  .imms-samping[data-terbuka="0"]:not(:has(:focus-visible)) { clip-path: inset(0 calc(100% - var(--rel)) calc(100% - var(--rel)) 0 round 36px); overflow: hidden; }
+  .imms-samping[data-terbuka="0"]:not(:has(:focus-visible)) > :not(.imms-samping-kepala),
+  .imms-samping[data-terbuka="0"]:not(:has(:focus-visible)) .imms-samping-kepala > :not(.imms-samping-logo) { opacity: 0; transform: translateX(-14px); transition-delay: 0s; pointer-events: none; }
+  .imms-isi { padding-left: calc(var(--rel) + 16px); transition: padding-left .5s cubic-bezier(.2, .8, .2, 1); }
+  .imms-jendela[data-sematan="1"] .imms-isi { padding-left: 254px; }
+  .imms-jendela[data-sematan="1"] .imms-samping { box-shadow: none; }
+  .imms-samping.kaca { background: var(--kilau), rgba(250, 251, 255, .95); }
+  html.dark .imms-samping.kaca { background: var(--kilau), rgba(26, 28, 38, .96); }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: reduce) { .imms-samping, .imms-samping *, .imms-isi { transition-duration: .01s !important; transition-delay: 0s !important; } }
+html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .imms-isi { transition-duration: .01s !important; }
+@media print { .imms-samping { display: none !important; } .imms-isi { padding-left: 0 !important; } }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .imms-samping-logo > * { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+  .imms-samping[data-terbuka="1"] .imms-samping-logo > * { transform: rotate(-14deg) scale(.9); }
+}

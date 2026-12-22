@@ -1,5 +1,6 @@
 "use client";
 import { LogoEmas } from "./logo";
+import { LogoEmasHidup } from "./logo-hidup";
 import { Lonceng } from "./lonceng";
 import { DockEmas } from "./dock";
 import { PindaiKamera } from "./pindai-kamera";
@@ -8,9 +9,9 @@ import { KisahGulir } from "./kisah-gulir";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -63,9 +64,16 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
   const [gelap, setGelap] = useState(false);
   const [jam, setJam] = useState("");
   useEffect(() => setBuka(false), [path]);
-  // Menu kiri tampil penuh sebentar saat halaman dibuka, lalu memudar (muncul lagi saat kursor diarahkan ke menu).
-  const [awal, setAwal] = useState(true);
-  useEffect(() => { const t = setTimeout(() => setAwal(false), 2500); return () => clearTimeout(t); }, []);
+  // Menu kiri: tersembunyi menjadi logo EMAS hidup; terbuka (morph) saat kursor diarahkan ke logo/menu, tertutup lagi saat kursor pergi.
+  // Bisa disematkan agar selalu terbuka; pilihan disimpan di perangkat ini.
+  const [terbuka, setTerbuka] = useState(false);
+  const [sematan, setSematan] = useState(false);
+  const tunda = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => { try { setSematan(localStorage.getItem("emas-menu-sematan") === "1"); } catch {} }, []);
+  useEffect(() => setTerbuka(false), [path]);
+  const bukaMenu = () => { clearTimeout(tunda.current); setTerbuka(true); };
+  const tutupMenu = () => { clearTimeout(tunda.current); tunda.current = setTimeout(() => setTerbuka(false), 280); };
+  const gantiSematan = () => { const v = !sematan; setSematan(v); if (!v) setTerbuka(false); try { localStorage.setItem("emas-menu-sematan", v ? "1" : "0"); } catch {} };
   useEffect(() => {
     setGelap(document.documentElement.classList.contains("dark"));
     const f = () => setJam(new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date()));
@@ -88,10 +96,15 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, chil
           <span className="sembunyi-hp tabular-nums">{jam}</span>
         </span>
       </div>
-      <div className="imms-jendela kaca">
-        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} data-awal={awal ? "1" : "0"} aria-label="Navigasi EMAS">
-          <div className="flex items-center gap-2 px-2 pb-2"><div className="lampu" aria-hidden><i /><i /><i /></div></div>
-          <Link href="/imms" aria-label="EMAS — ke Dashboard" className="flex items-center gap-2.5 rounded-xl px-2 pb-1 pt-1"><LogoEmas ukuran={36} /><div><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></div></Link>
+      <div className="imms-jendela kaca" data-sematan={sematan ? "1" : "0"}>
+        <aside className="imms-samping kaca" data-buka={buka ? "1" : "0"} data-terbuka={terbuka || sematan ? "1" : "0"} aria-label="Navigasi EMAS"
+          onMouseEnter={bukaMenu} onMouseLeave={tutupMenu}>
+          <div className="imms-samping-kepala">
+            <button type="button" className="imms-samping-logo" onClick={() => (terbuka || sematan ? setTerbuka(false) : bukaMenu())}
+              aria-expanded={terbuka || sematan} aria-label={terbuka || sematan ? "Sembunyikan menu EMAS" : "Tampilkan menu EMAS"}><LogoEmasHidup ukuran={44} /></button>
+            <Link href="/imms" aria-label="EMAS — ke Dashboard" className="rounded-xl"><div className="emas-teks text-[15px] font-bold tracking-[.08em]">EMAS</div><div className="redup2 whitespace-nowrap text-[9px] font-semibold tracking-[.06em]">KENALI. RAWAT. KENDALIKAN.</div></Link>
+            <button type="button" className="imms-samping-sematan" onClick={gantiSematan} aria-pressed={sematan} title={sematan ? "Lepas sematan: menu tersembunyi lagi" : "Sematkan: menu selalu terbuka"} aria-label={sematan ? "Lepas sematan menu" : "Sematkan menu"}>{sematan ? <PinOff size={15} /> : <Pin size={15} />}</button>
+          </div>
           {(publik ? MENU_PUBLIK : MENU).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0)) })).filter((g) => g.item.length).map((g) => (
             <nav key={g.judul} aria-label={g.judul}>
               <h6>{g.judul}</h6>
