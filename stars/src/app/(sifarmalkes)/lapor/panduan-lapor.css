@@ -26,7 +26,7 @@
 .lapis2 { translate: calc(var(--px) * 1.4) calc(var(--py) * 1.4); }
 .lapis3 { translate: calc(var(--px) * 2.1) calc(var(--py) * 2.1); }
 .lapor3d-kartu[data-aktif="1"] :is(.lapis1, .lapis2, .lapis3, .lapor3d-nomor) { transition: translate .12s linear; }
-.lapor3d-cincin { position: absolute; }
+.lapor3d-cincin, .lapor3d-nomor { position: absolute; }
 .lapor3d-nomor {
   left: 10px; top: 10px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px;
   background: #fff; color: #0f172a; font-size: 13px; font-weight: 800; box-shadow: 0 4px 10px rgb(0 0 0 / .2);
