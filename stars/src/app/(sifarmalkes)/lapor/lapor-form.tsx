@@ -82,6 +82,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const [lokasiDariAlat, setLokasiDariAlat] = useState(Boolean(awal?.lokasi));
   const [foto, setFoto] = useState<File | null>(null);
   const [ttd, setTtd] = useState<Blob | null>(null);
+  const [caraTtd, setCaraTtd] = useState<"goresan" | "tte">("goresan");
   const [video, setVideo] = useState<File | null>(null);
   const [pesanMedia, setPesanMedia] = useState<string | null>(null);
   const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
@@ -168,7 +169,8 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     fd.set("unitKerjaId", unitId);
     if (foto) fd.set("foto", foto);
     if (video) fd.set("video", video);
-    if (ttd) fd.set("ttd", ttd, "ttd.png");
+    if (caraTtd === "goresan" && ttd) fd.set("ttd", ttd, "ttd.png");
+    if (caraTtd === "tte") fd.set("tte", "1");
     setKirim({ tahap: "kirim", persen: 0, error: null });
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/lapor");
@@ -213,7 +215,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     [
       { ok: isian.pelapor.trim().length >= 3, teks: "Tulis nama lengkap Anda.", wajib: true },
       { ok: /\d{9,}/.test(isian.kontak.replace(/\D/g, "")), teks: "Isi nomor WhatsApp agar teknisi bisa menghubungi dan Anda menerima salinan laporan." },
-      { ok: Boolean(ttd), teks: "Goreskan tanda tangan (opsional, tercetak di PDF laporan)." },
+      { ok: caraTtd === "tte" || Boolean(ttd), teks: "Tanda tangani laporan: goresan jari atau TTE ber-QR (opsional, tercetak di PDF laporan)." },
     ],
   ][langkah];
   const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
@@ -400,7 +402,19 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           No. WhatsApp / kontak
           <Input name="kontak" maxLength={120} value={isian.kontak} onChange={(e) => setIsian((s) => ({ ...s, kontak: e.target.value }))} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
         </label>
-        <div className="sm:col-span-2"><TtdCoret onUbah={setTtd} ket="Opsional. Goreskan tanda tangan dengan jari; dicetak di PDF laporan." /></div>
+        <fieldset className="grid gap-2 sm:col-span-2">
+          <legend className="mb-1 text-sm font-medium">Tanda tangan pelapor <span className="font-normal text-muted-foreground">(opsional)</span></legend>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup">
+            {([["goresan", "Goresan jari", "Tanda tangan digores di layar"], ["tte", "TTE ber-QR", "Tanda tangan elektronik yang bisa diverifikasi"]] as const).map(([v, j, k]) => (
+              <label key={v} className={cn("cursor-pointer rounded-xl border p-3 text-sm transition", caraTtd === v ? "border-sky-500 bg-sky-50 ring-2 ring-sky-500/30 dark:bg-sky-950/40" : "hover:bg-muted/50")}>
+                <input type="radio" name="cara-ttd" value={v} checked={caraTtd === v} onChange={() => setCaraTtd(v)} className="sr-only" />
+                <span className="block font-semibold">{j}</span><span className="block text-xs text-muted-foreground">{k}</span>
+              </label>
+            ))}
+          </div>
+          {caraTtd === "goresan" ? <TtdCoret onUbah={setTtd} ket="Goreskan tanda tangan dengan jari; dicetak di PDF laporan." />
+            : <p className="rounded-xl border bg-muted/40 p-3 text-xs leading-relaxed text-muted-foreground">Saat Anda menekan Kirim, EMAS membuat tanda tangan elektronik atas nama <b className="text-foreground">{isian.pelapor.trim() || "pelapor"}</b> beserta waktu kirim dan sidik isi laporan. Di PDF laporan, tanda tangan ini tampil sebagai kode QR yang bisa dicek keasliannya di halaman Verifikasi.</p>}
+        </fieldset>
           <dl className="grid gap-2 rounded-xl border bg-muted/40 p-3 text-sm sm:col-span-2 sm:grid-cols-2">
             <div className="min-w-0"><dt className="text-xs text-muted-foreground">Alat</dt><dd className="truncate font-medium">{alat?.nama ?? (namaAlat || "—")}</dd></div>
             <div className="min-w-0"><dt className="text-xs text-muted-foreground">Unit · lokasi</dt><dd className="truncate font-medium">{[namaUnitTerpilih, lokasi].filter(Boolean).join(" · ") || "—"}</dd></div>

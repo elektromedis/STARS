@@ -41,6 +41,10 @@ export function KisahEmas({ teks, alat, program, dinilai, jatuhTempo, terlambat,
             onPointerMove={(e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 10}deg`); el.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 8}deg`); }}
             onPointerLeave={(e) => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}
             onPointerCancel={(e) => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}>
+            <div className="emas-kisah-hero-hp" aria-hidden>
+              <span className="emas-kisah-cincin" />
+              <div className="emas-kisah-gumpal" data-g={i}><x.ikon className="size-7" /><b>{x.angka}</b><span>{x.satuan}</span></div>
+            </div>
             <p className="text-[12px] font-bold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{i + 1}. {x.kata}</p>
             <h3 className="mt-1 text-[18px] font-bold">{x.judul}</h3>
             <p className="redup mt-1 text-[14px] leading-relaxed">{x.teks}</p>

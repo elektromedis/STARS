@@ -27,7 +27,7 @@ export default async function KirPage({ searchParams }: { searchParams: Promise<
   const nomor = ruangan.map((r) => nomorKir(r.id, tahun));
   const tte = await prisma.tandaTangan.findMany({ where: { nomor: { in: nomor } }, select: { nomor: true, peran: true, nama: true, hashIsi: true } });
   const berubah = new Set<string>();
-  for (const n of new Set(tte.map((t) => t.nomor))) { const h = await sidikDokumen(n); if (tte.some((t) => t.nomor === n && t.hashIsi !== h)) berubah.add(n); }
+  for (const n of new Set(tte.map((t) => t.nomor))) { const h = await sidikDokumen(n); if (tte.some((t) => t.nomor === n && t.peran !== "PelaporLapor" && t.hashIsi !== h)) berubah.add(n); }
   const operator = cukup(s.user.peran, "Operator"), admin = cukup(s.user.peran, "Admin");
 
   return (

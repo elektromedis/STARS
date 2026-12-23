@@ -136,12 +136,27 @@ export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { j
     document.addEventListener("visibilitychange", atur);
     return () => { io.disconnect(); document.removeEventListener("visibilitychange", atur); };
   }, [buka]);
+  // Tutup otomatis setelah panduan terlihat di layar selama 30 detik (dihitung hanya saat tampak dan tab aktif).
+  const [hitung, setHitung] = useState<number | null>(null);
+  useEffect(() => {
+    const el = daftar.current;
+    if (!buka || !el) return;
+    let tampak = false, sisa = 30, akhir = 0;
+    const io = new IntersectionObserver(([e]) => { tampak = e.intersectionRatio >= 0.5; }, { threshold: [0, 0.5, 1] });
+    io.observe(el);
+    const t = setInterval(() => {
+      if (!tampak || document.hidden) return;
+      sisa -= 1; setHitung(sisa);
+      if (sisa <= 0 && !akhir) { akhir = 1; clearInterval(t); setBuka(false); setHitung(null); try { localStorage.setItem(KUNCI, "1"); } catch { /* abaikan */ } }
+    }, 1000);
+    return () => { clearInterval(t); io.disconnect(); };
+  }, [buka]);
   const ubah = () => { const b = !buka; setBuka(b); try { localStorage.setItem(KUNCI, b ? "0" : "1"); } catch { /* abaikan */ } };
   return (
     <section aria-labelledby="judul-panduan-lapor" className="mb-5 rounded-2xl border bg-card/95 p-4 shadow-card sm:p-5">
       <button type="button" onClick={ubah} aria-expanded={buka} aria-controls="isi-panduan-lapor" className="flex w-full items-center gap-2 text-left">
         <span id="judul-panduan-lapor" className="text-base font-bold text-navy-800 dark:text-white">{judul?.trim() || "Cara melapor dalam 3 langkah"}</span>
-        <span className="text-xs text-muted-foreground">± 1 menit</span>
+        <span className="text-xs text-muted-foreground">{buka && hitung != null && hitung <= 10 ? `tertutup dalam ${hitung} dtk` : "± 1 menit"}</span>
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-300">{buka ? "Sembunyikan" : "Tampilkan"} <ChevronDown className={cn("size-4 transition", buka && "rotate-180")} aria-hidden /></span>
       </button>
       {buka && (

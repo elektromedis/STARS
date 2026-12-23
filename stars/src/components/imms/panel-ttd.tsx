@@ -12,7 +12,7 @@ export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: {
   const wr = await prisma.permintaanKerja.findUnique({ where: { nomor }, select: { nomor: true, pelapor: true, ttdPelapor: true, createdAt: true, unitKerjaId: true, alat: { select: { unitKerjaId: true, penanggungJawab: true } }, perintah: { select: { status: true, tindakan: true } } } });
   if (!wr) return null;
   const tt = await prisma.tandaTangan.findMany({ where: { nomor } });
-  const teknisi = tt.find((t) => t.peran === "Teknisi"), pj = tt.find((t) => t.peran === "KepalaRuangan"), serah = tt.find((t) => t.peran === "Pelapor");
+  const teknisi = tt.find((t) => t.peran === "Teknisi"), pj = tt.find((t) => t.peran === "KepalaRuangan"), serah = tt.find((t) => t.peran === "Pelapor") ?? tt.find((t) => t.peran === "PelaporLapor");
   const jumlah = [wr.ttdPelapor || serah, teknisi, pj].filter(Boolean).length;
   const peran = pengguna?.peran ?? "";
   const baca = !pengguna || peran === "Tamu" || peran === "Dosen";

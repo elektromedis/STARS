@@ -503,3 +503,99 @@ html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .im
   .emas-kisah-langkah { transform: none !important; }
 }
 html.a11y-diam .emas-nav-hp-item, html.a11y-diam .emas-nav-hp-item::after, html.a11y-diam .emas-kisah-bentuk { animation: none !important; }
+
+/* ===== Beranda: slogan & motto satu baris bersinar ===== */
+.emas-slogan, .emas-motto { display: inline-block; white-space: nowrap; background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: emas-sinar 6s linear infinite; }
+.emas-slogan { font-size: clamp(11px, 3.55vw, 18px); font-weight: 500; letter-spacing: .01em;
+  background-image: linear-gradient(100deg, var(--teks2) 0%, var(--teks2) 38%, #0ea5e9 46%, #a855f7 50%, #0ea5e9 54%, var(--teks2) 62%, var(--teks2) 100%); }
+.emas-motto-wadah { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: 99px; background: rgba(10, 132, 255, .07);
+  box-shadow: 0 0 0 1px rgba(10, 132, 255, .18), 0 0 22px -4px rgba(139, 92, 246, .45); }
+.emas-motto { font-size: clamp(9.5px, 2.9vw, 13px); font-weight: 800; letter-spacing: clamp(.06em, .5vw, .2em);
+  background-image: linear-gradient(100deg, #0a84ff 0%, #6366f1 30%, #ffffff 46%, #fde68a 50%, #ffffff 54%, #8b5cf6 70%, #ec4899 100%); animation-duration: 4.5s; }
+@keyframes emas-sinar { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+
+/* Logo instansi (RSUD Cipayung) lebih besar dengan gerak 3D */
+.emas-instansi { flex-direction: column; gap: 6px; margin-top: 12px; perspective: 600px; }
+.emas-instansi-3d { position: relative; display: inline-block; transform-style: preserve-3d; animation: emas-instansi-putar 7s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(30, 41, 79, .25)); }
+.emas-instansi-3d img { display: block; height: 64px; width: auto; max-width: 220px; object-fit: contain; border-radius: 8px; }
+.emas-instansi-3d::after { content: ""; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%); background-size: 250% 100%; animation: emas-sinar 4s linear infinite; mix-blend-mode: soft-light; }
+@keyframes emas-instansi-putar { 0%, 100% { transform: rotateY(-16deg) rotateX(6deg) translateZ(0); } 50% { transform: rotateY(16deg) rotateX(-4deg) translateZ(14px); } }
+
+/* ===== HP: tanpa judul Beranda, kartu hero ringkas, tombol bulat pindah ke menu "Lainnya" ===== */
+.emas-dock-lain, .emas-aksi-pemicu { display: none; }
+@media (max-width: 767px) {
+  .imms-alat[data-beranda="1"][data-publik="1"] { display: none; }
+  .emas-panggung { padding-top: 18px; padding-bottom: 18px; }
+  .emas-panggung .emas-logo-hidup { width: 84px !important; height: 84px !important; }
+  .emas-panggung .emas-teks.text-4xl { font-size: 32px; }
+  .emas-instansi-3d img { height: 52px; max-width: 180px; }
+  .emas-dock-lain { display: flex; }
+  .emas-aksi { display: none; }
+  .emas-aksi[data-hp-buka="1"] {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; opacity: 1; z-index: 47;
+    left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom)); padding: 10px; border-radius: 20px;
+    background: var(--kaca-kuat); border: 1px solid var(--garis); box-shadow: 0 18px 40px -16px rgba(15, 23, 42, .5);
+    animation: emas-aksi-muncul .35s cubic-bezier(.2, .9, .25, 1.15);
+  }
+  .emas-aksi[data-hp-buka="1"][data-dock="0"] { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  .emas-aksi[data-hp-buka="1"] .emas-aksi-tombol span { max-width: 120px; opacity: 1; margin-left: 8px; }
+  .emas-aksi-pemicu {
+    display: grid; place-items: center; position: fixed; z-index: 48; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 42px; height: 42px; border-radius: 99px; color: #fff; background: var(--emas-gradasi, linear-gradient(135deg, #0a84ff, #8b5cf6));
+    box-shadow: 0 10px 22px -10px rgba(10, 132, 255, .8);
+  }
+  .emas-aksi-pemicu svg { width: 20px; height: 20px; }
+  .emas-publik { padding-bottom: 70px; }
+  .emas-dock { gap: 0; padding: 7px 6px; }
+  .emas-dock-ubin { width: 40px; height: 40px; }
+}
+@keyframes emas-aksi-muncul { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .emas-slogan, .emas-motto, .emas-instansi-3d, .emas-instansi-3d::after, .emas-aksi { animation: none !important; } }
+html.a11y-diam .emas-slogan, html.a11y-diam .emas-motto, html.a11y-diam .emas-instansi-3d, html.a11y-diam .emas-instansi-3d::after { animation: none !important; }
+
+/* ===== HP: bilah atas halaman publik rapi (logo tengah, logo instansi kanan), menu tiga kolom di bawahnya ===== */
+.emas-kisah-hero-hp { display: none; }
+@media (max-width: 767px) {
+  .emas-publik { inset: 46px 0 0; padding-top: 4px; }
+  .emas-publik > .emas-nav-hp { margin: 4px 0 14px; }
+  .imms-menubar .sembunyi-hp { display: none; }
+  .emas-logo-instansi-bilah { height: 24px !important; }
+}
+
+/* ===== HP: cerita Beranda tanpa bilah menempel. Tiap kartu punya hero 3D besar sendiri (tidak menumpuk apa pun) ===== */
+@media (max-width: 899px) {
+  .emas-kisah-panggung { display: none; }
+  .emas-kisah-teks { gap: 20px; padding: 6px 0 40px; perspective: 1000px; }
+  .emas-kisah-hero-hp { display: grid; place-items: center; position: relative; height: 150px; margin: -4px 0 10px; perspective: 700px; }
+  .emas-kisah-gumpal {
+    position: relative; z-index: 1; width: 132px; height: 132px; display: grid; place-items: center; align-content: center; gap: 2px; color: #fff; text-align: center;
+    border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; box-shadow: 0 22px 40px -18px rgba(30, 41, 79, .6), inset 0 2px 0 rgba(255, 255, 255, .35);
+    background: linear-gradient(135deg, #38bdf8, #2563eb 55%, #7c3aed);
+    animation: emas-kisah-morph 7s ease-in-out infinite, emas-gumpal-3d 6s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+  .emas-kisah-gumpal[data-g="1"] { background: linear-gradient(135deg, #34d399, #0ea5e9 55%, #6366f1); animation-delay: -2s, -2s; }
+  .emas-kisah-gumpal[data-g="2"] { background: linear-gradient(135deg, #f472b6, #8b5cf6 50%, #3b82f6); animation-delay: -4s, -4s; }
+  .emas-kisah-gumpal svg { transform: translateZ(26px); }
+  .emas-kisah-gumpal b { font-size: 34px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transform: translateZ(40px); text-shadow: 0 6px 14px rgba(0, 0, 0, .25); }
+  .emas-kisah-gumpal span { font-size: 11px; font-weight: 700; opacity: .95; transform: translateZ(20px); }
+  .emas-kisah-cincin { position: absolute; width: 150px; height: 150px; border-radius: 99px; opacity: .7;
+    background: conic-gradient(from 0deg, transparent 0 60%, rgba(56, 189, 248, .9) 75%, rgba(168, 85, 247, .9) 88%, transparent); 
+    -webkit-mask: radial-gradient(circle, transparent 66px, #000 67px, #000 72px, transparent 73px); mask: radial-gradient(circle, transparent 66px, #000 67px, #000 72px, transparent 73px);
+    animation: emas-cincin-putar 5s linear infinite; }
+  .emas-kisah-langkah { text-align: center; }
+  .emas-kisah-langkah:not([data-aktif="true"]) .emas-kisah-gumpal { animation-play-state: paused; }
+  .emas-kisah-langkah[data-aktif="true"] .emas-kisah-gumpal { animation: emas-kisah-morph 7s ease-in-out infinite, emas-gumpal-3d 6s ease-in-out infinite, emas-gumpal-masuk .8s cubic-bezier(.2, .9, .25, 1.25); }
+}
+@keyframes emas-gumpal-3d { 0%, 100% { transform: rotateY(-18deg) rotateX(8deg) translateY(0); } 50% { transform: rotateY(18deg) rotateX(-6deg) translateY(-6px); } }
+@keyframes emas-gumpal-masuk { from { scale: .55; opacity: .3; filter: blur(4px); } }
+@keyframes emas-cincin-putar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .emas-kisah-gumpal, .emas-kisah-cincin { animation: none !important; } }
+html.a11y-diam .emas-kisah-gumpal, html.a11y-diam .emas-kisah-cincin { animation: none !important; }
+/* Halaman publik tanpa dock: tombol "Lainnya" di pojok kiri bilah atas, tidak menutupi isi */
+@media (max-width: 767px) {
+  .emas-aksi-pemicu { top: 7px; left: 10px; right: auto; bottom: auto; width: 32px; height: 32px; z-index: 56; }
+  .emas-aksi-pemicu svg { width: 17px; height: 17px; }
+  .emas-aksi[data-hp-buka="1"][data-dock="0"] { top: 54px; bottom: auto; z-index: 56; }
+}

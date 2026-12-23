@@ -168,9 +168,9 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
             ))}
             {!publik && <form action={keluar}><button className="emas-nav-hp-item" type="submit"><LogOut aria-hidden size={14} /> Keluar</button></form>}
           </nav>
-          <div className="imms-alat">
+          <div className="imms-alat" data-beranda={path === "/imms" ? "1" : "0"} data-publik={publik ? "1" : "0"}>
             <button type="button" className="kapsul tombol-menu-hp" style={{ padding: "0 10px" }} onClick={(e) => { e.stopPropagation(); setBuka(true); }} aria-label="Buka menu"><Menu /></button>
-            <h1>{judulHalaman(path, cms)}</h1>
+            <h1 className={path === "/imms" ? "sr-only" : undefined}>{judulHalaman(path, cms)}</h1>
             <span className="ml-auto" />
 {!publik && (<>
             <PindaiKamera />

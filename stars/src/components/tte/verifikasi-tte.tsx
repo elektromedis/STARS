@@ -12,7 +12,7 @@ export async function VerifikasiTte({ token: mentah, asal }: { token: string | u
   const t = token ? await prisma.tandaTangan.findUnique({ where: { token } }) : null;
   const wr = t ? await prisma.permintaanKerja.findUnique({ where: { nomor: t.nomor }, select: { namaAlat: true, unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true } } } }) : null;
   const pj = t?.nomor.startsWith("PJ-") ? await prisma.peminjaman.findUnique({ where: { nomor: t.nomor } }).then(async (p) => p ? { alat: (await prisma.alat.findUnique({ where: { id: p.alatId }, select: { nama: true } }))?.nama ?? "—" } : null) : null;
-  const utuh = t ? (await sidikDokumen(t.nomor)) === t.hashIsi : false;
+  const utuh = t ? (await sidikDokumen(t.nomor, t.peran)) === t.hashIsi : false;
   return (
     <div className="mx-auto grid max-w-lg gap-4 rounded-2xl border bg-white/90 p-6 text-center shadow-card">
       {!t ? (

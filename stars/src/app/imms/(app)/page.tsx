@@ -52,11 +52,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         {c.tampilan.logo ? <img src={urlMedia(c.tampilan.logo)} alt="" width={112} height={112} className="emas-logo-cms mx-auto mb-3 block" style={{ width: 112, height: 112 }} /> : <LogoEmasHidup ukuran={112} className="mx-auto mb-3 block" />}
         {dosen && <p className="mb-1 text-[12px] font-bold tracking-[.18em]" style={{ color: "var(--aksen)" }}>{atau(be.labelDosen, B.labelDosen)}</p>}
         <h1 className="emas-teks text-4xl font-bold tracking-[.06em] md:text-6xl">{nama}</h1>
-        <p className="redup mt-2 text-[15px] md:text-lg">{atau(c.identitas.kepanjangan, B.kepanjangan)}</p>
-        <p className="mt-1 text-[12px] font-semibold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{tagline}</p>
+        <p className="mt-2"><span className="emas-slogan">{atau(c.identitas.kepanjangan, B.kepanjangan)}</span></p>
+        <p className="mt-2"><span className="emas-motto-wadah"><span className="emas-motto">{tagline}</span></span></p>
         {(c.identitas.instansi || c.tampilan.logoInstansi) && (
           <p className="emas-instansi redup">
-            {c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" style={{ width: 32, height: 32, borderRadius: 6 }} />}
+            {c.tampilan.logoInstansi && <span className="emas-instansi-3d"><img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" /></span>}
             {c.identitas.instansi && <span>{c.identitas.instansi}</span>}
           </p>
         )}

@@ -24,7 +24,7 @@ async function gambar(folder: string, nama: string | null | undefined): Promise<
   try { return { data: await readFile(join(folder, nama)), jenis: /\.png$/i.test(nama) ? "PNG" : "JPEG" }; } catch { return null; }
 }
 
-const JABATAN: Record<string, string> = { Teknisi: "Teknisi Elektromedis", Pelapor: "Pelapor", KepalaRuangan: "Penanggung jawab ruangan" };
+const JABATAN: Record<string, string> = { Teknisi: "Teknisi Elektromedis", Pelapor: "Pelapor", PelaporLapor: "Pelapor (TTE saat melapor)", KepalaRuangan: "Penanggung jawab ruangan" };
 /** Identitas TTE lama berisi email yang disamarkan: jangan dicetak, pakai nama jabatan. */
 const jabatan = (peran: string, identitas: string | null) => (identitas && !/[@•]/.test(identitas) ? identitas : JABATAN[peran] ?? null);
 
@@ -80,7 +80,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
       hasilRuangan: w.hasilRuangan, hasilRuanganPada: w.hasilRuanganPada,
     } : null,
     fotoSebelum: sebelum, fotoSesudah: sesudah,
-    ttd: { pelaporCoret: coret ? { data: coret, jenis: "PNG" } : null, pelapor: keTte(ttd.pelapor), teknisi: keTte(ttd.teknisi), penanggungJawab: keTte(ttd.penanggungJawab) },
+    ttd: { pelaporCoret: coret ? { data: coret, jenis: "PNG" } : null, pelapor: keTte(ttd.pelapor ?? ttd.pelaporLapor), teknisi: keTte(ttd.teknisi), penanggungJawab: keTte(ttd.penanggungJawab) },
     alamatLacak: emas ? `${emas}/imms/riwayat` : `${dasar}/riwayat`,
   });
   return new NextResponse(new Uint8Array(pdf), {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Boxes, History, Home, LogIn, ScanQrCode, UserRound, Wrench, type LucideIcon } from "lucide-react";
+import { Bell, Boxes, Ellipsis, History, Home, LogIn, ScanQrCode, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { useNotifikasi } from "@/components/layout/use-notifikasi";
 import { BUKA_PINDAI } from "./pindai-kamera";
 import { atau, type MenuCms } from "@/lib/emas-cms";
@@ -34,7 +34,11 @@ export function DockEmas({ publik = false, menu }: { publik?: boolean; menu?: Re
       <span className="emas-dock-label">{label}</span>
     </Link>
   );
-  if (publik) return <nav className="emas-dock kaca" aria-label="Menu cepat EMAS">{MENU_PUBLIK.map((m) => <Ubin key={m.href} {...m} />)}</nav>;
+  if (publik) return <nav className="emas-dock kaca" aria-label="Menu cepat EMAS">{MENU_PUBLIK.map((m) => <Ubin key={m.href} {...m} />)}
+      <button type="button" className="emas-dock-item emas-dock-lain" onClick={() => window.dispatchEvent(new Event("emas:aksi"))} aria-label="Lainnya: bantuan, aksesibilitas, presentasi">
+        <span className="emas-dock-ubin" style={{ background: "linear-gradient(#c4b5fd,#7c3aed)" }}><Ellipsis aria-hidden /></span>
+        <span className="emas-dock-label">Lainnya</span>
+      </button></nav>;
   return (
     <nav className="emas-dock kaca" aria-label="Menu cepat EMAS">
       {MENU.slice(0, 2).map((m) => <Ubin key={m.href} {...m} />)}
@@ -43,6 +47,10 @@ export function DockEmas({ publik = false, menu }: { publik?: boolean; menu?: Re
         <span className="emas-dock-label">Pindai QR</span>
       </button>
       {MENU.slice(2).map((m) => <Ubin key={m.href} {...m} />)}
+      <button type="button" className="emas-dock-item emas-dock-lain" onClick={() => window.dispatchEvent(new Event("emas:aksi"))} aria-label="Lainnya: bantuan, aksesibilitas, presentasi">
+        <span className="emas-dock-ubin" style={{ background: "linear-gradient(#c4b5fd,#7c3aed)" }}><Ellipsis aria-hidden /></span>
+        <span className="emas-dock-label">Lainnya</span>
+      </button>
     </nav>
   );
 }

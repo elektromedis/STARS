@@ -8,6 +8,7 @@ import { batasi } from "./rate-limit";
 import { nomorBerikut, skemaPermintaan } from "./pemeliharaan";
 import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR } from "./lapor-media";
 import { bacaTtdCoret, simpanTtdCoret } from "./ttd-coret";
+import { buatTte, samarkan } from "./tte";
 
 export const folderPermintaan = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "permintaan");
 
@@ -39,6 +40,7 @@ async function periksa(berkas: FormDataEntryValue | null, jenis: "foto" | "video
 }
 
 const gagal = (v: unknown): v is Gagal => typeof v === "object" && v !== null && "error" in v;
+
 
 export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ nomor: string; kodeLacak: string } | Gagal> {
   if (process.env.STARS_MODE === "internet") return { error: "Server ini baca saja. Silakan lapor dari jaringan RS atau hubungi Unit Elektromedik.", status: 403 };
@@ -86,7 +88,12 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
         prioritas: d.prioritas, foto: namaFoto, video: namaVideo, ttdPelapor: namaTtd, kodeLacak, status: "Baru",
       },
     });
-    await audit("permintaan.buat", { email: null, ip, objek: nomor, detail: `${d.namaAlat} — ${d.prioritas}${namaFoto ? " +foto" : ""}${namaVideo ? " +video" : ""}${namaTtd ? " +ttd" : ""}` });
+    // Opsi TTE pelapor: tanda tangan elektronik ber-QR (dapat diverifikasi) sebagai pengganti goresan.
+    let tte = false;
+    if (!namaTtd && fd.get("tte") === "1") {
+      try { await buatTte({ nomor, peran: "PelaporLapor", nama: d.pelapor, identitas: samarkan(d.kontak || null), ip }); tte = true; } catch { /* laporan tetap tersimpan */ }
+    }
+    await audit("permintaan.buat", { email: null, ip, objek: nomor, detail: `${d.namaAlat} — ${d.prioritas}${namaFoto ? " +foto" : ""}${namaVideo ? " +video" : ""}${namaTtd ? " +ttd" : ""}${tte ? " +tte" : ""}` });
     return { nomor, kodeLacak };
   } catch (err) {
     await Promise.all(tersimpan.map((n) => unlink(join(folderPermintaan(), n)).catch(() => {})));

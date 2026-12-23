@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronUp, CircleHelp, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
+import { ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
 import { Aksesibilitas } from "@/components/layout/aksesibilitas";
 import { useSitus } from "@/components/layout/use-situs";
 
@@ -14,6 +14,17 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   const { info } = useSitus();
   const [bantuan, setBantuan] = useState(false);
   const [keAtas, setKeAtas] = useState(false);
+  // HP: tombol bulat disatukan di menu "Lainnya" (dock) agar tidak menutupi isi halaman.
+  const [bukaHp, setBukaHp] = useState(false);
+  const [adaDock, setAdaDock] = useState(true);
+  useEffect(() => {
+    setAdaDock(Boolean(document.querySelector(".emas-dock")));
+    const t = () => setBukaHp((b) => !b);
+    const tutup = () => setBukaHp(false);
+    window.addEventListener("emas:aksi", t);
+    window.addEventListener("emas:gulir", tutup);
+    return () => { window.removeEventListener("emas:aksi", t); window.removeEventListener("emas:gulir", tutup); };
+  }, []);
   useEffect(() => {
     const f = (e: Event) => setKeAtas(((e as CustomEvent<number>).detail ?? 0) > 320);
     window.addEventListener("emas:gulir", f);
@@ -28,7 +39,8 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   const wa = info.whatsapp ? `https://wa.me/${info.whatsapp}?text=${encodeURIComponent("Halo Unit Elektromedik, saya butuh bantuan terkait EMAS.")}` : null;
   return (
     <>
-      <div className="emas-aksi" role="group" aria-label="Bantuan cepat">
+      {!adaDock && <button type="button" className="emas-aksi-pemicu" onClick={() => setBukaHp((b) => !b)} aria-expanded={bukaHp} aria-label={bukaHp ? "Tutup menu lainnya" : "Lainnya: bantuan, aksesibilitas, presentasi"}>{bukaHp ? <X aria-hidden /> : <Ellipsis aria-hidden />}</button>}
+      <div className="emas-aksi" role="group" aria-label="Bantuan cepat" data-hp-buka={bukaHp ? "1" : "0"} data-dock={adaDock ? "1" : "0"} onClick={() => setBukaHp(false)}>
         <button type="button" className="emas-aksi-tombol" onClick={() => setBantuan(true)} aria-label="Bantuan" title="Bantuan (Alt+H)"><CircleHelp aria-hidden /><span>Bantuan</span></button>
         <button type="button" className="emas-aksi-tombol" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
         <Link href="/imms/presentasi" className="emas-aksi-tombol" aria-label="Presentasi langsung" title="Presentasi langsung"><MonitorPlay aria-hidden /><span>Presentasi</span></Link>

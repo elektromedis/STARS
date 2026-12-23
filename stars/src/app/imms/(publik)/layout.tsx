@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogoEmas } from "@/components/imms/logo";
 import { QrScan } from "@/components/layout/qr-scan";
 import { AksiEmas } from "@/components/imms/aksi-emas";
+import { NavPublikHp } from "@/components/imms/nav-publik-hp";
 import { KisahGulir } from "@/components/imms/kisah-gulir";
 import { bacaCms } from "@/lib/emas-cms-server";
 import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
@@ -12,16 +13,16 @@ export default async function LayoutPublik({ children }: { children: React.React
   return (
     <>
       <div className="imms-menubar">
-        <Link href="/imms" className="flex items-center gap-2" aria-label={`${nama} — ke Dashboard`}>{c.tampilan.logo ? <img src={urlMedia(c.tampilan.logo)} alt="" width={20} height={20} className="emas-logo-cms" style={{ width: 20, height: 20 }} /> : <LogoEmas ukuran={20} />}
+        <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label={`${nama} — ke Dashboard`}>{c.tampilan.logo ? <img src={urlMedia(c.tampilan.logo)} alt="" width={20} height={20} className="emas-logo-cms" style={{ width: 20, height: 20 }} /> : <LogoEmas ukuran={20} />}
           <span className="emas-teks font-bold tracking-[.08em]">{nama}</span></Link>
-        <span className="ml-auto flex items-center gap-3 text-[12px]">
-          {c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" style={{ width: 22, height: 22, borderRadius: 4 }} />}
-          <Link href="/imms/lapor" className="tautan">Lapor</Link>
-          <Link href="/imms/riwayat" className="tautan">Lacak laporan</Link>
-          <Link href="/imms/login" className="tautan">Masuk petugas</Link>
+        <span className="imms-menubar-kanan ml-auto flex items-center gap-3 text-[12px]">
+          {c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms emas-logo-instansi-bilah" style={{ height: 26, width: "auto", maxWidth: 90, borderRadius: 4 }} />}
+          <Link href="/imms/lapor" className="tautan sembunyi-hp">Lapor</Link>
+          <Link href="/imms/riwayat" className="tautan sembunyi-hp">Lacak laporan</Link>
+          <Link href="/imms/login" className="tautan sembunyi-hp">Masuk petugas</Link>
         </span>
       </div>
-      <div className="emas-publik">{children}<KisahGulir /></div>
+      <div className="emas-publik"><NavPublikHp />{children}<KisahGulir /></div>
       <AksiEmas publik />
       <QrScan />
     </>
