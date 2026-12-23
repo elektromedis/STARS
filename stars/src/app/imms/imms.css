@@ -440,3 +440,66 @@ html.a11y-diam .imms-samping, html.a11y-diam .imms-samping *, html.a11y-diam .im
   html.dark .imms-samping-logo { background: radial-gradient(circle at 35% 30%, #343849, #1c1f2b 70%, #151720); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 6px 14px -6px rgba(0, 0, 0, .6); }
   .imms-samping-logo .emas-logo-hidup { filter: drop-shadow(0 3px 6px rgba(34, 211, 238, .35)); }
 }
+
+/* ===== HP: menu publik satu bingkai (segmented), tombol aktif bergaya hero card 3D ===== */
+.emas-kisah-satuan-hp { display: none; }
+@media (max-width: 767px) {
+  .emas-nav-hp[data-rapat="1"] {
+    display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; overflow: visible;
+    margin: 8px 12px 2px; padding: 6px; border: 1px solid var(--garis); border-radius: 20px;
+    background: rgba(255, 255, 255, .92); box-shadow: 0 10px 26px -18px rgba(15, 23, 42, .5); perspective: 700px;
+  }
+  html.dark .emas-nav-hp[data-rapat="1"] { background: rgba(28, 30, 40, .94); }
+  .emas-nav-hp[data-rapat="1"] > :first-child, .emas-nav-hp[data-rapat="1"] > :last-child { margin: 0; }
+  .emas-nav-hp[data-rapat="1"] .emas-nav-hp-item {
+    flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 8px 4px; border-radius: 14px;
+    white-space: normal; text-align: center; font-size: 11.5px; line-height: 1.15; position: relative; overflow: hidden;
+    transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s, color .3s, box-shadow .3s;
+  }
+  .emas-nav-hp[data-rapat="1"] .emas-nav-hp-item svg { width: 17px; height: 17px; }
+  .emas-nav-hp[data-rapat="1"] .emas-nav-hp-item[aria-current="page"] {
+    background: linear-gradient(135deg, #0a84ff, #6366f1 60%, #8b5cf6); color: #fff;
+    box-shadow: 0 10px 20px -10px rgba(10, 132, 255, .8), inset 0 1px 0 rgba(255, 255, 255, .35);
+    transform: translateZ(18px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    animation: emas-nav-hero .6s cubic-bezier(.2, .9, .25, 1.2);
+  }
+  .emas-nav-hp[data-rapat="1"] .emas-nav-hp-item[aria-current="page"]::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+    transform: translateX(-120%); animation: emas-nav-kilau 3.6s ease-in-out 1s infinite;
+  }
+  .emas-nav-hp[data-rapat="1"] .emas-nav-hp-item:not([aria-current="page"]):active { transform: translateZ(8px) scale(.96); }
+}
+@keyframes emas-nav-hero { from { transform: translateZ(0) rotateX(35deg) scale(.82); opacity: .4; } }
+@keyframes emas-nav-kilau { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
+
+/* ===== HP: cerita Beranda tanpa tabrakan. Panel angka jadi bilah ringkas menempel (latar padat), kartu masuk dengan gerak hero 3D ===== */
+@media (max-width: 899px) {
+  .emas-kisah-panggung {
+    position: sticky; top: 0; z-index: 5; grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center;
+    gap: 12px; padding: 8px 12px; border: 1px solid var(--garis); border-radius: 20px;
+    background: rgba(255, 255, 255, .96); box-shadow: 0 12px 26px -18px rgba(15, 23, 42, .55);
+  }
+  html.dark .emas-kisah-panggung { background: rgba(28, 30, 40, .97); }
+  .emas-kisah-bentuk { width: 64px; height: 64px; gap: 0; animation: emas-kisah-morph 7s ease-in-out infinite; }
+  .emas-kisah-bentuk svg, .emas-kisah-bentuk span { display: none; }
+  .emas-kisah-angka { font-size: 22px; }
+  .emas-kisah-info { display: grid; gap: 5px; min-width: 0; }
+  .emas-kisah-satuan-hp { display: block; font-size: 13px; font-weight: 700; color: var(--teks); }
+  .emas-kisah-titik { gap: 4px; font-size: 9.5px; letter-spacing: .08em; flex-wrap: wrap; }
+  .emas-kisah-titik li { padding: 2px 7px; }
+  .emas-kisah-teks { gap: 18px; padding: 14px 0 150px; perspective: 900px; }
+  .emas-kisah-langkah { opacity: .55; transform: rotateX(12deg) translateY(16px) scale(.97); transform-origin: 50% 100%;
+    transition: opacity .5s, transform .7s cubic-bezier(.2, .9, .25, 1.15), box-shadow .5s; }
+  .emas-kisah-langkah[data-aktif="true"] { opacity: 1; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 22px 40px -24px rgba(30, 41, 79, .55); }
+}
+@keyframes emas-kisah-morph {
+  0%, 100% { border-radius: 42% 58% 60% 40% / 45% 45% 55% 55%; }
+  33% { border-radius: 60% 40% 38% 62% / 55% 60% 40% 45%; }
+  66% { border-radius: 35% 65% 50% 50% / 60% 38% 62% 40%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .emas-nav-hp-item, .emas-nav-hp-item::after, .emas-kisah-bentuk { animation: none !important; }
+  .emas-kisah-langkah { transform: none !important; }
+}
+html.a11y-diam .emas-nav-hp-item, html.a11y-diam .emas-nav-hp-item::after, html.a11y-diam .emas-kisah-bentuk { animation: none !important; }

@@ -30,11 +30,17 @@ export function KisahEmas({ teks, alat, program, dinilai, jatuhTempo, terlambat,
     <section className="emas-kisah" aria-label="Cara kerja EMAS" data-langkah={aktif}>
       <div className="emas-kisah-panggung" aria-hidden>
         <div className="emas-kisah-bentuk"><Ikon className="size-9" /><b key={L.angka} className="emas-kisah-angka">{L.angka}</b><span>{L.satuan}</span></div>
-        <ol className="emas-kisah-titik">{LANGKAH.map((x, i) => <li key={x.kata} data-aktif={i === aktif}>{x.kata}</li>)}</ol>
+        <div className="emas-kisah-info">
+          <span className="emas-kisah-satuan-hp">{L.satuan}</span>
+          <ol className="emas-kisah-titik">{LANGKAH.map((x, i) => <li key={x.kata} data-aktif={i === aktif}>{x.kata}</li>)}</ol>
+        </div>
       </div>
       <div className="emas-kisah-teks">
         {LANGKAH.map((x, i) => (
-          <div key={x.kata} ref={(el) => { ref.current[i] = el; }} data-i={i} data-aktif={i === aktif} className="emas-kisah-langkah kaca panel">
+          <div key={x.kata} ref={(el) => { ref.current[i] = el; }} data-i={i} data-aktif={i === aktif} className="emas-kisah-langkah kaca panel"
+            onPointerMove={(e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 10}deg`); el.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 8}deg`); }}
+            onPointerLeave={(e) => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}
+            onPointerCancel={(e) => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); }}>
             <p className="text-[12px] font-bold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{i + 1}. {x.kata}</p>
             <h3 className="mt-1 text-[18px] font-bold">{x.judul}</h3>
             <p className="redup mt-1 text-[14px] leading-relaxed">{x.teks}</p>

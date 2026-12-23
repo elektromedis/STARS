@@ -155,10 +155,14 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
           </div>
         </aside>
         <div className="imms-isi" onClick={() => buka && setBuka(false)}>
-          <nav ref={navHp} className="emas-nav-hp" aria-label="Menu EMAS">
+          <nav ref={navHp} className="emas-nav-hp" aria-label="Menu EMAS" data-rapat={daftarMenu.flatMap((g) => g.item).length <= 4 ? "1" : "0"}
+            style={{ "--n": daftarMenu.flatMap((g) => g.item).length } as React.CSSProperties}
+            onPointerMove={(e) => { const n = navHp.current; if (!n || e.pointerType === "mouse") return; const r = n.getBoundingClientRect(); n.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 16}deg`); n.style.setProperty("--rx", `${(0.5 - (e.clientY - r.top) / r.height) * 18}deg`); }}
+            onPointerUp={() => { navHp.current?.style.removeProperty("--rx"); navHp.current?.style.removeProperty("--ry"); }}
+            onPointerCancel={() => { navHp.current?.style.removeProperty("--rx"); navHp.current?.style.removeProperty("--ry"); }}>
             {daftarMenu.flatMap((g) => g.item).map(({ href, label, ikon: Ikon }) => (
               <Link key={href} href={href} className="emas-nav-hp-item" aria-current={aktif(href) ? "page" : undefined}>
-                <Ikon aria-hidden size={14} /> {label}
+                <Ikon aria-hidden size={14} /> <span>{label}</span>
                 {href === "/imms/persetujuan" && menunggu > 0 && <span className="lencana merah">{menunggu}</span>}
               </Link>
             ))}
