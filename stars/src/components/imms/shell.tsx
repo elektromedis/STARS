@@ -121,7 +121,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
         <span className="imms-menubar-kanan ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}
           <button type="button" onClick={ganti} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun size={14} /> : <Moon size={14} />}</button>
-          <span className="sembunyi-hp tabular-nums">{jam}</span>
+          <span className="sembunyi-hp tabular-nums" suppressHydrationWarning>{jam}</span>
         </span>
       </div>
       <div className="imms-jendela kaca" data-sematan={sematan ? "1" : "0"}>

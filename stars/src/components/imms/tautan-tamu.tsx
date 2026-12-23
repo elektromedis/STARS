@@ -28,7 +28,7 @@ export function TautanTamu({ aktif }: { aktif: { sampai: string; ket: string | n
         </div>
       )}
       {berlaku ? (
-        <p className="flex flex-wrap items-center gap-2">Tautan aktif sampai <b>{tgl(berlaku.sampai)}</b>{berlaku.ket ? ` · ${berlaku.ket}` : ""}
+        <p className="flex flex-wrap items-center gap-2">Tautan aktif sampai <b suppressHydrationWarning>{tgl(berlaku.sampai)}</b>{berlaku.ket ? ` · ${berlaku.ket}` : ""}
           <button type="button" className="kapsul" onClick={async () => setCabut(await cabutTautanTamu())}>Cabut sekarang</button></p>
       ) : <p className="redup">{cabut?.ok ?? "Belum ada tautan aktif."}</p>}
     </div>

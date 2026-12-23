@@ -20,11 +20,23 @@ export function KisahEmas({ teks, alat, program, dinilai, jatuhTempo, terlambat,
   teks?.forEach((t, i) => { const L = LANGKAH[i]; if (!L) return; if (t.kata.trim()) L.kata = t.kata.trim().toUpperCase(); if (t.judul.trim()) L.judul = t.judul; if (t.teks.trim()) L.teks = t.teks; });
   const [aktif, setAktif] = useState(0);
   const ref = useRef<(HTMLDivElement | null)[]>([]);
+  // Langkah aktif = kartu yang melewati garis 55% tinggi layar, dihitung dari posisi di layar (bukan dari wadah gulir),
+  // sehingga bulatan angka & tab KENALI/RAWAT/KENDALIKAN selalu mengikuti kartu yang sedang dibaca di laptop maupun HP.
   useEffect(() => {
-    const root = ref.current[0]?.closest<HTMLElement>(".imms-gulir") ?? null;
-    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) setAktif(Number((e.target as HTMLElement).dataset.i)); }, { root, rootMargin: "-45% 0px -45% 0px" });
-    ref.current.forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
+    let raf = 0;
+    const hitung = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const garis = window.innerHeight * 0.55;
+        let pilih = 0;
+        ref.current.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= garis) pilih = i; });
+        setAktif((a) => (a === pilih ? a : pilih));
+      });
+    };
+    hitung();
+    document.addEventListener("scroll", hitung, { capture: true, passive: true });
+    window.addEventListener("resize", hitung);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener("scroll", hitung, { capture: true }); window.removeEventListener("resize", hitung); };
   }, []);
   const L = LANGKAH[aktif], Ikon = L.ikon;
   return (
