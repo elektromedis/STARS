@@ -44,7 +44,7 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
   { judul: "Laporan", item: [
     { href: "/imms/laporan", label: "Laporan & Indikator", ikon: BarChart3, min: 1 },
     { href: "/imms/audit", label: "Jejak Audit", ikon: FileClock, min: 2 },
-    { href: "/imms/sinkron", label: "Sinkron TRILUX", ikon: RefreshCw, min: 2 },
+    { href: "/imms/sinkron", label: "Sinkron Data", ikon: RefreshCw, min: 2 },
   ] },
   { judul: "CMS", item: [
     { href: "/imms/cms/tampilan", label: "CMS Tampilan", ikon: PanelsTopLeft, min: 3 },

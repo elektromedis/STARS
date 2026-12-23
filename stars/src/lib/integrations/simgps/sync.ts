@@ -176,7 +176,7 @@ const ALAT_FIELD = { id: true, kode: true, merek: true, model: true, nomorSeri: 
 
 async function prosesInventori(rows: BarisInventori[], r: Ringkas) {
   const [alat, link] = await Promise.all([
-    prisma.alat.findMany({ select: ALAT_FIELD }),
+    prisma.alat.findMany({ where: { aktif: true }, select: ALAT_FIELD }), // alat nonaktif (kembaran kurasi) tidak dicocokkan
     prisma.simgpsEquipmentLink.findMany(),
   ]);
   const perAlat = new Map(alat.map((a) => [a.id, a]));

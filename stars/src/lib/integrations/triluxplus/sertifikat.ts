@@ -51,7 +51,7 @@ export async function unduhSertifikatTp(klien: SumberTp, r: Ringkas, log: (s: st
     const k = normKunci(a.nomorSeri); if (k) keAlat.set(k, keAlat.has(k) && keAlat.get(k) !== a.alatId ? null : a.alatId);
   }
   const perSeri = new Map<string, number[]>();
-  for (const a of await prisma.alat.findMany({ where: { nomorSeri: { not: null } }, select: { id: true, nomorSeri: true } })) {
+  for (const a of await prisma.alat.findMany({ where: { aktif: true, nomorSeri: { not: null } }, select: { id: true, nomorSeri: true } })) {
     const k = normKunci(a.nomorSeri); if (k) perSeri.set(k, [...(perSeri.get(k) ?? []), a.id]);
   }
   const alatUntuk = (sn: string) => { const k = normKunci(sn); if (!k) return null; if (keAlat.has(k)) return keAlat.get(k) ?? null; const p = perSeri.get(k); return p?.length === 1 ? p[0] : null; };

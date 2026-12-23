@@ -65,7 +65,7 @@ export const MENU_AKSES: { grup: string; item: { href: string; label: string }[]
     { href: "/imms/jadwal", label: "EMAS · Jadwal" }, { href: "/imms/terencana", label: "EMAS · Pemeliharaan Terencana" }, { href: "/imms/inspeksi", label: "EMAS · Inspeksi" },
     { href: "/imms/keluhan", label: "EMAS · Laporan Keluhan" }, { href: "/imms/penilaian", label: "EMAS · Penilaian Perbaikan" }, { href: "/imms/permintaan-alat", label: "EMAS · Permintaan Alat" }, { href: "/imms/perbaikan", label: "EMAS · Perintah Kerja" }, { href: "/imms/persetujuan", label: "EMAS · Persetujuan Usulan" },
     { href: "/imms/suku-cadang", label: "EMAS · Suku Cadang & BHP" },
-    { href: "/imms/laporan", label: "EMAS · Laporan & Indikator" }, { href: "/imms/audit", label: "EMAS · Jejak Audit" }, { href: "/imms/sinkron", label: "EMAS · Sinkron TRILUX" },
+    { href: "/imms/laporan", label: "EMAS · Laporan & Indikator" }, { href: "/imms/audit", label: "EMAS · Jejak Audit" }, { href: "/imms/sinkron", label: "EMAS · Sinkron Data" },
   ] },
   { grup: "Admin", item: [
     { href: "/admin/ekspor", label: "CMS Impor-Ekspor" }, { href: "/admin/impor", label: "· Impor Excel" }, { href: "/admin/dokumen", label: "Dokumen Paket" }, { href: "/admin/simgps", label: "· Integrasi SIMGPS" }, { href: "/admin/triluxplus", label: "· Integrasi TRILUX CMMS PLUS" }, { href: "/admin/nomenklatur", label: "· Impor Nomenklatur" },

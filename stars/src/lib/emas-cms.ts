@@ -56,7 +56,7 @@ export const MODUL_CMS = [
   { slug: "pemeliharaan", grup: "Pemeliharaan", ket: "Jadwal, pemeliharaan terencana, inspeksi", href: ["/imms/jadwal", "/imms/terencana", "/imms/inspeksi"] },
   { slug: "perbaikan", grup: "Perbaikan", ket: "Keluhan, penilaian, permintaan alat, perintah kerja, persetujuan, Lapor Kerusakan", href: ["/imms/keluhan", "/imms/penilaian", "/imms/permintaan-alat", "/imms/perbaikan", "/imms/persetujuan", "/imms/lapor", "/imms/riwayat"] },
   { slug: "logistik", grup: "Logistik", ket: "Suku cadang & BHP", href: ["/imms/suku-cadang"] },
-  { slug: "laporan", grup: "Laporan", ket: "Laporan & indikator, jejak audit, sinkron TRILUX", href: ["/imms/laporan", "/imms/audit", "/imms/sinkron"] },
+  { slug: "laporan", grup: "Laporan", ket: "Laporan & indikator, jejak audit, sinkron data (STARS, SIMGPS, TRILUX)", href: ["/imms/laporan", "/imms/audit", "/imms/sinkron"] },
 ] as const;
 export type SlugModul = (typeof MODUL_CMS)[number]["slug"];
 export const HREF_MODUL: ReadonlySet<string> = new Set(MODUL_CMS.flatMap((m) => [...m.href]));

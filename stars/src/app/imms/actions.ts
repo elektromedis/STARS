@@ -321,3 +321,28 @@ export async function hapusPerintahImms(f: FormData) {
   segar("/imms/keluhan", "/imms/perbaikan");
   redirect("/imms/perbaikan");
 }
+
+/** EMAS · Sinkron data: jalankan tarik SIMGPS / TRILUX CMMS PLUS sekarang (hanya-baca dari sumber), di latar belakang. */
+async function mulaiLatar(p: Promise<unknown>) {
+  const hasil = await Promise.race([p.then(() => "selesai").catch((e: Error) => `gagal: ${e.message}`), new Promise<string>((r) => setTimeout(() => r("jalan"), 1500))]);
+  segar("/imms/sinkron");
+  if (hasil.startsWith("gagal")) throw new Error(`Sinkron ${hasil}`);
+}
+
+export async function sinkronSimgpsSekarang() {
+  const s = await sesiImms("Admin");
+  const { jalankanSinkron, sinkronAktif } = await import("@/lib/integrations/simgps/sync");
+  if (!sinkronAktif()) throw new Error("Sinkron SIMGPS belum diaktifkan di server (SIMGPS_SYNC_ENABLED).");
+  if (await prisma.simgpsSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron SIMGPS lain sedang berjalan.");
+  await audit("simgps.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
+  await mulaiLatar(jalankanSinkron({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[simgps] ${x}`) }));
+}
+
+export async function sinkronTriluxPlusSekarang() {
+  const s = await sesiImms("Admin");
+  const { sinkronTriluxPlus, tpTerkonfigurasi } = await import("@/lib/integrations/triluxplus/sync");
+  if (!tpTerkonfigurasi()) throw new Error("Akun TRILUX CMMS PLUS belum diisi di server.");
+  if (await prisma.triluxPlusSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron TRILUX CMMS PLUS lain sedang berjalan.");
+  await audit("triluxplus.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
+  await mulaiLatar(sinkronTriluxPlus({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[triluxplus] ${x}`) }));
+}

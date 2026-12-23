@@ -114,7 +114,8 @@ export async function sinkronTriluxPlus(o: OpsiTp): Promise<{ runId: number | nu
 
     // 2–3. Per aset + pencocokan
     const dikenal = new Map((await prisma.triluxPlusAlat.findMany()).map((a) => [a.id, a]));
-    const alat = await prisma.alat.findMany({ select: { id: true, kode: true, merek: true, nomorSeri: true } });
+    // Alat nonaktif (mis. kembaran hasil kurasi alat ganda) tidak ikut dicocokkan, agar nomor seri tidak dianggap dipakai 2 alat.
+    const alat = await prisma.alat.findMany({ where: { aktif: true }, select: { id: true, kode: true, merek: true, nomorSeri: true } });
     const perSeri = new Map<string, AlatRingkas[]>();
     for (const a of alat) { const s = normKunci(a.nomorSeri); if (s) perSeri.set(s, [...(perSeri.get(s) ?? []), a]); }
     const terpakai = new Map<number, number>([...dikenal.values()].filter((a) => a.status === "MATCHED" && a.alatId).map((a) => [a.alatId!, a.id]));
