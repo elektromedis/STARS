@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Boxes, CalendarClock, Wrench } from "lucide-react";
+import { KataKata } from "./gsap-beranda";
 
 type Langkah = { kata: string; judul: string; teks: string; angka: string; satuan: string; ikon: typeof Boxes };
 
@@ -46,8 +47,8 @@ export function KisahEmas({ teks, alat, program, dinilai, jatuhTempo, terlambat,
               <div className="emas-kisah-gumpal" data-g={i}><x.ikon className="size-7" /><b>{x.angka}</b><span>{x.satuan}</span></div>
             </div>
             <p className="text-[12px] font-bold tracking-[.2em]" style={{ color: "var(--aksen)" }}>{i + 1}. {x.kata}</p>
-            <h3 className="mt-1 text-[18px] font-bold">{x.judul}</h3>
-            <p className="redup mt-1 text-[14px] leading-relaxed">{x.teks}</p>
+            <h3 className="mt-1 text-[18px] font-bold" data-gsap-kata><KataKata teks={x.judul} /></h3>
+            <p className="redup mt-1 text-[14px] leading-relaxed" data-gsap-blur>{x.teks}</p>
           </div>
         ))}
       </div>

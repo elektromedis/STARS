@@ -129,3 +129,32 @@ html.a11y-diam .lapor3d-badan { transform: none !important; }
   79%, 88% { transform: translate(0, 10px) scale(.6); opacity: 0; }
   100% { transform: translate(0, 0) scale(1); opacity: 1; }
 }
+
+/* ── Tumpukan kartu GSAP (23 Des 2026) ─────────────────────────────────────── */
+.lapor-tumpuk { display: grid; gap: 16px; }
+@media (min-width: 640px) { .lapor-tumpuk[data-tumpuk="0"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lapor-tumpuk-item { list-style: none; }
+.lapor-tumpuk[data-tumpuk="1"] { gap: 0; padding-bottom: 34px; max-width: 440px; margin-inline: auto; }
+.lapor-tumpuk[data-tumpuk="1"] > .lapor-tumpuk-item { grid-area: 1 / 1; transform-origin: 50% 0; will-change: transform, opacity; }
+.lapor-tumpuk[data-tumpuk="1"] > .lapor-tumpuk-item:not([data-k="0"]) { pointer-events: none; }
+.lapor-tumpuk[data-tumpuk="1"] > .lapor-tumpuk-item[data-k="0"] { cursor: pointer; }
+.lapor-tumpuk-kendali { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+.lapor-tumpuk-panah { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 99px; border: 1px solid rgb(148 163 184 / .4); background: rgb(255 255 255 / .7); }
+.dark .lapor-tumpuk-panah { background: rgb(30 41 59 / .7); }
+.lapor-tumpuk-titik { width: 8px; height: 8px; border-radius: 99px; background: rgb(148 163 184 / .5); transition: width .35s cubic-bezier(.2,.8,.2,1), background .35s; }
+.lapor-tumpuk-titik[aria-selected="true"] { width: 24px; background: linear-gradient(90deg, #0a84ff, #7b5cff, #e94fd1); }
+.lapor-tumpuk-lanjut { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #0f766e, #0a84ff 55%, #7b5cff); }
+
+/* ── Tombol isi dengan pinggiran bersinar berputar (border glow) ───────────── */
+@property --sudut-glow { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.emas-tombol-glow { position: relative; isolation: isolate; overflow: visible !important; }
+.emas-tombol-glow::before, .emas-tombol-glow::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--sudut-glow), transparent 0 50%, #5eead4 62%, #0a84ff 72%, #e94fd1 84%, transparent 94% 100%);
+  animation: emas-sudut-glow 2.6s linear infinite; }
+.emas-tombol-glow::before { padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.emas-tombol-glow::after { z-index: -1; filter: blur(9px); opacity: .7; }
+.emas-tombol-glow:disabled::before, .emas-tombol-glow:disabled::after { animation-play-state: paused; opacity: .3; }
+@keyframes emas-sudut-glow { to { --sudut-glow: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .emas-tombol-glow::before, .emas-tombol-glow::after { animation: none; } }
+html.a11y-diam .emas-tombol-glow::before, html.a11y-diam .emas-tombol-glow::after { animation: none; }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Camera, ChevronDown, Search, Send } from "lucide-react";
+import { Camera, ChevronDown, ChevronLeft, ChevronRight, Search, Send } from "lucide-react";
+import { gsap } from "gsap";
 import { cn } from "@/lib/utils";
 import "./panduan-lapor.css";
 
@@ -64,7 +65,7 @@ function Adegan({ jenis }: { jenis: "scan" | "cerita" | "kirim" }) {
 type MediaKartu = { src: string; jenis: "foto" | "video" };
 
 function Kartu3D({ i, warna, adegan, judul, rinci, media }: { i: number; warna: string; adegan: "scan" | "cerita" | "kirim"; judul: string; rinci: readonly string[]; media?: MediaKartu }) {
-  const ref = useRef<HTMLLIElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const bingkai = useRef(0);
   const gerak = (e: React.PointerEvent) => {
     const el = ref.current;
@@ -90,7 +91,7 @@ function Kartu3D({ i, warna, adegan, judul, rinci, media }: { i: number; warna: 
     delete el.dataset.aktif;
   };
   return (
-    <li ref={ref} className="lapor3d-kartu" style={{ "--tunda": `${i * -2.2}s` } as React.CSSProperties}
+    <div ref={ref} className="lapor3d-kartu" style={{ "--tunda": `${i * -2.2}s` } as React.CSSProperties}
       onPointerMove={gerak} onPointerLeave={lepas} onPointerCancel={lepas} onPointerUp={(e) => e.pointerType === "touch" && lepas()}>
       <div className="lapor3d-badan">
         <div className={cn("lapor3d-panggung", warna)} aria-hidden>
@@ -111,7 +112,7 @@ function Kartu3D({ i, warna, adegan, judul, rinci, media }: { i: number; warna: 
           </ul>
         </div>
       </div>
-    </li>
+    </div>
   );
 }
 
@@ -151,6 +152,47 @@ export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { j
     }, 1000);
     return () => { clearInterval(t); io.disconnect(); };
   }, [buka]);
+  // Tumpukan kartu GSAP: satu kartu di depan, dua di belakangnya. Kartu depan terlempar ke belakang saat diganti.
+  // Mati (kembali ke tiga kartu berjajar) bila pengguna memilih gerak dikurangi.
+  const [aktif, setAktif] = useState(0);
+  const [tumpuk, setTumpuk] = useState(false);
+  const sedang = useRef(false);
+  useEffect(() => {
+    const diam = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-diam");
+    setTumpuk(!diam);
+  }, []);
+  const tata = (instan = false) => {
+    const el = daftar.current;
+    if (!el) return;
+    el.querySelectorAll<HTMLElement>(".lapor-tumpuk-item").forEach((li) => {
+      const k = Number(li.dataset.k);
+      gsap.to(li, { y: k * 16, scale: 1 - k * 0.055, rotate: k === 0 ? 0 : k % 2 ? 2.5 : -2.5, opacity: k > 2 ? 0 : 1 - k * 0.18, zIndex: 10 - k,
+        filter: k ? `blur(${k * 0.6}px) saturate(${1 - k * 0.2})` : "blur(0px) saturate(1)", duration: instan ? 0 : 0.6, ease: "power3.out", overwrite: "auto" });
+    });
+  };
+  useEffect(() => { if (tumpuk && buka) tata(true); }, [tumpuk, buka]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tumpuk) tata(); }, [aktif]); // eslint-disable-line react-hooks/exhaustive-deps
+  const geser = (arah: number) => {
+    const el = daftar.current;
+    if (!el || sedang.current || !arah) return;
+    const n = daftarLangkah.length;
+    const depan = el.querySelector<HTMLElement>('.lapor-tumpuk-item[data-k="0"]');
+    if (!depan || arah < 0) { setAktif((a) => (a + arah + n * 3) % n); return; }
+    sedang.current = true;
+    gsap.to(depan, { x: "-115%", rotate: -14, opacity: 0, duration: 0.42, ease: "power2.in", onComplete: () => {
+      gsap.set(depan, { x: 0 }); sedang.current = false; setAktif((a) => (a + arah) % n);
+    } });
+  };
+  // Ganti otomatis setiap 5 detik selama panduan terlihat; berhenti saat jari/kursor di atas kartu.
+  useEffect(() => {
+    const el = daftar.current;
+    if (!tumpuk || !buka || !el) return;
+    let tahan = false;
+    const masuk = () => { tahan = true; }, keluar = () => { tahan = false; };
+    el.addEventListener("pointerenter", masuk); el.addEventListener("pointerleave", keluar);
+    const t = setInterval(() => { if (!tahan && el.dataset.jalan === "1") geser(1); }, 5000);
+    return () => { clearInterval(t); el.removeEventListener("pointerenter", masuk); el.removeEventListener("pointerleave", keluar); };
+  }, [tumpuk, buka]); // eslint-disable-line react-hooks/exhaustive-deps
   const ubah = () => { const b = !buka; setBuka(b); try { localStorage.setItem(KUNCI, b ? "0" : "1"); } catch { /* abaikan */ } };
   return (
     <section aria-labelledby="judul-panduan-lapor" className="mb-5 rounded-2xl border bg-card/95 p-4 shadow-card sm:p-5">
@@ -159,13 +201,25 @@ export function PanduanLapor({ judul, langkah }: { judul?: string; langkah?: { j
         <span className="text-xs text-muted-foreground">{buka && hitung != null && hitung <= 10 ? `tertutup dalam ${hitung} dtk` : "± 1 menit"}</span>
         <span className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-300">{buka ? "Sembunyikan" : "Tampilkan"} <ChevronDown className={cn("size-4 transition", buka && "rotate-180")} aria-hidden /></span>
       </button>
-      {buka && (
-        <ol ref={daftar} id="isi-panduan-lapor" className="lapor3d mt-4 grid gap-4 sm:grid-cols-3" data-jalan="0">
+      {buka && (<>
+        <ol ref={daftar} id="isi-panduan-lapor" className="lapor3d lapor-tumpuk mt-4" data-jalan="0" data-tumpuk={tumpuk ? "1" : "0"} aria-roledescription="tumpukan kartu">
           {daftarLangkah.map(({ warna, adegan, judul, rinci, media }, i) => (
-            <Kartu3D key={i} i={i} warna={warna} adegan={adegan} judul={judul} rinci={rinci} media={media} />
+            <li key={i} className="lapor-tumpuk-item" data-k={(i - aktif + daftarLangkah.length) % daftarLangkah.length} aria-hidden={i !== aktif && tumpuk ? true : undefined}
+              onClick={() => tumpuk && i === aktif && geser(1)}>
+              <Kartu3D i={i} warna={warna} adegan={adegan} judul={judul} rinci={rinci} media={media} />
+            </li>
           ))}
         </ol>
-      )}
+        {tumpuk && (
+          <div className="lapor-tumpuk-kendali">
+            <button type="button" className="lapor-tumpuk-panah" onClick={() => geser(-1)} aria-label="Langkah sebelumnya"><ChevronLeft className="size-4" /></button>
+            <div className="flex gap-1.5" role="tablist" aria-label="Pilih langkah">
+              {daftarLangkah.map((L, i) => <button key={i} type="button" role="tab" aria-selected={i === aktif} aria-label={`Langkah ${i + 1}: ${L.judul}`} className="lapor-tumpuk-titik" onClick={() => geser(i - aktif)} />)}
+            </div>
+            <button type="button" className="emas-tombol-glow lapor-tumpuk-lanjut" onClick={() => geser(1)}>{aktif === daftarLangkah.length - 1 ? "Ulangi" : "Langkah berikutnya"} <ChevronRight className="size-4" /></button>
+          </div>
+        )}
+      </>)}
     </section>
   );
 }

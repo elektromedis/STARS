@@ -435,7 +435,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           {langkah > 0
             ? <Button type="button" variant="ghost" onClick={() => keLangkah(langkah - 1)} disabled={mengirim}><ArrowLeft /> Kembali</Button>
             : <p className="text-xs text-muted-foreground">Data ini dipakai untuk penanganan pemeliharaan alat, bukan dipublikasikan.</p>}
-          <Button type="submit" variant="teal" size="lg" disabled={mengirim}>
+          <Button type="submit" variant="teal" size="lg" disabled={mengirim} className="emas-tombol-glow">
             {akhir ? <>{mengirim ? <Loader2 className="animate-spin" /> : <Send />} Kirim laporan</> : <>Lanjut <ArrowRight /></>}
           </Button>
         </div>

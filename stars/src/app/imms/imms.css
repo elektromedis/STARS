@@ -599,3 +599,43 @@ html.a11y-diam .emas-kisah-gumpal, html.a11y-diam .emas-kisah-cincin { animation
   .emas-aksi-pemicu svg { width: 17px; height: 17px; }
   .emas-aksi[data-hp-buka="1"][data-dock="0"] { top: 54px; bottom: auto; z-index: 56; }
 }
+
+/* ── Tombol menu bersinar (shimmer) + Buka STARS emas (23 Des 2026, permintaan Aly) ──────────────
+   Sapuan cahaya melintas saat kursor di atas/jari menekan menu; latar mengilap biru→ungu→merah muda.
+   Buka STARS selalu berpendar emas dan berubah jadi pil gelap berkilau emas saat disentuh. */
+.imms-nav:not(button) { position: relative; overflow: hidden; isolation: isolate; transition: background .3s ease, box-shadow .3s ease, color .3s ease; }
+.imms-nav:not(button)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(105deg, transparent 28%, rgba(255, 255, 255, .85) 46%, rgba(255, 255, 255, .25) 54%, transparent 70%); }
+.imms-nav:not(button):is(:focus-visible, :active) { background: linear-gradient(120deg, rgba(10, 132, 255, .18), rgba(123, 92, 255, .18) 55%, rgba(233, 79, 209, .16));
+  box-shadow: inset 0 0 0 1px rgba(123, 92, 255, .38), 0 6px 18px -8px rgba(123, 92, 255, .6); }
+.imms-nav:not(button):is(:focus-visible, :active)::after { animation: emas-sapu .85s cubic-bezier(.3, .7, .3, 1); }
+@media (hover: hover) {
+  .imms-nav:not(button):hover { background: linear-gradient(120deg, rgba(10, 132, 255, .18), rgba(123, 92, 255, .18) 55%, rgba(233, 79, 209, .16));
+    box-shadow: inset 0 0 0 1px rgba(123, 92, 255, .38), 0 6px 18px -8px rgba(123, 92, 255, .6); }
+  .imms-nav:not(button):hover::after { animation: emas-sapu .85s cubic-bezier(.3, .7, .3, 1); }
+}
+@keyframes emas-sapu { to { transform: translateX(130%); } }
+
+.imms-nav.emas-nav-stars, .kapsul.emas-kapsul-stars { color: #7a5200; font-weight: 650;
+  background: linear-gradient(120deg, rgba(255, 221, 120, .32), rgba(245, 166, 35, .2) 60%, rgba(255, 221, 120, .3));
+  box-shadow: inset 0 0 0 1px rgba(232, 170, 30, .6), 0 0 16px -3px rgba(255, 190, 30, .65); animation: emas-pendar-emas 2.8s ease-in-out infinite; }
+html.dark .imms-nav.emas-nav-stars, html.dark .kapsul.emas-kapsul-stars { color: #ffd76a; }
+.imms-nav.emas-nav-stars svg { color: #d99a00; }
+.imms-nav.emas-nav-stars::after, .kapsul.emas-kapsul-stars::after { background: linear-gradient(105deg, transparent 28%, rgba(255, 236, 160, .95) 46%, rgba(255, 200, 60, .35) 54%, transparent 70%); }
+.kapsul.emas-kapsul-stars { position: relative; overflow: hidden; isolation: isolate; }
+.kapsul.emas-kapsul-stars::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-130%); animation: emas-sapu 3.2s cubic-bezier(.3, .7, .3, 1) 1.2s infinite; }
+.imms-nav.emas-nav-stars:is(:hover, :focus-visible, :active), .kapsul.emas-kapsul-stars:is(:hover, :focus-visible, :active) { color: #ffd76a;
+  background: linear-gradient(120deg, #1d1404, #4a3406 48%, #1d1404); box-shadow: inset 0 0 0 1px #f5c542, 0 0 24px -2px rgba(255, 190, 40, .85); }
+.imms-nav.emas-nav-stars:is(:hover, :focus-visible, :active) svg { color: #ffd76a; }
+@keyframes emas-pendar-emas { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(232, 170, 30, .55), 0 0 12px -4px rgba(255, 190, 30, .5); } 50% { box-shadow: inset 0 0 0 1px rgba(245, 197, 66, .9), 0 0 22px -2px rgba(255, 196, 40, .85); } }
+
+/* ── Judul Beranda per kata (GSAP + ScrollTrigger, blur masuk) ─────────────── */
+.emas-kata { display: inline-block; white-space: pre; }
+[data-gsap-kata="1"] .emas-kata { will-change: transform, opacity, filter; }
+
+@media (prefers-reduced-motion: reduce) {
+  .imms-nav:not(button)::after, .kapsul.emas-kapsul-stars::after { animation: none !important; display: none; }
+  .imms-nav.emas-nav-stars, .kapsul.emas-kapsul-stars { animation: none; }
+}
+html.a11y-diam .imms-nav:not(button)::after, html.a11y-diam .kapsul.emas-kapsul-stars::after { animation: none !important; display: none; }
+html.a11y-diam .imms-nav.emas-nav-stars, html.a11y-diam .kapsul.emas-kapsul-stars { animation: none; }

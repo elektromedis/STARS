@@ -11,6 +11,7 @@ import { bacaCms } from "@/lib/emas-cms-server";
 import { atau, isiTempat, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
 import { GaleriEmas } from "@/components/imms/galeri-emas";
 import { AnimasiBeranda } from "@/components/imms/animasi-beranda";
+import { GsapBeranda } from "@/components/imms/gsap-beranda";
 
 export default async function Beranda({ searchParams }: { searchParams: Promise<{ ditolak?: string; tertutup?: string }> }) {
   const { ditolak, tertutup } = await searchParams;
@@ -65,7 +66,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
             <Link href="/imms/inventaris" className="kapsul utama">Inventaris alat</Link>
             <Link href="/imms/keluhan" className="kapsul">Lapor keluhan ›</Link>
             <Link href="/imms/jadwal" className="kapsul">Jadwal pemeliharaan ›</Link>
-            {dosen ? <Link href="/imms/laporan" className="kapsul">Laporan &amp; indikator ›</Link> : <a href="/admin" target="_blank" rel="noopener" className="kapsul">Buka STARS ›</a>}
+            {dosen ? <Link href="/imms/laporan" className="kapsul">Laporan &amp; indikator ›</Link> : <a href="/admin" target="_blank" rel="noopener" className="kapsul emas-kapsul-stars">Buka STARS ›</a>}
           </>) : (<>
             <Link href="/imms/lapor" className="kapsul utama">{atau(be.tombolUtama, B.tombolUtama)}</Link>
             <Link href="/imms/riwayat" className="kapsul">Lacak laporan ›</Link>
@@ -110,6 +111,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         )}
       </section>}
       {c.media.posisi === "bawah" && galeri}
+      <GsapBeranda />
     </div>
   );
 }

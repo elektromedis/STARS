@@ -149,7 +149,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
               <a href="/imms/login" className="kapsul utama w-full justify-center"><LogIn aria-hidden size={15} /> Masuk petugas</a>
             ) : (<>
               <div className="px-2 text-[12px]"><div className="font-semibold">{nama}</div><div className="redup2">{peran}</div></div>
-              {!peran.startsWith("Tamu") && !peran.startsWith("Dosen") && <a href="/admin" target="_blank" rel="noopener" className="imms-nav"><ArrowUpRight aria-hidden /> Buka STARS</a>}
+              {!peran.startsWith("Tamu") && !peran.startsWith("Dosen") && <a href="/admin" target="_blank" rel="noopener" className="imms-nav emas-nav-stars"><ArrowUpRight aria-hidden /> Buka STARS</a>}
               <form action={keluar}><button className="imms-nav w-full" type="submit"><LogOut aria-hidden /> Keluar</button></form>
             </>)}
           </div>

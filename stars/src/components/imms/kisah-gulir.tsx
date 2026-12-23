@@ -36,12 +36,26 @@ export function KisahGulir() {
     const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { (e.target as HTMLElement).dataset.tampak = "1"; io.unobserve(e.target); } },
       { root: gulir, rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
     const pasang = () => gulir.querySelectorAll<HTMLElement>(".emas-morph-masuk > * > *, .emas-publik > * > section, [data-kisah]").forEach((el, i) => {
-      if (el.dataset.tampak || el.dataset.kisahPasang || el.closest(".emas-presentasi")) return;
-      el.dataset.kisahPasang = "1"; el.style.setProperty("--kisah-tunda", `${Math.min(i, 6) * 60}ms`); io.observe(el);
+      if (el.dataset.tampak || el.closest(".emas-presentasi")) return;
+      // Blok yang sudah dipasang oleh pengamat lama (saat pindah menu) diamati ulang di sini; dulu blok itu tersangkut tak terlihat → layar kosong.
+      if (!el.dataset.kisahPasang) { el.dataset.kisahPasang = "1"; el.style.setProperty("--kisah-tunda", `${Math.min(i, 6) * 60}ms`); }
+      io.observe(el);
     });
     pasang();
     const mo = new MutationObserver(pasang); mo.observe(gulir, { childList: true, subtree: true });
-    return () => { gulir.removeEventListener("scroll", kemajuan); io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); };
+    // Jaring pengaman: apa pun yang sudah di layar tetapi belum tampil setelah 1,2 dtk langsung ditampilkan.
+    const jaga = window.setTimeout(() => {
+      const t = gulir.getBoundingClientRect();
+      gulir.querySelectorAll<HTMLElement>("[data-kisah-pasang]:not([data-tampak])").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < t.bottom && r.bottom > t.top) el.dataset.tampak = "1";
+      });
+    }, 1200);
+    return () => {
+      gulir.removeEventListener("scroll", kemajuan); io.disconnect(); mo.disconnect(); cancelAnimationFrame(raf); clearTimeout(jaga);
+      // Lepas tanda pada blok yang belum tampil agar pengamat halaman berikutnya memasangnya lagi.
+      gulir.querySelectorAll<HTMLElement>("[data-kisah-pasang]:not([data-tampak])").forEach((el) => { delete el.dataset.kisahPasang; });
+    };
   }, [path]);
   return <span ref={jangkar} hidden />;
 }
