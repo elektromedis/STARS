@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import "./imms.css";
 import "@/components/imms/emas-cms.css";
+import "@/components/imms/baru/kerangka.css";
+import "@/components/imms/baru/beranda.css";
 import { FaviconEmas } from "@/components/imms/favicon-emas";
-import { bacaCms } from "@/lib/emas-cms-server";
-import { gayaAksen } from "@/lib/emas-cms";
+import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
+import { gayaAksen, versiBaru } from "@/lib/emas-cms";
 
 const metadata: Metadata = {
   title: { absolute: "EMAS — Elektromedik: Manajemen Alat dan Servis", template: "%s · EMAS" },
@@ -24,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ImmsLayout({ children }: { children: React.ReactNode }) {
-  const c = await bacaCms();
-  return <div className="imms" style={gayaAksen(c.tampilan.aksen) as React.CSSProperties | undefined}><FaviconEmas />{children}</div>;
+  const c = await bacaCms(), { versi, dicoba } = await versiTampil();
+  // data-versi: 1.0.0 | 1.1.0 | 1.1.1 (CMS Tampilan). data-baru menandai 1.1.x; tanpa itu gaya lama berlaku utuh.
+  return <div className="imms" data-versi={versi} data-baru={versiBaru(versi) ? "1" : undefined} style={gayaAksen(c.tampilan.aksen) as React.CSSProperties | undefined}><FaviconEmas />{children}
+    {dicoba && <p className="emas-coba" role="status">Mencoba v.{versi}, hanya di perangkat ini. <a href="/api/imms/versi">Selesai</a></p>}</div>;
 }

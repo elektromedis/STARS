@@ -5,7 +5,9 @@ import { peranEmas, sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
 import { ImmsShell, type CmsKerangka } from "@/components/imms/shell";
-import { bacaCms } from "@/lib/emas-cms-server";
+import { KerangkaBaru } from "@/components/imms/baru/kerangka";
+import { versiBaru } from "@/lib/emas-cms";
+import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { aksesPengguna, SEMUA_MENU } from "@/lib/role";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const c = await bacaCms();
   const cms: CmsKerangka = { identitas: c.identitas, menu: c.menu, grup: c.grup, halaman: c.halaman, logo: c.tampilan.logo, bilahInfo: c.beranda.bilahInfo };
   if (!s?.user && (await statusDosen())) redirect("/imms/tamu?dosen=1"); // Mode Dosen Pembimbing aktif: masuk otomatis
+  const { versi } = await versiTampil(), baru = versiBaru(versi);
+  if (!s?.user && baru) return <KerangkaBaru publik cms={cms} versi={versi}>{children}</KerangkaBaru>;
   if (!s?.user) return <ImmsShell publik cms={cms} tingkat={-1} nama="Pengunjung" peran="Tanpa akun" menunggu={0}>{children}</ImmsShell>;
   const menunggu = await prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } });
   // Menu yang dimatikan untuk peran pengguna (CMS Pengguna) tidak ditampilkan.
@@ -27,9 +31,6 @@ export default async function Layout({ children }: { children: React.ReactNode }
     const a = await aksesPengguna(s.user.id);
     if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
   }
-  return (
-    <ImmsShell cms={cms} tingkat={s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0} nama={s.user.nama} peran={await peranEmas(s.user)} menunggu={menunggu}>
-      {children}
-    </ImmsShell>
-  );
+  const isi = { cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
+  return baru ? <KerangkaBaru {...isi} versi={versi}>{children}</KerangkaBaru> : <ImmsShell {...isi}>{children}</ImmsShell>;
 }
