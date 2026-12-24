@@ -2,6 +2,26 @@
 
 Catatan kemajuan teknis untuk pengembang. Riwayat tahap lengkap ada di `docs/TAHAPAN-PENGEMBANGAN.md`.
 
+## 24 Des 2026 — EMAS disesuaikan dengan naskah skripsi (rev. 4.6)
+
+Migrasi `20261224130000_emas_sesuai_naskah`. Rumus murni di `src/lib/imms-hitung.ts` dan `src/lib/batas-ukur.ts`; uji di `tests/imms/`.
+
+| Bagian naskah | Yang berubah |
+|---|---|
+| Jadwal | Dua jadwal per alat: inspeksi (nilai EM, 4/6/12 bulan) dan pemeliharaan terencana (skor pemeliharaan, 6/12 bulan). Jadwal gabungan lama dipecah. |
+| Validasi | Kepala instalasi memvalidasi nilai EM dan jadwal. Validasi gugur bila nilai atau interval berubah. Jadwal yang belum divalidasi boleh menjadi perintah kerja, dengan tanda. |
+| Skor riwayat (H) | Teknisi mengisi skor awal (`Alat.emRiwayatAwal`). Sebelum data 30 bulan lengkap dipakai yang lebih tinggi antara skor awal dan hitungan otomatis. |
+| Waktu tanggap & downtime | Mulai saat laporan masuk. Waktu tanggap berhenti saat analisis kerusakan pertama disimpan (`PerintahKerja.analisisPada`), target ≤ 15 menit. Downtime per alat; laporan yang tumpang tindih tidak dihitung ganda. |
+| Kepatuhan | Selesai pada atau sebelum `jatuhTempo` (`TOLERANSI_HARI = 0`), dibagi semua yang sudah jatuh tempo, termasuk jadwal terlewat tanpa perintah kerja. |
+| Laporan | `/imms/laporan` dan `/api/imms/laporan`: bulan atau tahun, per unit, XLSX dan PDF. "Tertunda" termasuk perintah kerja periode sebelumnya yang belum selesai. |
+| Inspeksi | Hasil ukur dibandingkan dengan batas; putusan dihitung ulang di server. Mengubah kesimpulan sistem wajib beralasan. |
+| Peran | "Kepala Instalasi" (aksi `validasi`) dan "Pimpinan" (aksi `usulan`) terpisah. Super Admin hanya menggantikan selama jabatan itu belum punya akun aktif (`wewenang()`). |
+| ERD | `LembarKerja.woId` unik (1 : 0..1), kode SIMAK, status kepemilikan, pelatihan (`KegiatanPromotif`), `pelaporId`, `usulanDiputuskanOleh`. |
+| Menu baru | Pemeliharaan Promotif, Kartu Inventaris Ruangan, Usulan Penghapusan, Impor alat (Excel/CSV). |
+| Notifikasi | `notif-laporan.ts`: laporan baru dikirim seketika. Darurat dan Mendesak 24 jam; lainnya 07.00–20.00 WIB. Sekali per laporan (`dikabariPada`). |
+
+Setelah dipasang, buat akun Kepala Instalasi dan Pimpinan di Kelola Aplikasi → Pengguna.
+
 ## 2 Des 2026 — Integrasi SIMGPS → STARS (tarik, hanya-baca)
 
 Kode ada di `src/lib/integrations/simgps/`, halaman di `src/app/admin/simgps/`, CLI di `scripts/simgps-sync.ts`, dan uji di `tests/simgps/` (fixture sintetis di `tests/fixtures/simgps/`).
