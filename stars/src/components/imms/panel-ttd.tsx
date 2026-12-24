@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
+import { bolehTtdPj } from "@/lib/emas-ttd";
 import { ttdPenanggungJawabEmas, ttdTeknisiEmas } from "@/app/imms/actions-ttd";
 
 const waktu = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":") + " WIB";
@@ -8,7 +9,7 @@ const waktu = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta",
  * Panel tanda tangan Laporan Kerusakan di EMAS: status 3 penanda tangan, tombol tanda tangan QR
  * untuk teknisi pelaksana & penanggung jawab ruangan, dan unduh PDF.
  */
-export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: { peran: string; nama?: string | null; unitKerjaId?: number | null } | null | undefined }) {
+export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: { id?: string | null; peran: string; nama?: string | null; unitKerjaId?: number | null } | null | undefined }) {
   const wr = await prisma.permintaanKerja.findUnique({ where: { nomor }, select: { nomor: true, pelapor: true, ttdPelapor: true, createdAt: true, unitKerjaId: true, alat: { select: { unitKerjaId: true, penanggungJawab: true } }, perintah: { select: { status: true, tindakan: true } } } });
   if (!wr) return null;
   const tt = await prisma.tandaTangan.findMany({ where: { nomor } });
@@ -18,7 +19,7 @@ export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: {
   const baca = !pengguna || peran === "Tamu" || peran === "Dosen";
   const unit = wr.unitKerjaId ?? wr.alat?.unitKerjaId ?? null;
   const bolehTeknisi = !baca && cukup(peran, "Operator") && !teknisi && wr.perintah?.status === "Selesai" && !!wr.perintah.tindakan?.trim();
-  const bolehPj = !baca && !pj && !!teknisi && (cukup(peran, "Admin") || (peran === "Viewer" && (!pengguna?.unitKerjaId || pengguna.unitKerjaId === unit)));
+  const bolehPj = !baca && !pj && !!teknisi && (await bolehTtdPj(pengguna, unit));
   const sudah = (t: { nama: string; identitas: string | null; waktu: Date }) => <span>✓ <b>{t.nama}</b>{t.identitas && !/[@•]/.test(t.identitas) ? ` · ${t.identitas}` : ""} · {waktu(t.waktu)} <span className="redup2">(QR)</span></span>;
   const pdf = `/api/lapor/${encodeURIComponent(nomor)}/pdf`;
 

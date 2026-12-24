@@ -10,7 +10,7 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { bacaPengaturan, simpanPengaturan } from "./pengaturan";
 
-import { AKSI, ROLE, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuPenutup, type KodeAksi, type RoleKustom } from "./role-daftar";
+import { AKSI, ROLE, ROLE_EMAS_SAJA, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuPenutup, type KodeAksi, type RoleKustom } from "./role-daftar";
 import { adalahPeran, type Peran } from "./peran";
 export * from "./role-daftar";
 
@@ -40,11 +40,20 @@ export async function roleDikenal(nama: string) {
 /** Bawaan: semua menu ON; aksi mengikuti tingkatan bawaan peran. */
 export function aksesBawaan(role: string, tingkat?: Peran): AksesRole {
   const t = tingkat ?? ROLE.find((r) => r.nama === role)?.tingkat ?? "Viewer";
-  const op = t !== "Viewer", ad = t === "Admin" || t === "Super Admin", pim = role === "Pimpinan";
+  const op = t !== "Viewer", ad = t === "Admin" || t === "Super Admin";
+  // Pimpinan & kepala instalasi hanya memutuskan; mengubah data dan mengerjakan perbaikan milik teknisi.
+  const kerja = op && role !== "Pimpinan" && role !== "Kepala Instalasi";
+  const menuBawaan = (h: string) => {
+    if (!ROLE_EMAS_SAJA.has(role)) return true;
+    if (h !== "/imms" && !h.startsWith("/imms/")) return false;
+    if (role === "Pelapor") return h === "/imms" || h === "/imms/keluhan";
+    if (role === "Pemantau") return h !== "/imms/penilaian" && h !== "/imms/permintaan-alat";
+    return true;
+  };
   return {
     // Pimpinan hanya memutuskan usulan & melihat laporan; validasi hanya milik kepala instalasi (naskah Tabel 3.6).
-    aksi: { buat: op && !pim, ubah: op && !pim, hapus: ad, impor: op && !pim, ekspor: true, setujui: ad, proses: op && !pim, validasi: role === "Kepala Instalasi", usulan: pim },
-    menu: Object.fromEntries(SEMUA_MENU.map((h) => [h, !(pim && h.startsWith("/admin"))])),
+    aksi: { buat: kerja, ubah: kerja, hapus: ad, impor: kerja, ekspor: true, setujui: ad, proses: kerja, validasi: role === "Kepala Instalasi", usulan: role === "Pimpinan" },
+    menu: Object.fromEntries(SEMUA_MENU.map((h) => [h, menuBawaan(h)])),
   };
 }
 
@@ -89,20 +98,21 @@ export async function bolehAksi(userId: string | undefined | null, aksi: KodeAks
 
 /**
  * Wewenang jabatan EMAS: "validasi" (kepala instalasi) & "usulan" (pimpinan). Berbeda dari bolehAksi(): akun admin sistem
- * TIDAK otomatis berwenang; ia hanya menggantikan selama belum ada akun aktif yang memegang jabatan itu.
+ * TIDAK otomatis berwenang; ia hanya menggantikan selama belum ada pemegang jabatan yang sudah memakai akunnya
+ * (akun aktif dan sandi awalnya sudah diganti).
  */
 export type Wewenang = { boleh: boolean; pengganti: boolean };
 export async function wewenang(userId: string | undefined | null, aksi: "validasi" | "usulan"): Promise<Wewenang> {
   const id = Number(userId), tidak = { boleh: false, pengganti: false };
   if (!Number.isInteger(id) || id <= 0) return tidak;
-  const [akses, kustom, orang] = await Promise.all([bacaSemuaAkses(), bacaRoleKustom(), prisma.pengguna.findMany({ where: { aktif: true }, select: { id: true, role: true, peran: true } })]);
+  const [akses, kustom, orang] = await Promise.all([bacaSemuaAkses(), bacaRoleKustom(), prisma.pengguna.findMany({ where: { aktif: true }, select: { id: true, role: true, peran: true, wajibGantiSandi: true } })]);
   const dikenal = (r: string) => namaRole.has(r) || kustom.some((k) => k.nama === r);
   const roleDari = (u: { role: string | null; peran: string }) => (u.role && dikenal(u.role) ? u.role : roleBawaan(u.peran));
   const saya = orang.find((u) => u.id === id);
   if (!saya) return tidak;
   const pegang = (u: { role: string | null; peran: string }) => { const r = roleDari(u); return r !== ROLE_PENUH && akses[r]?.aksi[aksi] === true; };
   if (pegang(saya)) return { boleh: true, pengganti: false };
-  if (roleDari(saya) !== ROLE_PENUH || orang.some(pegang)) return tidak;
+  if (roleDari(saya) !== ROLE_PENUH || orang.some((u) => !u.wajibGantiSandi && pegang(u))) return tidak;
   return { boleh: true, pengganti: true };
 }
 

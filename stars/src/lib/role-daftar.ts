@@ -14,6 +14,9 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
   { nama: "Kepala Ruangan", tingkat: "Operator", ket: "Mengelola & menyetujui keperluan alat di ruangannya" },
   { nama: "PJ Unit Pelayanan", tingkat: "Operator", ket: "Penanggung jawab alat di unit pelayanan" },
   { nama: "Pengguna Ruangan", tingkat: "Viewer", ket: "Melapor kerusakan & melihat alat di ruangannya" },
+  { nama: "Penanggung Jawab Ruangan", tingkat: "Viewer", ket: "Karu/PJ: seperti Pengguna Ruangan + tanda tangan terima perbaikan (EMAS)" },
+  { nama: "Pemantau", tingkat: "Viewer", ket: "Hanya melihat alat, jadwal & laporan kerusakan semua ruangan (EMAS)" },
+  { nama: "Pelapor", tingkat: "Viewer", ket: "Melapor kerusakan & melihat laporan unitnya, tanpa data alat (EMAS)" },
   { nama: "Pengelola Barang", tingkat: "Operator", ket: "Inventaris, mutasi, dan penghapusan barang" },
   { nama: "Kepala Bidang / Kepala Seksi", tingkat: "Operator", ket: "Persetujuan & pemantauan lintas instalasi" },
   { nama: "Top Manajemen", tingkat: "Viewer", ket: "Dashboard & laporan pimpinan" },
@@ -35,6 +38,9 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
   { nama: "Pengguna Tidak Aktif", tingkat: "Viewer", ket: "Akun dinonaktifkan — tidak dapat login" },
 ];
 export const ROLE_PENUH = "Super Administrator";
+export const ROLE_PJ_RUANGAN = "Penanggung Jawab Ruangan";
+/** Peran pegawai yang bawaannya hanya memakai EMAS: seluruh menu STARS OFF (bisa dinyalakan di Admin → User System). */
+export const ROLE_EMAS_SAJA = new Set(["Kepala Instalasi", "Pimpinan", ROLE_PJ_RUANGAN, "Pengguna Ruangan", "Pemantau", "Pelapor"]);
 export const ROLE_NONAKTIF = "Pengguna Tidak Aktif";
 export const namaRole = new Set(ROLE.map((r) => r.nama));
 /** Peran tambahan buatan Super Admin (disimpan di Pengaturan "role_kustom"). */

@@ -59,6 +59,8 @@ model Pengguna {
   gagalLogin     Int               @default(0)
   terkunciSampai DateTime?
   terakhirLogin  DateTime?
+  /// true = sandi masih buatan admin; pemilik akun wajib menggantinya sebelum memakai EMAS/STARS
+  wajibGantiSandi Boolean          @default(false)
   /// true = mendaftar sendiri lewat /daftar dan belum disetujui Admin (selalu aktif=false sampai disetujui)
   menunggu       Boolean           @default(false)
   /// isian pendaftar: jabatan/keperluan (dibaca Admin saat menyetujui)
