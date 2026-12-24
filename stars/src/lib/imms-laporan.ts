@@ -57,7 +57,7 @@ export function ringkasanLaporan({ k }: DataLaporan): [string, string, string][]
     ["Laporan kerusakan masuk", String(k.laporan), k.laporanDitolak ? `${k.laporanDitolak} ditolak` : ""],
     ["Perintah kerja selesai", String(k.woSelesai), `perbaikan ${k.korektifSelesai}, terencana & inspeksi ${k.terencanaSelesai}`],
     ["Perintah kerja tertunda", String(k.woTertunda), k.tunggakan ? `belum selesai; ${k.tunggakan} dari periode sebelumnya` : "belum selesai"],
-    ["Pemeliharaan & inspeksi tepat waktu", persen(k.kepatuhanPm), `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo; selesai pada atau sebelum tanggal jatuh tempo`],
+    ["Pemeliharaan & inspeksi tepat waktu", persen(k.kepatuhanPm), `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo; selesai pada atau sebelum tanggal jatuh tempo${k.tanpaTempo ? `; ${k.tanpaTempo} selesai tanpa tanggal jatuh tempo tidak dinilai` : ""}`],
     [`Waktu tanggap ≤ ${TARGET_TANGGAP_MENIT} menit`, persen(k.tanggap.persen), `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan; rata-rata ${fmtMenit(k.tanggap.rataMenit)}`],
     ["MTTR", fmtDurasiJam(k.mttr), "rata-rata perbaikan dimulai sampai selesai"],
     ["MTBF", k.mtbf == null ? "belum cukup data" : fmtDurasiJam(k.mtbf), "perkiraan dari alat yang rusak pada periode ini"],

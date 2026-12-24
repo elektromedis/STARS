@@ -97,13 +97,14 @@ test("indikator & laporan: waktu tanggap dari laporan masuk, kepatuhan, tertunda
     { nomor: "WO-P1", alatId: a.id, jenis: "Preventif", deskripsi: "x", status: "Selesai", jatuhTempo: d(10), tanggalSelesai: d(10, 23), createdAt: d(3) },
     { nomor: "WO-P2", alatId: a.id, jenis: "Inspeksi", deskripsi: "x", status: "Selesai", jatuhTempo: d(10), tanggalSelesai: d(11), createdAt: d(3) },
     { nomor: "WO-P3", alatId: b.id, jenis: "Inspeksi", deskripsi: "x", status: "Terbuka", jatuhTempo: d(12), createdAt: d(3) },
+    { nomor: "WO-P5", alatId: b.id, jenis: "Preventif", deskripsi: "riwayat tanpa jatuh tempo", status: "Selesai", tanggalSelesai: d(9), createdAt: d(9) },
     { nomor: "WO-P4", alatId: b.id, jenis: "Inspeksi", deskripsi: "x", status: "Batal", jatuhTempo: d(12), createdAt: d(3) },
   ] });
   await prisma.jadwalPreventif.create({ data: { alatId: b.id, nama: "IMMS: Pemeliharaan terencana", jenisKegiatan: "Preventif", intervalHari: 183, berikutnya: d(20) } });
   const L = await lapor.dataLaporan("2026-03"), k = L.k;
-  assert.deepEqual([k.laporan, k.laporanDitolak, k.korektif, k.korektifSelesai, k.woSelesai, k.woTertunda], [3, 1, 2, 2, 4, 1]);
+  assert.deepEqual([k.laporan, k.laporanDitolak, k.korektif, k.korektifSelesai, k.woSelesai, k.woTertunda], [3, 1, 2, 2, 5, 1]);
   assert.deepEqual([k.tanggap.cepat, k.tanggap.dinilai, k.tanggap.persen, k.tanggap.rataMenit], [1, 2, 50, 35]);
-  assert.deepEqual([k.patuh.tepat, k.patuh.jatuh, k.kepatuhanPm], [1, 4, 25]);
+  assert.deepEqual([k.patuh.tepat, k.patuh.jatuh, k.kepatuhanPm, k.tanpaTempo], [1, 4, 25, 1]);
   assert.deepEqual(k.perAlat.map((x) => [x.alatId, x.jam]), [[a.id, 10], [b.id, 4]]);
   const U = await lapor.dataLaporan("2026-03", lain);
   assert.deepEqual([U.k.laporan, U.k.korektif, U.k.patuh.jatuh, U.rekap.map((r) => r[0]).join()], [1, 1, 2, "LAIN"]);

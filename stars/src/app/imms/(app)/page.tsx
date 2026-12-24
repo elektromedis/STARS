@@ -85,7 +85,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       {be.tampilIndikator && <section aria-label="Indikator kinerja bulan ini">
         <h2 className="mb-2 text-[15px] font-semibold">{atau(be.judulIndikator, B.judulIndikator)} <span className="redup2 text-[12px] font-normal">(WHO IMMIS 2025)</span></h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Kartu judul="Kepatuhan PM" nilai={kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`} ket={kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"} />
+          <Kartu judul="Kepatuhan PM" nilai={kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`} ket={`${kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"}${kpi.tanpaTempo ? ` · ${kpi.tanpaTempo} selesai tanpa tanggal jatuh tempo` : ""}`} />
           <Kartu judul="Waktu tanggap" nilai={fmtMenit(kpi.tanggap.rataMenit)} ket={kpi.tanggap.persen == null ? `target ≤ ${TARGET_TANGGAP_MENIT} menit` : `${kpi.tanggap.persen}% dalam ${TARGET_TANGGAP_MENIT} menit`} />
           <Kartu judul="MTTR" nilai={fmtDurasiJam(kpi.mttr)} ket="rata-rata waktu perbaikan" />
           <Kartu judul="Downtime" nilai={fmtDurasiJam(kpi.downtime)} ket={`${kpi.perAlat.length} alat`} />

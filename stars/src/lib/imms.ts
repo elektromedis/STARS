@@ -171,6 +171,8 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
     korektif: kor.length, korektifSelesai: selesai.length,
     terencana: b.terencana.length, terencanaSelesai: b.terencana.filter((w) => w.status === "Selesai").length,
     woSelesai: semuaWo.filter((w) => w.status === "Selesai").length, woTertunda: semuaWo.filter((w) => w.status !== "Selesai").length + tunggakan, tunggakan,
+    /** Selesai tanpa tanggal jatuh tempo (mis. riwayat SIMGPS/TRILUX): tidak dapat dinilai tepat waktu, jadi di luar persentase. */
+    tanpaTempo: b.terencana.filter((w) => !w.jatuhTempo && w.status === "Selesai").length,
     patuh, kepatuhanPm: patuh.persen, tepatWaktu: selesai.length ? Math.round((tepat / selesai.length) * 100) : null,
     tanggap: waktuTanggap(b.kerusakan, kini), mttr, perAlat, downtime: Math.round(perAlat.reduce((s, a) => s + a.jam, 0) * 10) / 10,
     mtbf: kor.length && alatRusak ? Math.round(((jamPeriode * alatRusak) / kor.length) * 10) / 10 : null,
