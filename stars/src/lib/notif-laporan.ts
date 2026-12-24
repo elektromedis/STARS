@@ -49,8 +49,10 @@ export async function kabariLaporan(id: number, kini = new Date()): Promise<bool
     const orang = (await prisma.pengguna.findMany({ where: { aktif: true, menunggu: false }, select: { id: true, nama: true, email: true, peran: true, role: true } })).filter(penerimaLaporan);
     const teks = `${m.isi.map(([k, v]) => `${k}: ${v}`).join("\n")}${m.tautan ? `\n\nBuka: ${m.tautan}` : ""}`;
     const kirim: Promise<unknown>[] = [];
-    for (const u of orang) {
-      const pref = await bacaPref(u.id);
+    // Preferensi dibaca dulu: jeda await di antara pengiriman membuat kegagalan pertama tidak tertangkap.
+    const prefs = await Promise.all(orang.map((u) => bacaPref(u.id)));
+    for (const [i, u] of orang.entries()) {
+      const pref = prefs[i];
       if (pref.email && emailSiap()) {
         const html = `<p>Halo ${aman(u.nama)}, ada laporan kerusakan baru.</p><table style="font-size:14px">${m.isi.map(([k, v]) => `<tr><td style="color:#64748b;padding-right:12px;vertical-align:top">${k}</td><td><b>${aman(v)}</b></td></tr>`).join("")}</table>${m.tautan ? `<p><a href="${m.tautan}">Buka laporan</a></p>` : ""}<p style="color:#64748b;font-size:12px">EMAS · RSUD Cipayung</p>`;
         kirim.push(kirimEmail(u.email, m.judul.replace(/[\r\n]+/g, " "), `Halo ${u.nama}, ada laporan kerusakan baru.\n\n${teks}\n\nEMAS · RSUD Cipayung. Atur notifikasi di menu Akun Saya.`, html));

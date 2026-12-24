@@ -109,6 +109,10 @@ test("indikator & laporan: waktu tanggap dari laporan masuk, kepatuhan, tertunda
   assert.deepEqual([U.k.laporan, U.k.korektif, U.k.patuh.jatuh, U.rekap.map((r) => r[0]).join()], [1, 1, 2, "LAIN"]);
   assert.equal((await lapor.xlsxLaporan(L)).subarray(0, 2).toString(), "PK");
   assert.equal((await lapor.pdfLaporan(L)).subarray(0, 5).toString(), "%PDF-");
+  // perintah kerja Maret yang belum selesai tetap tertunda di laporan April, tetapi tidak masuk penyebut kepatuhan April
+  const Apr = await lapor.dataLaporan("2026-04");
+  assert.deepEqual([Apr.k.woSelesai, Apr.k.woTertunda, Apr.k.tunggakan, Apr.k.patuh.jatuh], [0, 1, 1, 0]);
+  assert.deepEqual([Apr.rekap.find((r) => r[0] === "LAIN")![1].tertunda, Apr.rekap.find((r) => r[0] === "LAIN")![1].inspeksi], [1, 0]);
   const kosong = await lapor.dataLaporan("2020-01");
   assert.equal(kosong.k.tanggap.persen, null); assert.ok((await lapor.pdfLaporan(kosong)).length > 1000);
 });

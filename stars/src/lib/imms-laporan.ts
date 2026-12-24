@@ -24,19 +24,21 @@ export async function dataLaporan(p: string | undefined, unitId?: number | null)
   const kini = new Date(), bahan = await bahanIndikator(pr.dari, pr.sampai, unit?.id, kini);
   const k = await indikator(pr.dari, pr.sampai, unit?.id, bahan);
   const wo = [
-    ...bahan.kerusakan.filter((x) => x.wo).map((x) => ({
-      nomor: x.wo!.nomor, jenis: "Perbaikan", alat: x.nama, kode: x.wo!.alat?.kode ?? "", unit: x.unit ?? "Tanpa unit", prioritas: PRIORITAS_WHO[x.prioritas]?.label ?? x.prioritas, status: x.wo!.status, ujiFungsi: x.wo!.ujiFungsi ?? "",
+    ...[...bahan.kerusakan.filter((x) => x.wo), ...bahan.tunggakan.kerusakan].map((x) => ({
+      lama: x.lapor < pr.dari,
+      nomor: x.wo!.nomor, jenis: "Perbaikan", alat: x.wo!.alat?.nama ?? x.nama, kode: x.wo!.alat?.kode ?? "", unit: x.unit ?? "Tanpa unit", prioritas: PRIORITAS_WHO[x.prioritas]?.label ?? x.prioritas, status: x.wo!.status, ujiFungsi: x.wo!.ujiFungsi ?? "",
       mulai: x.lapor, batas: batasSelesai(x.lapor, x.prioritas), selesai: x.selesai, tanggap: menitTanggap(x), tepat: x.selesai ? (x.selesai <= batasSelesai(x.lapor, x.prioritas) ? "Ya" : "Tidak") : "", biaya: x.wo!.biaya ?? 0, belumValid: false,
     })),
-    ...bahan.terencana.map((w) => {
+    ...[...bahan.terencana, ...bahan.tunggakan.terencana].map((w) => {
       const t = statusTempo(w, kini);
-      return { nomor: w.nomor, jenis: labelKegiatan(w.jenis), alat: w.alat?.nama ?? "", kode: w.alat?.kode ?? "", unit: w.alat?.unitKerja.nama ?? "Tanpa unit", prioritas: "", status: w.status, ujiFungsi: w.ujiFungsi ?? "", mulai: w.createdAt, batas: w.jatuhTempo, selesai: w.tanggalSelesai, tanggap: null, tepat: t === "tepat" ? "Ya" : t === "terlambat" ? "Tidak" : "", biaya: w.biaya ?? 0, belumValid: w.jadwalBelumValid };
+      return { lama: (w.jatuhTempo ?? w.createdAt) < pr.dari && w.status !== "Selesai", nomor: w.nomor, jenis: labelKegiatan(w.jenis), alat: w.alat?.nama ?? "", kode: w.alat?.kode ?? "", unit: w.alat?.unitKerja.nama ?? "Tanpa unit", prioritas: "", status: w.status, ujiFungsi: w.ujiFungsi ?? "", mulai: w.createdAt, batas: w.jatuhTempo, selesai: w.tanggalSelesai, tanggap: null, tepat: t === "tepat" ? "Ya" : t === "terlambat" ? "Tidak" : "", biaya: w.biaya ?? 0, belumValid: w.jadwalBelumValid };
     }),
   ].sort((a, b) => a.mulai.getTime() - b.mulai.getTime());
   const peta = new Map<string, RekapUnit>();
   const ambil = (u: string) => { const r = peta.get(u) ?? { terencana: 0, inspeksi: 0, perbaikan: 0, selesai: 0, tertunda: 0, laporan: 0, downtime: 0, biaya: 0 }; peta.set(u, r); return r; };
   for (const w of wo) {
     const r = ambil(w.unit);
+    if (w.lama) { r.tertunda++; continue; } // tunggakan periode sebelumnya: hanya dihitung tertunda
     if (w.jenis === "Perbaikan") r.perbaikan++; else if (w.jenis === "Inspeksi") r.inspeksi++; else r.terencana++;
     if (w.status === "Selesai") r.selesai++; else r.tertunda++;
     r.biaya += w.biaya;
@@ -54,7 +56,7 @@ export function ringkasanLaporan({ k }: DataLaporan): [string, string, string][]
   return [
     ["Laporan kerusakan masuk", String(k.laporan), k.laporanDitolak ? `${k.laporanDitolak} ditolak` : ""],
     ["Perintah kerja selesai", String(k.woSelesai), `perbaikan ${k.korektifSelesai}, terencana & inspeksi ${k.terencanaSelesai}`],
-    ["Perintah kerja tertunda", String(k.woTertunda), "belum selesai"],
+    ["Perintah kerja tertunda", String(k.woTertunda), k.tunggakan ? `belum selesai; ${k.tunggakan} dari periode sebelumnya` : "belum selesai"],
     ["Pemeliharaan & inspeksi tepat waktu", persen(k.kepatuhanPm), `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo; selesai pada atau sebelum tanggal jatuh tempo`],
     [`Waktu tanggap ≤ ${TARGET_TANGGAP_MENIT} menit`, persen(k.tanggap.persen), `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan; rata-rata ${fmtMenit(k.tanggap.rataMenit)}`],
     ["MTTR", fmtJam(k.mttr), "rata-rata perbaikan dimulai sampai selesai"],

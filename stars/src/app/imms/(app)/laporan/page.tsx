@@ -32,7 +32,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
       <h2 className="text-lg font-bold">Laporan {pr.tahunan ? "tahunan" : "bulanan"} pelayanan elektromedik, {pr.label}{d.unit ? ` · ${d.unit.nama}` : ""}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kartu judul="Laporan kerusakan" nilai={k.laporan} ket={k.laporanDitolak ? `${k.laporanDitolak} ditolak` : "masuk pada periode ini"} />
-        <Kartu judul="Perintah kerja selesai / tertunda" nilai={`${k.woSelesai} / ${k.woTertunda}`} ket={`perbaikan ${k.korektifSelesai}/${k.korektif} · terencana & inspeksi ${k.terencanaSelesai}/${k.terencana}`} />
+        <Kartu judul="Perintah kerja selesai / tertunda" nilai={`${k.woSelesai} / ${k.woTertunda}`} ket={`perbaikan ${k.korektifSelesai}/${k.korektif} · terencana & inspeksi ${k.terencanaSelesai}/${k.terencana}${k.tunggakan ? ` · ${k.tunggakan} tertunda dari periode sebelumnya` : ""}`} />
         <Kartu judul="Pemeliharaan tepat waktu" nilai={k.kepatuhanPm == null ? "—" : `${k.kepatuhanPm}%`} ket={k.patuh.jatuh ? `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo` : "belum ada yang jatuh tempo"} />
         <Kartu judul={`Ditanggapi ≤ ${TARGET_TANGGAP_MENIT} menit`} nilai={k.tanggap.persen == null ? "—" : `${k.tanggap.persen}%`} ket={k.tanggap.dinilai ? `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan · rata-rata ${fmtMenit(k.tanggap.rataMenit)}` : "belum ada laporan"} />
         <Kartu judul="Downtime" nilai={fmtJam(k.downtime)} ket={`${k.perAlat.length} alat`} />

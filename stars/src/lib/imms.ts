@@ -104,14 +104,16 @@ const jam = (ms: number) => Math.round((ms / 3_600_000) * 10) / 10;
  * Bahan indikator satu periode (opsional satu unit kerja). Waktu laporan masuk = laporan keluhan dibuat, bukan saat diterima teknisi.
  *  • kerusakan : laporan & perbaikan yang MASUK pada periode ini;
  *  • berjalan  : laporan & perbaikan yang sempat berjalan pada periode ini (dasar downtime);
- *  • terencana : pemeliharaan & inspeksi yang jatuh tempo / dikerjakan pada periode ini.
+ *  • terencana : pemeliharaan & inspeksi yang jatuh tempo / dikerjakan pada periode ini;
+ *  • tunggakan : perintah kerja dari periode sebelumnya yang sampai kini belum selesai (ikut dihitung "tertunda").
  */
 export async function bahanIndikator(dari: Date, sampai: Date, unitId?: number | null, kini = new Date()) {
   const { whereLingkup, whereViaAlatOpsional } = await import("./lingkup-alat");
   const lk = await whereLingkup(), lkOpsional = await whereViaAlatOpsional();
   const unitWo: Prisma.PerintahKerjaWhereInput = unitId ? { OR: [{ alat: { unitKerjaId: unitId } }, { alatId: null, permintaan: { unitKerjaId: unitId } }] } : {};
   const pilihAlat = { select: { nama: true, kode: true, unitKerja: { select: { nama: true } } } } as const;
-  const [wo, laporan, terencana, jadwal] = await Promise.all([
+  const pilihTerencana = { nomor: true, jenis: true, status: true, biaya: true, ujiFungsi: true, createdAt: true, jatuhTempo: true, tanggalSelesai: true, jadwalBelumValid: true, alat: pilihAlat } as const;
+  const [wo, laporan, terencana, jadwal, terencanaLama] = await Promise.all([
     prisma.perintahKerja.findMany({
       where: { AND: [lkOpsional, unitWo, { OR: [{ tanggalSelesai: null }, { tanggalSelesai: { gte: dari } }] }, { OR: [{ permintaan: { createdAt: { lt: sampai } } }, { permintaanId: null, createdAt: { lt: sampai } }] }], jenis: "Korektif", status: { not: "Batal" } },
       select: { nomor: true, status: true, prioritas: true, biaya: true, ujiFungsi: true, deskripsi: true, createdAt: true, analisisPada: true, tanggalMulai: true, tanggalSelesai: true, alatId: true, alat: pilihAlat, permintaan: { select: { createdAt: true, namaAlat: true, unitKerja: { select: { nama: true } } } } },
@@ -122,26 +124,31 @@ export async function bahanIndikator(dari: Date, sampai: Date, unitId?: number |
     }),
     prisma.perintahKerja.findMany({
       where: { AND: [lkOpsional, unitWo, { OR: [{ jatuhTempo: { gte: dari, lt: sampai } }, { jatuhTempo: null, tanggalSelesai: { gte: dari, lt: sampai } }, { jatuhTempo: null, tanggalSelesai: null, createdAt: { gte: dari, lt: sampai } }] }], jenis: { in: ["Preventif", "Inspeksi"] }, status: { not: "Batal" } },
-      select: { nomor: true, jenis: true, status: true, biaya: true, ujiFungsi: true, createdAt: true, jatuhTempo: true, tanggalSelesai: true, jadwalBelumValid: true, alat: pilihAlat },
+      select: pilihTerencana,
     }),
     prisma.jadwalPreventif.findMany({
       where: { aktif: true, berikutnya: { gte: dari, lt: sampai }, alat: { ...lk, aktif: true, ...(unitId ? { unitKerjaId: unitId } : {}) }, perintah: { none: { status: { in: ["Terbuka", "Dikerjakan"] } } } },
       select: { berikutnya: true, jenisKegiatan: true, nama: true, alat: pilihAlat },
     }),
+    prisma.perintahKerja.findMany({
+      where: { AND: [lkOpsional, unitWo, { OR: [{ jatuhTempo: { lt: dari } }, { jatuhTempo: null, createdAt: { lt: dari } }] }], jenis: { in: ["Preventif", "Inspeksi"] }, status: { in: ["Terbuka", "Dikerjakan"] } },
+      select: pilihTerencana,
+    }),
   ]);
   const semuaRusak = [
     ...wo.map((w) => ({
-      alatId: w.alatId, nama: w.alat?.nama ?? w.permintaan?.namaAlat ?? w.deskripsi, unit: w.alat?.unitKerja.nama ?? w.permintaan?.unitKerja?.nama ?? null,
+      alatId: w.alatId, nama: w.alat ? `${w.alat.nama} (${w.alat.kode})` : w.permintaan?.namaAlat ?? w.deskripsi, unit: w.alat?.unitKerja.nama ?? w.permintaan?.unitKerja?.nama ?? null,
       lapor: w.permintaan?.createdAt ?? w.createdAt, analisis: w.analisisPada, mulai: w.tanggalMulai, selesai: w.tanggalSelesai ?? (w.status === "Selesai" ? w.createdAt : null), prioritas: w.prioritas, wo: w,
     })),
     ...laporan.filter((l) => !l.perintah && ["Baru", "Ditinjau"].includes(l.status)).map((l) => ({
-      alatId: l.alatId, nama: l.alat?.nama ?? l.namaAlat, unit: l.alat?.unitKerja.nama ?? l.unitKerja?.nama ?? null,
+      alatId: l.alatId, nama: l.alat ? `${l.alat.nama} (${l.alat.kode})` : l.namaAlat, unit: l.alat?.unitKerja.nama ?? l.unitKerja?.nama ?? null,
       lapor: l.createdAt, analisis: null, mulai: null, selesai: null, prioritas: l.prioritas, wo: null,
     })),
   ] satisfies (Kerusakan & { wo: (typeof wo)[number] | null })[];
   const berjalan = semuaRusak.filter((k) => k.lapor < sampai);
   return {
     kerusakan: berjalan.filter((k) => k.lapor >= dari), berjalan, laporan: laporan.filter((l) => l.createdAt >= dari),
+    tunggakan: { kerusakan: berjalan.filter((k) => k.lapor < dari && k.wo && !k.selesai), terencana: terencanaLama },
     terencana, jadwalLuput: jadwal.filter((j) => j.berikutnya! < kini),
   };
 }
@@ -157,12 +164,13 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
   const patuh = kepatuhan([...b.terencana, ...b.jadwalLuput.map((j) => ({ jatuhTempo: j.berikutnya, tanggalSelesai: null, status: "Terbuka" }))], kini);
   const alatRusak = new Set(kor.map((k) => k.alatId).filter(Boolean)).size;
   const jamPeriode = jam(Math.min(sampai.getTime(), Math.max(kini.getTime(), dari.getTime())) - dari.getTime());
+  const tunggakan = b.tunggakan.kerusakan.length + b.tunggakan.terencana.length;
   const semuaWo = [...kor.map((k) => k.wo!), ...b.terencana];
   return {
     laporan: b.laporan.length, laporanDitolak: b.laporan.filter((l) => l.status === "Ditolak").length,
     korektif: kor.length, korektifSelesai: selesai.length,
     terencana: b.terencana.length, terencanaSelesai: b.terencana.filter((w) => w.status === "Selesai").length,
-    woSelesai: semuaWo.filter((w) => w.status === "Selesai").length, woTertunda: semuaWo.filter((w) => w.status !== "Selesai").length,
+    woSelesai: semuaWo.filter((w) => w.status === "Selesai").length, woTertunda: semuaWo.filter((w) => w.status !== "Selesai").length + tunggakan, tunggakan,
     patuh, kepatuhanPm: patuh.persen, tepatWaktu: selesai.length ? Math.round((tepat / selesai.length) * 100) : null,
     tanggap: waktuTanggap(b.kerusakan, kini), mttr, perAlat, downtime: Math.round(perAlat.reduce((s, a) => s + a.jam, 0) * 10) / 10,
     mtbf: kor.length && alatRusak ? Math.round(((jamPeriode * alatRusak) / kor.length) * 10) / 10 : null,
