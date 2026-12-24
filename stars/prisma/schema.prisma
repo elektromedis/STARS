@@ -14,31 +14,31 @@ datasource db {
 
 /// 28 unit kerja RSUD Cipayung (master). "TIDAK ADA" dipakai bila lokasi tidak cocok.
 model UnitKerja {
-  id          Int               @id @default(autoincrement())
-  nama        String            @unique
-  urut        Int               @default(0)
-  paket       Paket[]
-  pengguna    Pengguna[]
-  alat        Alat[]
-  permintaan  PermintaanKerja[]
-  ruangan     Ruangan[]
-  titikPantau LokasiPantau[]
-  aspakRuang  AspakRuang[]
+  id             Int               @id @default(autoincrement())
+  nama           String            @unique
+  urut           Int               @default(0)
+  paket          Paket[]
+  pengguna       Pengguna[]
+  alat           Alat[]
+  permintaan     PermintaanKerja[]
+  ruangan        Ruangan[]
+  titikPantau    LokasiPantau[]
+  aspakRuang     AspakRuang[]
   permintaanAlat PermintaanAlat[]
-  simgpsAlias SimgpsRoomAlias[]
+  simgpsAlias    SimgpsRoomAlias[]
 }
 
 /// Ruangan/lokasi fisik alat (mis. "PERINA Lt. 2"), di bawah satu unit kerja.
 model Ruangan {
-  id          Int       @id @default(autoincrement())
-  nama        String
-  gedung      String?
-  unitKerja   UnitKerja @relation(fields: [unitKerjaId], references: [id])
-  unitKerjaId Int
-  kepala      String?
-  aktif       Boolean   @default(true)
+  id           Int       @id @default(autoincrement())
+  nama         String
+  gedung       String?
+  unitKerja    UnitKerja @relation(fields: [unitKerjaId], references: [id])
+  unitKerjaId  Int
+  kepala       String?
+  aktif        Boolean   @default(true)
   padananAspak String? // ruang standar ASPAK (Fase G)
-  alat        Alat[]
+  alat         Alat[]
 
   @@unique([nama, unitKerjaId])
   @@index([unitKerjaId])
@@ -46,28 +46,29 @@ model Ruangan {
 
 /// Akun pengguna area admin. Peran: Viewer | Operator | Admin | Super Admin (Public = tanpa akun).
 model Pengguna {
-  id             Int             @id @default(autoincrement())
-  email          String          @unique
+  id             Int               @id @default(autoincrement())
+  email          String            @unique
   nama           String
   sandiHash      String
-  peran          String          @default("Viewer")
+  peran          String            @default("Viewer")
   /// Peran/jabatan (Elektromedis, IPSRS, Farmasi, …) — menentukan menu & aksi lewat Admin → User System. null = mengikuti tingkatan.
   role           String?
-  unitKerja      UnitKerja?      @relation(fields: [unitKerjaId], references: [id])
+  unitKerja      UnitKerja?        @relation(fields: [unitKerjaId], references: [id])
   unitKerjaId    Int? // Operator: hanya boleh mengunggah data unit ini
-  aktif          Boolean         @default(true)
-  gagalLogin     Int             @default(0)
+  aktif          Boolean           @default(true)
+  gagalLogin     Int               @default(0)
   terkunciSampai DateTime?
   terakhirLogin  DateTime?
   /// true = mendaftar sendiri lewat /daftar dan belum disetujui Admin (selalu aktif=false sampai disetujui)
-  menunggu       Boolean         @default(false)
+  menunggu       Boolean           @default(false)
   /// isian pendaftar: jabatan/keperluan (dibaca Admin saat menyetujui)
   catatanDaftar  String?
   /// token rahasia umpan kalender (.ics) pribadi untuk Google Calendar "Dari URL"
-  tokenKalender  String?         @unique
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  perintahKerja  PerintahKerja[] @relation("TeknisiPerintah")
+  tokenKalender  String?           @unique
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  perintahKerja  PerintahKerja[]   @relation("TeknisiPerintah")
+  laporan        PermintaanKerja[] @relation("PelaporLaporan")
   tokenSandi     TokenSandi[]
 }
 
@@ -145,27 +146,27 @@ model Paket {
 
 /// Aset/alat kesehatan yang dipelihara. Kode = nomor inventaris (unik).
 model Alat {
-  id                    Int               @id @default(autoincrement())
-  kode                  String            @unique
+  id                    Int                   @id @default(autoincrement())
+  kode                  String                @unique
   nama                  String
   merek                 String?
   model                 String?
   nomorSeri             String?
-  unitKerja             UnitKerja         @relation(fields: [unitKerjaId], references: [id])
+  unitKerja             UnitKerja             @relation(fields: [unitKerjaId], references: [id])
   unitKerjaId           Int
-  ruangan               Ruangan?          @relation(fields: [ruanganId], references: [id])
+  ruangan               Ruangan?              @relation(fields: [ruanganId], references: [id])
   ruanganId             Int?
   lokasi                String?
   kategori              String?
   kategoriInventaris    String? // Alat Elektromedik Non Radiasi | Alat Elektromedik Radiasi | Alat Non Elektromedik
-  jenis                 String            @default("Medik") // Medik | Non Medik
+  jenis                 String                @default("Medik") // Medik | Non Medik
   risiko                String? // Tinggi | Sedang | Rendah (klasifikasi EM)
   tahunPerolehan        Int?
   hargaPerolehan        Float?
   usiaTeknis            Int? // tahun
   garansiSampai         DateTime?
-  kondisi               String            @default("Baik") // Baik | Rusak Ringan | Rusak Berat | Afkir
-  aktif                 Boolean           @default(true)
+  kondisi               String                @default("Baik") // Baik | Rusak Ringan | Rusak Berat | Afkir
+  aktif                 Boolean               @default(true)
   catatan               String?
   // --- kolom warisan Trilux CAMS (impor inventaris) ---
   kodeAspak             String? // kode alat ASPAK/Trilux, mis. 20902005
@@ -183,7 +184,7 @@ model Alat {
   tanggalUjiFungsi      DateTime?
   umurPemakaian         String?
   // --- data inventaris standar WHO (Introduction to medical equipment inventory management, 2011 — Tabel 1 & Lampiran B) ---
-  statusOperasi         String            @default("Beroperasi") // Beroperasi | Tidak beroperasi
+  statusOperasi         String                @default("Beroperasi") // Beroperasi | Tidak beroperasi
   alasanTidakOperasi    String? // Menunggu kalibrasi | Menunggu pemeliharaan | Dalam perbaikan | Menunggu suku cadang | Rusak tidak dapat diperbaiki | Lainnya
   dayaListrik           String? // 220 V | 110 V | 380 V / 3 fase | Baterai | Tanpa listrik
   versiPerangkatLunak   String? // software / firmware
@@ -200,7 +201,7 @@ model Alat {
   aksesori              String? // aksesori, BHP & suku cadang terkait (satu per baris)
   penggunaAlat          String? // Dokter, Perawat, Analis lab, … (dipisah koma)
   riwayatRecall         String? // recall / peringatan bahaya dari produsen/regulator
-  pembuanganKhusus      Boolean           @default(false)
+  pembuanganKhusus      Boolean               @default(false)
   // --- WHO 2025: nomenklatur & keberlanjutan ---
   emdnKode              String? // European Medical Device Nomenclature
   gmdnKode              String? // Global Medical Device Nomenclature
@@ -212,6 +213,7 @@ model Alat {
   emFungsi              Int? // 2..10
   emRisiko              Int? // 1..5
   emPemeliharaan        Int? // 1..5
+  emRiwayatAwal         Int? // -2..2: skor H awal dari teknisi, dipakai sampai data perbaikan 30 bulan terkumpul (naskah 2.3.4)
   emrMisiKritis         Int? // 1..10
   emrUtilisasi          Int? // 0..100 (%)
   emDinilaiPada         DateTime?
@@ -222,8 +224,8 @@ model Alat {
   ikatemiRisiko         String? // Rendah | Menengah | Tinggi
   // --- foto alat (publik): UPLOAD_DIR/alat/<uuid>.jpg + gambar kecil <uuid>-kecil.jpg ---
   foto                  String?
-  createdAt             DateTime          @default(now())
-  updatedAt             DateTime          @updatedAt
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
   permintaan            PermintaanKerja[]
   perintah              PerintahKerja[]
   jadwal                JadwalPreventif[]
@@ -241,7 +243,9 @@ model Alat {
   nilaiResidu           Float? // nilai sisa di akhir usia manfaat
   kodeSimak             String? // kode barang SIMAK-BMN
   kodeSimbada           String? // kode barang SIMBADA
-  penerimaan            PenerimaanAlat?   @relation(fields: [penerimaanId], references: [id], onDelete: SetNull)
+  statusKepemilikan     String? // Milik rumah sakit | Kerja sama operasional (KSO) | Pinjam pakai | Hibah | Sewa
+  pelatihan             KegiatanPromotif[]
+  penerimaan            PenerimaanAlat?       @relation(fields: [penerimaanId], references: [id], onDelete: SetNull)
   penerimaanId          Int?
   simgpsLink            SimgpsEquipmentLink[]
   simgpsRecord          SimgpsRecord[]
@@ -289,27 +293,30 @@ model Kalibrasi {
 
 /// Permintaan kerja / laporan kerusakan. Dapat dibuat publik tanpa akun.
 model PermintaanKerja {
-  id             Int            @id @default(autoincrement())
-  nomor          String         @unique // WR-2026-0001
-  alat           Alat?          @relation(fields: [alatId], references: [id])
+  id             Int             @id @default(autoincrement())
+  nomor          String          @unique // WR-2026-0001
+  alat           Alat?           @relation(fields: [alatId], references: [id])
   alatId         Int?
   namaAlat       String // teks bila alat belum terdaftar
-  unitKerja      UnitKerja?     @relation(fields: [unitKerjaId], references: [id])
+  unitKerja      UnitKerja?      @relation(fields: [unitKerjaId], references: [id])
   unitKerjaId    Int?
   lokasi         String?
   pelapor        String
   kontak         String?
   keluhan        String
-  prioritas      String         @default("Normal") // Rendah | Normal | Tinggi | Darurat
+  prioritas      String          @default("Normal") // Rendah | Normal | Tinggi | Darurat
   foto           String?
   video          String? // video opsional (maks 20 MB), UPLOAD_DIR/permintaan
   ttdPelapor     String? // tanda tangan coretan pelapor (PNG), UPLOAD_DIR/permintaan
   kodeLacak      String? // token acak untuk pelapor melacak status tanpa akun (Riwayat/Notifikasi)
-  status         String         @default("Baru") // Baru | Ditinjau | Diproses | Selesai | Ditolak
+  pelaporAkun    Pengguna?       @relation("PelaporLaporan", fields: [pelaporId], references: [id], onDelete: SetNull)
+  pelaporId      Int? // akun pelapor (kosong bila melapor tanpa akun)
+  dikabariPada   DateTime? // pemberitahuan laporan baru sudah dikirim ke teknisi
+  status         String          @default("Baru") // Baru | Ditinjau | Diproses | Selesai | Ditolak
   catatanPetugas String?
   perintah       PerintahKerja?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   pesan          PesanKeluhan[]
   lampiran       LampiranBukti[]
 
@@ -320,80 +327,93 @@ model PermintaanKerja {
 
 /// Perintah kerja (work order) yang dikerjakan teknisi.
 model PerintahKerja {
-  id              Int              @id @default(autoincrement())
-  nomor           String           @unique // WO-2026-0001
-  permintaan      PermintaanKerja? @relation(fields: [permintaanId], references: [id])
-  permintaanId    Int?             @unique
-  alat            Alat?            @relation(fields: [alatId], references: [id])
-  alatId          Int?
-  jenis           String           @default("Korektif") // Korektif | Preventif
-  deskripsi       String
-  prioritas       String           @default("Normal")
-  teknisi         Pengguna?        @relation("TeknisiPerintah", fields: [teknisiId], references: [id])
-  teknisiId       Int?
-  status          String           @default("Terbuka") // Terbuka | Dikerjakan | Selesai | Batal
-  checklist       String? // daftar tugas, satu per baris; awali "[x]" bila selesai
-  tindakan        String?
-  sukuCadang      String?
-  biaya           Float            @default(0)
-  tanggalMulai    DateTime?
-  tanggalSelesai  DateTime?
-  jadwal          JadwalPreventif? @relation(fields: [jadwalId], references: [id])
-  jadwalId        Int?
+  id                   Int              @id @default(autoincrement())
+  nomor                String           @unique // WO-2026-0001
+  permintaan           PermintaanKerja? @relation(fields: [permintaanId], references: [id])
+  permintaanId         Int?             @unique
+  alat                 Alat?            @relation(fields: [alatId], references: [id])
+  alatId               Int?
+  jenis                String           @default("Korektif") // Korektif | Preventif
+  deskripsi            String
+  prioritas            String           @default("Normal")
+  teknisi              Pengguna?        @relation("TeknisiPerintah", fields: [teknisiId], references: [id])
+  teknisiId            Int?
+  status               String           @default("Terbuka") // Terbuka | Dikerjakan | Selesai | Batal
+  checklist            String? // daftar tugas, satu per baris; awali "[x]" bila selesai
+  tindakan             String?
+  sukuCadang           String?
+  biaya                Float            @default(0)
+  tanggalMulai         DateTime?
+  tanggalSelesai       DateTime?
+  jadwal               JadwalPreventif? @relation(fields: [jadwalId], references: [id])
+  jadwalId             Int?
   // --- IMMS: alur perbaikan Permenkes 65/2016 & prioritas WHO IMMIS 2025 ---
-  tanggapanPada   DateTime? // pertama kali ditangani (waktu tanggap)
-  analisis        String? // pengecekan kondisi & analisis kerusakan
-  pelaksana       String? // Internal | Pihak Ketiga
-  perluSukuCadang Boolean          @default(false)
-  usulan          String? // isi usulan: suku cadang / alasan pihak ke-3
-  perkiraanBiaya  Float?
-  usulanStatus    String? // Diajukan | Disetujui | Ditolak (null = tidak perlu usulan)
-  usulanOleh      String?
-  usulanCatatan   String?
-  usulanPada      DateTime?
-  ujiFungsi       String? // Laik | Tidak laik
-  hasilInspeksi   String? // JSON lembar inspeksi (kondisi, keberadaan, keselamatan, unjuk kerja)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  tanggapanPada        DateTime? // pertama kali ditangani (waktu tanggap)
+  analisis             String? // pengecekan kondisi & analisis kerusakan
+  pelaksana            String? // Internal | Pihak Ketiga
+  perluSukuCadang      Boolean          @default(false)
+  usulan               String? // isi usulan: suku cadang / alasan pihak ke-3
+  perkiraanBiaya       Float?
+  usulanStatus         String? // Diajukan | Disetujui | Ditolak (null = tidak perlu usulan)
+  usulanOleh           String?
+  usulanCatatan        String?
+  usulanPada           DateTime?
+  ujiFungsi            String? // Laik | Tidak laik
+  hasilInspeksi        String? // JSON lembar inspeksi lama; sejak 24 Des 2026 hasil disimpan di LembarKerja (relasi lembar)
+  // --- EMAS: indikator & jadwal ---
+  analisisPada         DateTime? // analisis kerusakan pertama disimpan = akhir waktu tanggap (naskah Tabel 3.9)
+  jatuhTempo           DateTime? // jatuh tempo jadwal saat perintah kerja dibuat (kepatuhan tepat waktu)
+  jadwalBelumValid     Boolean          @default(false) // dibuat dari jadwal yang belum divalidasi kepala instalasi
+  usulanDiputuskanOleh String?
+  usulanDiputuskanPada DateTime?
+  lembar               LembarKerja?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
   // --- Fase B: rating pengguna & persetujuan ---
-  rating          Int? // 1..5, diberikan pelapor/kepala ruangan
-  ratingCatatan   String?
-  ratingOleh      String?
-  ratingPada      DateTime?
-  disetujuiOleh   String? // kepala IPSRS / PJ alkes
-  disetujuiPada   DateTime?
+  rating               Int? // 1..5, diberikan pelapor/kepala ruangan
+  ratingCatatan        String?
+  ratingOleh           String?
+  ratingPada           DateTime?
+  disetujuiOleh        String? // kepala IPSRS / PJ alkes
+  disetujuiPada        DateTime?
   // --- EMAS: konfirmasi ruangan setelah perbaikan ---
-  hasilRuangan     String? // Berfungsi | Belum berfungsi
-  hasilRuanganOleh String?
-  hasilRuanganPada DateTime?
-  simgpsRecordId   String?  @unique // "pm:<id SIMGPS>" bila berasal dari sinkron SIMGPS
-  lampiran         LampiranBukti[]
+  hasilRuangan         String? // Berfungsi | Belum berfungsi
+  hasilRuanganOleh     String?
+  hasilRuanganPada     DateTime?
+  simgpsRecordId       String?          @unique // "pm:<id SIMGPS>" bila berasal dari sinkron SIMGPS
+  lampiran             LampiranBukti[]
 
   @@index([status])
   @@index([teknisiId])
   @@index([jadwalId])
   @@index([alatId])
+  @@index([jatuhTempo])
 }
 
 /// Jadwal pemeliharaan preventif berkala per alat (UI penuh menyusul).
 model JadwalPreventif {
-  id           Int             @id @default(autoincrement())
-  alat         Alat            @relation(fields: [alatId], references: [id])
-  alatId       Int
-  nama         String
-  intervalHari Int // ulang setiap N hari
-  checklist    String?
-  terakhir     DateTime?
-  berikutnya   DateTime?
-  aktif        Boolean         @default(true)
-  perintah     PerintahKerja[]
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  tugas        MasterTugas?    @relation(fields: [tugasId], references: [id], onDelete: SetNull)
-  tugasId      Int?
+  id             Int             @id @default(autoincrement())
+  alat           Alat            @relation(fields: [alatId], references: [id])
+  alatId         Int
+  nama           String
+  intervalHari   Int // ulang setiap N hari
+  checklist      String?
+  terakhir       DateTime?
+  berikutnya     DateTime?
+  aktif          Boolean         @default(true)
+  perintah       PerintahKerja[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  tugas          MasterTugas?    @relation(fields: [tugasId], references: [id], onDelete: SetNull)
+  tugasId        Int?
+  // --- EMAS: jenis kegiatan (inspeksi dipisah dari pemeliharaan terencana) & validasi kepala instalasi ---
+  jenisKegiatan  String? // Inspeksi | Preventif (null = jadwal lama/di luar EMAS)
+  divalidasiOleh String?
+  divalidasiPada DateTime?
 
   @@index([alatId])
   @@index([berikutnya])
+  @@index([alatId, jenisKegiatan])
   @@index([tugasId])
 }
 
@@ -820,10 +840,10 @@ model TemplateLembarKerja {
 
 /// Lembar kerja Pemantauan Fungsi/Inspeksi & Pemeliharaan Preventif (Permenkes 15/2023 Pasal 3) + persetujuan TTE.
 model LembarKerja {
-  id             Int      @id @default(autoincrement())
-  nomor          String   @unique // LK-2026-0001
+  id             Int            @id @default(autoincrement())
+  nomor          String         @unique // LK-2026-0001
   kegiatan       String // Inspeksi | Preventif
-  tipeInspeksi   String   @default("Terjadwal") // Acceptance | Terjadwal
+  tipeInspeksi   String         @default("Terjadwal") // Acceptance | Terjadwal
   alatId         Int
   template       String?
   tanggal        DateTime
@@ -831,12 +851,16 @@ model LembarKerja {
   perhatian      String?
   data           String // JSON: apparatus, kualitatif, kuantitatif, preventif
   catatan        String?
-  status         String   @default("Draf") // Draf | Diajukan | Disetujui | Ditolak
+  status         String         @default("Draf") // Draf | Diajukan | Disetujui | Ditolak
   pemeriksa      String
   emailPemeriksa String?
   alasanTolak    String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  // --- EMAS: satu lembar per perintah kerja preventif/inspeksi (naskah Tabel 3.8, 1 : 0..1) ---
+  perintah       PerintahKerja? @relation(fields: [woId], references: [id], onDelete: Cascade)
+  woId           Int?           @unique
+  kesimpulan     String? // Laik | Tidak laik
 
   @@index([alatId])
   @@index([kegiatan, status])
@@ -844,16 +868,23 @@ model LembarKerja {
 
 /// Pemeliharaan promotif: petunjuk penggunaan/pengoperasian alat kepada pengguna (Pasal 3 ayat 3).
 model KegiatanPromotif {
-  id        Int      @id @default(autoincrement())
-  tanggal   DateTime
-  alatId    Int?
-  namaAlat  String
-  unit      String?
-  materi    String
-  pemateri  String
-  peserta   Int      @default(0)
-  catatan   String?
-  createdAt DateTime @default(now())
+  id            Int      @id @default(autoincrement())
+  tanggal       DateTime
+  alat          Alat?    @relation(fields: [alatId], references: [id], onDelete: SetNull)
+  alatId        Int?
+  namaAlat      String
+  unit          String?
+  materi        String
+  pemateri      String
+  peserta       Int      @default(0)
+  catatan       String?
+  daftarPeserta String? // nama peserta, satu per baris
+  foto          String? // JSON daftar berkas foto (UPLOAD_DIR/promotif)
+  dicatatOleh   String?
+  createdAt     DateTime @default(now())
+
+  @@index([alatId])
+  @@index([tanggal])
 }
 
 /// Basis pengetahuan ALLIES: dokumen rujukan yang dipotong per halaman agar jawaban bisa menyebut sumbernya.
@@ -880,19 +911,22 @@ model PotonganPengetahuan {
 
 /// IMMS: setiap perhitungan nilai EM (F + A + M + H, Permenkes 65/2016) disimpan agar perubahan akibat kerusakan dapat ditelusuri.
 model RiwayatEm {
-  id            Int      @id @default(autoincrement())
-  alat          Alat     @relation(fields: [alatId], references: [id], onDelete: Cascade)
-  alatId        Int
-  fungsi        Int
-  aplikasi      Int
-  pemeliharaan  Int
-  riwayat       Int
-  total         Int
-  kerusakan     Int // jumlah perbaikan 30 bulan terakhir
-  intervalBulan Int? // frekuensi jadwal hasil hitung (null = tidak dijadwalkan)
-  sebab         String // Penilaian | Perbaikan selesai | Hitung ulang
-  oleh          String?
-  waktu         DateTime @default(now())
+  id             Int       @id @default(autoincrement())
+  alat           Alat      @relation(fields: [alatId], references: [id], onDelete: Cascade)
+  alatId         Int
+  fungsi         Int
+  aplikasi       Int
+  pemeliharaan   Int
+  riwayat        Int
+  total          Int
+  kerusakan      Int // jumlah perbaikan 30 bulan terakhir
+  intervalBulan  Int? // frekuensi jadwal hasil hitung (null = tidak dijadwalkan)
+  sebab          String // Penilaian | Perbaikan selesai | Hitung ulang
+  riwayatAwal    Int? // skor H awal teknisi saat baris ini dibuat
+  divalidasiOleh String?
+  divalidasiPada DateTime?
+  oleh           String?
+  waktu          DateTime  @default(now())
 
   @@index([alatId, waktu])
 }
@@ -916,30 +950,30 @@ model SinkronTrilux {
 /// Alur: Diajukan → Disetujui/Ditolak → Selesai (serah terima diterima; lokasi alat diperbarui) | Dibatalkan.
 /// Asal/tujuan disimpan sebagai id + nama (salinan) agar riwayat tetap terbaca walau ruangan diganti nama.
 model MutasiAlat {
-  id             Int       @id @default(autoincrement())
-  nomor          String    @unique // MUT-2026-0001
-  alat           Alat      @relation(fields: [alatId], references: [id], onDelete: Cascade)
-  alatId         Int
-  jenis          String // Relokasi | Mutasi
-  dariUnitId     Int
-  dariUnit       String
-  dariRuanganId  Int?
-  dariRuangan    String?
-  keUnitId       Int
-  keUnit         String
-  keRuanganId    Int?
-  keRuangan      String?
-  alasan         String
-  kondisi        String? // kondisi alat saat serah terima
-  status         String    @default("Diajukan")
-  diajukanOleh   String?
-  diputuskanOleh String?
-  diputuskanPada DateTime?
+  id               Int       @id @default(autoincrement())
+  nomor            String    @unique // MUT-2026-0001
+  alat             Alat      @relation(fields: [alatId], references: [id], onDelete: Cascade)
+  alatId           Int
+  jenis            String // Relokasi | Mutasi
+  dariUnitId       Int
+  dariUnit         String
+  dariRuanganId    Int?
+  dariRuangan      String?
+  keUnitId         Int
+  keUnit           String
+  keRuanganId      Int?
+  keRuangan        String?
+  alasan           String
+  kondisi          String? // kondisi alat saat serah terima
+  status           String    @default("Diajukan")
+  diajukanOleh     String?
+  diputuskanOleh   String?
+  diputuskanPada   DateTime?
   catatanKeputusan String?
-  diterimaOleh   String?
-  diterimaPada   DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  diterimaOleh     String?
+  diterimaPada     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
   // --- Fase C: logistik ---
   dijemputOleh     String?
   dijemputPada     DateTime?
@@ -1187,24 +1221,24 @@ model AspakKode {
 
 /// Ruang standar ASPAK + pemetaan ke unit kerja STARS (diverifikasi Admin).
 model AspakRuang {
-  kode         String      @id // R01..R43 atau kode ruang ASPAK
-  nama         String      @unique
-  unitKerja    UnitKerja?  @relation(fields: [unitKerjaId], references: [id], onDelete: SetNull)
-  unitKerjaId  Int?
+  kode          String     @id // R01..R43 atau kode ruang ASPAK
+  nama          String     @unique
+  unitKerja     UnitKerja? @relation(fields: [unitKerjaId], references: [id], onDelete: SetNull)
+  unitKerjaId   Int?
   terverifikasi Boolean    @default(false)
 }
 
 /// Inventaris alat per ruang ASPAK (satu baris = satu baris tabel Sarpras & Alkes SIRS), per tanggal snapshot.
 model AspakInventaris {
-  id         Int      @id @default(autoincrement())
-  namaAlat   String
-  kodeAspak  String?
-  ruangKode  String
-  jumlah     Int
-  rusak      Int      @default(0)
-  sumber     String   @default("SIRS RS Online") // SIRS RS Online | Ekspor ASPAK | Webservice ASPAK | Manual
-  snapshot   DateTime
-  createdAt  DateTime @default(now())
+  id        Int      @id @default(autoincrement())
+  namaAlat  String
+  kodeAspak String?
+  ruangKode String
+  jumlah    Int
+  rusak     Int      @default(0)
+  sumber    String   @default("SIRS RS Online") // SIRS RS Online | Ekspor ASPAK | Webservice ASPAK | Manual
+  snapshot  DateTime
+  createdAt DateTime @default(now())
 
   @@index([kodeAspak])
   @@index([ruangKode])
@@ -1305,7 +1339,7 @@ model AspakKirim {
 
 /// 24 kompetensi RS (SIRS RS Online) + strata RS saat ini.
 model KompetensiRs {
-  id       Int               @id // id SIRS 1..24
+  id       Int                @id // id SIRS 1..24
   nama     String
   strataRs String // Dasar | Madya | Utama | Paripurna | Tidak Kompeten
   syarat   SyaratKompetensi[]
@@ -1421,8 +1455,8 @@ model SimgpsRawSnapshot {
 
 /// Tautan alat SIMGPS ↔ alat STARS. Barcode STARS (Alat.kode) tetap acuan; barcode SIMGPS hanya referensi.
 model SimgpsEquipmentLink {
-  id                Int       @id @default(autoincrement())
-  simgpsInventoryId String    @unique
+  id                Int      @id @default(autoincrement())
+  simgpsInventoryId String   @unique
   simgpsBarcodeRaw  String?
   simgpsBarcodeNorm String?
   simgpsLabel       String?
@@ -1431,16 +1465,16 @@ model SimgpsEquipmentLink {
   tipe              String?
   serial            String?
   ruangan           String?
-  alat              Alat?     @relation(fields: [alatId], references: [id], onDelete: SetNull)
+  alat              Alat?    @relation(fields: [alatId], references: [id], onDelete: SetNull)
   alatId            Int?
   matchMethod       String? // BARCODE | SERIAL_BRAND | MANUAL | NEW
-  matchStatus       String    @default("PENDING_REVIEW") // MATCHED | PENDING_REVIEW | IGNORED
+  matchStatus       String   @default("PENDING_REVIEW") // MATCHED | PENDING_REVIEW | IGNORED
   data              String? // JSON baris INVENTORY terakhir
   nilaiTerakhir     String? // JSON nilai field yang terakhir ditulis sinkron ke alat STARS (deteksi ubahan manual)
   konflik           String? // JSON field yang tidak ditimpa karena sudah diubah manual di STARS
-  lastSeenAt        DateTime  @default(now())
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  lastSeenAt        DateTime @default(now())
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   @@index([simgpsBarcodeNorm])
   @@index([alatId])
@@ -1467,21 +1501,21 @@ model SimgpsRoomAlias {
 /// Catatan riwayat SIMGPS (kalibrasi, jadwal, preventive, inspeksi, komplain, kondisi).
 /// Disimpan walau alatnya belum tertaut (alatId null); kalibrasi & preventive selesai juga diwujudkan ke Kalibrasi/PerintahKerja.
 model SimgpsRecord {
-  id                Int      @id @default(autoincrement())
+  id                Int       @id @default(autoincrement())
   jenis             String // CALIBRATION | SCHEDULE | PREVENTIVE | INSPECTION | COMPLAIN | CONDITION
   simgpsRecordId    String
   simgpsInventoryId String?
   barcodeNorm       String?
-  alat              Alat?    @relation(fields: [alatId], references: [id], onDelete: SetNull)
+  alat              Alat?     @relation(fields: [alatId], references: [id], onDelete: SetNull)
   alatId            Int?
   tanggal           DateTime?
   status            String?
   ringkas           String?
   data              String // JSON baris asli
   hash              String
-  lastSeenAt        DateTime @default(now())
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
+  lastSeenAt        DateTime  @default(now())
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@unique([jenis, simgpsRecordId])
   @@index([alatId])
@@ -1507,21 +1541,21 @@ model TriluxPlusSyncRun {
 
 /// Satu aset di TRILUX CMMS PLUS dan tautannya ke alat STARS (dicocokkan lewat nomor seri; sisanya ditinjau manual).
 model TriluxPlusAlat {
-  id         Int      @id // id aset di TRILUX CMMS PLUS (/info/asset/<id>)
-  nama       String
-  nomorSeri  String?
-  merek      String?
-  tipe       String?
-  lokasi     String?
-  ruangan    String?
-  alatId     Int?
-  status     String   @default("PENDING_REVIEW") // MATCHED | PENDING_REVIEW | IGNORED
-  metode     String? // SERIAL_BRAND | SERIAL | MANUAL
-  alasan     String?
-  kalibrasi  String? // JSON [{ tanggal, hasil, berlaku }] terakhir terbaca
-  unitKerja  String? // "Pelayanan" di TRILUX CMMS PLUS = UNIT KERJA STARS (field `ruangan` = "Lokasi" = RUANGAN)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id        Int      @id // id aset di TRILUX CMMS PLUS (/info/asset/<id>)
+  nama      String
+  nomorSeri String?
+  merek     String?
+  tipe      String?
+  lokasi    String?
+  ruangan   String?
+  alatId    Int?
+  status    String   @default("PENDING_REVIEW") // MATCHED | PENDING_REVIEW | IGNORED
+  metode    String? // SERIAL_BRAND | SERIAL | MANUAL
+  alasan    String?
+  kalibrasi String? // JSON [{ tanggal, hasil, berlaku }] terakhir terbaca
+  unitKerja String? // "Pelayanan" di TRILUX CMMS PLUS = UNIT KERJA STARS (field `ruangan` = "Lokasi" = RUANGAN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([status])
   @@index([alatId])
