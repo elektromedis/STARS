@@ -125,3 +125,5 @@ export function fmtMenit(m: number | null | undefined): string {
   return m < 60 ? `${k(Math.round(m))} menit` : m < 48 * 60 ? `${k(m / 60)} jam` : `${k(m / 1440)} hari`;
 }
 export const fmtJam = (j: number | null | undefined) => fmtMenit(j == null ? null : j * 60);
+/** Tanggal & jam WIB ringkas untuk berkas laporan: "2026-12-24 08.15". */
+export const tglWaktu = (d: Date | null | undefined) => (d ? new Date(d.getTime() + 7 * 3_600_000).toISOString().slice(0, 16).replace("T", " ").replace(":", ".") : "");
