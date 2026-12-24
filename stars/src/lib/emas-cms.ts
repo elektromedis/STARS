@@ -52,8 +52,8 @@ export const KUNCI_CMS = "emas-cms";
 
 /** Sub menu CMS per modul EMAS: grup menu dan halaman yang diatur di sana (harus sama dengan MENU di shell.tsx). */
 export const MODUL_CMS = [
-  { slug: "inventaris", grup: "Inventaris", ket: "Inventaris alat, kelola data, nomenklatur, nilai EM, kalibrasi", href: ["/imms/inventaris", "/imms/data-alat", "/imms/nomenklatur", "/imms/nilai-em", "/imms/kalibrasi"] },
-  { slug: "pemeliharaan", grup: "Pemeliharaan", ket: "Jadwal, pemeliharaan terencana, inspeksi", href: ["/imms/jadwal", "/imms/terencana", "/imms/inspeksi"] },
+  { slug: "inventaris", grup: "Inventaris", ket: "Inventaris alat, kelola data, nomenklatur, nilai EM, kalibrasi", href: ["/imms/inventaris", "/imms/data-alat", "/imms/nomenklatur", "/imms/nilai-em", "/imms/kalibrasi", "/imms/kir", "/imms/penghapusan"] },
+  { slug: "pemeliharaan", grup: "Pemeliharaan", ket: "Jadwal, pemeliharaan terencana, inspeksi", href: ["/imms/jadwal", "/imms/terencana", "/imms/inspeksi", "/imms/promotif"] },
   { slug: "perbaikan", grup: "Perbaikan", ket: "Keluhan, penilaian, permintaan alat, perintah kerja, persetujuan, Lapor Kerusakan", href: ["/imms/keluhan", "/imms/penilaian", "/imms/permintaan-alat", "/imms/perbaikan", "/imms/persetujuan", "/imms/lapor", "/imms/riwayat"] },
   { slug: "logistik", grup: "Logistik", ket: "Suku cadang & BHP", href: ["/imms/suku-cadang"] },
   { slug: "laporan", grup: "Laporan", ket: "Laporan & indikator, jejak audit, sinkron data (STARS, SIMGPS, TRILUX)", href: ["/imms/laporan", "/imms/audit", "/imms/sinkron"] },

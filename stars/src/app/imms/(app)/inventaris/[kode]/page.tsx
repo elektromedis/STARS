@@ -6,9 +6,11 @@ import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
-import { AMBANG_EM, fmtTgl, fmtRp, hitungEm, kerusakanPerAlat, labelInterval } from "@/lib/imms";
+import { wewenang } from "@/lib/role";
+import { FormAksi } from "@/components/imms/form-aksi";
+import { AMBANG_EM, fmtTgl, fmtRp, labelInterval, labelKegiatan, namaJadwal, penghitungEm, RIWAYAT_AWAL } from "@/lib/imms";
 import { FUNGSI_ALAT, RISIKO_FISIK, KEBUTUHAN_PEMELIHARAAN, faktorRiwayat } from "@/lib/risiko-who";
-import { simpanEm, buatInspeksiAlat } from "@/app/imms/actions";
+import { simpanEm, buatInspeksiAlat, validasiEm } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
 import { NADA_PADANAN, padananAlat, petaPadanan, type Acuan } from "@/lib/padanan-nomenklatur";
@@ -43,14 +45,15 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
       jadwal: { where: { aktif: true }, orderBy: { berikutnya: "asc" } },
       kalibrasi: { orderBy: [{ tanggal: "desc" }, { id: "desc" }], take: 30 },
       dokumen: { orderBy: { createdAt: "desc" } },
+      pelatihan: { orderBy: { tanggal: "desc" }, take: 20, select: { id: true, tanggal: true, materi: true, pemateri: true, peserta: true } },
       mutasi: { orderBy: { createdAt: "desc" }, take: 10, select: { nomor: true, jenis: true, status: true, dariUnit: true, dariRuangan: true, keUnit: true, keRuangan: true, createdAt: true, diterimaPada: true } },
-      riwayatEm: { orderBy: { waktu: "desc" }, take: 10 },
+      riwayatEm: { orderBy: [{ waktu: "desc" }, { id: "desc" }], take: 10 },
     },
   });
   if (!a) notFound();
   if (s?.user.peran === "Viewer" && s.user.unitKerjaId && s.user.unitKerjaId !== a.unitKerjaId) notFound();
-  const teknisi = cukup(s?.user.peran, "Operator");
-  const e = hitungEm(a, (await kerusakanPerAlat([a.id])).get(a.id) ?? 0);
+  const teknisi = cukup(s?.user.peran, "Operator"), validator = (await wewenang(s?.user.id, "validasi")).boleh;
+  const e = (await penghitungEm([a.id]))(a);
   const h = await headers();
   const asal = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
   const qr = await QRCode.toDataURL(`${asal}/imms/inventaris/${encodeURIComponent(a.kode)}`, { margin: 1, width: 220 });
@@ -78,7 +81,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
   const isi = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
   const lompat: [string, string, number?][] = [
     ["identitas", "Identitas"], ["nomenklatur", "Nomenklatur"], ["dokumen", "Dokumen", a.dokumen.length + (sertifikat ? 1 : 0)], ["kalibrasi", "Kalibrasi", a.kalibrasi.length],
-    ["pekerjaan", "Riwayat pekerjaan", a.perintah.length], ["keluhan", "Laporan kerusakan", a.permintaan.length], ["lokasi", "Riwayat lokasi", a.mutasi.length],
+    ["pekerjaan", "Riwayat pekerjaan", a.perintah.length], ["keluhan", "Laporan kerusakan", a.permintaan.length], ["pelatihan", "Pelatihan", a.pelatihan.length], ["lokasi", "Riwayat lokasi", a.mutasi.length],
     ...(catatanSimgps.length ? [["simgps", "SIMGPS", catatanSimgps.length] as [string, string, number]] : []),
   ];
 
@@ -91,6 +94,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <div className="ml-auto flex flex-wrap gap-2">
           <a className="kapsul" href={`/api/admin/alat/label?id=${a.id}`} target="_blank" rel="noopener">Cetak label QR</a>
           <Link className="kapsul" href={`/imms/keluhan?alat=${a.id}`}>Laporkan kerusakan</Link>
+          {teknisi && a.aktif && (a.kondisi === "Rusak Berat" || a.kondisi === "Afkir") && <Link className="kapsul" href={`/imms/penghapusan?alat=${a.id}`}>Usulkan penghapusan</Link>}
           {teknisi && <form action={buatInspeksiAlat}><input type="hidden" name="alatId" value={a.id} /><button className="kapsul utama">Inspeksi sekarang</button></form>}
         </div>
       </div>
@@ -130,6 +134,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <dl className="grid md:grid-cols-2 md:gap-x-6">
           {baris("EMAS dan STARS", a.nama)}
           {baris("Kode ASPAK tercatat", isi(a.kodeAspak))}
+          {baris("Kode SIMAK tercatat", isi(a.kodeSimak))}
           {padanan ? <>{baris("ASPAK", acuan(padanan.aspak))}{baris("SIMAK BMD", acuan(padanan.simak))}{baris("SIERA", acuan(padanan.siera))}{padanan.catatan && baris("Catatan", padanan.catatan)}</> : baris("Padanan", <Lencana t="Belum dipetakan" nada="merah" />)}
         </dl>
         <Link className="tautan mt-2 inline-block text-[12px]" href={`/imms/nomenklatur?kategori=semua&q=${encodeURIComponent(a.nama)}`}>Lihat di tabel nomenklatur</Link>
@@ -154,6 +159,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <section className="kaca panel" aria-label="Pendanaan dan operasional">
           <h2>Pendanaan &amp; operasional</h2>
           <dl>
+            {baris("Status kepemilikan", isi(a.statusKepemilikan))}
             {baris("Sumber dana", isi(a.pendanaan))}
             {baris("Harga perolehan", fmtRp(a.hargaPerolehan))}
             {baris("Umur manfaat", a.usiaTeknis ? <>{a.usiaTeknis} tahun{umur !== null ? <span className="redup"> · usia kini {umur} tahun</span> : null}</> : "—")}
@@ -173,22 +179,30 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
           <span className="ml-auto angka" style={{ color: e.total != null && e.total >= AMBANG_EM ? "var(--aksen)" : undefined }}>{e.total ?? "—"}</span>
         </div>
         <p className="redup mb-3 text-[13px]">
-          {e.total == null ? "Belum dinilai." : e.total >= AMBANG_EM ? `Masuk program inspeksi terjadwal — ${labelInterval(e.interval)}.` : `Di bawah ${AMBANG_EM}: tidak dijadwalkan, dipantau saat pakai.`}
-          {" "}H = {e.h} ({faktorRiwayat(e.kerusakan).label}; {e.kerusakan} perbaikan dalam 30 bulan).
+          {e.total == null ? "Belum dinilai." : e.total >= AMBANG_EM ? `Masuk program terjadwal: inspeksi ${labelInterval(e.interval).toLowerCase()} (dari nilai EM), pemeliharaan terencana ${labelInterval(e.intervalPm).toLowerCase()} (dari skor M).` : `Di bawah ${AMBANG_EM}: tidak dijadwalkan, dipantau saat pakai.`}
+          {" "}H = {e.h}, {e.asalH === "awal" ? `dari skor awal teknisi, karena data perbaikan di sistem belum 30 bulan (hitungan otomatis saat ini ${e.hOtomatis})` : `dihitung otomatis: ${faktorRiwayat(e.kerusakan).label.toLowerCase()}`}; {e.kerusakan} perbaikan dalam 30 bulan.
         </p>
+        {a.riwayatEm[0] && (
+          <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
+            {a.riwayatEm[0].divalidasiPada ? <Lencana t={`Divalidasi ${a.riwayatEm[0].divalidasiOleh}, ${fmtTgl(a.riwayatEm[0].divalidasiPada)}`} nada="hijau" /> : <Lencana t="Belum divalidasi kepala instalasi" nada="kuning" />}
+            {e.hAwal == null && <Lencana t="Skor H awal belum diisi" nada="kuning" />}
+            {validator && !a.riwayatEm[0].divalidasiPada && <FormAksi aksi={validasiEm} className="flex flex-wrap items-center gap-2"><input type="hidden" name="rid" value={a.riwayatEm[0].id} /><button className="kapsul utama !h-7">Validasi nilai EM {a.riwayatEm[0].total}</button></FormAksi>}
+          </div>
+        )}
         {teknisi ? (
-          <form action={simpanEm} className="grid gap-3 md:grid-cols-4">
+          <FormAksi aksi={simpanEm} className="grid gap-3 md:grid-cols-5">
             <input type="hidden" name="alatId" value={a.id} />
             <div><label className="lbl" htmlFor="f">Fungsi alat (F)</label><select id="f" name="f" defaultValue={a.emFungsi ?? ""} required><option value="" disabled>Pilih…</option>{FUNGSI_ALAT.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai} — {p.label}</option>)}</select></div>
             <div><label className="lbl" htmlFor="a">Risiko aplikasi (A)</label><select id="a" name="a" defaultValue={a.emRisiko ?? ""} required><option value="" disabled>Pilih…</option>{RISIKO_FISIK.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai} — {p.label}</option>)}</select></div>
             <div><label className="lbl" htmlFor="m">Kebutuhan pemeliharaan (M)</label><select id="m" name="m" defaultValue={a.emPemeliharaan ?? ""} required><option value="" disabled>Pilih…</option>{KEBUTUHAN_PEMELIHARAAN.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai} — {p.label}</option>)}</select></div>
+            <div><label className="lbl" htmlFor="hAwal">Riwayat kerusakan awal (H)</label><select id="hAwal" name="hAwal" defaultValue={a.emRiwayatAwal ?? ""}><option value="">Belum diisi</option>{RIWAYAT_AWAL.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai > 0 ? `+${p.nilai}` : p.nilai} — {p.label}</option>)}</select></div>
             <div className="flex items-end"><button className="kapsul utama w-full">Simpan & hitung EM</button></div>
-          </form>
+          </FormAksi>
         ) : <p className="redup text-[13px]">F {e.f ?? "—"} · A {e.a ?? "—"} · M {e.m ?? "—"} · H {e.h}</p>}
         {a.riwayatEm.length > 0 && (
           <details className="mt-3 text-[13px]"><summary className="tautan cursor-pointer">Riwayat nilai EM ({a.riwayatEm.length})</summary>
-            <div className="overflow-x-auto"><table className="tabel mt-2"><thead><tr><th>Waktu</th><th>F</th><th>A</th><th>M</th><th>H</th><th>EM</th><th>Frekuensi</th><th>Sebab</th></tr></thead>
-              <tbody>{a.riwayatEm.map((r) => <tr key={r.id}><td>{fmtTgl(r.waktu)}</td><td>{r.fungsi}</td><td>{r.aplikasi}</td><td>{r.pemeliharaan}</td><td>{r.riwayat}</td><td className="font-semibold">{r.total}</td><td>{labelInterval(r.intervalBulan)}</td><td className="redup">{r.sebab}</td></tr>)}</tbody></table></div>
+            <div className="overflow-x-auto"><table className="tabel mt-2"><thead><tr><th>Waktu</th><th>F</th><th>A</th><th>M</th><th>H</th><th>EM</th><th>Inspeksi</th><th>Sebab</th><th>Validasi</th></tr></thead>
+              <tbody>{a.riwayatEm.map((r) => <tr key={r.id}><td>{fmtTgl(r.waktu)}</td><td>{r.fungsi}</td><td>{r.aplikasi}</td><td>{r.pemeliharaan}</td><td>{r.riwayat}</td><td className="font-semibold">{r.total}</td><td>{labelInterval(r.intervalBulan)}</td><td className="redup">{r.sebab}</td><td className="redup">{r.divalidasiPada ? `${r.divalidasiOleh}, ${fmtTgl(r.divalidasiPada)}` : "—"}</td></tr>)}</tbody></table></div>
           </details>
         )}
       </section>
@@ -261,8 +275,8 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <h2>Riwayat pekerjaan &amp; pemeliharaan</h2>
         {a.jadwal.length > 0 && (
           <div className="mb-3 rounded-xl border border-[var(--garis,rgba(0,0,0,.08))] p-3 text-[13px]">
-            <p className="mb-1 font-semibold">Jadwal preventif aktif</p>
-            {a.jadwal.map((j) => <p key={j.id}><b>{j.nama}</b> · tiap {j.intervalHari} hari · berikutnya <b>{fmtTgl(j.berikutnya)}</b>{j.terakhir ? <span className="redup"> · terakhir {fmtTgl(j.terakhir)}</span> : null}</p>)}
+            <p className="mb-1 font-semibold">Jadwal aktif</p>
+            {a.jadwal.map((j) => <p key={j.id}><b>{j.jenisKegiatan ? labelKegiatan(j.jenisKegiatan) : namaJadwal(j.nama)}</b>{j.jenisKegiatan && !j.divalidasiPada ? <span className="redup"> (belum divalidasi)</span> : null} · tiap {j.intervalHari} hari · berikutnya <b>{fmtTgl(j.berikutnya)}</b>{j.terakhir ? <span className="redup"> · terakhir {fmtTgl(j.terakhir)}</span> : null}</p>)}
           </div>
         )}
         {a.perintah.length === 0 ? <p className="redup text-[13px]">Belum ada perintah kerja.</p> : (
@@ -285,6 +299,17 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
             ))}
             {a.perintah.length >= 200 && <p className="redup2 text-[12px]">Menampilkan 200 pekerjaan terbaru.</p>}
           </div>
+        )}
+      </section>
+
+      <section id="pelatihan" className="kaca panel scroll-mt-20" aria-label="Riwayat pelatihan">
+        <div className="mb-2 flex flex-wrap items-baseline gap-2">
+          <h2 className="!mb-0">Pelatihan pengguna (pemeliharaan promotif)</h2>
+          {teknisi && <Link href={`/imms/promotif?alat=${a.id}`} className="kapsul ml-auto !h-7">Catat pelatihan</Link>}
+        </div>
+        {a.pelatihan.length === 0 ? <p className="redup2 text-[13px]">Belum ada pelatihan untuk alat ini.</p> : (
+          <div className="overflow-x-auto"><table className="tabel"><thead><tr><th>Tanggal</th><th>Materi</th><th>Pemateri</th><th>Peserta</th></tr></thead>
+            <tbody>{a.pelatihan.map((p) => <tr key={p.id}><td className="whitespace-nowrap">{fmtTgl(p.tanggal)}</td><td>{p.materi}</td><td>{p.pemateri}</td><td>{p.peserta} orang</td></tr>)}</tbody></table></div>
         )}
       </section>
 

@@ -482,6 +482,12 @@
 **src\app\api\imms\laporan/**
 - `route.ts` — GET, dynamic
 
+**src\app\api\imms\penghapusan/**
+- `route.ts`
+
+**src\app\api\imms\promotif\[berkas]/**
+- `route.ts`
+
 **src\app\api\integrasi\alat/**
 - `route.ts` — GET, dynamic, runtime
 
@@ -610,6 +616,7 @@
 - `actions-trilux.ts` — kirimPesanKeluhan, nilaiPerbaikan, ajukanPermintaanAlat, batalkanPermintaanAlat, putuskanPermintaanAlat, catatTerpenuhi
 - `actions.ts` — simpanEm, hitungUlangSemua, buatPerintahJadwal, buatInspeksiAlat, selesaikanTerencana, simpanInspeksi, buatKeluhan, terimaKeluhan +2
 - `layout.tsx` — metadata, default:ImmsLayout
+- `actions-promotif.ts`
 
 **src\app\imms\(app)/**
 - `error.tsx` — default:Galat
@@ -624,6 +631,9 @@
 
 **src\app\imms\(app)\data-alat/**
 - `page.tsx` — metadata, default:DataAlat
+
+**src\app\imms\(app)\data-alat\impor/**
+- `page.tsx`
 
 **src\app\imms\(app)\inspeksi/**
 - `page.tsx` — default:Inspeksi
@@ -646,6 +656,9 @@
 **src\app\imms\(app)\keluhan\[nomor]/**
 - `page.tsx` — dynamic, default:PercakapanKeluhan
 
+**src\app\imms\(app)\kir/**
+- `page.tsx`
+
 **src\app\imms\(app)\laporan/**
 - `page.tsx` — default:Laporan
 
@@ -657,6 +670,9 @@
 
 **src\app\imms\(app)\notifikasi/**
 - `page.tsx` — metadata, default:NotifikasiEmas
+
+**src\app\imms\(app)\penghapusan/**
+- `page.tsx`
 
 **src\app\imms\(app)\penilaian/**
 - `page.tsx` — metadata, default:Penilaian
@@ -675,6 +691,10 @@
 
 **src\app\imms\(app)\pindai/**
 - `page.tsx` — default:Pindai
+
+**src\app\imms\(app)\promotif/**
+- `form-promotif.tsx`
+- `page.tsx`
 
 **src\app\imms\(app)\sinkron/**
 - `page.tsx` — metadata, default:Sinkron
@@ -833,6 +853,8 @@
 - `shell.tsx` — judulHalaman, ImmsShell
 - `tautan-tamu.tsx` — TautanTamu
 - `ui.tsx` — Kartu, Cari, Kosong, Tabel, Hal, Lencana
+- `form-aksi.tsx`
+- `lembar-inspeksi.tsx`
 
 **src\components\kalibrasi/**
 - `grafik.tsx` — Grafik ringan (HTML/CSS, tanpa pustaka) untuk menu Pengujian dan Kalibrasi. · LencanaStatus, BatangStatus, KolomSatuSeri, BatangPeringkat, KolomTahun, BatangTipis, WARNA_SERI, STATUS_VIS
@@ -1044,6 +1066,11 @@
 - `utils.ts` — cn, formatNumber, formatRupiah, formatAxis
 - `wa-layanan.ts` — Status layanan WA bawaan (deploy/wa, Baileys) yang dipanggil STARS lewat WA_GATEWAY_URL ".../send". · statusWa, putuskanWa, StatusWa
 - `wa.ts` — Bantu WhatsApp tanpa layanan pihak ketiga: menormalkan nomor Indonesia ke format internasional (62…) · normalWa, tautanWa, tampilWa
+- `batas-ukur.ts` — hasil ukur vs batas, kesimpulan inspeksi
+- `imms-hitung.ts` — rumus EM, jatuh tempo, kepatuhan, waktu tanggap, downtime
+- `notif-laporan.ts` — kabar laporan kerusakan baru
+- `penghapusan.ts` — usulan penghapusan (EMAS & STARS)
+- `promotif.ts` — pelatihan pengguna: peserta & foto
 
 **src\lib\integrations\aspak/**
 - `client.ts` — Klien ASPAK (aspak.kemkes.go.id/aplikasi, Yii, sesi cookie PHPSESSID): · baseAspak, cekIzinAspak, AspakDilarang, AspakLoginGagal, AspakClient, USER_AGENT_ASPAK, tulisAspakAktif, batasBatchAspak +1
@@ -1143,3 +1170,8 @@
 
 ---
 *Index: ~14.4k tokens · Full codebase: ~3.0M tokens · Saves ~100%*
+
+**tests\imms/**
+- `batas-ukur.test.ts`
+- `db.test.ts`
+- `hitung.test.ts`

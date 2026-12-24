@@ -16,6 +16,7 @@ export const RISIKO_ALAT = ["Tinggi", "Sedang", "Rendah"] as const;
 /** Status operasi & alasan "out of service" (WHO, Tabel 1). */
 export const STATUS_OPERASI = ["Beroperasi", "Tidak beroperasi"] as const;
 export const ALASAN_TIDAK_OPERASI = ["Menunggu kalibrasi", "Menunggu pemeliharaan preventif", "Dalam perbaikan", "Menunggu suku cadang", "Rusak tidak dapat diperbaiki", "Lainnya"] as const;
+export const STATUS_KEPEMILIKAN = ["Milik rumah sakit", "Kerja sama operasional (KSO)", "Pinjam pakai", "Hibah", "Sewa"] as const;
 export const DAYA_LISTRIK = ["220 V", "110 V", "380 V / 3 fase", "Baterai", "Tanpa listrik"] as const;
 export const PENGGUNA_ALAT = ["Dokter", "Perawat", "Bidan", "Analis lab", "Radiografer", "Fisioterapis", "Teknisi", "Lainnya"] as const;
 export const INTERVAL_PRESET = [
@@ -75,6 +76,8 @@ export const skemaAlat = z.object({
   kondisi: z.enum(KONDISI_ALAT).default("Baik"),
   catatan: z.string().trim().max(1000).optional(),
   kodeAspak: z.string().trim().max(40).optional(),
+  kodeSimak: z.string().trim().max(60).optional(),
+  statusKepemilikan: z.enum(STATUS_KEPEMILIKAN).nullable().optional(),
   pendanaan: z.string().trim().max(80).optional(),
   akl: z.string().trim().max(120).optional(),
   produsen: z.string().trim().max(160).optional(),

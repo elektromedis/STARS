@@ -7,6 +7,7 @@
  *  - usulan   : usulan suku cadang/pihak ke-3 disetujui/ditolak -> teknisi
  *  - besok/hari ini : WO terbuka yang dijadwalkan besok / hari ini -> teknisi, atau Admin bila belum ada teknisi; + pengguna unit alat
  *  - terlambat: WO terbuka lewat 1 hari dari jadwal             -> teknisi / Admin
+ *  - jadwal   : jadwal inspeksi/pemeliharaan EMAS jatuh tempo <= 7 hari dan belum ada WO -> teknisi (naskah F03)
  *  - kalibrasi: berakhir <= 30 hari / sudah kedaluwarsa         -> Admin + pengguna unit alat
  * Pesan per penerima digabung menjadi satu email dan satu WA per putaran (hemat, dan aman dari dianggap spam).
  * Pengingat hanya dikirim pukul 07.00-20.00 WIB. Putaran pertama hanya mencatat peristiwa yang sudah ada (tidak mengirim riwayat lama).
@@ -74,7 +75,7 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     const catat = (k: string) => { if (sudah[k]) return false; sudah[k] = hariIni; baru.push(k); return true; };
 
     // --- penerima
-    const pengguna = await prisma.pengguna.findMany({ where: { aktif: true, menunggu: false }, select: { id: true, nama: true, email: true, peran: true, unitKerjaId: true } });
+    const pengguna = await prisma.pengguna.findMany({ where: { aktif: true, menunggu: false }, select: { id: true, nama: true, email: true, peran: true, role: true, unitKerjaId: true } });
     const pref = new Map(await Promise.all(pengguna.map(async (u) => [u.id, await bacaPref(u.id)] as const)));
     const keP = (u: (typeof pengguna)[number]): Penerima => ({ kunci: `u${u.id}`, nama: u.nama, email: pref.get(u.id)?.email ? u.email : null, wa: pref.get(u.id)?.wa ?? null });
     const admin = pengguna.filter((u) => ADMIN.includes(u.peran)).map(keP);
@@ -118,6 +119,21 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
       if (tg === hariIni && catat(`h:${w.id}`)) for (const p of tujuan) kotak.tambah(p, { judul: "Jadwal hari ini", isi: `${baris}. Mohon alat disiapkan / dapat diakses.` });
       if (w.tanggalMulai.getTime() < kini.getTime() - HARI && catat(`l:${w.id}`))
         for (const p of w.teknisiId ? orang(w.teknisiId) : admin) kotak.tambah(p, { judul: "Pekerjaan terlambat (belum dikerjakan)", isi: `${w.nomor}: ${a}${u} — jadwal ${tglId(w.tanggalMulai)}` });
+    }
+
+    // --- jadwal EMAS yang jatuh tempo dalam 7 hari (atau sudah lewat) dan belum dibuatkan perintah kerja
+    if (ingat) {
+      const { penerimaLaporan } = await import("./notif-laporan");
+      const teknisi = pengguna.filter(penerimaLaporan).map(keP);
+      const jadwal = await prisma.jadwalPreventif.findMany({
+        where: { aktif: true, jenisKegiatan: { not: null }, berikutnya: { not: null, lte: new Date(kini.getTime() + 7 * HARI) }, alat: { aktif: true }, perintah: { none: { status: { in: ["Terbuka", "Dikerjakan"] } } } },
+        orderBy: { berikutnya: "asc" }, select: { id: true, jenisKegiatan: true, berikutnya: true, alat: { select: { nama: true, kode: true, unitKerja: { select: { nama: true } } } } },
+      });
+      for (const j of jadwal) {
+        if (!catat(`jt:${j.id}:${tglWib(j.berikutnya!)}`)) continue;
+        const lewat = tglWib(j.berikutnya!) < hariIni;
+        for (const p of teknisi) kotak.tambah(p, { judul: lewat ? "Jadwal alat sudah lewat jatuh tempo" : "Jadwal alat jatuh tempo dalam 7 hari", isi: `${j.jenisKegiatan === "Inspeksi" ? "Inspeksi" : "Pemeliharaan"} ${j.alat.nama} (${j.alat.kode}) · ${j.alat.unitKerja.nama} — ${tglId(j.berikutnya!)}` });
+      }
     }
 
     // --- kalibrasi: catatan terbaru tiap alat aktif yang berakhir <= 30 hari

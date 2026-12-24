@@ -9,7 +9,7 @@ import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 export type DataPresentasi = {
   waktu: string; masuk: boolean; alat: number; tidakOperasi: number; kondisi: [string, number][];
   dinilai: number; program: number; ambang: number; jatuhTempo: number; terlambat: number; keluhanBaru: number; woTerbuka: number;
-  kpi: { kepatuhanPm: number | null; tanggap: number | null; mttr: number | null; downtime: number; tepatWaktu: number | null; korektif: number };
+  kpi: { kepatuhanPm: number | null; tanggap: string; tanggapPersen: number | null; mttr: string; downtime: string; tepatWaktu: number | null; korektif: number };
   perbaikan: { nomor: string; nama: string; prioritas: string }[];
 };
 
@@ -34,8 +34,8 @@ export function Presentasi({ d }: { d: DataPresentasi }) {
       <Batang label="Kepatuhan PM bulan ini" nilai={d.kpi.kepatuhanPm ?? 0} kosong={d.kpi.kepatuhanPm == null} /></div>) },
     { judul: "Keluhan dan perbaikan", isi: (<div className="emas-slide-angka"><Angka v={d.keluhanBaru} k="keluhan baru" nada={d.keluhanBaru ? "kuning" : undefined} /><Angka v={d.woTerbuka} k="perintah kerja berjalan" />
       {d.masuk && d.perbaikan.length > 0 && <ul className="emas-slide-daftar">{d.perbaikan.map((w) => <li key={w.nomor}><b>{w.nomor}</b> {w.nama} <span className="lencana">{w.prioritas}</span></li>)}</ul>}</div>) },
-    { judul: "Indikator kinerja bulan ini", isi: (<div className="emas-slide-angka"><Angka v={n(d.kpi.tanggap, " j")} k="waktu tanggap rata-rata" /><Angka v={n(d.kpi.mttr, " j")} k="MTTR" />
-      <Angka v={`${d.kpi.downtime} j`} k={`downtime (${d.kpi.korektif} perbaikan)`} /><Angka v={n(d.kpi.tepatWaktu, "%")} k="selesai tepat waktu" nada="hijau" /></div>) },
+    { judul: "Indikator kinerja bulan ini", isi: (<div className="emas-slide-angka"><Angka v={d.kpi.tanggap} k={`waktu tanggap${d.kpi.tanggapPersen == null ? "" : ` (${d.kpi.tanggapPersen}% ≤ 15 menit)`}`} kecil /><Angka v={d.kpi.mttr} k="MTTR" kecil />
+      <Angka v={d.kpi.downtime} k={`downtime (${d.kpi.korektif} perbaikan)`} kecil /><Angka v={n(d.kpi.tepatWaktu, "%")} k="selesai tepat waktu" nada="hijau" /></div>) },
   ];
   const maju = useCallback((x = 1) => setI((v) => (v + x + SLIDE.length) % SLIDE.length), [SLIDE.length]);
   useEffect(() => { if (!jalan) return; const t = setTimeout(() => maju(), DURASI); return () => clearTimeout(t); }, [i, jalan, maju]);

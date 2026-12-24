@@ -68,7 +68,7 @@ async function terbitkanWo(jadwalId: number, email: string | null | undefined) {
   while (berikut <= kini) berikut = tambahHari(berikut, j.intervalHari);
   const nomor = await nomorBerikut("WO");
   await prisma.$transaction([
-    prisma.perintahKerja.create({ data: { nomor, alatId: j.alatId, jadwalId: j.id, jenis: "Preventif", deskripsi: `Pemeliharaan preventif: ${j.nama} — ${j.alat.nama} (${j.alat.kode})`, prioritas: "Normal", checklist: j.checklist, status: "Terbuka" } }),
+    prisma.perintahKerja.create({ data: { nomor, alatId: j.alatId, jadwalId: j.id, jenis: j.jenisKegiatan === "Inspeksi" ? "Inspeksi" : "Preventif", jatuhTempo: j.berikutnya, jadwalBelumValid: j.jenisKegiatan != null && !j.divalidasiPada, deskripsi: `${j.jenisKegiatan === "Inspeksi" ? "Inspeksi" : "Pemeliharaan preventif"}: ${j.nama} — ${j.alat.nama} (${j.alat.kode})`, prioritas: "Normal", checklist: j.checklist, status: "Terbuka" } }),
     prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: kini, berikutnya: berikut } }),
   ]);
   await audit("perintah.buat", { email, ip: await ip(), objek: nomor, detail: `preventif dari jadwal "${j.nama}" (${j.alat.kode})` });

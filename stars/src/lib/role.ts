@@ -40,10 +40,11 @@ export async function roleDikenal(nama: string) {
 /** Bawaan: semua menu ON; aksi mengikuti tingkatan bawaan peran. */
 export function aksesBawaan(role: string, tingkat?: Peran): AksesRole {
   const t = tingkat ?? ROLE.find((r) => r.nama === role)?.tingkat ?? "Viewer";
-  const op = t !== "Viewer", ad = t === "Admin" || t === "Super Admin";
+  const op = t !== "Viewer", ad = t === "Admin" || t === "Super Admin", pim = role === "Pimpinan";
   return {
-    aksi: { buat: op, ubah: op, hapus: ad, impor: op, ekspor: true, setujui: ad, proses: op },
-    menu: Object.fromEntries(SEMUA_MENU.map((h) => [h, true])),
+    // Pimpinan hanya memutuskan usulan & melihat laporan; validasi hanya milik kepala instalasi (naskah Tabel 3.6).
+    aksi: { buat: op && !pim, ubah: op && !pim, hapus: ad, impor: op && !pim, ekspor: true, setujui: ad, proses: op && !pim, validasi: role === "Kepala Instalasi", usulan: pim },
+    menu: Object.fromEntries(SEMUA_MENU.map((h) => [h, !(pim && h.startsWith("/admin"))])),
   };
 }
 
@@ -84,6 +85,25 @@ export async function bolehMenu(userId: string | undefined | null, path: string)
 export async function bolehAksi(userId: string | undefined | null, aksi: KodeAksi) {
   const a = await aksesPengguna(userId);
   return !a || a.aksi[aksi] !== false;
+}
+
+/**
+ * Wewenang jabatan EMAS: "validasi" (kepala instalasi) & "usulan" (pimpinan). Berbeda dari bolehAksi(): akun admin sistem
+ * TIDAK otomatis berwenang; ia hanya menggantikan selama belum ada akun aktif yang memegang jabatan itu.
+ */
+export type Wewenang = { boleh: boolean; pengganti: boolean };
+export async function wewenang(userId: string | undefined | null, aksi: "validasi" | "usulan"): Promise<Wewenang> {
+  const id = Number(userId), tidak = { boleh: false, pengganti: false };
+  if (!Number.isInteger(id) || id <= 0) return tidak;
+  const [akses, kustom, orang] = await Promise.all([bacaSemuaAkses(), bacaRoleKustom(), prisma.pengguna.findMany({ where: { aktif: true }, select: { id: true, role: true, peran: true } })]);
+  const dikenal = (r: string) => namaRole.has(r) || kustom.some((k) => k.nama === r);
+  const roleDari = (u: { role: string | null; peran: string }) => (u.role && dikenal(u.role) ? u.role : roleBawaan(u.peran));
+  const saya = orang.find((u) => u.id === id);
+  if (!saya) return tidak;
+  const pegang = (u: { role: string | null; peran: string }) => { const r = roleDari(u); return r !== ROLE_PENUH && akses[r]?.aksi[aksi] === true; };
+  if (pegang(saya)) return { boleh: true, pengganti: false };
+  if (roleDari(saya) !== ROLE_PENUH || orang.some(pegang)) return tidak;
+  return { boleh: true, pengganti: true };
 }
 
 export const labelAksi = (k: KodeAksi) => AKSI.find((a) => a.kode === k)?.label.replace("Izinkan ", "") ?? k;

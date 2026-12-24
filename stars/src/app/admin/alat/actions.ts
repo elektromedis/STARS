@@ -7,6 +7,7 @@ import { z } from "zod";
 import { tebakKategoriAlat } from "@/lib/kategori-inventaris";
 import { simpanPengaturan } from "@/lib/pengaturan";
 import { KUNCI_LINGKUP } from "@/lib/lingkup-alat";
+import { perbaruiEm } from "@/lib/imms";
 import { prisma } from "@/lib/prisma";
 import { cariIkatemi, tebakIkatemi } from "@/lib/klasifikasi-ikatemi";
 import { sesiApi } from "@/lib/sesi";
@@ -32,7 +33,7 @@ function bacaForm(fd: FormData) {
     lokasi: fd.get("lokasi") || undefined, kategori: fd.get("kategori") || undefined, jenis: fd.get("jenis") || "Medik",
     risiko: fd.get("risiko") || null, tahunPerolehan: fd.get("tahunPerolehan") || null, hargaPerolehan: fd.get("hargaPerolehan") || null,
     usiaTeknis: fd.get("usiaTeknis") || null, garansiSampai: fd.get("garansiSampai") || null, kondisi: fd.get("kondisi") || "Baik",
-    catatan: fd.get("catatan") || undefined, kodeAspak: fd.get("kodeAspak") || undefined, pendanaan: fd.get("pendanaan") || undefined,
+    catatan: fd.get("catatan") || undefined, kodeAspak: fd.get("kodeAspak") || undefined, kodeSimak: fd.get("kodeSimak") || undefined, statusKepemilikan: fd.get("statusKepemilikan") || null, pendanaan: fd.get("pendanaan") || undefined,
     akl: fd.get("akl") || undefined, produsen: fd.get("produsen") || undefined, distributor: fd.get("distributor") || undefined,
     tanggalUjiFungsi: fd.get("tanggalUjiFungsi") || null,
     statusOperasi: fd.get("statusOperasi") || "Beroperasi", alasanTidakOperasi: fd.get("statusOperasi") === "Tidak beroperasi" ? fd.get("alasanTidakOperasi") || null : null,
@@ -81,7 +82,7 @@ function rapikan(d: DataAlat) {
     ...d, kategoriInventaris: d.kategoriInventaris ?? null, merek: d.merek || null, model: d.model || null, nomorSeri: d.nomorSeri || null, ruanganId: d.ruanganId ?? null,
     lokasi: d.lokasi || null, kategori: d.kategori || null, tahunPerolehan: d.tahunPerolehan ?? null,
     hargaPerolehan: d.hargaPerolehan ?? null, usiaTeknis: d.usiaTeknis ?? null, garansiSampai: d.garansiSampai ?? null, catatan: d.catatan || null,
-    kodeAspak: d.kodeAspak || null, pendanaan: d.pendanaan || null, akl: d.akl || null, produsen: d.produsen || null, distributor: d.distributor || null,
+    kodeAspak: d.kodeAspak || null, kodeSimak: d.kodeSimak || null, statusKepemilikan: d.statusKepemilikan ?? null, pendanaan: d.pendanaan || null, akl: d.akl || null, produsen: d.produsen || null, distributor: d.distributor || null,
     tanggalUjiFungsi: d.tanggalUjiFungsi ?? null,
     alasanTidakOperasi: d.alasanTidakOperasi ?? null, dayaListrik: d.dayaListrik ?? null, versiPerangkatLunak: d.versiPerangkatLunak || null, emdnKode: d.emdnKode || null, gmdnKode: d.gmdnKode || null, udi: d.udi || null, dayaWatt: d.dayaWatt ?? null, kategoriLimbah: d.kategoriLimbah ?? null,
     negaraAsal: d.negaraAsal || null, tahunProduksi: d.tahunProduksi ?? null, penanggungJawab: d.penanggungJawab || null, kontakPenanggungJawab: d.kontakPenanggungJawab || null,
@@ -129,7 +130,8 @@ export async function buatAlat(_prev: StatusAksi, fd: FormData): Promise<StatusA
   if (await prisma.alat.findUnique({ where: { kode: d.kode } })) return { error: `Kode inventaris ${d.kode} sudah terdaftar.` };
   const salah = await cekRelasi(d);
   if (salah) return { error: salah };
-  await prisma.alat.create({ data: rapikan(d) });
+  const baru = await prisma.alat.create({ data: rapikan(d), select: { id: true } });
+  await perbaruiEm(baru.id, "Penilaian", g.sesi.user.email); // skor EM di formulir ini ikut membuat riwayat & jadwal EMAS
   await audit("alat.buat", { email: g.sesi.user.email, ip: await ip(), objek: d.kode, detail: d.nama });
   revalidatePath("/admin/alat");
   return { ok: `Alat ${d.kode} ditambahkan.${await peringatanSeri(d.nomorSeri, d.kode)}` };
@@ -151,6 +153,7 @@ export async function ubahAlat(_prev: StatusAksi, fd: FormData): Promise<StatusA
   const salah = await cekRelasi(d);
   if (salah) return { error: salah };
   await prisma.alat.update({ where: { id: id.data }, data: rapikan(d) });
+  if (alat.emFungsi !== (d.emFungsi ?? null) || alat.emRisiko !== (d.emRisiko ?? null) || alat.emPemeliharaan !== (d.emPemeliharaan ?? null)) await perbaruiEm(id.data, "Penilaian", g.sesi.user.email);
   await audit("alat.ubah", { email: g.sesi.user.email, ip: await ip(), objek: d.kode, detail: `kondisi ${d.kondisi}` });
   revalidatePath("/admin/alat");
   return { ok: `Alat ${d.kode} diperbarui.${await peringatanSeri(d.nomorSeri, d.kode)}` };

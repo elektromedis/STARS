@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, FileClock, GraduationCap, PackageX, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -28,11 +28,14 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
     { href: "/imms/nomenklatur", label: "Nomenklatur", ikon: BookOpenCheck },
     { href: "/imms/nilai-em", label: "Nilai EM", ikon: Gauge },
     { href: "/imms/kalibrasi", label: "Kalibrasi", ikon: ShieldCheck, min: 1 },
+    { href: "/imms/kir", label: "Kartu Inventaris Ruangan", ikon: ClipboardList },
+    { href: "/imms/penghapusan", label: "Usulan Penghapusan", ikon: PackageX, min: 1 },
   ] },
   { judul: "Pemeliharaan", item: [
     { href: "/imms/jadwal", label: "Jadwal", ikon: CalendarClock },
     { href: "/imms/terencana", label: "Pemeliharaan Terencana", ikon: ClipboardCheck, min: 1 },
     { href: "/imms/inspeksi", label: "Inspeksi", ikon: Stethoscope, min: 1 },
+    { href: "/imms/promotif", label: "Pemeliharaan Promotif", ikon: GraduationCap },
   ] },
   { judul: "Perbaikan", item: [
     { href: "/imms/keluhan", label: "Laporan Keluhan", ikon: Activity },
@@ -67,6 +70,7 @@ export function judulHalaman(path: string, cms?: CmsKerangka) {
   if (cms?.halaman[path]?.judul) return cms.halaman[path].judul!;
   for (const g of MENU) for (const i of g.item) if (i.href === path) return atau(cms?.menu[i.href]?.label, i.label);
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
+  if (path === "/imms/data-alat/impor") return "Impor Data Alat";
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";

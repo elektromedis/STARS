@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { statusDosen } from "@/lib/tamu";
-import { PERAN_IMMS, sesiBacaBerlaku } from "@/lib/imms-sesi";
+import { peranEmas, sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
 import { ImmsShell, type CmsKerangka } from "@/components/imms/shell";
@@ -28,7 +28,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
   }
   return (
-    <ImmsShell cms={cms} tingkat={s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0} nama={s.user.nama} peran={PERAN_IMMS[s.user.peran] ?? s.user.peran} menunggu={menunggu}>
+    <ImmsShell cms={cms} tingkat={s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0} nama={s.user.nama} peran={await peranEmas(s.user)} menunggu={menunggu}>
       {children}
     </ImmsShell>
   );

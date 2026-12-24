@@ -5,7 +5,12 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
 import { urai } from "@/lib/pemeliharaan";
-import { batasSelesai, fmtRp, fmtTgl, PRIORITAS_WHO, TAHAP_PERBAIKAN, tahapPerbaikan } from "@/lib/imms";
+import { batasSelesai, fmtMenit, fmtRp, fmtTgl, menitTanggap, namaJadwal, PRIORITAS_WHO, statusTempo, TAHAP_PERBAIKAN, TARGET_TANGGAP_MENIT, tahapPerbaikan } from "@/lib/imms";
+import { wewenang } from "@/lib/role";
+import { NAMA_UKUR, UKUR_BAKU, type BarisUkur } from "@/lib/batas-ukur";
+import { cocokkanTemplate, kuantBaris } from "@/lib/lembar-kerja";
+import { FormAksi } from "@/components/imms/form-aksi";
+import { LembarInspeksi } from "@/components/imms/lembar-inspeksi";
 import { HapusKonfirmasi } from "@/components/imms/hapus-konfirmasi";
 import { hapusPerintahImms, batalkanPerintah, mulaiPerbaikan, setujuiUsulan, tolakUsulan, selesaikanPerbaikan, selesaikanTerencana, simpanAnalisis, simpanInspeksi } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
@@ -15,19 +20,25 @@ import { UnggahBukti } from "@/components/imms/bukti";
 import { PanelTtd } from "@/components/imms/panel-ttd";
 
 type Inspeksi = Record<string, string>;
+const fmtWaktu = (d: Date | null) => (d ? d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export default async function DetailWo({ params }: { params: Promise<{ nomor: string }> }) {
   await sesiImms();
   const nomor = decodeURIComponent((await params).nomor);
   const s = await auth();
-  const w = await prisma.perintahKerja.findUnique({ where: { nomor }, include: { alat: { include: { unitKerja: true, ruangan: true } }, permintaan: { include: { lampiran: { orderBy: { createdAt: "asc" } } } }, lampiran: { orderBy: { createdAt: "asc" } }, teknisi: { select: { nama: true } }, jadwal: true } });
+  const w = await prisma.perintahKerja.findUnique({ where: { nomor }, include: { alat: { include: { unitKerja: true, ruangan: true } }, permintaan: { include: { lampiran: { orderBy: { createdAt: "asc" } } } }, lampiran: { orderBy: { createdAt: "asc" } }, teknisi: { select: { nama: true } }, jadwal: true, lembar: true } });
   if (!w) notFound();
   if (s?.user.peran === "Viewer" && s.user.unitKerjaId && w.alat && s.user.unitKerjaId !== w.alat.unitKerjaId) notFound();
-  const teknisi = cukup(s?.user.peran, "Operator"), pimpinan = cukup(s?.user.peran, "Admin");
+  const teknisi = cukup(s?.user.peran, "Operator"), admin = cukup(s?.user.peran, "Admin"), pimpinan = await wewenang(s?.user.id, "usulan");
   const tutup = w.status === "Selesai" || w.status === "Batal";
   const tahap = tahapPerbaikan(w);
-  const batas = batasSelesai(w.createdAt, w.prioritas);
-  const ins: Inspeksi = w.hasilInspeksi ? JSON.parse(w.hasilInspeksi) : {};
+  const lapor = w.permintaan?.createdAt ?? w.createdAt, batas = batasSelesai(lapor, w.prioritas);
+  const tanggap = menitTanggap({ lapor, analisis: w.analisisPada }), tempo = statusTempo(w);
+  const lk = w.lembar ? (JSON.parse(w.lembar.data) as { emas?: Inspeksi & { sebab?: string[] }; kuantitatif?: BarisUkur[] }) : null;
+  const ins: Inspeksi = w.hasilInspeksi ? JSON.parse(w.hasilInspeksi) : lk?.emas ?? {};
+  // Batas uji keamanan listrik: templat Kemenkes 2021 yang cocok dengan nama alat, atau batas baku.
+  const templat = w.jenis === "Inspeksi" && !tutup && w.alat ? await cocokkanTemplate(w.alat.nama) : null;
+  const batasUkur = templat?.kuantitatif ? kuantBaris(templat.kuantitatif) : UKUR_BAKU;
   const baris = (k: string, v: React.ReactNode) => <div className="flex gap-3 py-1.5 text-[13px]"><dt className="redup w-44 shrink-0">{k}</dt><dd className="min-w-0 flex-1 whitespace-pre-wrap">{v || "—"}</dd></div>;
   const pil = (name: string, opsi: string[], bawaan?: string) => (
     <div className="flex flex-wrap gap-3 text-[13px]">{opsi.map((o, i) => <label key={o} className="flex items-center gap-1.5"><input type="radio" name={name} value={o} defaultChecked={bawaan ? bawaan === o : i === 0} required /> {o}</label>)}</div>
@@ -51,9 +62,12 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
           {baris("Teknisi", w.teknisi?.nama)}
           {w.jenis === "Korektif" && baris("Prioritas", <>{PRIORITAS_WHO[w.prioritas]?.label ?? w.prioritas} · batas selesai <b style={!tutup && batas < new Date() ? { color: "var(--merah)" } : undefined}>{fmtTgl(batas)}</b></>)}
           {w.permintaan && baris("Laporan keluhan", <>{w.permintaan.nomor} oleh {w.permintaan.pelapor} — {w.permintaan.keluhan}</>)}
-          {baris("Dibuat / ditanggapi", `${fmtTgl(w.createdAt)} / ${fmtTgl(w.tanggapanPada)}`)}
+          {w.jenis === "Korektif" ? baris("Laporan masuk / diterima", `${fmtWaktu(lapor)} / ${fmtWaktu(w.tanggapanPada)}`) : baris("Dibuat", fmtTgl(w.createdAt))}
+          {w.jenis === "Korektif" && baris("Waktu tanggap", tanggap == null ? `Belum ada analisis kerusakan (target ≤ ${TARGET_TANGGAP_MENIT} menit sejak laporan masuk)` : <>{fmtMenit(tanggap)} <Lencana t={tanggap <= TARGET_TANGGAP_MENIT ? `≤ ${TARGET_TANGGAP_MENIT} menit` : `> ${TARGET_TANGGAP_MENIT} menit`} nada={tanggap <= TARGET_TANGGAP_MENIT ? "hijau" : "kuning"} /></>)}
+          {w.jenis === "Korektif" && baris("Downtime", `${fmtMenit(((w.tanggalSelesai ?? new Date()).getTime() - lapor.getTime()) / 60_000)}${w.tanggalSelesai ? "" : " (masih berjalan)"}`)}
+          {w.jatuhTempo && baris("Jatuh tempo", <>{fmtTgl(w.jatuhTempo)} {tempo && w.status !== "Batal" && <Lencana t={tempo === "tepat" ? "Tepat waktu" : tempo === "terlambat" ? "Terlambat" : "Belum lewat"} nada={tempo === "tepat" ? "hijau" : tempo === "terlambat" ? "merah" : "biru"} />}</>)}
           {baris("Mulai / selesai", `${fmtTgl(w.tanggalMulai)} / ${fmtTgl(w.tanggalSelesai)}`)}
-          {w.jadwal && baris("Jadwal", `${w.jadwal.nama} (tiap ${w.jadwal.intervalHari} hari)`)}
+          {w.jadwal && baris("Jadwal", <>{namaJadwal(w.jadwal.nama)} (tiap {w.jadwal.intervalHari} hari){w.jadwalBelumValid && <> <Lencana t="Dari jadwal yang belum divalidasi" nada="kuning" /></>}</>)}
         </dl>
       </section>
 
@@ -67,7 +81,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                 <div className="mt-2 rounded-2xl p-3" style={{ background: "var(--kaca-kuat)", border: "1px solid var(--garis)" }}>
                   <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold">Usulan kepada pimpinan <Lencana t={w.usulanStatus} /></div>
                   <dl>{baris("Isi usulan", w.usulan)}{baris("Perkiraan biaya", fmtRp(w.perkiraanBiaya))}{baris("Diajukan", `${w.usulanOleh ?? "—"}, ${fmtTgl(w.usulanPada)}`)}{w.usulanCatatan && baris("Keputusan", w.usulanCatatan)}</dl>
-                  {w.usulanStatus === "Diajukan" && pimpinan && (
+                  {w.usulanStatus === "Diajukan" && pimpinan.boleh && (
                     <form action={setujuiUsulan} className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={w.id} />
                       <div className="min-w-[220px] flex-1"><label className="lbl" htmlFor="catatan">Catatan pimpinan</label><input id="catatan" name="catatan" className="isian" placeholder="Wajib bila menolak" /></div>
@@ -75,7 +89,8 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                       <button formAction={tolakUsulan} className="kapsul bahaya" data-aksi="tolak">Tolak</button>
                     </form>
                   )}
-                  {w.usulanStatus === "Diajukan" && !pimpinan && <p className="redup2 mt-1 text-[12px]">Menunggu persetujuan pimpinan (peran Admin).</p>}
+                  {w.usulanStatus === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan.</p>}
+                  {w.usulanStatus === "Diajukan" && pimpinan.pengganti && <p className="redup2 mt-1 text-[12px]">Belum ada akun pimpinan, jadi admin sistem yang memutuskan.</p>}
                 </div>
               )}
             </section>
@@ -125,18 +140,18 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
               <dl>{baris("Catatan", w.tindakan)}{baris("Bahan / suku cadang", w.sukuCadang)}{baris("Biaya", fmtRp(w.biaya))}{baris("Uji fungsi", w.ujiFungsi)}</dl>
             </>
           ) : teknisi ? (
-            <form action={selesaikanTerencana} className="space-y-3">
+            <FormAksi aksi={selesaikanTerencana} className="space-y-3">
               <input type="hidden" name="id" value={w.id} />
               <fieldset className="space-y-1.5 text-[13px]"><legend className="lbl">Butir pekerjaan</legend>
                 {urai(w.checklist).map((b) => <label key={b.tugas} className="flex items-start gap-2"><input type="checkbox" name="butir" value={b.tugas} defaultChecked={b.selesai} className="mt-0.5" /> {b.tugas}</label>)}</fieldset>
               <div className="grid gap-3 md:grid-cols-3">
-                <div className="md:col-span-3"><label className="lbl" htmlFor="tindakan">Catatan pelaksanaan</label><textarea id="tindakan" name="tindakan" rows={2} /></div>
+                <div className="md:col-span-3"><label className="lbl" htmlFor="tindakan">Catatan pelaksanaan (wajib bila ada butir yang tidak dikerjakan)</label><textarea id="tindakan" name="tindakan" rows={2} /></div>
                 <div><label className="lbl" htmlFor="sukuCadang">Bahan habis pakai / aksesoris diganti</label><input id="sukuCadang" name="sukuCadang" className="isian" /></div>
                 <div><label className="lbl" htmlFor="biaya">Biaya (Rp)</label><input id="biaya" name="biaya" type="number" min={0} step={1000} className="isian" defaultValue={0} /></div>
                 <div><span className="lbl">Uji fungsi</span>{pil("ujiFungsi", ["Laik", "Tidak laik"])}</div>
               </div>
               <button className="kapsul utama">Selesai — jadwal berikutnya dibuat otomatis</button>
-            </form>
+            </FormAksi>
           ) : <p className="redup text-[13px]">Belum dikerjakan.</p>}
         </section>
       )}
@@ -144,28 +159,17 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
       {w.jenis === "Inspeksi" && (
         <section className="kaca panel" aria-label="Lembar inspeksi">
           <h2>Lembar inspeksi</h2>
-          {tutup ? (
+          {tutup ? (<>
+            {lk?.emas?.kesimpulanSistem && <p className="mb-2 text-[13px]"><b>{w.lembar?.kesimpulan ?? ins.kesimpulanSistem}</b>{ins.alasanUbah ? <> — kesimpulan sistem ({ins.kesimpulanSistem.toLowerCase()}) diubah teknisi: {ins.alasanUbah}</> : lk.emas.sebab?.length ? <> — {lk.emas.sebab.join("; ")}</> : null}</p>}
             <dl className="grid md:grid-cols-2 md:gap-x-6">
-              {baris("Kondisi fisik", ins.kondisi)}{baris("Kelengkapan aksesoris", ins.kelengkapan)}{baris("Keberadaan alat", ins.keberadaan)}
-              {baris("Resistansi pembumian (Ω)", ins.pembumian)}{baris("Arus bocor (µA)", ins.arusBocor)}{baris("Uji keamanan", ins.keselamatan)}
+              {baris("Keberadaan alat", ins.keberadaan)}{baris("Kondisi fisik", ins.kondisi)}{baris("Kelengkapan aksesoris", ins.kelengkapan)}
+              {ins.pembumian && baris("Resistansi pembumian (Ω)", ins.pembumian)}{ins.arusBocor && baris("Arus bocor (µA)", ins.arusBocor)}{baris("Uji keamanan listrik", ins.keselamatan)}
               {baris("Uji unjuk kerja", ins.unjukKerja)}{baris("Alat ukur / ESA", ins.alatUkur)}{baris("Masalah ditemukan", ins.masalah)}{baris("Catatan", ins.catatan)}
             </dl>
-          ) : teknisi ? (
-            <form action={simpanInspeksi} className="grid gap-4 md:grid-cols-2">
-              <input type="hidden" name="id" value={w.id} />
-              <div><span className="lbl">1. Kondisi fisik</span>{pil("kondisi", ["Baik", "Bermasalah"])}</div>
-              <div><span className="lbl">2. Keberadaan alat</span>{pil("keberadaan", ["Ada", "Tidak ada"])}</div>
-              <div className="md:col-span-2"><label className="lbl" htmlFor="kelengkapan">Kelengkapan aksesoris</label><input id="kelengkapan" name="kelengkapan" className="isian" placeholder="Lengkap / sebutkan yang kurang atau rusak" /></div>
-              <div><label className="lbl" htmlFor="pembumian">3. Resistansi pembumian (Ω)</label><input id="pembumian" name="pembumian" className="isian" inputMode="decimal" placeholder="mis. 0,12" /></div>
-              <div><label className="lbl" htmlFor="arusBocor">Arus bocor (µA)</label><input id="arusBocor" name="arusBocor" className="isian" inputMode="decimal" placeholder="mis. 85" /></div>
-              <div><span className="lbl">Uji keamanan (ESA)</span>{pil("keselamatan", ["Lolos", "Tidak lolos", "Tidak diuji"])}</div>
-              <div><span className="lbl">4. Uji unjuk kerja</span>{pil("unjukKerja", ["Sesuai", "Tidak sesuai"])}</div>
-              <div><label className="lbl" htmlFor="alatUkur">Alat ukur / simulator</label><input id="alatUkur" name="alatUkur" className="isian" placeholder="ESA, simulator, alat ukur standar" /></div>
-              <div><span className="lbl">Masalah ditemukan?</span>{pil("masalah", ["Tidak ada", "Aksesoris", "Alat"])}</div>
-              <div className="md:col-span-2"><label className="lbl" htmlFor="catatan">Catatan</label><textarea id="catatan" name="catatan" rows={2} /></div>
-              <div className="md:col-span-2"><button className="kapsul utama">Simpan hasil inspeksi</button>
-                <span className="redup2 ml-2 text-[11px]">Masalah alat → laporan kerusakan otomatis; masalah aksesoris → laporan kondisi aksesoris.</span></div>
-            </form>
+            {Boolean(lk?.kuantitatif?.length) && <div className="mt-2 overflow-x-auto"><table className="tabel"><thead><tr><th>Hasil ukur</th><th>Batas</th><th>Nilai</th><th>Putusan</th></tr></thead>
+              <tbody>{lk!.kuantitatif!.map((u, i) => <tr key={i}><td>{NAMA_UKUR[u.parameter] ?? u.parameter}</td><td>{u.kriteria || "—"}</td><td>{u.ukur}</td><td><Lencana t={u.hasil === "pass" ? "Lolos" : "Di luar batas"} nada={u.hasil === "pass" ? "hijau" : "merah"} />{u.manual && <span className="redup2 text-[11px]"> ditetapkan teknisi</span>}</td></tr>)}</tbody></table></div>}
+          </>) : teknisi ? (
+            <LembarInspeksi id={w.id} aksi={simpanInspeksi} template={templat?.nama ?? null} batas={batasUkur} />
           ) : <p className="redup text-[13px]">Belum dikerjakan.</p>}
         </section>
       )}
@@ -173,7 +177,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
       {w.permintaan && <PanelTtd nomor={w.permintaan.nomor} pengguna={s?.user} />}
       <section className="kaca panel space-y-4" aria-label="Bukti pekerjaan">
         <h2 className="!mb-0">Bukti pekerjaan ({w.lampiran.length})</h2>
-        <DaftarBukti lampiran={w.lampiran} bolehHapus={pimpinan ? "admin" : teknisi ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />
+        <DaftarBukti lampiran={w.lampiran} bolehHapus={admin ? "admin" : teknisi ? "pengunggah" : false} saya={s?.user.nama ?? s?.user.email ?? null} />
         {teknisi && s?.user.peran !== "Dosen" && <div className="cetak-sembunyi"><UnggahBukti perintahId={w.id} judul="Unggah foto, video, atau dokumen pekerjaan (sebelum/sesudah, lembar kerja, berita acara)" /></div>}
         {w.permintaan && (w.permintaan.foto || w.permintaan.video || w.permintaan.lampiran.length > 0) && (<>
           <h3 className="text-[13px] font-semibold">Bukti dari laporan {w.permintaan.nomor}</h3>
@@ -181,10 +185,10 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
         </>)}
       </section>
 
-      {pimpinan && !tutup && (
+      {admin && !tutup && (
         <form action={batalkanPerintah} className="cetak-sembunyi flex flex-wrap gap-2"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan pembatalan" className="isian max-w-xs" aria-label="Alasan pembatalan" /><button className="kapsul bahaya">Batalkan perintah kerja</button></form>
       )}
-      {pimpinan && w.status !== "Selesai" && (
+      {admin && w.status !== "Selesai" && (
         <div className="cetak-sembunyi"><HapusKonfirmasi aksi={hapusPerintahImms} id={w.id} label="Hapus perintah kerja (salah input / tidak jadi)" pesan={`Hapus ${w.nomor}?${w.permintaan ? ` Laporan ${w.permintaan.nomor} tetap ada dan kembali berstatus Baru.` : ""}\n\nTindakan ini tidak bisa dibatalkan.`} /></div>
       )}
       <div className="hidden print:grid grid-cols-2 gap-8 pt-10 text-center text-[13px]"><div>Pelaksana<br /><br /><br />( {w.teknisi?.nama ?? "………………"} )</div><div>Pengguna ruangan<br /><br /><br />( ……………… )</div></div>

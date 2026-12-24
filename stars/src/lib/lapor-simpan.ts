@@ -9,6 +9,7 @@ import { nomorBerikut, skemaPermintaan } from "./pemeliharaan";
 import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR } from "./lapor-media";
 import { bacaTtdCoret, simpanTtdCoret } from "./ttd-coret";
 import { buatTte, samarkan } from "./tte";
+import { kabariSetelahSimpan } from "./notif-laporan";
 
 export const folderPermintaan = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "permintaan");
 
@@ -81,7 +82,7 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
     if (namaTtd) tersimpan.push(namaTtd);
     const kodeLacak = randomBytes(9).toString("base64url");
     const nomor = await nomorBerikut("WR");
-    await prisma.permintaanKerja.create({
+    const wr = await prisma.permintaanKerja.create({
       data: {
         nomor, namaAlat: d.namaAlat, alatId: d.alatId ?? null, unitKerjaId: d.unitKerjaId ?? null,
         lokasi: d.lokasi || null, pelapor: d.pelapor, kontak: d.kontak || null, keluhan: d.keluhan,
@@ -94,6 +95,7 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
       try { await buatTte({ nomor, peran: "PelaporLapor", nama: d.pelapor, identitas: samarkan(d.kontak || null), ip }); tte = true; } catch { /* laporan tetap tersimpan */ }
     }
     await audit("permintaan.buat", { email: null, ip, objek: nomor, detail: `${d.namaAlat} — ${d.prioritas}${namaFoto ? " +foto" : ""}${namaVideo ? " +video" : ""}${namaTtd ? " +ttd" : ""}${tte ? " +tte" : ""}` });
+    await kabariSetelahSimpan(wr.id);
     return { nomor, kodeLacak };
   } catch (err) {
     await Promise.all(tersimpan.map((n) => unlink(join(folderPermintaan(), n)).catch(() => {})));

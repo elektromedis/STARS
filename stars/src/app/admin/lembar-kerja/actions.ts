@@ -87,7 +87,7 @@ export async function putuskanLK(fd: FormData) {
   await prisma.lembarKerja.update({ where: { nomor }, data: { status: "Disetujui" } });
   // Tindak lanjut otomatis: catat tanggal uji fungsi / perbarui jadwal preventif alat.
   if (l.kegiatan === "Inspeksi") await prisma.alat.update({ where: { id: l.alatId }, data: { tanggalUjiFungsi: l.tanggal } });
-  else for (const j of await prisma.jadwalPreventif.findMany({ where: { alatId: l.alatId, aktif: true } }))
+  else for (const j of await prisma.jadwalPreventif.findMany({ where: { alatId: l.alatId, aktif: true, OR: [{ jenisKegiatan: null }, { jenisKegiatan: "Preventif" }] } }))
     await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: l.tanggal, berikutnya: new Date(l.tanggal.getTime() + j.intervalHari * 864e5) } });
   await audit("lk.setujui", { email: se.user.email, ip, objek: nomor });
   revalidatePath("/admin/lembar-kerja");
@@ -99,6 +99,7 @@ export async function hapusLK(fd: FormData) {
   const nomor = s(fd, "nomor", 20);
   const l = await prisma.lembarKerja.findUnique({ where: { nomor } });
   if (!l) return pesan("/admin/lembar-kerja", "error", "Tidak ditemukan.");
+  if (l.woId) return pesan(`/admin/lembar-kerja/${nomor}`, "error", "Lembar kerja ini hasil perintah kerja EMAS dan tidak dapat dihapus terpisah.");
   const admin = ["Admin", "Super Admin"].includes(se.user.peran ?? "");
   if (!admin && (l.status !== "Draf" || l.emailPemeriksa !== se.user.email)) return pesan(`/admin/lembar-kerja/${nomor}`, "error", "Hanya draf milik sendiri (atau Admin) yang bisa dihapus.");
   await prisma.tandaTangan.deleteMany({ where: { nomor } });

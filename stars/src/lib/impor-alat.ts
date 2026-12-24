@@ -8,7 +8,7 @@ import * as XLSX from "xlsx";
 import { prisma } from "./prisma";
 
 export const KOLOM_ALAT = [
-  "kode_inventaris", "kode_aspak", "nama", "no_seri", "no_urut_aset", "merek", "model", "keterangan", "instalasi", "pelayanan", "ruangan",
+  "kode_inventaris", "kode_aspak", "kode_simak", "nama", "no_seri", "no_urut_aset", "merek", "model", "keterangan", "instalasi", "pelayanan", "ruangan",
   "unit_kerja", "jenis", "tahun_pembelian", "tahun_pembukuan", "tahun_perolehan", "harga", "pendanaan", "teknologi", "kelas_risiko",
   "tanggal_uji_fungsi", "tanggal_kalibrasi", "tanggal_expired_kalibrasi", "akl", "produsen", "umur_pemakaian", "distributor", "status",
 ] as const;
@@ -18,6 +18,7 @@ export type KolomAlat = (typeof KOLOM_ALAT)[number];
 const ALIAS: Record<string, KolomAlat> = {
   "no inventaris": "kode_inventaris", "kode inventaris": "kode_inventaris", "kode": "kode_inventaris", "nomor inventaris": "kode_inventaris",
   "trilux": "kode_aspak", "kode aspak": "kode_aspak", "kode alat": "kode_aspak", "aspak": "kode_aspak",
+  "kode simak": "kode_simak", "simak": "kode_simak", "kode simak bmn": "kode_simak", "kode simak bmd": "kode_simak", "kode barang": "kode_simak", "kode barang simak": "kode_simak", "kode barang simak bmn": "kode_simak",
   "alat kesehatan": "nama", "nama alat": "nama", "nama": "nama", "nama barang": "nama",
   "no seri": "no_seri", "nomor seri": "no_seri", "serial": "no_seri", "sn": "no_seri",
   "no urut asset": "no_urut_aset", "no urut aset": "no_urut_aset",
@@ -112,7 +113,7 @@ export function petakanUnit(teks: (unknown)[], daftarUnit: readonly string[]): s
 
 export type BarisAlat = {
   baris: number; kode: string; status: "baru" | "diperbarui";
-  nama: string; kodeAspak: string | null; nomorSeri: string | null; noUrutAset: string | null; merek: string | null; model: string | null; catatan: string | null;
+  nama: string; kodeAspak: string | null; /** undefined = kolomnya tidak ada di berkas → isi lama dipertahankan */ kodeSimak?: string | null; nomorSeri: string | null; noUrutAset: string | null; merek: string | null; model: string | null; catatan: string | null;
   instalasi: string | null; pelayanan: string | null; ruangan: string | null; unitKerja: string; jenis: "Medik" | "Non Medik";
   tahunPembelian: number | null; tahunPembukuan: number | null; tahunPerolehan: number | null; hargaPerolehan: number | null; pendanaan: string | null;
   teknologi: string | null; kelasRisiko: string | null; risiko: "Tinggi" | "Sedang" | "Rendah" | null; tanggalUjiFungsi: Date | null;
@@ -173,7 +174,7 @@ export function validasiAlat(baris: ReturnType<typeof bacaExcelAlat>["baris"], d
     if (tglExp && tglKal && tglExp < tglKal) warnings.push({ baris: no, kolom: "tanggal_expired_kalibrasi", pesan: "Expired sebelum tanggal kalibrasi" });
     const jenisTeks = norm(r.jenis);
     valid.push({
-      baris: no, kode, status: "baru", nama, kodeAspak: teks(r.kode_aspak, 40), nomorSeri: teks(r.no_seri, 120), noUrutAset: teks(r.no_urut_aset, 60),
+      baris: no, kode, status: "baru", nama, kodeAspak: teks(r.kode_aspak, 40), ...("kode_simak" in r ? { kodeSimak: teks(r.kode_simak, 60) } : {}), nomorSeri: teks(r.no_seri, 120), noUrutAset: teks(r.no_urut_aset, 60),
       merek: teks(r.merek, 120), model: teks(r.model, 120), catatan: teks(r.keterangan, 1000), instalasi: teks(r.instalasi), pelayanan: teks(r.pelayanan), ruangan: teks(r.ruangan, 120),
       unitKerja, jenis: /non/.test(jenisTeks) ? "Non Medik" : "Medik",
       tahunPembelian: tahun(r.tahun_pembelian), tahunPembukuan: tahun(r.tahun_pembukuan), tahunPerolehan: tahun(r.tahun_perolehan) ?? tahun(r.tahun_pembelian), hargaPerolehan: harga,
@@ -261,7 +262,7 @@ export async function simpanAlat(baris: BarisAlat[], meta: { namaBerkas: string;
           }
         }
         const data = {
-          nama: b.nama, kodeAspak: b.kodeAspak, nomorSeri: b.nomorSeri, noUrutAset: b.noUrutAset, merek: b.merek, model: b.model, catatan: b.catatan,
+          nama: b.nama, kodeAspak: b.kodeAspak, kodeSimak: b.kodeSimak, nomorSeri: b.nomorSeri, noUrutAset: b.noUrutAset, merek: b.merek, model: b.model, catatan: b.catatan,
           instalasi: b.instalasi, pelayanan: b.pelayanan, unitKerjaId, ruanganId, jenis: b.jenis, tahunPembelian: b.tahunPembelian, tahunPembukuan: b.tahunPembukuan,
           tahunPerolehan: b.tahunPerolehan, hargaPerolehan: b.hargaPerolehan, pendanaan: b.pendanaan, teknologi: b.teknologi, kelasRisiko: b.kelasRisiko, risiko: b.risiko,
           tanggalUjiFungsi: b.tanggalUjiFungsi, akl: b.akl, produsen: b.produsen, umurPemakaian: b.umurPemakaian, distributor: b.distributor, kondisi: b.kondisi,

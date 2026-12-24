@@ -76,7 +76,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
     wo: w ? {
       nomor: w.nomor, jenis: w.jenis, status: w.status, teknisi: w.teknisi?.nama ?? ttd.teknisi?.nama ?? null, analisis: w.analisis, pelaksana: w.pelaksana,
       tindakan: w.tindakan, sukuCadang: w.sukuCadang, biaya: w.biaya, perluSukuCadang: w.perluSukuCadang, usulanStatus: w.usulanStatus,
-      ujiFungsi: w.ujiFungsi, tanggapanPada: w.tanggapanPada, tanggalMulai: w.tanggalMulai, tanggalSelesai: w.tanggalSelesai,
+      ujiFungsi: w.ujiFungsi, tanggapanPada: w.analisisPada ?? w.tanggapanPada, tanggalMulai: w.tanggalMulai, tanggalSelesai: w.tanggalSelesai,
       hasilRuangan: w.hasilRuangan, hasilRuanganPada: w.hasilRuanganPada,
     } : null,
     fotoSebelum: sebelum, fotoSesudah: sesudah,
