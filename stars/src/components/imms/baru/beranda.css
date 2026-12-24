@@ -22,6 +22,8 @@
 .eb-hero { background: var(--teal); overflow: clip; text-align: center; padding-top: clamp(36px, 5vw, 72px); position: relative; }
 .eb-kata { padding-inline: 18px; position: relative; } .eb-hero h1 { max-width: 13em; margin: auto; }
 .eb-siapa { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 auto 16px; font-size: clamp(15px, 1.5vw, 19px); color: var(--ink2); text-wrap: balance; } .eb-siapa b { color: var(--ink); } .eb-siapa img { height: 40px; width: auto; max-width: 130px; object-fit: contain; }
+/* Logo instansi umumnya bertulisan gelap: di mode gelap diberi alas putih supaya terbaca. */
+html.dark .eb-siapa img { height: 52px; max-width: 150px; padding: 6px 12px; background: #fff; border-radius: 12px; }
 .eb-dosen { font-size: 13px; font-weight: 700; color: var(--taut); margin-bottom: 8px; }
 .eb-k-hero { height: clamp(330px, 52vw, 640px); }
 
