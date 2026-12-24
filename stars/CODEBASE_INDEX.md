@@ -649,6 +649,9 @@
 **src\app\imms\(app)\laporan/**
 - `page.tsx` — default:Laporan
 
+**src\app\imms\(app)\nomenklatur/**
+- `page.tsx` — default:Nomenklatur (perbandingan ASPAK, SIMAK BMD, SIERA, STARS, EMAS)
+
 **src\app\imms\(app)\nilai-em/**
 - `page.tsx` — default:NilaiEm
 
@@ -991,6 +994,7 @@
 - `nav.ts` — menuAktif, PERENCANAAN_TABS, SIFARMALKES_TABS, SIALKES_TABS, NAV_ITEMS, NAV_SAMPING, NavItem
 - `nomenklatur-simpan.ts` — Simpan hasil baca workbook nomenklatur ke basis data STARS (dipakai juga EMAS, SMARTMFK, dan disinkron ke TRILUX CMMS LITE). · simpanNomenklatur, RingkasNomenklatur
 - `nomenklatur.ts` — Nomenklatur & data master (menu RCD › NOMENKLATUR). · bacaWorkbookNomenklatur, unitUntukRuangan, KATEGORI_NOMENKLATUR, kunciNomenklatur, ALIAS_RUANGAN, KategoriNomenklatur, BarisNomenklatur, HasilBacaNomenklatur
+- `padanan-nomenklatur.ts` — PADANAN, padananAlat, cocokPadanan, namaDariKatalog, STATUS_PADANAN (data: `padanan-nomenklatur.json`)
 - `notif-akun.ts` — Notifikasi email seputar akun (server saja). Tidak pernah menggagalkan proses utama: · notifAdminPendaftar, notifHasilPendaftaran
 - `notif-kerja.ts` — Konfirmasi pekerjaan & pengingat lewat email dan WhatsApp (server saja). Dipanggil berkala bersama notif-kirim. · susunPesan, kirimNotifKerja, Kotak, tglWib, jamWib, bolehIngatkan
 - `notif-kirim.ts` — Kirim ringkasan perubahan data (STARS · EMAS · TRILUX) ke email dan WhatsApp petugas. · bacaPref, kirimWa, kirimNotifPerubahan, kunciPref, waSiap, PrefNotif

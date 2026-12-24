@@ -11,6 +11,7 @@ import { FUNGSI_ALAT, RISIKO_FISIK, KEBUTUHAN_PEMELIHARAAN, faktorRiwayat } from
 import { simpanEm, buatInspeksiAlat } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
+import { NADA_PADANAN, padananAlat, type Acuan } from "@/lib/padanan-nomenklatur";
 import { JENIS_DOKUMEN_ALAT, KELOMPOK_DOKUMEN_ALAT, urlFotoAlat } from "@/lib/dokumen-alat";
 
 /** Kelompok riwayat pekerjaan (jenis perintah kerja). Jenis lain yang belum dikenal masuk "Lainnya". */
@@ -61,6 +62,8 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
     select: { id: true, jenis: true, tanggal: true, status: true, ringkas: true },
   });
   const foto = urlFotoAlat(a.foto);
+  const padanan = padananAlat(a.nama);
+  const acuan = (x: Acuan) => <>{x.kode && <><b className="font-semibold tabular-nums">{x.kode}</b> · {x.nama} </>}<Lencana t={x.status} nada={NADA_PADANAN[x.status]} /></>;
   const tahun = a.tahunPembelian ?? a.tahunPerolehan;
   const umur = tahun ? new Date().getFullYear() - tahun : null;
   const rasioSisa = umur !== null && a.usiaTeknis ? Math.max(0, 1 - umur / a.usiaTeknis) : null;
@@ -73,7 +76,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
   const baris = (k: string, v: React.ReactNode) => <div className="flex gap-3 py-1.5 text-[13px]"><dt className="redup w-40 shrink-0">{k}</dt><dd className="min-w-0 flex-1">{v ?? "—"}</dd></div>;
   const isi = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
   const lompat: [string, string, number?][] = [
-    ["identitas", "Identitas"], ["dokumen", "Dokumen", a.dokumen.length + (sertifikat ? 1 : 0)], ["kalibrasi", "Kalibrasi", a.kalibrasi.length],
+    ["identitas", "Identitas"], ["nomenklatur", "Nomenklatur"], ["dokumen", "Dokumen", a.dokumen.length + (sertifikat ? 1 : 0)], ["kalibrasi", "Kalibrasi", a.kalibrasi.length],
     ["pekerjaan", "Riwayat pekerjaan", a.perintah.length], ["keluhan", "Laporan kerusakan", a.permintaan.length], ["lokasi", "Riwayat lokasi", a.mutasi.length],
     ...(catatanSimgps.length ? [["simgps", "SIMGPS", catatanSimgps.length] as [string, string, number]] : []),
   ];
@@ -121,6 +124,16 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         </section>
       </div>
 
+      <section id="nomenklatur" className="kaca panel scroll-mt-20" aria-label="Nomenklatur">
+        <h2>Nomenklatur</h2>
+        <dl className="grid md:grid-cols-2 md:gap-x-6">
+          {baris("EMAS dan STARS", a.nama)}
+          {baris("Kode ASPAK tercatat", isi(a.kodeAspak))}
+          {padanan ? <>{baris("ASPAK", acuan(padanan.aspak))}{baris("SIMAK BMD", acuan(padanan.simak))}{baris("SIERA", acuan(padanan.siera))}{padanan.catatan && baris("Catatan", padanan.catatan)}</> : baris("Padanan", <Lencana t="Belum dipetakan" nada="merah" />)}
+        </dl>
+        <Link className="tautan mt-2 inline-block text-[12px]" href={`/imms/nomenklatur?kategori=semua&q=${encodeURIComponent(a.nama)}`}>Lihat di tabel nomenklatur</Link>
+      </section>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="kaca panel" aria-label="Data teknis">
           <h2>Data teknis</h2>
@@ -134,7 +147,6 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
             {baris("Instalasi", a.tanggalInstalasi ? <>{fmtTgl(a.tanggalInstalasi)}{a.hasilUjiTerima ? <span className="redup block">Uji terima: {a.hasilUjiTerima}</span> : null}</> : "—")}
             {baris("Kebutuhan daya", isi(a.dayaListrik))}
             {baris("Software / firmware", isi(a.versiPerangkatLunak))}
-            {a.kodeAspak && baris("Kode ASPAK", a.kodeAspak)}
             {a.statusOperasi === "Tidak beroperasi" && a.alasanTidakOperasi && baris("Alasan tidak beroperasi", a.alasanTidakOperasi)}
           </dl>
         </section>

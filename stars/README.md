@@ -146,6 +146,7 @@ Halaman **ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK** 
 ## Nomenklatur & data master
 
 - Halaman publik **/nomenklatur** (menu RCD › NOMENKLATUR): tabel per kategori ASPAK, PERMENKES, KEPMENKES, PERGUB, INKADISKES, IKATEMI, RSUD, dan DATA MASTER (hanya setelah login), dengan saring kelompok, cari, dan halaman.
+- EMAS **/imms/nomenklatur** membandingkan nama dan kode tiap alat di ASPAK, SIMAK BMD, dan SIERA (hanya baca). Datanya `src/lib/padanan-nomenklatur.json`, dicocokkan lewat nama alat, dan juga tampil di detail alat serta pencarian Inventaris. Tabel `Alat` tidak diubah.
 - Impor di **/admin/nomenklatur** (Admin + izin impor): unggah .xlsx workbook Inventaris Alat Kesehatan. Hanya sheet `DATA VALIDASI` dan sheet berawalan `NOMENKLATUR` yang dibaca (`src/lib/nomenklatur.ts`), lalu disimpan oleh `src/lib/nomenklatur-simpan.ts`. Prosesnya hanya menambah/memperbarui: upsert tabel `Nomenklatur` per kunci, kode alat ke `AspakKode`, dan unit kerja/ruangan baru ke `UnitKerja`/`Ruangan`.
 - Istilah: "Lokasi" = RUANGAN, "Pelayanan" = UNIT KERJA. Ruangan baru ditebak unitnya dari awal nama (`unitUntukRuangan`); yang tidak cocok masuk unit "TIDAK ADA" untuk dicek.
 - Batas unggah server action: 32 MB (`next.config.mjs`).

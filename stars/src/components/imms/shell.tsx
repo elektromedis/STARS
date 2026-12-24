@@ -11,7 +11,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, FileClock, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -25,6 +25,7 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
   { judul: "Inventaris", item: [
     { href: "/imms/inventaris", label: "Inventaris Alat", ikon: Boxes },
     { href: "/imms/data-alat", label: "Kelola Data Alat", ikon: DatabaseZap, min: 1 },
+    { href: "/imms/nomenklatur", label: "Nomenklatur", ikon: BookOpenCheck },
     { href: "/imms/nilai-em", label: "Nilai EM", ikon: Gauge },
     { href: "/imms/kalibrasi", label: "Kalibrasi", ikon: ShieldCheck, min: 1 },
   ] },
