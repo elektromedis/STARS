@@ -179,4 +179,5 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
 }
 
 export const fmtTgl = (d: Date | null | undefined) => (d ? new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(d) : "—");
+export const fmtJam = (d: Date | string) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(d)) + " WIB";
 export const fmtRp = (n: number | null | undefined) => (n == null ? "—" : new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n));

@@ -13,7 +13,8 @@ import { FUNGSI_ALAT, RISIKO_FISIK, KEBUTUHAN_PEMELIHARAAN, faktorRiwayat } from
 import { simpanEm, buatInspeksiAlat, validasiEm } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
-import { NADA_PADANAN, padananAlat, type Acuan } from "@/lib/padanan-nomenklatur";
+import { NADA_PADANAN, padananAlat, petaPadanan, type Acuan } from "@/lib/padanan-nomenklatur";
+import { muatPadanan } from "@/lib/nomenklatur-sheet";
 import { JENIS_DOKUMEN_ALAT, KELOMPOK_DOKUMEN_ALAT, urlFotoAlat } from "@/lib/dokumen-alat";
 
 /** Kelompok riwayat pekerjaan (jenis perintah kerja). Jenis lain yang belum dikenal masuk "Lainnya". */
@@ -65,7 +66,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
     select: { id: true, jenis: true, tanggal: true, status: true, ringkas: true },
   });
   const foto = urlFotoAlat(a.foto);
-  const padanan = padananAlat(a.nama);
+  const padanan = padananAlat(petaPadanan(await muatPadanan()), a.nama);
   const acuan = (x: Acuan) => <>{x.kode && <><b className="font-semibold tabular-nums">{x.kode}</b> · {x.nama} </>}<Lencana t={x.status} nada={NADA_PADANAN[x.status]} /></>;
   const tahun = a.tahunPembelian ?? a.tahunPerolehan;
   const umur = tahun ? new Date().getFullYear() - tahun : null;

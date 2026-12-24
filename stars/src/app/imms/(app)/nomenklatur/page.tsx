@@ -4,7 +4,11 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { whereLingkup } from "@/lib/lingkup-alat";
-import { ARTI_PADANAN, cocokPadanan, NADA_PADANAN, padananAlat, STATUS_PADANAN, type Acuan, type StatusPadanan } from "@/lib/padanan-nomenklatur";
+import { ARTI_PADANAN, cocokPadanan, NADA_PADANAN, padananAlat, petaPadanan, STATUS_PADANAN, type Acuan, type StatusPadanan } from "@/lib/padanan-nomenklatur";
+import { MENIT_SINKRON, muatPadanan, statusSheet, tautanSheet } from "@/lib/nomenklatur-sheet";
+import { sinkronNomenklaturSekarang } from "@/app/imms/actions";
+import { cukup } from "@/lib/peran";
+import { fmtJam } from "@/lib/imms";
 import { Cari, Hal, Kartu, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 
 const PER = 50;
@@ -20,8 +24,11 @@ export default async function Nomenklatur({ searchParams }: { searchParams: Prom
   const status = [...STATUS_PADANAN, BELUM].includes(sp.status ?? "") ? sp.status! : "";
   const unit = s?.user.peran === "Viewer" ? s.user.unitKerjaId : null;
   const where: Prisma.AlatWhereInput = { aktif: true, ...(semuaKategori ? {} : await whereLingkup()), ...(unit ? { unitKerjaId: unit } : {}) };
-  const grup = await prisma.alat.groupBy({ by: ["nama"], where, _count: { _all: true }, orderBy: { nama: "asc" } });
-  const semua = grup.map((g) => ({ nama: g.nama, jumlah: g._count._all, p: padananAlat(g.nama) }));
+  const [grup, daftar, tautan, st] = await Promise.all([
+    prisma.alat.groupBy({ by: ["nama"], where, _count: { _all: true }, orderBy: { nama: "asc" } }), muatPadanan(), tautanSheet(), statusSheet(),
+  ]);
+  const peta = petaPadanan(daftar), petugas = cukup(s?.user.peran, "Operator");
+  const semua = grup.map((g) => ({ nama: g.nama, jumlah: g._count._all, p: padananAlat(peta, g.nama) }));
   const punya = (r: (typeof semua)[number], st: string) => (r.p ? r.p.aspak.status === st || r.p.simak.status === st || r.p.siera.status === st : st === BELUM);
   const cocok = semua.filter((r) => (!q || (r.p ? cocokPadanan(r.p, q) : r.nama.toLowerCase().includes(q.toLowerCase()))) && (!status || punya(r, status)));
   const maks = Math.max(1, Math.ceil(cocok.length / PER));
@@ -45,6 +52,14 @@ export default async function Nomenklatur({ searchParams }: { searchParams: Prom
         <Kartu judul="Perlu dicek" nilai={semua.filter((r) => punya(r, "Dugaan")).length} nada="kuning" ket={`dugaan, ${semua.filter((r) => !r.p).length} nama belum dipetakan`} href={alamat("Dugaan")} />
       </div>
       <p className="redup text-[13px]">Nama di EMAS dan STARS selalu sama karena satu basis data. {STATUS_PADANAN.map((st) => `${st}: ${ARTI_PADANAN[st as StatusPadanan]}`).join(". ")}.</p>
+      {tautan && petugas && (
+        <div className="kaca panel flex flex-wrap items-center gap-2 text-[13px]">
+          <Lencana t={st?.ok === false ? "Sinkron gagal" : `Otomatis tiap ${MENIT_SINKRON} menit`} nada={st?.ok === false ? "merah" : "hijau"} />
+          <span className="redup min-w-0 flex-1">{!st ? "Belum pernah sinkron." : st.ok ? `Terakhir dari Spreadsheet ${fmtJam(st.waktu)}, ${st.baris} nama.` : st.pesan}{st?.peringatan.length ? ` ${st.peringatan.length} baris perlu diperbaiki, lihat Sinkron Data.` : ""}</span>
+          <a className="kapsul" href={tautan} target="_blank" rel="noopener">Buka Spreadsheet</a>
+          {cukup(s?.user.peran, "Admin") && <form action={sinkronNomenklaturSekarang}><button className="kapsul utama">Sinkron sekarang</button></form>}
+        </div>
+      )}
       <Cari q={q} placeholder="Cari nama, kode ASPAK, kode SIMAK BMD…">
         <select name="status" defaultValue={status} className="!w-auto" aria-label="Status padanan">
           <option value="">Semua status</option>{[...STATUS_PADANAN, BELUM].map((st) => <option key={st}>{st}</option>)}
