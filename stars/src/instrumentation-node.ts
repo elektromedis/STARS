@@ -52,6 +52,13 @@ export async function mulai() {
       }, 20_000);
     }
   }
+  // Sinkron nomenklatur dari Google Spreadsheet (searah, hanya baca) tiap 15 menit; diam bila tautan belum diisi di EMAS › Sinkron Data.
+  if (process.env.STARS_MODE !== "internet") {
+    const { sinkronNomenklatur, MENIT_SINKRON } = await import("./lib/nomenklatur-sheet");
+    const tarik = () => { sinkronNomenklatur().catch((e) => console.error("[nomenklatur] gagal:", (e as Error).message)); };
+    setTimeout(tarik, 45_000);
+    setInterval(tarik, MENIT_SINKRON * 60_000);
+  }
   // Kirim ringkasan perubahan data ke email/WA petugas (NOTIF_KIRIM_MENIT, bawaan 10; 0 = mati).
   const mNotif = Number(process.env.NOTIF_KIRIM_MENIT ?? 10);
   if (mNotif > 0) {

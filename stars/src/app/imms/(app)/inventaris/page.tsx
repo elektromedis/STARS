@@ -8,6 +8,7 @@ import { AMBANG_EM, hitungEm, kerusakanPerAlat } from "@/lib/imms";
 import { Cari, Hal, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 import { petaGanda, LABEL_GANDA } from "@/lib/alat-ganda";
 import { namaDariKatalog } from "@/lib/padanan-nomenklatur";
+import { muatPadanan } from "@/lib/nomenklatur-sheet";
 
 const PER = 50;
 
@@ -21,7 +22,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
   const where: Prisma.AlatWhereInput = {
     aktif: true,
     ...(await whereLingkup()),
-    ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { merek: { contains: q } }, { model: { contains: q } }, { nomorSeri: { contains: q } }, { kodeAspak: { startsWith: q } }, { nama: { in: namaDariKatalog(q) } }] } : {}),
+    ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { merek: { contains: q } }, { model: { contains: q } }, { nomorSeri: { contains: q } }, { kodeAspak: { startsWith: q } }, { nama: { in: namaDariKatalog(await muatPadanan(), q) } }] } : {}),
     ...(unitTerkunci ? { unitKerjaId: unitTerkunci } : sp.unit ? { unitKerjaId: Number(sp.unit) } : {}),
     ...(sp.kondisi ? { kondisi: sp.kondisi } : {}),
   };

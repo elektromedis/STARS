@@ -346,3 +346,25 @@ export async function sinkronTriluxPlusSekarang() {
   await audit("triluxplus.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
   await mulaiLatar(sinkronTriluxPlus({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[triluxplus] ${x}`) }));
 }
+
+/* ───────── Nomenklatur dari Google Spreadsheet ───────── */
+const segarNomenklatur = () => segar("/imms/sinkron", "/imms/nomenklatur", "/imms/inventaris");
+
+export async function simpanSheetNomenklatur(f: FormData) {
+  const s = await sesiImms("Admin");
+  const { idSheet, KUNCI_SHEET, sinkronNomenklatur } = await import("@/lib/nomenklatur-sheet");
+  const url = teks(f, "url", 300), kode = idSheet(url);
+  if (url && !kode) throw new Error("Tautan harus berupa https://docs.google.com/spreadsheets/d/…");
+  const { simpanPengaturan } = await import("@/lib/pengaturan");
+  await simpanPengaturan(KUNCI_SHEET.tautan, kode ? `https://docs.google.com/spreadsheets/d/${kode}/edit` : null, s.user.email ?? null);
+  await audit("nomenklatur.tautan", { email: s.user.email, detail: kode ? "Spreadsheet disambungkan" : "Spreadsheet dilepas" });
+  if (kode) await sinkronNomenklatur(s.user.email ?? null);
+  segarNomenklatur();
+}
+
+export async function sinkronNomenklaturSekarang() {
+  const s = await sesiImms("Admin");
+  const { sinkronNomenklatur } = await import("@/lib/nomenklatur-sheet");
+  if (!(await sinkronNomenklatur(s.user.email ?? "admin"))) throw new Error("Tautan Spreadsheet belum diisi.");
+  segarNomenklatur();
+}

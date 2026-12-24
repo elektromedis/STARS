@@ -994,7 +994,8 @@
 - `nav.ts` — menuAktif, PERENCANAAN_TABS, SIFARMALKES_TABS, SIALKES_TABS, NAV_ITEMS, NAV_SAMPING, NavItem
 - `nomenklatur-simpan.ts` — Simpan hasil baca workbook nomenklatur ke basis data STARS (dipakai juga EMAS, SMARTMFK, dan disinkron ke TRILUX CMMS LITE). · simpanNomenklatur, RingkasNomenklatur
 - `nomenklatur.ts` — Nomenklatur & data master (menu RCD › NOMENKLATUR). · bacaWorkbookNomenklatur, unitUntukRuangan, KATEGORI_NOMENKLATUR, kunciNomenklatur, ALIAS_RUANGAN, KategoriNomenklatur, BarisNomenklatur, HasilBacaNomenklatur
-- `padanan-nomenklatur.ts` — PADANAN, padananAlat, cocokPadanan, namaDariKatalog, STATUS_PADANAN (data: `padanan-nomenklatur.json`)
+- `padanan-nomenklatur.ts` — PADANAN, petaPadanan, padananAlat, cocokPadanan, namaDariKatalog, STATUS_PADANAN (data: `padanan-nomenklatur.json`)
+- `nomenklatur-sheet.ts` — sinkron Google Spreadsheet → EMAS · sinkronNomenklatur, muatPadanan, bacaPerbandingan, bedaPadanan, statusSheet, tautanSheet
 - `notif-akun.ts` — Notifikasi email seputar akun (server saja). Tidak pernah menggagalkan proses utama: · notifAdminPendaftar, notifHasilPendaftaran
 - `notif-kerja.ts` — Konfirmasi pekerjaan & pengingat lewat email dan WhatsApp (server saja). Dipanggil berkala bersama notif-kirim. · susunPesan, kirimNotifKerja, Kotak, tglWib, jamWib, bolehIngatkan
 - `notif-kirim.ts` — Kirim ringkasan perubahan data (STARS · EMAS · TRILUX) ke email dan WhatsApp petugas. · bacaPref, kirimWa, kirimNotifPerubahan, kunciPref, waSiap, PrefNotif

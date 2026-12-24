@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import { sesiImms } from "@/lib/imms-sesi";
 import { sinkronAktif } from "@/lib/sinkron-trilux";
-import { sinkronSekarang, sinkronSimgpsSekarang, sinkronTriluxPlusSekarang } from "@/app/imms/actions";
+import { simpanSheetNomenklatur, sinkronNomenklaturSekarang, sinkronSekarang, sinkronSimgpsSekarang, sinkronTriluxPlusSekarang } from "@/app/imms/actions";
 import { Kartu, Lencana, Tabel } from "@/components/imms/ui";
-import { fmtTgl } from "@/lib/imms";
+import { fmtJam, fmtTgl } from "@/lib/imms";
+import { MENIT_SINKRON, statusSheet, tautanSheet } from "@/lib/nomenklatur-sheet";
 
 export const metadata = { title: "Sinkron Data" };
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function Sinkron() {
   const tpHidup = tpAkun && process.env.TRILUXPLUS_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet";
   const [per, log, sgRun, sgLink, sgRek, tpRun, tpAlat, tpKal] = await Promise.all([
     prisma.sinkronTrilux.groupBy({ by: ["entitas", "asal"], _count: { _all: true } }),
-    prisma.auditLog.findMany({ where: { OR: [{ aksi: { startsWith: "TRILUX:" } }, { aksi: { startsWith: "simgps." } }, { aksi: { startsWith: "triluxplus." } }] }, orderBy: { waktu: "desc" }, take: 30 }),
+    prisma.auditLog.findMany({ where: { OR: [{ aksi: { startsWith: "TRILUX:" } }, { aksi: { startsWith: "simgps." } }, { aksi: { startsWith: "triluxplus." } }, { aksi: { startsWith: "nomenklatur." } }] }, orderBy: { waktu: "desc" }, take: 30 }),
     prisma.simgpsSyncRun.findFirst({ where: { dryRun: false }, orderBy: { id: "desc" } }),
     prisma.simgpsEquipmentLink.groupBy({ by: ["matchStatus"], _count: { _all: true } }),
     prisma.simgpsRecord.count(),
@@ -43,6 +44,7 @@ export default async function Sinkron() {
     prisma.triluxPlusAlat.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.kalibrasi.count({ where: { triluxPlusId: { not: null } } }),
   ]);
+  const [sheet, sheetSt] = await Promise.all([tautanSheet(), statusSheet()]);
   const jumlah = (e: string, a?: string) => per.filter((p) => p.entitas === e && (a ? p.asal === a : p.asal !== "arsip")).reduce((x, p) => x + p._count._all, 0);
   const sgN = (st: string) => sgLink.find((x) => x.matchStatus === st)?._count._all ?? 0;
   const tpN = (st: string) => tpAlat.find((x) => x.status === st)?._count._all ?? 0;
@@ -52,7 +54,7 @@ export default async function Sinkron() {
     <div className="space-y-5">
       <section className="kaca panel text-[13px] leading-relaxed">
         <h2>Sinkron data EMAS</h2>
-        <p>EMAS menarik data alat dan pekerjaan dari empat sistem. Sumber luar hanya <b>dibaca</b>; EMAS tidak menulis ke SIMGPS maupun TRILUX CMMS PLUS.</p>
+        <p>EMAS menarik data alat dan pekerjaan dari empat sistem, dan nomenklatur dari Google Spreadsheet. Sumber luar hanya <b>dibaca</b>; EMAS tidak menulis ke SIMGPS maupun TRILUX CMMS PLUS.</p>
         <ul className="redup mt-1 list-disc pl-5">
           <li><b>STARS</b>: satu basis data dengan EMAS, jadi setiap perubahan langsung terlihat di kedua aplikasi.</li>
           <li><b>SIMGPS</b> (PT. Global Promedika Service): inventaris, jadwal, PM, inspeksi, kalibrasi, keluhan, dan kondisi alat.</li>
@@ -98,6 +100,21 @@ export default async function Sinkron() {
           </div>
           <p className="redup mt-2">Data baru atau ubahan di STARS/EMAS dikirim ke TRILUX Lite, dan sebaliknya. Bila keduanya mengubah baris yang sama, isi STARS dipakai dan dicatat sebagai konflik.</p>
         </div>
+
+        <div className="kaca panel text-[13px] lg:col-span-2">
+          <h2>Nomenklatur (Google Spreadsheet)</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            {!sheet ? <Lencana t="Belum disambungkan" nada="kuning" /> : sheetSt?.ok === false ? <Lencana t="Gagal" nada="merah" /> : <Lencana t={`Otomatis tiap ${MENIT_SINKRON} menit`} nada="hijau" />}
+            <span className="redup">{sheetSt ? <>Terakhir {fmtJam(sheetSt.waktu)}. {sheetSt.ok ? `${sheetSt.baris} nama terbaca, ${sheetSt.berubah} berubah.` : sheetSt.pesan}</> : "Belum pernah berjalan."}</span>
+            <form action={sinkronNomenklaturSekarang} className="ml-auto"><button className="kapsul utama" disabled={!sheet}>Sinkron sekarang</button></form>
+          </div>
+          <p className="redup mt-2">Ubah kode, nama, atau status di tab Perbandingan, lalu EMAS mengikuti. Arahnya hanya dari Spreadsheet ke EMAS, dan data alat di STARS tidak diubah.</p>
+          {sheetSt?.peringatan.length ? <ul className="mt-2 list-disc pl-5">{sheetSt.peringatan.map((p) => <li key={p}>{p}</li>)}</ul> : null}
+          <form action={simpanSheetNomenklatur} className="mt-3 flex flex-wrap gap-2">
+            <input name="url" defaultValue={sheet ?? ""} className="isian min-w-[220px] flex-1" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Tautan Google Spreadsheet nomenklatur" />
+            <button className="kapsul">Simpan tautan</button>
+          </form>
+        </div>
       </section>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -110,7 +127,7 @@ export default async function Sinkron() {
           <thead><tr><th>Waktu</th><th>Kejadian</th><th>Rincian</th><th>Oleh</th></tr></thead>
           <tbody>{log.map((l) => (
             <tr key={l.id}><td className="whitespace-nowrap">{jam(l.waktu)}</td>
-              <td><Lencana t={l.aksi.replace("TRILUX: ", "TRILUX Lite: ").replace("simgps.", "SIMGPS ").replace("triluxplus.", "TRILUX CMMS PLUS ")} nada={l.aksi.includes("gagal") ? "merah" : l.aksi.includes("konflik") ? "kuning" : "biru"} /></td>
+              <td><Lencana t={l.aksi.replace("TRILUX: ", "TRILUX Lite: ").replace("simgps.", "SIMGPS ").replace("triluxplus.", "TRILUX CMMS PLUS ").replace("nomenklatur.", "Nomenklatur ")} nada={l.aksi.includes("gagal") ? "merah" : l.aksi.includes("konflik") ? "kuning" : "biru"} /></td>
               <td>{[l.objek, l.detail].filter(Boolean).join(" · ")}</td><td className="redup">{l.email ?? "otomatis"}</td></tr>
           ))}</tbody>
         </Tabel>
