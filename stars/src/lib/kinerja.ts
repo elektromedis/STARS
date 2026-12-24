@@ -7,11 +7,11 @@ export const fmtJam = (j: number | null) => (j == null ? "—" : j < 1 ? `${Math
 export async function ambilKinerja(dari: Date, sampai: Date) {
   const wo = await prisma.perintahKerja.findMany({
     where: { createdAt: { gte: dari, lte: sampai } },
-    select: { id: true, jenis: true, status: true, createdAt: true, tanggapanPada: true, tanggalSelesai: true, rating: true, biaya: true, jadwal: { select: { tugas: { select: { skp: { select: { poin: true } } } } } }, teknisi: { select: { id: true, nama: true } }, permintaan: { select: { createdAt: true } } },
+    select: { id: true, jenis: true, status: true, createdAt: true, tanggapanPada: true, analisisPada: true, tanggalSelesai: true, rating: true, biaya: true, jadwal: { select: { tugas: { select: { skp: { select: { poin: true } } } } } }, teknisi: { select: { id: true, nama: true } }, permintaan: { select: { createdAt: true } } },
   });
   const korektif = wo.filter((w) => w.jenis === "Korektif");
-  // Waktu tanggap = laporan (WR) → pertama ditangani; bila tak ada WR, dihitung dari pembuatan WO.
-  const tanggap = korektif.map((w) => w.tanggapanPada ? (w.tanggapanPada.getTime() - (w.permintaan?.createdAt ?? w.createdAt).getTime()) / JAM : null).filter((x): x is number => x != null && x >= 0);
+  // Waktu tanggap = laporan (WR) → analisis kerusakan pertama (WO tanpa analisis: pertama ditangani); bila tak ada WR, dihitung dari pembuatan WO.
+  const tanggap = korektif.map((w) => (w.analisisPada ?? w.tanggapanPada) ? ((w.analisisPada ?? w.tanggapanPada)!.getTime() - (w.permintaan?.createdAt ?? w.createdAt).getTime()) / JAM : null).filter((x): x is number => x != null && x >= 0);
   const selesai = korektif.map((w) => w.tanggalSelesai ? (w.tanggalSelesai.getTime() - (w.permintaan?.createdAt ?? w.createdAt).getTime()) / JAM : null).filter((x): x is number => x != null && x >= 0);
   const rata = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
   const median = (a: number[]) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };

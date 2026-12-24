@@ -11,7 +11,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   const [d, unit] = await Promise.all([dataLaporan(sp.p, Number(sp.unit) || null), prisma.unitKerja.findMany({ orderBy: { urut: "asc" }, select: { id: true, nama: true } })]);
   const { k, pr } = d, kini = new Date().getFullYear();
-  const tahun = [...new Set([kini, kini - 1, kini - 2, pr.dari.getFullYear()])].sort((a, b) => b - a);
+  const tahun = [...new Set([kini, kini - 1, kini - 2, pr.tahun])].sort((a, b) => b - a);
   const unduh = (f: string) => `/api/imms/laporan?p=${pr.kode}${d.unit ? `&unit=${d.unit.id}` : ""}&format=${f}`;
   const tertunda = d.wo.filter((w) => w.status !== "Selesai");
   return (

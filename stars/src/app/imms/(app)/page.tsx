@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
@@ -17,7 +18,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const { ditolak, tertutup } = await searchParams;
   const sesi = await auth();
   const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)), dosen = sesi?.user?.peran === "Dosen"; // tanpa login: hanya angka ringkasan, tanpa nama alat / perintah kerja
-  const kini = new Date(), awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
+  const kini = new Date(), bulanIni = periode(undefined);
   const lk = await whereLingkup(); // bawaan: alat elektromedik saja
   const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, usulan, kpi, kor] = await Promise.all([
     prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, emRiwayatAwal: true } }),
@@ -26,7 +27,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),
     prisma.perintahKerja.count({ where: { status: { in: ["Terbuka", "Dikerjakan"] } } }),
     prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } }),
-    indikator(awalBulan, new Date(kini.getFullYear(), kini.getMonth() + 1, 1)),
+    indikator(bulanIni.dari, bulanIni.sampai),
     prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 8, include: { permintaan: { select: { createdAt: true } }, alat: { select: { nama: true, kode: true } } } }),
   ]);
   const em = alat.map(await penghitungEm());

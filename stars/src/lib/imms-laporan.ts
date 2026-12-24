@@ -1,15 +1,15 @@
 import { prisma } from "./prisma";
 import { bahanIndikator, batasSelesai, fmtJam, fmtMenit, indikator, labelKegiatan, menitTanggap, PRIORITAS_WHO, statusTempo, TARGET_TANGGAP_MENIT, tglWaktu } from "./imms";
 
-/** Periode laporan: bulan (YYYY-MM) atau tahun (YYYY). */
+/** Periode laporan: bulan (YYYY-MM) atau tahun (YYYY), dihitung menurut WIB apa pun zona waktu servernya. */
 export function periode(p: string | undefined) {
-  const kini = new Date();
+  const kini = new Date(Date.now() + 7 * 3_600_000), wib = (y: number, b: number) => new Date(Date.UTC(y, b, 1, -7));
   const m = /^(\d{4})(?:-(\d{2}))?$/.exec(p ?? "");
-  const th = m ? Number(m[1]) : kini.getFullYear();
-  const bl = m ? (m[2] ? Math.min(11, Math.max(0, Number(m[2]) - 1)) : null) : kini.getMonth();
-  const dari = new Date(th, bl ?? 0, 1), sampai = bl == null ? new Date(th + 1, 0, 1) : new Date(th, bl + 1, 1);
-  const label = bl == null ? `Tahun ${th}` : new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(dari);
-  return { dari, sampai, label, kode: bl == null ? String(th) : `${th}-${String(bl + 1).padStart(2, "0")}`, tahunan: bl == null };
+  const th = m ? Number(m[1]) : kini.getUTCFullYear();
+  const bl = m ? (m[2] ? Math.min(11, Math.max(0, Number(m[2]) - 1)) : null) : kini.getUTCMonth();
+  const dari = wib(th, bl ?? 0), sampai = bl == null ? wib(th + 1, 0) : wib(th, bl + 1);
+  const label = bl == null ? `Tahun ${th}` : new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(dari);
+  return { dari, sampai, label, kode: bl == null ? String(th) : `${th}-${String(bl + 1).padStart(2, "0")}`, tahun: th, tahunan: bl == null };
 }
 
 export type RekapUnit = { terencana: number; inspeksi: number; perbaikan: number; selesai: number; tertunda: number; laporan: number; downtime: number; biaya: number };

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtJam, fmtMenit, indikator, penghitungEm } from "@/lib/imms";
 import { auth } from "@/auth";
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function HalamanPresentasi() {
   const sesi = await auth();
   const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran));
-  const kini = new Date(), awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
+  const kini = new Date(), bulanIni = periode(undefined);
   const lk = await whereLingkup();
   const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, kpi, kor] = await Promise.all([
     prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, emRiwayatAwal: true, kategoriInventaris: true } }),
@@ -20,7 +21,7 @@ export default async function HalamanPresentasi() {
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lt: kini } } }),
     prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),
     prisma.perintahKerja.count({ where: { status: { in: ["Terbuka", "Dikerjakan"] } } }),
-    indikator(awalBulan, new Date(kini.getFullYear(), kini.getMonth() + 1, 1)),
+    indikator(bulanIni.dari, bulanIni.sampai),
     masuk ? prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 6, select: { nomor: true, prioritas: true, alat: { select: { nama: true } }, deskripsi: true } }) : Promise.resolve([]),
   ]);
   const em = alat.map(await penghitungEm());
