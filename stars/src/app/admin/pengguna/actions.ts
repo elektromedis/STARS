@@ -15,12 +15,13 @@ import { bacaRoleKustom } from "@/lib/role";
 const bacaRole = async (fd: FormData, peran: string) => { const r = String(fd.get("role") ?? ""); if (!namaRole.has(r) && !(await bacaRoleKustom()).some((k) => k.nama === r)) return null; if (r === ROLE_PENUH && peran !== "Super Admin") return null; return r; };
 import { notifHasilPendaftaran } from "@/lib/notif-akun";
 import { normalAlamat } from "@/lib/alamat";
+import { skemaEmailAtauNama } from "@/lib/nama-pengguna";
 
 export type StatusAksi = { ok?: string; error?: string } | undefined;
 
 const skemaBaru = z.object({
   nama: z.string().trim().min(2, "Nama minimal 2 huruf").max(100),
-  email: z.email("Email tidak valid").trim().toLowerCase().max(200),
+  email: skemaEmailAtauNama,
   sandi: z.string().min(8, "Sandi minimal 8 karakter").max(200),
   peran: z.enum(PERAN),
   unitKerjaId: z.coerce.number().int().positive().nullable().optional(),
@@ -45,7 +46,7 @@ export async function buatPengguna(_prev: StatusAksi, fd: FormData): Promise<Sta
   if (!s) return { error: error! };
   const d = parsed.data;
   if (await prisma.pengguna.findUnique({ where: { email: d.email } })) return { error: "Email sudah terdaftar." };
-  await prisma.pengguna.create({ data: { nama: d.nama, email: d.email, sandiHash: await bcrypt.hash(d.sandi, 12), peran: d.peran, role: await bacaRole(fd, d.peran), unitKerjaId: d.unitKerjaId ?? null, ...((await bacaRole(fd, d.peran)) === ROLE_NONAKTIF ? { aktif: false } : {}) } });
+  await prisma.pengguna.create({ data: { nama: d.nama, email: d.email, sandiHash: await bcrypt.hash(d.sandi, 12), wajibGantiSandi: true, peran: d.peran, role: await bacaRole(fd, d.peran), unitKerjaId: d.unitKerjaId ?? null, ...((await bacaRole(fd, d.peran)) === ROLE_NONAKTIF ? { aktif: false } : {}) } });
   await audit("pengguna.buat", { email: s.user.email, ip: await ip(), objek: d.email, detail: `peran ${d.peran}` });
   revalidatePath("/admin/pengguna");
   return { ok: `Pengguna ${d.email} dibuat.` };
@@ -79,7 +80,7 @@ export async function setelUlangSandi(_prev: StatusAksi, fd: FormData): Promise<
   if (!target) return { error: "Pengguna tidak ditemukan." };
   const { s, error } = await pemeriksa(target.peran === "Super Admin" ? "Super Admin" : undefined);
   if (!s) return { error: error! };
-  await prisma.pengguna.update({ where: { id: target.id }, data: { sandiHash: await bcrypt.hash(parsed.data.sandi, 12), gagalLogin: 0, terkunciSampai: null } });
+  await prisma.pengguna.update({ where: { id: target.id }, data: { sandiHash: await bcrypt.hash(parsed.data.sandi, 12), wajibGantiSandi: String(target.id) !== s.user.id, gagalLogin: 0, terkunciSampai: null } });
   await audit("pengguna.sandi", { email: s.user.email, ip: await ip(), objek: target.email });
   revalidatePath("/admin/pengguna");
   return { ok: `Sandi ${target.email} disetel ulang.` };

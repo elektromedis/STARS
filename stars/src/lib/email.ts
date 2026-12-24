@@ -13,6 +13,7 @@ export function emailSiap() {
 export type LampiranEmail = { filename: string; content: string | Buffer; contentType?: string };
 export async function kirimEmail(ke: string, subjek: string, teks: string, html?: string, lampiran?: LampiranEmail[], icalEvent?: { method: string; content: string }) {
   if (!emailSiap()) throw new Error("SMTP belum diatur");
+  if (!ke.includes("@")) return; // akun dengan nama pengguna (tanpa email) tidak dikirimi apa pun
   const port = Number(process.env.SMTP_PORT || 465);
   const t = nodemailer.createTransport({
     host: process.env.SMTP_HOST,

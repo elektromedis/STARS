@@ -51,7 +51,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
           <input type="hidden" name="callbackUrl" value={callbackUrl ?? "/admin"} />
           <label className="grid gap-1.5 text-sm font-medium">
             Email
-            <Input name="email" type="email" autoComplete="username" required placeholder="nama@gmail.com" />
+            <Input name="email" type="text" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" required placeholder="email atau nama pengguna" />
           </label>
           <div className="grid gap-1.5">
             <div className="flex items-center justify-between">

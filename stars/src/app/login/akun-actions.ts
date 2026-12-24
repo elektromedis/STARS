@@ -77,7 +77,7 @@ export async function mintaSetelUlang(_p: StatusAkun, fd: FormData): Promise<Sta
   const h = await headers();
   const ip = ipDari(h);
   const email = String(fd.get("email") ?? "").trim().toLowerCase().slice(0, 200);
-  if (!z.email().safeParse(email).success) return { error: "Email tidak valid." };
+  if (!z.email().safeParse(email).success) return { error: "Isi alamat email. Bila akun Anda memakai nama pengguna, minta kartu akun baru ke Unit Elektromedik." };
   if (!batasi(`lupa:${ip ?? "?"}`, 5, 15 * 60 * 1000).boleh || !batasi(`lupa-email:${email}`, 3, 60 * 60 * 1000).boleh) {
     return { error: "Terlalu banyak permintaan. Coba lagi beberapa saat lagi." };
   }
@@ -125,7 +125,7 @@ export async function setelSandiBaru(_p: StatusAkun, fd: FormData): Promise<Stat
   const t = await cekToken(p.data.token);
   if (!t) return { error: "Tautan tidak berlaku (sudah dipakai atau lewat 30 menit). Minta tautan baru di halaman Lupa sandi." };
   await prisma.$transaction([
-    prisma.pengguna.update({ where: { id: t.penggunaId }, data: { sandiHash: await bcrypt.hash(p.data.sandi, 12), gagalLogin: 0, terkunciSampai: null } }),
+    prisma.pengguna.update({ where: { id: t.penggunaId }, data: { sandiHash: await bcrypt.hash(p.data.sandi, 12), wajibGantiSandi: false, gagalLogin: 0, terkunciSampai: null } }),
     prisma.tokenSandi.deleteMany({ where: { penggunaId: t.penggunaId } }),
   ]);
   await audit("sandi.setel-ulang", { email: t.pengguna.email, ip, detail: "lewat tautan email" });

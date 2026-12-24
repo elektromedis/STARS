@@ -8,9 +8,9 @@ export type GrupMenu = { judul: string; item: { href: string; label: string }[] 
 export const MenuKonteks = createContext<GrupMenu[]>([]);
 
 /** Tombol pil yang hanya muncul bila menunya ada untuk pengguna ini. */
-export function PilMenu({ href, nama }: { href: string; nama: string }) {
+export function PilMenu({ href, nama, teks = "Buka", kelas = "" }: { href: string; nama?: string; teks?: string; kelas?: string }) {
   const ada = useContext(MenuKonteks).some((g) => g.item.some((i) => i.href === href));
-  return ada ? <Link className="eb-pil" href={href} aria-label={`Buka ${nama}`}>Buka</Link> : null;
+  return ada ? <Link className={`eb-pil ${kelas}`} href={href} aria-label={nama ? `Buka ${nama}` : undefined}>{teks}</Link> : null;
 }
 
 /** Daftar menu di kaki Beranda: kolom di laptop, lipatan di HP. */

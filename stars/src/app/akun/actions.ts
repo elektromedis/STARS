@@ -33,7 +33,7 @@ export async function ubahSandiSendiri(_prev: StatusSandi, fd: FormData): Promis
     await audit("pengguna.sandi-sendiri.gagal", { email: s.user.email, ip, detail: "sandi saat ini salah" });
     return { error: "Sandi saat ini salah." };
   }
-  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(p.data.baru, 12), gagalLogin: 0, terkunciSampai: null } });
+  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(p.data.baru, 12), wajibGantiSandi: false, gagalLogin: 0, terkunciSampai: null } });
   await audit("pengguna.sandi-sendiri", { email: s.user.email, ip });
   return { ok: "Sandi berhasil diganti. Gunakan sandi baru saat masuk berikutnya." };
 }

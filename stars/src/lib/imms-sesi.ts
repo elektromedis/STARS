@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { cukup, type Peran } from "./peran";
+import { HALAMAN_GANTI_SANDI, wajibGantiSandi } from "./wajib-sandi";
 
 /**
  * Peran IMMS dipetakan ke peran STARS (proposal Tabel 3.5):
@@ -26,6 +27,7 @@ export async function sesiImms(minimal: Peran = "Viewer") {
   const s = await auth();
   if (!s?.user) redirect("/imms/login");
   if (!(await sesiBacaBerlaku(s.user.peran))) redirect("/imms/login?tamu=gagal"); // tautan/mode dicabut → sesi lama ikut mati
+  if (await wajibGantiSandi(s.user.id)) redirect(HALAMAN_GANTI_SANDI);
   // Tamu (tautan pratinjau) boleh membuka halaman tingkat Pengguna ruangan; aksi tulis menolak lewat tolakTamu().
   // Dosen Pembimbing melihat SEMUA halaman (baca saja); aksi tulis memakai sesiAksiImms() yang menolaknya.
   if (s.user.peran !== "Dosen" && !(minimal === "Viewer" && s.user.peran === "Tamu") && !cukup(s.user.peran, minimal)) redirect(`/imms?ditolak=${encodeURIComponent(PERAN_IMMS[minimal] ?? minimal)}`);

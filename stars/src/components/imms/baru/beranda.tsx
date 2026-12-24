@@ -63,7 +63,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
           <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
           <h1 id="eb-h1">{judulTenang(atau(c.identitas.tagline, B.tagline))}</h1>
           <p className="eb-aksi">
-            {masuk ? <><Link className="eb-pil" href="/imms/inventaris">Inventaris alat</Link><Link className="eb-pil garisan" href="/imms/keluhan">Laporan keluhan</Link></>
+            {masuk ? <><PilMenu href="/imms/inventaris" teks="Inventaris alat" /><PilMenu href="/imms/keluhan" teks="Laporan keluhan" kelas="garisan" /></>
               : <><Link className="eb-pil" href="/imms/lapor">{atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "")}</Link><Link className="eb-pil garisan" href="/imms/riwayat">Lacak laporan</Link></>}
           </p>
         </div>

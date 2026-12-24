@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { cukup } from "@/lib/peran";
+import { bolehTtdPj } from "@/lib/emas-ttd";
 import { sesiAksiImms } from "@/lib/imms-sesi";
 import { unitBatas } from "@/lib/emas";
 import { buatTte } from "@/lib/tte";
@@ -43,11 +44,11 @@ export async function ttdTeknisiEmas(f: FormData) {
 export async function ttdPenanggungJawabEmas(f: FormData) {
   const s = await sesiAksiImms("Viewer");
   const wr = await ambilWr(f);
-  const pimpinan = cukup(s.user.peran, "Admin");
-  if (!pimpinan && s.user.peran !== "Viewer") throw new Error("Persetujuan ruangan dilakukan oleh pengguna ruangan (penanggung jawab alat) atau pimpinan, bukan teknisi.");
+  if (!cukup(s.user.peran, "Admin") && s.user.peran !== "Viewer") throw new Error("Persetujuan ruangan dilakukan oleh pengguna ruangan (penanggung jawab alat) atau pimpinan, bukan teknisi.");
   const batas = unitBatas(s.user);
   const unit = wr.unitKerjaId ?? wr.alat?.unitKerjaId ?? null;
   if (batas && unit !== batas) throw new Error("Laporan ini di luar unit kerja Anda.");
+  if (!(await bolehTtdPj(s.user, unit))) throw new Error("Hanya penanggung jawab ruangan ini yang dapat menandatangani.");
   if (!(await prisma.tandaTangan.findUnique({ where: { nomor_peran: { nomor: wr.nomor, peran: "Teknisi" } } }))) throw new Error("Teknisi pelaksana belum menandatangani penyelesaian perbaikan.");
   if (await prisma.tandaTangan.findUnique({ where: { nomor_peran: { nomor: wr.nomor, peran: "KepalaRuangan" } } })) throw new Error("Penanggung jawab ruangan sudah menandatangani laporan ini.");
   const nama = teks(f, "nama");

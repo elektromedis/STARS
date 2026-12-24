@@ -4,12 +4,13 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KeyRound, Plus, Save, Search, Trash2 } from "lucide-react";
+import { TabKartuAkun } from "./kartu-akun";
 import { hapusRoleCms, setelSandiCms, simpanAksesCms, simpanPenggunaCms, simpanRoleCms, type HasilPengguna } from "./actions";
 
-type Pengguna = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null };
+type Pengguna = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null; wajib: boolean; jabatan: string | null };
 type Role = { nama: string; tingkat: string; ket: string; kustom: boolean; jumlah: number };
 type Akses = { aksi: Record<string, boolean>; menu: Record<string, boolean> };
-const TAB = ["Pengguna", "Peran", "Hak akses"] as const;
+const TAB = ["Pengguna", "Kartu akun", "Peran", "Hak akses"] as const;
 const PENUH = "Super Administrator";
 
 const Saklar = ({ nilai, ubah, label, kunci }: { nilai: boolean; ubah: (v: boolean) => void; label: string; kunci?: boolean }) => (
@@ -64,7 +65,7 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
           <h3 className="text-[14px] font-semibold">Tambah pengguna</h3>
           <div className="cms-grid">
             <label className="cms-baris"><span>Nama</span><input className="isian" value={baru.nama} onChange={(e) => setBaru({ ...baru, nama: e.target.value })} /></label>
-            <label className="cms-baris"><span>Email</span><input className="isian" type="email" value={baru.email} onChange={(e) => setBaru({ ...baru, email: e.target.value })} /></label>
+            <label className="cms-baris"><span>Email atau nama pengguna</span><input className="isian" type="text" autoCapitalize="none" spellCheck={false} value={baru.email} onChange={(e) => setBaru({ ...baru, email: e.target.value })} /></label>
             <label className="cms-baris"><span>Sandi awal (min. 8)</span><input className="isian" value={baru.sandi} onChange={(e) => setBaru({ ...baru, sandi: e.target.value })} autoComplete="new-password" /></label>
             <label className="cms-baris"><span>Peran</span>
               <select className="isian" value={baru.role} onChange={(e) => { const r = pilihRole(e.target.value); setBaru({ ...baru, role: e.target.value, peran: r?.tingkat ?? baru.peran }); }}>
@@ -95,7 +96,7 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
                   const p = baris(p0), diubah = Boolean(ubahan[p0.id]), sendiri = p0.id === saya;
                   return (
                     <tr key={p0.id}>
-                      <td><div className="font-semibold">{p.nama}</div><div className="redup2 text-[12px]">{p.email}</div></td>
+                      <td><div className="font-semibold">{p.nama}</div><div className="redup2 text-[12px]">{p.email}{p.wajib ? " · belum aktif" : ""}</div></td>
                       <td><select className="isian" value={p.role ?? ""} onChange={(e) => { const r = pilihRole(e.target.value); ubahBaris(p0, { role: e.target.value || null, ...(r ? { peran: r.tingkat } : {}) }); }} aria-label={`Peran ${p.nama}`}>
                         <option value="">— ikuti tingkatan —</option>{role.map((r) => <option key={r.nama} value={r.nama}>{r.nama}</option>)}</select></td>
                       <td><select className="isian" value={p.peran} disabled={sendiri} onChange={(e) => ubahBaris(p0, { peran: e.target.value })} aria-label={`Tingkatan ${p.nama}`}>{tingkatan.map((t) => <option key={t.nama}>{t.nama}</option>)}</select></td>
@@ -121,6 +122,8 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
           </div>
         </section>
       </>)}
+
+      {tab === "Kartu akun" && <TabKartuAkun saya={saya} pengguna={pengguna} units={units} />}
 
       {tab === "Peran" && (<>
         <section className="kaca panel space-y-3">

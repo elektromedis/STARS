@@ -62,6 +62,7 @@ export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { g
   const utama = grup.filter((g) => !(g.item.length === 1 && g.item[0].href === "/imms"));
   // Pengunjung: menunya sedikit, langsung jadi tautan.
   const langsung = publik ? utama.flatMap((g) => g.item) : [];
+  const cariAlat = !publik && grup.some((g) => g.item.some((i) => i.href === "/imms/inventaris")); // peran tanpa data alat hanya mencari menu
   const angka = (g: MenuGrup) => (menunggu > 0 && g.item.some((i) => i.href === "/imms/persetujuan") ? menunggu : 0);
   const hasil = useMemo(() => {
     const t = q.trim().toLowerCase(), semua = grup.flatMap((g) => g.item.map((i) => ({ ...i, grup: g.judul })));
@@ -72,7 +73,7 @@ export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { g
     <li style={urut(k)}><Link href={i.href} onClick={tutup} aria-current={aktif(i.href) ? "page" : undefined}><Ikon className="eb-ikon-menu" aria-hidden />{i.label}{i.href === "/imms/persetujuan" && menunggu > 0 && <em className="lencana merah">{menunggu}</em>}</Link></li>
   ); };
   const alat: { n: string; ikon: LucideIcon; aksi: () => void; ada: boolean }[] = [
-    { n: "Pindai QR alat", ikon: ScanQrCode, aksi: () => kirim(BUKA_PINDAI), ada: !publik },
+    { n: "Pindai QR alat", ikon: ScanQrCode, aksi: () => kirim(BUKA_PINDAI), ada: cariAlat },
     { n: gelap ? "Mode terang" : "Mode gelap", ikon: gelap ? Sun : Moon, aksi: gantiTema, ada: true },
     { n: "Bantuan", ikon: CircleHelp, aksi: () => kirim("emas:bantuan"), ada: true },
     { n: "Aksesibilitas", ikon: PersonStanding, aksi: () => kirim("stars:a11y-buka"), ada: true },
@@ -108,9 +109,9 @@ export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { g
     if (apa === "cari") {
       const t = q.trim();
       return (
-        <form className="eb-cari" role="search" onSubmit={(e) => { e.preventDefault(); if (!t) return; tutup(); router.push(publik ? (hasil[0]?.href ?? "/imms/lapor") : `/imms/inventaris?q=${encodeURIComponent(t)}`); }}>
-          <div className="kotak"><Search aria-hidden /><input ref={isian} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={publik ? "Cari menu" : "Cari alat atau menu"} aria-label={publik ? "Cari menu" : "Cari alat atau menu"} autoComplete="off" enterKeyHint="search" /></div>
-          {t && !publik && <ul className="alat">
+        <form className="eb-cari" role="search" onSubmit={(e) => { e.preventDefault(); if (!t) return; tutup(); router.push(!cariAlat ? (hasil[0]?.href ?? "/imms/lapor") : `/imms/inventaris?q=${encodeURIComponent(t)}`); }}>
+          <div className="kotak"><Search aria-hidden /><input ref={isian} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={!cariAlat ? "Cari menu" : "Cari alat atau menu"} aria-label={!cariAlat ? "Cari menu" : "Cari alat atau menu"} autoComplete="off" enterKeyHint="search" /></div>
+          {t && cariAlat && <ul className="alat">
             <li><Link href={`/imms/inventaris?q=${encodeURIComponent(t)}`} onClick={tutup}>Cari “{t}” di Inventaris</Link></li>
             <li><Link href={`/imms/pindai?k=${encodeURIComponent(t)}`} onClick={tutup}>Buka kode alat “{t}”</Link></li>
           </ul>}

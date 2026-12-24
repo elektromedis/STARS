@@ -54,7 +54,7 @@ export function FormPenggunaBaru({ units, peranBoleh }: { units: Unit[]; peranBo
   return (
     <form action={aksi} className="grid gap-3 md:grid-cols-6 md:items-end">
       <label className="grid gap-1 text-xs font-medium text-muted-foreground md:col-span-1">Nama<Input name="nama" required minLength={2} /></label>
-      <label className="grid gap-1 text-xs font-medium text-muted-foreground md:col-span-2">Email<Input name="email" type="email" required /></label>
+      <label className="grid gap-1 text-xs font-medium text-muted-foreground md:col-span-2">Email atau nama pengguna<Input name="email" autoCapitalize="none" required /></label>
       <label className="grid gap-1 text-xs font-medium text-muted-foreground">Sandi awal<Input name="sandi" type="text" required minLength={8} placeholder="min. 8 karakter" /></label>
       <PilihanPeranUnit units={units} peranBoleh={peranBoleh} />
       <div className="md:col-span-6 flex items-center justify-between gap-3">
@@ -97,7 +97,7 @@ export function BarisPengguna({ pengguna: p, units, peranBoleh, sayaSendiri }: {
         <form action={aksiUbah} className="mt-3 grid gap-3 border-t pt-3 md:grid-cols-6 md:items-end">
           <input type="hidden" name="id" value={p.id} />
           <label className="grid gap-1 text-xs font-medium text-muted-foreground">Nama<Input name="nama" defaultValue={p.nama} required /></label>
-          <label className="grid gap-1 text-xs font-medium text-muted-foreground md:col-span-2">Email<Input name="email" type="email" defaultValue={p.email} required /></label>
+          <label className="grid gap-1 text-xs font-medium text-muted-foreground md:col-span-2">Email atau nama pengguna<Input name="email" autoCapitalize="none" defaultValue={p.email} required /></label>
           <PilihanPeranUnit units={units} peranBoleh={peranBoleh} peran={p.peran} unitKerjaId={p.unitKerjaId} role={p.role} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="aktif" defaultChecked={p.aktif} disabled={sayaSendiri} /> Aktif</label>
           <div className="md:col-span-6 flex items-center justify-between gap-3"><Pesan status={stUbah} /><Button type="submit" size="sm" disabled={pUbah}>{pUbah ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Simpan perubahan</Button></div>

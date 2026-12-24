@@ -4,6 +4,7 @@ import { statusDosen } from "@/lib/tamu";
 import { peranEmas, sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
+import { HALAMAN_GANTI_SANDI, wajibGantiSandi } from "@/lib/wajib-sandi";
 import { ImmsShell, type CmsKerangka } from "@/components/imms/shell";
 import { KerangkaBaru } from "@/components/imms/baru/kerangka";
 import { versiBaru } from "@/lib/emas-cms";
@@ -25,6 +26,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const { versi } = await versiTampil(), baru = versiBaru(versi);
   if (!s?.user && baru) return <KerangkaBaru publik cms={cms} versi={versi}>{children}</KerangkaBaru>;
   if (!s?.user) return <ImmsShell publik cms={cms} tingkat={-1} nama="Pengunjung" peran="Tanpa akun" menunggu={0}>{children}</ImmsShell>;
+  if (await wajibGantiSandi(s.user.id)) redirect(HALAMAN_GANTI_SANDI); // sandi awal dari admin harus diganti dulu
   const menunggu = await prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } });
   // Menu yang dimatikan untuk peran pengguna (CMS Pengguna) tidak ditampilkan.
   if (s.user.peran !== "Tamu" && s.user.peran !== "Dosen") {
