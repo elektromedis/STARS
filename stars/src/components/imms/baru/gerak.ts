@@ -199,7 +199,8 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
   function gulir() {
     const T = tinggi(), geser = layar!.scrollTop > T * 0.75;
     imms!.dataset.geser = geser ? "1" : "0"; if (lokal) lokal.inert = !geser; if (!geser) navLokal(false);
-    let b = -1; bagian.forEach((s, i) => { if (s && atas(s) < T * 0.4) b = i; });
+    // Dipilih menurut letak di layar, bukan urutan tautan: "Angka" bisa berada di atas atau di bawah.
+    let b = -1, dekat = -Infinity; bagian.forEach((s, i) => { if (!s) return; const y = atas(s); if (y < T * 0.4 && y > dekat) { b = i; dekat = y; } });
     if (b !== bagianKini) { bagianKini = b; tautan.forEach((a, i) => { if (i === b) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); garisKe(b); }
     if (!diam()) {
       ukurPaku();
