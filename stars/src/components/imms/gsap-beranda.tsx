@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /**
- * Gerak Beranda dengan GSAP + ScrollTrigger (23 Des 2026):
+ * Gerak Beranda dengan GSAP, dipicu IntersectionObserver (24 Des 2026; sebelumnya ScrollTrigger, yang posisinya bisa meleset
+ * sehingga angka berhenti di 0):
  * - judul cerita EMAS muncul per kata (naik + buram → tajam) saat digulir ke layar,
  * - keterangan di bawahnya masuk dengan efek buram → tajam (blur in),
  * - angka (kartu ringkasan & bulatan 3D) menghitung naik dari 0.
@@ -17,20 +17,21 @@ export function GsapBeranda() {
     const akar = jangkar.current?.parentElement;
     if (!akar) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-diam")) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const scroller = akar.closest<HTMLElement>(".imms-gulir, .emas-publik") ?? undefined;
+    const gerak = new Map<Element, gsap.core.Tween>();
+    const lihat = new IntersectionObserver((daftar) => {
+      for (const x of daftar) if (x.isIntersecting) { lihat.unobserve(x.target); gerak.get(x.target)?.play(); }
+    }, { rootMargin: "0px 0px -5% 0px" });
+    const saatTampak = (el: Element, t: gsap.core.Tween) => { gerak.set(el, t); lihat.observe(el); };
     const asli = new Map<HTMLElement, string>();
     const ctx = gsap.context(() => {
       akar.querySelectorAll<HTMLElement>("[data-gsap-kata]").forEach((h) => {
         h.dataset.gsapKata = "1";
-        gsap.fromTo(h.querySelectorAll(".emas-kata"), { opacity: 0, y: 18, filter: "blur(8px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.09,
-            scrollTrigger: { trigger: h, scroller, start: "top 90%", toggleActions: "play none none none" } });
+        saatTampak(h, gsap.fromTo(h.querySelectorAll(".emas-kata"), { opacity: 0, y: 18, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.09, paused: true }));
       });
       akar.querySelectorAll<HTMLElement>("[data-gsap-blur]").forEach((p) => {
-        gsap.fromTo(p, { opacity: 0, y: 12, filter: "blur(10px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power2.out", delay: 0.25,
-            scrollTrigger: { trigger: p, scroller, start: "top 92%", toggleActions: "play none none none" } });
+        saatTampak(p, gsap.fromTo(p, { opacity: 0, y: 12, filter: "blur(10px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9, ease: "power2.out", delay: 0.25, paused: true }));
       });
       akar.querySelectorAll<HTMLElement>(".emas-kisah-gumpal b, .angka").forEach((el) => {
         if (el.childElementCount) return;
@@ -40,13 +41,10 @@ export function GsapBeranda() {
         const nilai = { p: 0 };
         const tulis = () => { el.textContent = teks.replace(/\d+/g, (d) => String(Math.round(Number(d) * nilai.p))); };
         tulis();
-        gsap.to(nilai, { p: 1, duration: 1.4, ease: "power2.out", onUpdate: tulis, onComplete: () => { el.textContent = teks; },
-          scrollTrigger: { trigger: el, scroller, start: "top 95%", toggleActions: "play none none none" } });
+        saatTampak(el, gsap.to(nilai, { p: 1, duration: 1.4, ease: "power2.out", onUpdate: tulis, onComplete: () => { el.textContent = teks; }, paused: true }));
       });
     }, akar);
-    // Tata letak bisa bergeser setelah gambar/galeri dimuat: hitung ulang posisi pemicu.
-    const t = window.setTimeout(() => ScrollTrigger.refresh(), 600);
-    return () => { clearTimeout(t); ctx.revert(); asli.forEach((v, el) => { el.textContent = v; }); };
+    return () => { lihat.disconnect(); ctx.revert(); asli.forEach((v, el) => { el.textContent = v; }); };
   }, []);
   return <span ref={jangkar} hidden />;
 }
