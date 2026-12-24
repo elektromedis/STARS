@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
-import { AMBANG_EM, fmtJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
+import { AMBANG_EM, fmtDurasiJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
 import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 import { KisahEmas } from "@/components/imms/kisah-emas";
@@ -87,8 +87,8 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           <Kartu judul="Kepatuhan PM" nilai={kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`} ket={kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"} />
           <Kartu judul="Waktu tanggap" nilai={fmtMenit(kpi.tanggap.rataMenit)} ket={kpi.tanggap.persen == null ? `target ≤ ${TARGET_TANGGAP_MENIT} menit` : `${kpi.tanggap.persen}% dalam ${TARGET_TANGGAP_MENIT} menit`} />
-          <Kartu judul="MTTR" nilai={fmtJam(kpi.mttr)} ket="rata-rata waktu perbaikan" />
-          <Kartu judul="Downtime" nilai={fmtJam(kpi.downtime)} ket={`${kpi.perAlat.length} alat`} />
+          <Kartu judul="MTTR" nilai={fmtDurasiJam(kpi.mttr)} ket="rata-rata waktu perbaikan" />
+          <Kartu judul="Downtime" nilai={fmtDurasiJam(kpi.downtime)} ket={`${kpi.perAlat.length} alat`} />
           <Kartu judul="Selesai tepat waktu" nilai={kpi.tepatWaktu == null ? "—" : `${kpi.tepatWaktu}%`} ket="sesuai batas prioritas" />
         </div>
       </section>}

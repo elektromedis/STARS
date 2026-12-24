@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { sesiImms } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
-import { fmtJam, fmtMenit, fmtRp, fmtTgl, TARGET_TANGGAP_MENIT } from "@/lib/imms";
+import { fmtDurasiJam, fmtMenit, fmtRp, fmtTgl, TARGET_TANGGAP_MENIT } from "@/lib/imms";
 import { dataLaporan } from "@/lib/imms-laporan";
 import { Kartu, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 import { TombolCetak } from "@/components/imms/cetak";
@@ -35,8 +35,8 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
         <Kartu judul="Perintah kerja selesai / tertunda" nilai={`${k.woSelesai} / ${k.woTertunda}`} ket={`perbaikan ${k.korektifSelesai}/${k.korektif} · terencana & inspeksi ${k.terencanaSelesai}/${k.terencana}${k.tunggakan ? ` · ${k.tunggakan} tertunda dari periode sebelumnya` : ""}`} />
         <Kartu judul="Pemeliharaan tepat waktu" nilai={k.kepatuhanPm == null ? "—" : `${k.kepatuhanPm}%`} ket={k.patuh.jatuh ? `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo` : "belum ada yang jatuh tempo"} />
         <Kartu judul={`Ditanggapi ≤ ${TARGET_TANGGAP_MENIT} menit`} nilai={k.tanggap.persen == null ? "—" : `${k.tanggap.persen}%`} ket={k.tanggap.dinilai ? `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan · rata-rata ${fmtMenit(k.tanggap.rataMenit)}` : "belum ada laporan"} />
-        <Kartu judul="Downtime" nilai={fmtJam(k.downtime)} ket={`${k.perAlat.length} alat`} />
-        <Kartu judul="MTTR" nilai={fmtJam(k.mttr)} ket={k.mtbf ? `MTBF ±${fmtJam(k.mtbf)}` : "MTBF belum cukup data"} />
+        <Kartu judul="Downtime" nilai={fmtDurasiJam(k.downtime)} ket={`${k.perAlat.length} alat`} />
+        <Kartu judul="MTTR" nilai={fmtDurasiJam(k.mttr)} ket={k.mtbf ? `MTBF ±${fmtDurasiJam(k.mtbf)}` : "MTBF belum cukup data"} />
         <Kartu judul="Perbaikan dalam batas prioritas" nilai={k.tepatWaktu == null ? "—" : `${k.tepatWaktu}%`} ket="2 / 7 / 30 / 90 hari" />
         <Kartu judul="Biaya" nilai={fmtRp(k.biaya)} />
       </div>
@@ -44,14 +44,14 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
         <h2 className="mb-2 text-[15px] font-semibold">Rekap per unit kerja</h2>
         {d.rekap.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada kegiatan pada periode ini.</Kosong></div> : (
           <Tabel><thead><tr><th>Unit kerja</th><th>Laporan kerusakan</th><th>Terencana</th><th>Inspeksi</th><th>Perbaikan</th><th>Selesai</th><th>Tertunda</th><th>Downtime</th><th>Biaya</th></tr></thead>
-            <tbody>{d.rekap.map(([u, v]) => <tr key={u}><td>{u}</td><td>{v.laporan}</td><td>{v.terencana}</td><td>{v.inspeksi}</td><td>{v.perbaikan}</td><td>{v.selesai}</td><td>{v.tertunda}</td><td>{fmtJam(v.downtime)}</td><td>{fmtRp(v.biaya)}</td></tr>)}</tbody></Tabel>
+            <tbody>{d.rekap.map(([u, v]) => <tr key={u}><td>{u}</td><td>{v.laporan}</td><td>{v.terencana}</td><td>{v.inspeksi}</td><td>{v.perbaikan}</td><td>{v.selesai}</td><td>{v.tertunda}</td><td>{fmtDurasiJam(v.downtime)}</td><td>{fmtRp(v.biaya)}</td></tr>)}</tbody></Tabel>
         )}
       </section>
       <section aria-label="Downtime per alat">
         <h2 className="mb-2 text-[15px] font-semibold">Downtime per alat</h2>
         {k.perAlat.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada alat yang rusak pada periode ini.</Kosong></div> : (
           <Tabel><thead><tr><th>Alat</th><th>Unit kerja</th><th>Kejadian</th><th>Downtime</th><th>Status</th></tr></thead>
-            <tbody>{k.perAlat.slice(0, 200).map((a, i) => <tr key={`${a.alatId}-${i}`}><td>{a.nama}</td><td className="redup">{a.unit ?? "—"}</td><td>{a.kejadian}</td><td>{fmtJam(a.jam)}</td><td><Lencana t={a.berjalan ? "Masih berjalan" : "Selesai"} nada={a.berjalan ? "kuning" : "hijau"} /></td></tr>)}</tbody></Tabel>
+            <tbody>{k.perAlat.slice(0, 200).map((a, i) => <tr key={`${a.alatId}-${i}`}><td>{a.nama}</td><td className="redup">{a.unit ?? "—"}</td><td>{a.kejadian}</td><td>{fmtDurasiJam(a.jam)}</td><td><Lencana t={a.berjalan ? "Masih berjalan" : "Selesai"} nada={a.berjalan ? "kuning" : "hijau"} /></td></tr>)}</tbody></Tabel>
         )}
       </section>
       {tertunda.length > 0 && <section aria-label="Perintah kerja tertunda">

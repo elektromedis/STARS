@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
-import { AMBANG_EM, fmtJam, fmtMenit, indikator, penghitungEm } from "@/lib/imms";
+import { AMBANG_EM, fmtDurasiJam, fmtMenit, indikator, penghitungEm } from "@/lib/imms";
 import { auth } from "@/auth";
 import { sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { Presentasi, type DataPresentasi } from "./presentasi";
@@ -33,7 +33,7 @@ export default async function HalamanPresentasi() {
     kondisi: [...kondisi.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4),
     dinilai: em.filter((e) => e.lengkap).length, program: em.filter((e) => (e.total ?? 0) >= AMBANG_EM).length, ambang: AMBANG_EM,
     jatuhTempo, terlambat, keluhanBaru, woTerbuka,
-    kpi: { kepatuhanPm: kpi.kepatuhanPm, tanggap: fmtMenit(kpi.tanggap.rataMenit), tanggapPersen: kpi.tanggap.persen, mttr: fmtJam(kpi.mttr), downtime: fmtJam(kpi.downtime), tepatWaktu: kpi.tepatWaktu, korektif: kpi.korektif },
+    kpi: { kepatuhanPm: kpi.kepatuhanPm, tanggap: fmtMenit(kpi.tanggap.rataMenit), tanggapPersen: kpi.tanggap.persen, mttr: fmtDurasiJam(kpi.mttr), downtime: fmtDurasiJam(kpi.downtime), tepatWaktu: kpi.tepatWaktu, korektif: kpi.korektif },
     perbaikan: kor.map((w) => ({ nomor: w.nomor, nama: w.alat?.nama ?? w.deskripsi ?? "-", prioritas: w.prioritas })),
   };
   return <Presentasi d={data} />;

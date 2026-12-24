@@ -1,5 +1,5 @@
 import { prisma } from "./prisma";
-import { bahanIndikator, batasSelesai, fmtJam, fmtMenit, indikator, labelKegiatan, menitTanggap, PRIORITAS_WHO, statusTempo, TARGET_TANGGAP_MENIT, tglWaktu } from "./imms";
+import { bahanIndikator, batasSelesai, fmtDurasiJam, fmtMenit, indikator, labelKegiatan, menitTanggap, PRIORITAS_WHO, statusTempo, TARGET_TANGGAP_MENIT, tglWaktu } from "./imms";
 
 /** Periode laporan: bulan (YYYY-MM) atau tahun (YYYY), dihitung menurut WIB apa pun zona waktu servernya. */
 export function periode(p: string | undefined) {
@@ -59,9 +59,9 @@ export function ringkasanLaporan({ k }: DataLaporan): [string, string, string][]
     ["Perintah kerja tertunda", String(k.woTertunda), k.tunggakan ? `belum selesai; ${k.tunggakan} dari periode sebelumnya` : "belum selesai"],
     ["Pemeliharaan & inspeksi tepat waktu", persen(k.kepatuhanPm), `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo; selesai pada atau sebelum tanggal jatuh tempo`],
     [`Waktu tanggap ≤ ${TARGET_TANGGAP_MENIT} menit`, persen(k.tanggap.persen), `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan; rata-rata ${fmtMenit(k.tanggap.rataMenit)}`],
-    ["MTTR", fmtJam(k.mttr), "rata-rata perbaikan dimulai sampai selesai"],
-    ["MTBF", k.mtbf == null ? "belum cukup data" : fmtJam(k.mtbf), "perkiraan dari alat yang rusak pada periode ini"],
-    ["Downtime", fmtJam(k.downtime), `${k.perAlat.length} alat; sejak laporan masuk sampai selesai, dalam periode ini`],
+    ["MTTR", fmtDurasiJam(k.mttr), "rata-rata perbaikan dimulai sampai selesai"],
+    ["MTBF", k.mtbf == null ? "belum cukup data" : fmtDurasiJam(k.mtbf), "perkiraan dari alat yang rusak pada periode ini"],
+    ["Downtime", fmtDurasiJam(k.downtime), `${k.perAlat.length} alat; sejak laporan masuk sampai selesai, dalam periode ini`],
     ["Perbaikan selesai dalam batas prioritas", persen(k.tepatWaktu), "2 / 7 / 30 / 90 hari menurut prioritas WHO"],
     ["Biaya", new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(k.biaya), ""],
   ];
@@ -99,7 +99,7 @@ export async function pdfLaporan(d: DataLaporan): Promise<Buffer> {
   const kanan = { halign: "right" as const };
   tabel("Ringkasan", ["Indikator", "Nilai", "Keterangan"], ringkasanLaporan(d), { 0: { cellWidth: 62 }, 1: { cellWidth: 36, fontStyle: "bold" } });
   tabel("Rekap per unit kerja", ["Unit kerja", "Laporan", "Terencana", "Inspeksi", "Perbaikan", "Selesai", "Tertunda", "Downtime (jam)"], d.rekap.map(([u, r]) => [u, ...[r.laporan, r.terencana, r.inspeksi, r.perbaikan, r.selesai, r.tertunda].map(String), r.downtime.toLocaleString("id-ID")]), Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((i) => [i, kanan])));
-  tabel("Downtime per alat", ["Alat", "Unit kerja", "Kejadian", "Downtime", "Status"], d.k.perAlat.map((a) => [a.nama, a.unit ?? "-", String(a.kejadian), fmtJam(a.jam), a.berjalan ? "Masih berjalan" : "Selesai"]), { 2: kanan });
+  tabel("Downtime per alat", ["Alat", "Unit kerja", "Kejadian", "Downtime", "Status"], d.k.perAlat.map((a) => [a.nama, a.unit ?? "-", String(a.kejadian), fmtDurasiJam(a.jam), a.berjalan ? "Masih berjalan" : "Selesai"]), { 2: kanan });
   tabel("Perintah kerja", ["Nomor", "Jenis", "Alat", "Unit kerja", "Status", "Batas / tempo", "Selesai", "Tepat"], d.wo.map((w) => [w.nomor, w.jenis, w.alat, w.unit, w.status, tgl(w.batas), tgl(w.selesai), w.tepat || "-"]));
   if (d.jadwalLuput.length) tabel("Jadwal yang terlewat tanpa perintah kerja", ["Alat", "Unit kerja", "Kegiatan", "Jatuh tempo"], d.jadwalLuput.map((j) => [`${j.alat} (${j.kode})`, j.unit, j.kegiatan, tgl(j.jatuhTempo)]));
   if (y > 240) { doc.addPage(); y = 20; }
