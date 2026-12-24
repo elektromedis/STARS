@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, Cable, FileDown, Leaf, PenLine, Recycle, TrendingDown, Users, Wallet } from "lucide-react";
+import { ALASAN_HAPUS, TUJUAN_HAPUS } from "@/lib/penghapusan";
 import { prisma } from "@/lib/prisma";
 import { sesiHalaman } from "@/lib/sesi";
 import { cukup } from "@/lib/peran";
@@ -140,8 +141,8 @@ export default async function HtmPage({ searchParams }: { searchParams: Promise<
           {operator && (
             <form action={ajukanPenghapusan} className="grid gap-2 rounded-lg bg-slate-50 p-3 text-sm sm:grid-cols-3">
               <label className="grid gap-1 sm:col-span-3">Alat<select name="alatId" required className={inp} defaultValue=""><option value="" disabled>— pilih alat —</option>{alat.map((a) => <option key={a.id} value={a.id}>{a.nama} · {a.kode} · {a.unitKerja.nama}</option>)}</select></label>
-              <label className="grid gap-1">Alasan<select name="alasan" required className={inp}>{["Rusak berat", "Usang / obsolete", "Tidak ekonomis diperbaiki", "Tidak aman", "Lainnya"].map((x) => <option key={x}>{x}</option>)}</select></label>
-              <label className="grid gap-1">Tujuan<select name="tujuan" required className={inp}>{["Dibuang", "Didonasikan", "Dijual / lelang", "Tukar tambah", "Dialihkan internal"].map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label className="grid gap-1">Alasan<select name="alasan" required className={inp}>{ALASAN_HAPUS.map((x) => <option key={x}>{x}</option>)}</select></label>
+              <label className="grid gap-1">Tujuan<select name="tujuan" required className={inp}>{TUJUAN_HAPUS.map((x) => <option key={x}>{x}</option>)}</select></label>
               <label className="grid gap-1">Kategori limbah<select name="kategoriLimbah" className={inp} defaultValue=""><option value="">(dari data alat)</option>{["Limbah elektronik", "Mengandung baterai", "Mengandung merkuri", "Radioaktif", "Infeksius", "Umum"].map((x) => <option key={x}>{x}</option>)}</select></label>
               <label className="grid gap-1 sm:col-span-3">Keterangan<input name="keterangan" className={inp} placeholder="mis. hasil evaluasi teknis, nomor WO terakhir" /></label>
               <Button size="sm" variant="teal" className="justify-self-start">Ajukan penghapusan</Button>

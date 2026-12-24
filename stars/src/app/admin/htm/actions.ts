@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { buatUsulanPenghapusan } from "@/lib/penghapusan";
 import { prisma } from "@/lib/prisma";
 import { sesiHalaman } from "@/lib/sesi";
 import { cukup } from "@/lib/peran";
@@ -15,15 +16,9 @@ const e = (s: string) => "error=" + encodeURIComponent(s);
 export async function ajukanPenghapusan(fd: FormData) {
   const s = await sesiHalaman("Operator");
   if (process.env.STARS_MODE === "internet") return balik(e("Server mode internet bersifat baca saja."));
-  const alat = await prisma.alat.findUnique({ where: { id: Number(fd.get("alatId")) || 0 }, select: { id: true, aktif: true, kategoriLimbah: true } });
-  if (!alat?.aktif) return balik(e("Pilih alat aktif."));
-  if (await prisma.penghapusan.findFirst({ where: { alatId: alat.id, status: { in: ["Diajukan", "Diverifikasi"] } } })) return balik(e("Alat ini sudah dalam proses penghapusan."));
-  const alasan = String(fd.get("alasan") ?? ""), tujuan = String(fd.get("tujuan") ?? "");
-  if (!alasan || !tujuan) return balik(e("Alasan dan tujuan wajib diisi."));
-  const th = new Date().getFullYear();
-  const n = await prisma.penghapusan.count({ where: { nomor: { startsWith: `HPS-${th}-` } } });
-  const nomor = `HPS-${th}-${String(n + 1).padStart(4, "0")}`;
-  await prisma.penghapusan.create({ data: { nomor, alatId: alat.id, alasan, tujuan, keterangan: String(fd.get("keterangan") ?? "").slice(0, 500) || null, kategoriLimbah: String(fd.get("kategoriLimbah") || alat.kategoriLimbah || "") || null, pengusul: s.user.name ?? s.user.email ?? "Petugas" } });
+  const r = await buatUsulanPenghapusan({ alatId: Number(fd.get("alatId")) || 0, alasan: String(fd.get("alasan") ?? ""), tujuan: String(fd.get("tujuan") ?? ""), kategoriLimbah: String(fd.get("kategoriLimbah") ?? ""), keterangan: String(fd.get("keterangan") ?? ""), pengusul: s.user.name ?? s.user.email ?? "Petugas" });
+  if ("error" in r) return balik(e(r.error));
+  const nomor = r.nomor;
   await audit("penghapusan.ajukan", { email: s.user.email, ip: ipDari(await headers()), objek: nomor });
   revalidatePath("/admin/htm");
   balik("ok=" + encodeURIComponent(`${nomor} diajukan. Lakukan dekontaminasi & penghapusan data pasien, lalu verifikasi.`));

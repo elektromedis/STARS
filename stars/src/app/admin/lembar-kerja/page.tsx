@@ -12,7 +12,7 @@ import { hapusPromotif, tambahPromotif } from "./actions";
 export const metadata: Metadata = { title: "Kegiatan Pemeliharaan & Lembar Kerja" };
 export const dynamic = "force-dynamic";
 const inp = "h-9 w-full rounded-md border bg-white px-2 text-sm";
-const WARNA: Record<string, string> = { Draf: "bg-slate-100 text-slate-700", Diajukan: "bg-amber-100 text-amber-800", Disetujui: "bg-emerald-100 text-emerald-800", Ditolak: "bg-red-100 text-red-800" };
+const WARNA: Record<string, string> = { Draf: "bg-slate-100 text-slate-700", Diajukan: "bg-amber-100 text-amber-800", Disetujui: "bg-emerald-100 text-emerald-800", Ditolak: "bg-red-100 text-red-800", Selesai: "bg-emerald-100 text-emerald-800" };
 const tgl = (d: Date) => d.toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric" });
 
 export default async function LembarKerjaPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

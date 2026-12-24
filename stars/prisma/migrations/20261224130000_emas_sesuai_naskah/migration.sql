@@ -102,7 +102,7 @@ WHERE "nama" = 'IMMS: Pemeliharaan terencana & inspeksi';
 INSERT INTO "LembarKerja" ("nomor", "kegiatan", "alatId", "tanggal", "hasil", "data", "catatan", "status", "pemeriksa", "createdAt", "updatedAt", "woId", "kesimpulan")
 SELECT 'LK-' || w."nomor", 'Inspeksi', w."alatId", COALESCE(w."tanggalSelesai", w."createdAt"),
   CASE WHEN w."ujiFungsi" = 'Tidak laik' THEN 'Memerlukan pemeliharaan' ELSE 'Lolos' END,
-  json_object('emas', json(w."hasilInspeksi")), w."tindakan", 'Selesai',
+  json_object('apparatus', json('[]'), 'kualitatif', json('[]'), 'kuantitatif', json('[]'), 'preventif', json('[]'), 'emas', json(w."hasilInspeksi")), w."tindakan", 'Selesai',
   COALESCE((SELECT "nama" FROM "Pengguna" WHERE "id" = w."teknisiId"), 'Teknisi'), w."createdAt", w."updatedAt", w."id", w."ujiFungsi"
 FROM "PerintahKerja" w
 WHERE w."jenis" = 'Inspeksi' AND w."status" = 'Selesai' AND w."alatId" IS NOT NULL AND w."hasilInspeksi" IS NOT NULL AND json_valid(w."hasilInspeksi");

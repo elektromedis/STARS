@@ -22,7 +22,7 @@ type Hasil = {
 };
 
 /** Impor inventaris alat: pilih berkas (ekspor Trilux / template) → Periksa → Simpan. */
-export function ImporAlatForm({ bolehSimpan: izin = true }: { bolehSimpan?: boolean }) {
+export function ImporAlatForm({ bolehSimpan: izin = true, keDaftar = "/admin/alat" }: { bolehSimpan?: boolean; keDaftar?: string }) {
   const [file, setFile] = useState<File | null>(null);
   const [hasil, setHasil] = useState<Hasil | null>(null);
   const [sibuk, setSibuk] = useState<"" | "validasi" | "simpan">("");
@@ -131,7 +131,7 @@ export function ImporAlatForm({ bolehSimpan: izin = true }: { bolehSimpan?: bool
                 <p className="flex items-center gap-2 text-sm text-emerald-800"><CheckCircle2 className="size-5" /> Tersimpan: {hasil.ganti ? `${formatNumber(hasil.simpan!.barisDihapus ?? 0)} lama dihapus, ${formatNumber(hasil.simpan!.barisDinonaktifkan ?? 0)} dinonaktifkan, ` : ""}{formatNumber(hasil.simpan!.barisBaru)} alat baru, {formatNumber(hasil.simpan!.barisDiperbarui)} diperbarui, {formatNumber(hasil.simpan!.ruanganBaru)} ruangan baru, {formatNumber(hasil.simpan!.kalibrasiBaru)} catatan kalibrasi (log #{hasil.simpan!.logId}).</p>
               ) : <p className="text-sm text-muted-foreground">{hasil.barisError > 0 ? "Perbaiki error, lalu pilih berkas lagi dan Periksa ulang." : `${formatNumber(hasil.barisValid)} alat siap disimpan.`}</p>}
               <div className="flex gap-2">
-                {tersimpan && <Button variant="outline" asChild><Link href="/admin/alat">Lihat Daftar Alat</Link></Button>}
+                {tersimpan && <Button variant="outline" asChild><Link href={keDaftar}>Lihat Daftar Alat</Link></Button>}
                 <Button variant="teal" onClick={() => kirim("simpan")} disabled={!bolehSimpan || sibuk !== ""}>{sibuk === "simpan" ? <Loader2 className="animate-spin" /> : <Save />} Simpan</Button>
               </div>
             </div>

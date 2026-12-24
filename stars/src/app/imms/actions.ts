@@ -330,6 +330,21 @@ export async function batalkanPerintah(f: FormData) {
   segar("/imms/perbaikan", `/imms/perbaikan/${wo.nomor}`);
 }
 
+/* ───────── Usulan penghapusan alat (naskah F01, pengelola aset) ───────── */
+export async function usulkanPenghapusan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
+  const s = await sesiImms("Operator");
+  await wajib(s, "buat");
+  const pilih = teks(f, "alat", 400), kode = pilih.includes(" — ") ? pilih.slice(pilih.lastIndexOf(" — ") + 3).trim() : pilih;
+  const alat = kode ? await prisma.alat.findUnique({ where: { kode }, select: { id: true, kode: true, nama: true } }) : null;
+  if (!alat) throw new Error("Pilih alat dari daftar yang muncul saat mengetik nama atau kode.");
+  const { buatUsulanPenghapusan } = await import("@/lib/penghapusan");
+  const r = await buatUsulanPenghapusan({ alatId: alat.id, alasan: teks(f, "alasan", 60), tujuan: teks(f, "tujuan", 60), keterangan: teks(f, "keterangan", 500), pengusul: s.user.nama });
+  if ("error" in r) throw new Error(r.error);
+  await audit("penghapusan.ajukan", { email: s.user.email, objek: r.nomor, detail: `EMAS: ${alat.nama} (${alat.kode})` });
+  segar("/imms/penghapusan");
+  redirect(`/imms/penghapusan?ok=${r.nomor}`);
+}); }
+
 /* ───────── Kelola data alat (CMS) — tabel Alat yang sama dengan STARS ───────── */
 const KONDISI = ["Baik", "Rusak Ringan", "Rusak Berat", "Afkir"];
 export async function simpanAlat(f: FormData) {

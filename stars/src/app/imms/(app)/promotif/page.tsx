@@ -66,7 +66,7 @@ export default async function Promotif({ searchParams }: { searchParams: Promise
                 <td>{p.alat ? <Link className="tautan" href={`/imms/inventaris/${encodeURIComponent(p.alat.kode)}#pelatihan`}>{p.alat.nama}</Link> : p.namaAlat}</td>
                 <td className="redup">{p.alat?.ruangan?.nama ?? p.alat?.unitKerja.nama ?? p.unit ?? "—"}</td>
                 <td>{p.materi}{p.catatan && <div className="redup2 text-[11px]">{p.catatan}</div>}</td><td>{p.pemateri}</td>
-                <td>{p.daftarPeserta ? <details><summary className="tautan cursor-pointer">{p.peserta} orang</summary><ol className="mt-1 list-decimal pl-5 text-[12px]">{p.daftarPeserta.split("\n").map((n, i) => <li key={i}>{n}</li>)}</ol></details> : `${p.peserta} orang`}</td>
+                <td>{p.daftarPeserta && s.user.peran !== "Tamu" ? <details><summary className="tautan cursor-pointer">{p.peserta} orang</summary><ol className="mt-1 list-decimal pl-5 text-[12px]">{p.daftarPeserta.split("\n").map((n, i) => <li key={i}>{n}</li>)}</ol></details> : `${p.peserta} orang`}</td>
                 <td><div className="flex flex-wrap gap-1">{foto.map((f, i) => (
                   <a key={f} href={`/api/imms/promotif/${f}`} target="_blank" rel="noopener">
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto dari API sendiri */}

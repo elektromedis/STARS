@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ALASAN_TIDAK_OPERASI, badgeKondisi, DAYA_LISTRIK, JENIS_ALAT, KONDISI_ALAT, PENGGUNA_ALAT, RISIKO_ALAT, STATUS_OPERASI } from "@/lib/pemeliharaan";
+import { ALASAN_TIDAK_OPERASI, badgeKondisi, STATUS_KEPEMILIKAN, DAYA_LISTRIK, JENIS_ALAT, KONDISI_ALAT, PENGGUNA_ALAT, RISIKO_ALAT, STATUS_OPERASI } from "@/lib/pemeliharaan";
 import { buatAlat, buatRuangan, ubahAlat, type StatusAksi } from "@/app/admin/alat/actions";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
 import { cariIkatemi, KLASIFIKASI_IKATEMI, labelKelompok, tebakIkatemi } from "@/lib/klasifikasi-ikatemi";
@@ -25,7 +25,7 @@ export type Alat = {
   lokasi: string | null; kategori: string | null; kategoriInventaris?: string | null; jenis: string; risiko: string | null; tahunPerolehan: number | null;
   hargaPerolehan: number | null; usiaTeknis: number | null; garansiSampai: string | Date | null;
   kondisi: string; catatan: string | null; _count: { permintaan: number; perintah: number };
-  kodeAspak: string | null; noUrutAset: string | null; instalasi: string | null; pelayanan: string | null; tahunPembelian: number | null; tahunPembukuan: number | null;
+  kodeAspak: string | null; kodeSimak?: string | null; statusKepemilikan?: string | null; noUrutAset: string | null; instalasi: string | null; pelayanan: string | null; tahunPembelian: number | null; tahunPembukuan: number | null;
   pendanaan: string | null; teknologi: string | null; kelasRisiko: string | null; akl: string | null; produsen: string | null; distributor: string | null;
   tanggalUjiFungsi: string | Date | null; umurPemakaian: string | null;
   statusOperasi: string; alasanTidakOperasi: string | null; dayaListrik: string | null; versiPerangkatLunak: string | null; emdnKode?: string | null; gmdnKode?: string | null; udi?: string | null; dayaWatt?: number | null; kategoriLimbah?: string | null; negaraAsal: string | null;
@@ -86,6 +86,8 @@ export function Medan({ a, units, ruangan }: { a?: Alat; units: Unit[]; ruangan:
         <Select name="kondisi" defaultValue={a?.kondisi ?? "Baik"} className="h-9">{KONDISI_ALAT.map((k) => <option key={k} value={k}>{k}</option>)}</Select>
       </label>
       <label className={L}>Kode ASPAK / Trilux<Input name="kodeAspak" defaultValue={a?.kodeAspak ?? ""} maxLength={40} className="h-9" placeholder="mis. 20902005" /></label>
+      <label className={L}>Kode barang SIMAK<Input name="kodeSimak" defaultValue={a?.kodeSimak ?? ""} maxLength={60} className="h-9" placeholder="kode barang di SIMAK" /></label>
+      <label className={L}>Status kepemilikan<Select name="statusKepemilikan" defaultValue={a?.statusKepemilikan ?? ""} className="h-9"><option value="">— belum diisi —</option>{STATUS_KEPEMILIKAN.map((x) => <option key={x}>{x}</option>)}</Select></label>
       <label className={L}>Pendanaan<Input name="pendanaan" defaultValue={a?.pendanaan ?? ""} maxLength={80} className="h-9" placeholder="BLUD / APBD / DAK / Hibah" /></label>
       <label className={L}>No. AKL<Input name="akl" defaultValue={a?.akl ?? ""} maxLength={120} className="h-9" /></label>
       <label className={L}>Tanggal uji fungsi<Input name="tanggalUjiFungsi" type="date" defaultValue={tglInput(a?.tanggalUjiFungsi)} className="h-9" /></label>

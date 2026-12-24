@@ -38,7 +38,8 @@ export default async function DataAlat({ searchParams }: { searchParams: Promise
       <section className="kaca panel">
         <div className="mb-3 flex items-center gap-2">
           <h2 className="!mb-0">{a ? `Ubah alat ${a.kode}` : "Tambah alat baru"}</h2>
-          {a && <Link href="/imms/data-alat" className="kapsul ml-auto">+ Alat baru</Link>}
+          <span className="ml-auto" />{a && <Link href="/imms/data-alat" className="kapsul">+ Alat baru</Link>}
+          <Link href="/imms/data-alat/impor" className="kapsul">Impor Excel/CSV</Link>
         </div>
         <p className="redup mb-3 text-[12px]">Isian tersimpan di basis data alat bersama, jadi langsung tampil di semua menu.</p>
         <FormAlatEmas key={a?.id ?? "baru"} a={a ?? undefined} units={unit} ruangan={ruangan} />

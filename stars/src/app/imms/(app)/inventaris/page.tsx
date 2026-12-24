@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { AMBANG_EM, penghitungEm } from "@/lib/imms";
 import { Cari, Hal, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 import { petaGanda, LABEL_GANDA } from "@/lib/alat-ganda";
+import { namaDariKatalog } from "@/lib/padanan-nomenklatur";
 
 const PER = 50;
 
@@ -20,7 +21,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
   const where: Prisma.AlatWhereInput = {
     aktif: true,
     ...(await whereLingkup()),
-    ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { merek: { contains: q } }, { model: { contains: q } }, { nomorSeri: { contains: q } }] } : {}),
+    ...(q ? { OR: [{ nama: { contains: q } }, { kode: { contains: q } }, { merek: { contains: q } }, { model: { contains: q } }, { nomorSeri: { contains: q } }, { kodeAspak: { startsWith: q } }, { nama: { in: namaDariKatalog(q) } }] } : {}),
     ...(unitTerkunci ? { unitKerjaId: unitTerkunci } : sp.unit ? { unitKerjaId: Number(sp.unit) } : {}),
     ...(sp.kondisi ? { kondisi: sp.kondisi } : {}),
   };
@@ -33,7 +34,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
   const dasar = `/imms/inventaris?q=${encodeURIComponent(q)}&unit=${sp.unit ?? ""}&kondisi=${sp.kondisi ?? ""}`;
   return (
     <div>
-      <Cari q={q} placeholder="Cari nama, kode, merek, tipe, nomor seri…">
+      <Cari q={q} placeholder="Cari nama, kode, merek, nomor seri, kode ASPAK/SIMAK BMD…">
         {!unitTerkunci && (
           <select name="unit" defaultValue={sp.unit ?? ""} className="!w-auto" aria-label="Unit kerja">
             <option value="">Semua unit</option>{unit.map((u) => <option key={u.id} value={u.id}>{u.nama}</option>)}

@@ -13,6 +13,7 @@ import { FUNGSI_ALAT, RISIKO_FISIK, KEBUTUHAN_PEMELIHARAAN, faktorRiwayat } from
 import { simpanEm, buatInspeksiAlat, validasiEm } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { kembaranSeri, LABEL_GANDA } from "@/lib/alat-ganda";
+import { NADA_PADANAN, padananAlat, type Acuan } from "@/lib/padanan-nomenklatur";
 import { JENIS_DOKUMEN_ALAT, KELOMPOK_DOKUMEN_ALAT, urlFotoAlat } from "@/lib/dokumen-alat";
 
 /** Kelompok riwayat pekerjaan (jenis perintah kerja). Jenis lain yang belum dikenal masuk "Lainnya". */
@@ -43,6 +44,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
       jadwal: { where: { aktif: true }, orderBy: { berikutnya: "asc" } },
       kalibrasi: { orderBy: [{ tanggal: "desc" }, { id: "desc" }], take: 30 },
       dokumen: { orderBy: { createdAt: "desc" } },
+      pelatihan: { orderBy: { tanggal: "desc" }, take: 20, select: { id: true, tanggal: true, materi: true, pemateri: true, peserta: true } },
       mutasi: { orderBy: { createdAt: "desc" }, take: 10, select: { nomor: true, jenis: true, status: true, dariUnit: true, dariRuangan: true, keUnit: true, keRuangan: true, createdAt: true, diterimaPada: true } },
       riwayatEm: { orderBy: [{ waktu: "desc" }, { id: "desc" }], take: 10 },
     },
@@ -63,6 +65,8 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
     select: { id: true, jenis: true, tanggal: true, status: true, ringkas: true },
   });
   const foto = urlFotoAlat(a.foto);
+  const padanan = padananAlat(a.nama);
+  const acuan = (x: Acuan) => <>{x.kode && <><b className="font-semibold tabular-nums">{x.kode}</b> · {x.nama} </>}<Lencana t={x.status} nada={NADA_PADANAN[x.status]} /></>;
   const tahun = a.tahunPembelian ?? a.tahunPerolehan;
   const umur = tahun ? new Date().getFullYear() - tahun : null;
   const rasioSisa = umur !== null && a.usiaTeknis ? Math.max(0, 1 - umur / a.usiaTeknis) : null;
@@ -75,8 +79,8 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
   const baris = (k: string, v: React.ReactNode) => <div className="flex gap-3 py-1.5 text-[13px]"><dt className="redup w-40 shrink-0">{k}</dt><dd className="min-w-0 flex-1">{v ?? "—"}</dd></div>;
   const isi = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
   const lompat: [string, string, number?][] = [
-    ["identitas", "Identitas"], ["dokumen", "Dokumen", a.dokumen.length + (sertifikat ? 1 : 0)], ["kalibrasi", "Kalibrasi", a.kalibrasi.length],
-    ["pekerjaan", "Riwayat pekerjaan", a.perintah.length], ["keluhan", "Laporan kerusakan", a.permintaan.length], ["lokasi", "Riwayat lokasi", a.mutasi.length],
+    ["identitas", "Identitas"], ["nomenklatur", "Nomenklatur"], ["dokumen", "Dokumen", a.dokumen.length + (sertifikat ? 1 : 0)], ["kalibrasi", "Kalibrasi", a.kalibrasi.length],
+    ["pekerjaan", "Riwayat pekerjaan", a.perintah.length], ["keluhan", "Laporan kerusakan", a.permintaan.length], ["pelatihan", "Pelatihan", a.pelatihan.length], ["lokasi", "Riwayat lokasi", a.mutasi.length],
     ...(catatanSimgps.length ? [["simgps", "SIMGPS", catatanSimgps.length] as [string, string, number]] : []),
   ];
 
@@ -89,6 +93,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <div className="ml-auto flex flex-wrap gap-2">
           <a className="kapsul" href={`/api/admin/alat/label?id=${a.id}`} target="_blank" rel="noopener">Cetak label QR</a>
           <Link className="kapsul" href={`/imms/keluhan?alat=${a.id}`}>Laporkan kerusakan</Link>
+          {teknisi && a.aktif && (a.kondisi === "Rusak Berat" || a.kondisi === "Afkir") && <Link className="kapsul" href={`/imms/penghapusan?alat=${a.id}`}>Usulkan penghapusan</Link>}
           {teknisi && <form action={buatInspeksiAlat}><input type="hidden" name="alatId" value={a.id} /><button className="kapsul utama">Inspeksi sekarang</button></form>}
         </div>
       </div>
@@ -123,6 +128,17 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         </section>
       </div>
 
+      <section id="nomenklatur" className="kaca panel scroll-mt-20" aria-label="Nomenklatur">
+        <h2>Nomenklatur</h2>
+        <dl className="grid md:grid-cols-2 md:gap-x-6">
+          {baris("EMAS dan STARS", a.nama)}
+          {baris("Kode ASPAK tercatat", isi(a.kodeAspak))}
+          {baris("Kode SIMAK tercatat", isi(a.kodeSimak))}
+          {padanan ? <>{baris("ASPAK", acuan(padanan.aspak))}{baris("SIMAK BMD", acuan(padanan.simak))}{baris("SIERA", acuan(padanan.siera))}{padanan.catatan && baris("Catatan", padanan.catatan)}</> : baris("Padanan", <Lencana t="Belum dipetakan" nada="merah" />)}
+        </dl>
+        <Link className="tautan mt-2 inline-block text-[12px]" href={`/imms/nomenklatur?kategori=semua&q=${encodeURIComponent(a.nama)}`}>Lihat di tabel nomenklatur</Link>
+      </section>
+
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="kaca panel" aria-label="Data teknis">
           <h2>Data teknis</h2>
@@ -136,13 +152,13 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
             {baris("Instalasi", a.tanggalInstalasi ? <>{fmtTgl(a.tanggalInstalasi)}{a.hasilUjiTerima ? <span className="redup block">Uji terima: {a.hasilUjiTerima}</span> : null}</> : "—")}
             {baris("Kebutuhan daya", isi(a.dayaListrik))}
             {baris("Software / firmware", isi(a.versiPerangkatLunak))}
-            {a.kodeAspak && baris("Kode ASPAK", a.kodeAspak)}
             {a.statusOperasi === "Tidak beroperasi" && a.alasanTidakOperasi && baris("Alasan tidak beroperasi", a.alasanTidakOperasi)}
           </dl>
         </section>
         <section className="kaca panel" aria-label="Pendanaan dan operasional">
           <h2>Pendanaan &amp; operasional</h2>
           <dl>
+            {baris("Status kepemilikan", isi(a.statusKepemilikan))}
             {baris("Sumber dana", isi(a.pendanaan))}
             {baris("Harga perolehan", fmtRp(a.hargaPerolehan))}
             {baris("Umur manfaat", a.usiaTeknis ? <>{a.usiaTeknis} tahun{umur !== null ? <span className="redup"> · usia kini {umur} tahun</span> : null}</> : "—")}
@@ -282,6 +298,17 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
             ))}
             {a.perintah.length >= 200 && <p className="redup2 text-[12px]">Menampilkan 200 pekerjaan terbaru.</p>}
           </div>
+        )}
+      </section>
+
+      <section id="pelatihan" className="kaca panel scroll-mt-20" aria-label="Riwayat pelatihan">
+        <div className="mb-2 flex flex-wrap items-baseline gap-2">
+          <h2 className="!mb-0">Pelatihan pengguna (pemeliharaan promotif)</h2>
+          {teknisi && <Link href={`/imms/promotif?alat=${a.id}`} className="kapsul ml-auto !h-7">Catat pelatihan</Link>}
+        </div>
+        {a.pelatihan.length === 0 ? <p className="redup2 text-[13px]">Belum ada pelatihan untuk alat ini.</p> : (
+          <div className="overflow-x-auto"><table className="tabel"><thead><tr><th>Tanggal</th><th>Materi</th><th>Pemateri</th><th>Peserta</th></tr></thead>
+            <tbody>{a.pelatihan.map((p) => <tr key={p.id}><td className="whitespace-nowrap">{fmtTgl(p.tanggal)}</td><td>{p.materi}</td><td>{p.pemateri}</td><td>{p.peserta} orang</td></tr>)}</tbody></table></div>
         )}
       </section>
 
