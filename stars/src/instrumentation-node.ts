@@ -62,6 +62,9 @@ export async function mulai() {
       const { kirimNotifKerja } = await import("./lib/notif-kerja");
       setTimeout(() => kirimNotifKerja().catch((e) => console.error("[notif-kerja] gagal:", (e as Error).message)), 90_000);
       setInterval(() => { kirimNotifKerja().catch((e) => console.error("[notif-kerja] gagal:", (e as Error).message)); }, mNotif * 60_000);
+      // Laporan kerusakan yang belum terkabari (di luar jam kirim atau tadi gagal); pengiriman utamanya seketika saat laporan masuk.
+      const { kabariLaporanTertunda } = await import("./lib/notif-laporan");
+      setInterval(() => { kabariLaporanTertunda().catch((e) => console.error("[notif-laporan] gagal:", (e as Error).message)); }, mNotif * 60_000);
     }
   }
   // Karyawan AI otomatis: cek jadwal tiap menit (atur di Admin → Karyawan AI; KARYAWAN_AI=0 untuk mematikan penjadwal).

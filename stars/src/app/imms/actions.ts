@@ -1,16 +1,35 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { sesiAksiImms as sesiImms, tolakTamu } from "@/lib/imms-sesi";
 import { nomorBerikut } from "@/lib/pemeliharaan";
-import { perbaruiEm } from "@/lib/imms";
-import { bolehAksi, type KodeAksi } from "@/lib/role";
+import { perbaruiEm, type JenisKegiatan } from "@/lib/imms";
+import { bolehAksi, wewenang, type KodeAksi } from "@/lib/role";
+import { kesimpulanInspeksi, putuskanBaris, type BarisUkur } from "@/lib/batas-ukur";
+import { kabariSetelahSimpan } from "@/lib/notif-laporan";
 
 /** Sakelar izin peran (Admin → User System); melempar galat yang ditampilkan halaman "Perubahan tidak tersimpan". */
 async function wajib(s: { user: { id?: string | null } }, a: KodeAksi) { if (!(await bolehAksi(s.user.id, a))) throw new Error("Peran Anda tidak diizinkan untuk aksi ini (atur di Admin → User System)."); }
+
+export type HasilAksi = { error?: string } | undefined;
+/** Untuk formulir FormAksi: pesan galat dikembalikan agar tampil di formulir (di produksi Next menyembunyikan pesan yang dilempar). */
+async function ramah(kerja: () => Promise<void>): Promise<HasilAksi> {
+  try { await kerja(); } catch (e) {
+    unstable_rethrow(e);
+    if (!(e instanceof Error) || e.name !== "Error") { console.error("[emas]", e); return { error: "Gagal menyimpan. Coba lagi, atau hubungi admin sistem." }; }
+    return { error: e.message };
+  }
+}
+
+/** Wewenang jabatan: validasi (kepala instalasi) / usulan (pimpinan). Mengembalikan keterangan untuk jejak audit. */
+async function wajibJabatan(s: { user: { id?: string | null } }, a: "validasi" | "usulan") {
+  const w = await wewenang(s.user.id, a);
+  if (!w.boleh) throw new Error(a === "validasi" ? "Hanya kepala instalasi yang dapat memvalidasi nilai EM dan jadwal." : "Hanya pimpinan yang dapat memutuskan usulan.");
+  return w.pengganti ? ` (admin sistem, belum ada akun ${a === "validasi" ? "kepala instalasi" : "pimpinan"})` : "";
+}
 
 const teks = (f: FormData, k: string, maks = 2000) => String(f.get(k) ?? "").trim().slice(0, maks);
 const angka = (f: FormData, k: string) => { const v = Number(f.get(k)); return Number.isFinite(v) ? v : NaN; };
@@ -19,15 +38,18 @@ const dalam = (v: number, a: number, b: number) => Number.isInteger(v) && v >= a
 const segar = (...p: string[]) => { for (const x of ["/imms", ...p]) revalidatePath(x); };
 
 /* ───────── Nilai EM (F02) ───────── */
-export async function simpanEm(f: FormData) {
+export async function simpanEm(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
+  await wajib(s, "ubah");
   const alatId = id(f, "alatId"), F = angka(f, "f"), A = angka(f, "a"), M = angka(f, "m");
   if (!dalam(F, 2, 10) || !dalam(A, 1, 5) || !dalam(M, 1, 5)) throw new Error("Skor di luar rentang (F 2–10, A 1–5, M 1–5).");
-  const alat = await prisma.alat.update({ where: { id: alatId }, data: { emFungsi: F, emRisiko: A, emPemeliharaan: M }, select: { kode: true } });
+  const H = teks(f, "hAwal", 3) === "" ? null : angka(f, "hAwal");
+  if (H != null && !dalam(H, -2, 2)) throw new Error("Skor H awal di luar rentang (−2 s.d. +2).");
+  const alat = await prisma.alat.update({ where: { id: alatId }, data: { emFungsi: F, emRisiko: A, emPemeliharaan: M, emRiwayatAwal: H }, select: { kode: true } });
   const n = await perbaruiEm(alatId, "Penilaian", s.user.email);
-  await audit("IMMS: nilai EM", { email: s.user.email, objek: alat.kode, detail: `F${F} A${A} M${M} H${n?.h} = ${n?.total}` });
+  await audit("IMMS: nilai EM", { email: s.user.email, objek: alat.kode, detail: `F${F} A${A} M${M} H${n?.h}${H == null ? "" : ` (H awal ${H})`} = ${n?.total}` });
   segar("/imms/nilai-em", "/imms/jadwal", `/imms/inventaris/${alat.kode}`);
-}
+}); }
 
 export async function hitungUlangSemua() {
   const s = await sesiImms("Admin");
@@ -37,16 +59,49 @@ export async function hitungUlangSemua() {
   segar("/imms/nilai-em", "/imms/jadwal");
 }
 
+/* ───────── Validasi kepala instalasi (naskah F02, F03) ───────── */
+/** Nilai "rid" = id baris RiwayatEm yang tampil di layar; hanya disahkan bila masih penilaian terbaru alat itu. */
+export async function validasiEm(f: FormData): Promise<HasilAksi> { return ramah(async () => {
+  const s = await sesiImms("Operator");
+  const ket = await wajibJabatan(s, "validasi");
+  const rid = f.getAll("rid").map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 1000);
+  if (!rid.length) throw new Error("Pilih alat yang divalidasi.");
+  const baris = await prisma.riwayatEm.findMany({ where: { id: { in: rid }, divalidasiPada: null }, select: { id: true, alatId: true, total: true, alat: { select: { kode: true } } } });
+  const terbaru = new Map((await prisma.riwayatEm.groupBy({ by: ["alatId"], where: { alatId: { in: baris.map((b) => b.alatId) } }, _max: { id: true } })).map((r) => [r.alatId, r._max.id]));
+  const sah = baris.filter((b) => terbaru.get(b.alatId) === b.id);
+  if (!sah.length) throw new Error("Nilai EM sudah berubah atau sudah divalidasi. Muat ulang halaman.");
+  await prisma.riwayatEm.updateMany({ where: { id: { in: sah.map((b) => b.id) }, divalidasiPada: null }, data: { divalidasiOleh: s.user.nama, divalidasiPada: new Date() } });
+  await audit("IMMS: validasi nilai EM", { email: s.user.email, objek: sah.length === 1 ? sah[0].alat.kode : `${sah.length} alat`, detail: `${sah.slice(0, 20).map((b) => `${b.alat.kode}=${b.total}`).join(", ")}${sah.length > 20 ? ", …" : ""}${ket}` });
+  segar("/imms/nilai-em", ...(sah.length === 1 ? [`/imms/inventaris/${sah[0].alat.kode}`] : []));
+}); }
+
+/** Nilai "jid" = "id:interval" jadwal yang tampil; ditolak bila intervalnya sudah berubah sejak halaman dibuka. */
+export async function validasiJadwal(f: FormData): Promise<HasilAksi> { return ramah(async () => {
+  const s = await sesiImms("Operator");
+  const ket = await wajibJabatan(s, "validasi");
+  const pilih = new Map(f.getAll("jid").map((v) => String(v).split(":").map(Number) as [number, number]).filter(([a, b]) => a > 0 && b > 0).slice(0, 1000));
+  if (!pilih.size) throw new Error("Pilih jadwal yang divalidasi.");
+  const baris = (await prisma.jadwalPreventif.findMany({ where: { id: { in: [...pilih.keys()] }, aktif: true, divalidasiPada: null }, select: { id: true, intervalHari: true, jenisKegiatan: true, alat: { select: { kode: true } } } })).filter((j) => pilih.get(j.id) === j.intervalHari);
+  if (!baris.length) throw new Error("Jadwal sudah berubah atau sudah divalidasi. Muat ulang halaman.");
+  const ids = baris.map((j) => j.id);
+  await prisma.jadwalPreventif.updateMany({ where: { id: { in: ids }, divalidasiPada: null }, data: { divalidasiOleh: s.user.nama, divalidasiPada: new Date() } });
+  await prisma.perintahKerja.updateMany({ where: { jadwalId: { in: ids }, status: { in: ["Terbuka", "Dikerjakan"] } }, data: { jadwalBelumValid: false } });
+  await audit("IMMS: validasi jadwal", { email: s.user.email, objek: baris.length === 1 ? baris[0].alat.kode : `${baris.length} jadwal`, detail: `${baris.slice(0, 20).map((j) => `${j.alat.kode} ${j.jenisKegiatan ?? ""} ${j.intervalHari} hari`).join(", ")}${baris.length > 20 ? ", …" : ""}${ket}` });
+  segar("/imms/jadwal");
+}); }
+
 /* ───────── Pemeliharaan terencana (F04) ───────── */
 export async function buatPerintahJadwal(f: FormData) {
   const s = await sesiImms("Operator");
   const j = await prisma.jadwalPreventif.findUnique({ where: { id: id(f) }, include: { alat: { select: { nama: true, kode: true } } } });
   if (!j) throw new Error("Jadwal tidak ditemukan");
-  const jenis = teks(f, "jenis") === "Inspeksi" ? "Inspeksi" : "Preventif";
+  await wajib(s, "proses");
+  // Jenis kegiatan mengikuti jadwalnya; hanya jadwal lama yang belum dipilah memakai pilihan teknisi.
+  const jenis: JenisKegiatan = (j.jenisKegiatan ?? teks(f, "jenis")) === "Inspeksi" ? "Inspeksi" : "Preventif";
   const ada = await prisma.perintahKerja.findFirst({ where: { jadwalId: j.id, jenis, status: { in: ["Terbuka", "Dikerjakan"] } } });
   if (ada) redirect(`/imms/perbaikan/${ada.nomor}`);
   const wo = await prisma.perintahKerja.create({
-    data: { nomor: await nomorBerikut("WO"), alatId: j.alatId, jadwalId: j.id, jenis, prioritas: "Normal", teknisiId: Number(s.user.id) || null,
+    data: { nomor: await nomorBerikut("WO"), alatId: j.alatId, jadwalId: j.id, jenis, jatuhTempo: j.berikutnya, jadwalBelumValid: j.jenisKegiatan != null && !j.divalidasiPada, prioritas: "Normal", teknisiId: Number(s.user.id) || null,
       deskripsi: `${jenis === "Inspeksi" ? "Inspeksi" : "Pemeliharaan terencana"} ${j.alat.nama} (${j.alat.kode})`, checklist: jenis === "Preventif" ? j.checklist : null },
   });
   await audit("IMMS: buat perintah kerja", { email: s.user.email, objek: wo.nomor, detail: jenis });
@@ -58,7 +113,12 @@ export async function buatInspeksiAlat(f: FormData) {
   const s = await sesiImms("Operator");
   const alat = await prisma.alat.findUnique({ where: { id: id(f, "alatId") }, select: { id: true, nama: true, kode: true } });
   if (!alat) throw new Error("Alat tidak ditemukan");
-  const wo = await prisma.perintahKerja.create({ data: { nomor: await nomorBerikut("WO"), alatId: alat.id, jenis: "Inspeksi", teknisiId: Number(s.user.id) || null, deskripsi: `Inspeksi ${alat.nama} (${alat.kode})` } });
+  await wajib(s, "proses");
+  const buka = await prisma.perintahKerja.findFirst({ where: { alatId: alat.id, jenis: "Inspeksi", status: { in: ["Terbuka", "Dikerjakan"] } }, select: { nomor: true } });
+  if (buka) redirect(`/imms/perbaikan/${buka.nomor}`);
+  // Jadwal inspeksi yang jatuh tempo ≤ 30 hari lagi ikut dipenuhi oleh inspeksi ini.
+  const j = await prisma.jadwalPreventif.findFirst({ where: { alatId: alat.id, jenisKegiatan: "Inspeksi", aktif: true, berikutnya: { lte: new Date(Date.now() + 30 * 86_400_000) } } });
+  const wo = await prisma.perintahKerja.create({ data: { nomor: await nomorBerikut("WO"), alatId: alat.id, jenis: "Inspeksi", ...(j ? { jadwalId: j.id, jatuhTempo: j.berikutnya, jadwalBelumValid: !j.divalidasiPada } : {}), teknisiId: Number(s.user.id) || null, deskripsi: `Inspeksi ${alat.nama} (${alat.kode})` } });
   await audit("IMMS: buat perintah kerja", { email: s.user.email, objek: wo.nomor, detail: "Inspeksi" });
   redirect(`/imms/perbaikan/${wo.nomor}`);
 }
@@ -69,45 +129,88 @@ async function tutupJadwal(jadwalId: number | null) {
   if (j) await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: new Date(), berikutnya: new Date(Date.now() + j.intervalHari * 86_400_000) } });
 }
 
-export async function selesaikanTerencana(f: FormData) {
+/** Simpan lembar kerja hasil pemeriksaan: tepat satu per perintah kerja preventif/inspeksi (naskah Tabel 3.8). */
+function dataLembar(wo: { id: number; nomor: string; alatId: number | null }, kegiatan: JenisKegiatan, s: { user: { nama: string; email?: string | null } }, d: { data: object; laik: boolean | null; catatan: string; template?: string | null }) {
+  if (!wo.alatId) return null;
+  const isi = { kegiatan, tanggal: new Date(), data: JSON.stringify(d.data), hasil: d.laik === false ? "Memerlukan pemeliharaan" : "Lolos", kesimpulan: d.laik == null ? null : d.laik ? "Laik" : "Tidak laik", catatan: d.catatan || null, template: d.template ?? null, status: "Selesai", pemeriksa: s.user.nama, emailPemeriksa: s.user.email ?? null };
+  return prisma.lembarKerja.upsert({ where: { woId: wo.id }, create: { nomor: `LK-${wo.nomor}`, woId: wo.id, alatId: wo.alatId, ...isi }, update: isi });
+}
+
+export async function selesaikanTerencana(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
+  await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo || wo.jenis !== "Preventif") throw new Error("Perintah kerja tidak sah");
-  const butir = f.getAll("butir").map(String);
-  const checklist = (wo.checklist ?? "").split(/\r?\n/).map((b) => b.replace(/^\[[ xX]\]\s*/, "").trim()).filter(Boolean).map((b) => `${butir.includes(b) ? "[x]" : "[ ]"} ${b}`).join("\n");
-  const uji = teks(f, "ujiFungsi") === "Tidak laik" ? "Tidak laik" : "Laik";
-  await prisma.perintahKerja.update({ where: { id: wo.id }, data: { checklist, tindakan: teks(f, "tindakan") || null, sukuCadang: teks(f, "sukuCadang") || null, biaya: Math.max(0, angka(f, "biaya") || 0), ujiFungsi: uji, status: "Selesai", tanggalMulai: wo.tanggalMulai ?? wo.createdAt, tanggalSelesai: new Date() } });
+  if (wo.status === "Selesai" || wo.status === "Batal") throw new Error("Perintah kerja sudah ditutup");
+  const dipilih = f.getAll("butir").map(String), catatan = teks(f, "tindakan");
+  const butir = (wo.checklist ?? "").split(/\r?\n/).map((b) => b.replace(/^\[[ xX]\]\s*/, "").trim()).filter(Boolean).map((b) => ({ butir: b, done: dipilih.includes(b) }));
+  const belum = butir.filter((b) => !b.done);
+  if (belum.length && catatan.length < 5) throw new Error(`${belum.length} butir belum dikerjakan. Centang, atau tulis alasannya di catatan pelaksanaan.`);
+  const uji = teks(f, "ujiFungsi") === "Tidak laik" ? "Tidak laik" : "Laik", sukuCadang = teks(f, "sukuCadang") || null;
+  const lembar = dataLembar(wo, "Preventif", s, { laik: uji === "Laik", catatan, data: { apparatus: [], kualitatif: [], kuantitatif: [], preventif: butir, emas: { bahan: sukuCadang } } });
+  await prisma.$transaction([
+    prisma.perintahKerja.update({ where: { id: wo.id }, data: { checklist: butir.map((b) => `${b.done ? "[x]" : "[ ]"} ${b.butir}`).join("\n"), tindakan: catatan || null, sukuCadang, biaya: Math.max(0, angka(f, "biaya") || 0), ujiFungsi: uji, status: "Selesai", tanggalMulai: wo.tanggalMulai ?? wo.createdAt, tanggalSelesai: new Date() } }),
+    ...(lembar ? [lembar] : []),
+  ]);
   await tutupJadwal(wo.jadwalId);
-  if (wo.alatId && uji === "Tidak laik") await laporKerusakan(wo.alatId, `Hasil pemeliharaan terencana ${wo.nomor}: alat tidak laik pakai. ${teks(f, "tindakan")}`, s.user.nama, s.user.email);
-  await audit("IMMS: pemeliharaan terencana selesai", { email: s.user.email, objek: wo.nomor, detail: uji });
+  if (wo.alatId && uji === "Tidak laik") await laporKerusakan(wo.alatId, `Hasil pemeliharaan terencana ${wo.nomor}: alat tidak laik pakai. ${catatan}`, s.user);
+  await audit("IMMS: pemeliharaan terencana selesai", { email: s.user.email, objek: wo.nomor, detail: `${uji}${belum.length ? `; ${belum.length} butir tidak dikerjakan` : ""}` });
   segar("/imms/terencana", "/imms/jadwal", `/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
 /* ───────── Inspeksi (F05) ───────── */
-export async function simpanInspeksi(f: FormData) {
+export async function simpanInspeksi(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
+  await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo || wo.jenis !== "Inspeksi") throw new Error("Perintah kerja tidak sah");
+  if (wo.status === "Selesai" || wo.status === "Batal") throw new Error("Perintah kerja sudah ditutup");
+  const ada = teks(f, "keberadaan", 40) !== "Tidak ada";
+  // Hasil ukur: parameter, batas, dan angka dikirim per baris; putusannya dihitung ulang di server.
+  const ukur: BarisUkur[] = [];
+  for (let i = 0; ada && i < 40 && f.has(`u_par_${i}`); i++) {
+    const b = { kelompok: teks(f, `u_kel_${i}`) === "kinerja" ? "kinerja" as const : "listrik" as const, parameter: teks(f, `u_par_${i}`, 120), kriteria: teks(f, `u_kri_${i}`, 80), ukur: teks(f, `u_ukur_${i}`, 40) };
+    if (!b.parameter || !b.ukur) continue;
+    const p = putuskanBaris({ ...b, pilihan: teks(f, `u_pilih_${i}`, 4) });
+    if (!p.hasil) throw new Error(`${b.parameter}: hasil "${b.ukur}" tidak dapat dibandingkan otomatis dengan batas "${b.kriteria || "-"}". Pilih Lolos atau Gagal.`);
+    ukur.push({ ...b, ...p });
+  }
+  const listrik = ukur.filter((u) => u.kelompok === "listrik"), kinerja = ukur.filter((u) => u.kelompok === "kinerja");
   const hasil = {
-    kondisi: teks(f, "kondisi", 40), kelengkapan: teks(f, "kelengkapan", 500), keberadaan: teks(f, "keberadaan", 40),
-    pembumian: teks(f, "pembumian", 20), arusBocor: teks(f, "arusBocor", 20), keselamatan: teks(f, "keselamatan", 40),
-    unjukKerja: teks(f, "unjukKerja", 40), alatUkur: teks(f, "alatUkur", 200), masalah: teks(f, "masalah", 20), catatan: teks(f, "catatan", 1000),
+    keberadaan: ada ? "Ada" : "Tidak ada", kondisi: teks(f, "kondisi", 40), kelengkapan: teks(f, "kelengkapan", 500),
+    keselamatan: listrik.length ? (listrik.some((u) => u.hasil === "fail") ? "Tidak lolos" : "Lolos") : "Tidak diuji",
+    unjukKerja: kinerja.some((u) => u.hasil === "fail") ? "Tidak sesuai" : ["Sesuai", "Tidak sesuai", "Tidak diuji"].includes(teks(f, "unjukKerja", 40)) ? teks(f, "unjukKerja", 40) : "Tidak diuji",
+    alatUkur: teks(f, "alatUkur", 200), masalah: teks(f, "masalah", 20), catatan: teks(f, "catatan", 1000),
   };
-  const laik = hasil.keselamatan !== "Tidak lolos" && hasil.unjukKerja !== "Tidak sesuai" && hasil.masalah !== "Alat";
-  await prisma.perintahKerja.update({ where: { id: wo.id }, data: { hasilInspeksi: JSON.stringify(hasil), ujiFungsi: laik ? "Laik" : "Tidak laik", tindakan: hasil.catatan || null, status: "Selesai", tanggalMulai: wo.tanggalMulai ?? wo.createdAt, tanggalSelesai: new Date() } });
+  const sistem = kesimpulanInspeksi({ keberadaan: hasil.keberadaan, masalahAlat: hasil.masalah === "Alat", unjukKerja: hasil.unjukKerja, keselamatan: hasil.keselamatan, ukur });
+  const ubah = teks(f, "ubahKesimpulan", 20), alasanUbah = teks(f, "alasanUbah", 500);
+  let laik = sistem.laik;
+  if (laik != null && (ubah === "Laik" || ubah === "Tidak laik") && (ubah === "Laik") !== laik) {
+    if (alasanUbah.length < 10) throw new Error("Tuliskan alasan mengubah kesimpulan sistem (minimal 10 huruf).");
+    laik = ubah === "Laik";
+  }
+  const diubah = laik !== sistem.laik;
+  const emas = { ...hasil, kesimpulanSistem: sistem.laik == null ? "Alat tidak ditemukan" : sistem.laik ? "Laik" : "Tidak laik", sebab: sistem.sebab, ...(diubah ? { alasanUbah } : {}) };
+  const lembar = dataLembar(wo, "Inspeksi", s, { laik, catatan: hasil.catatan, template: teks(f, "template", 120) || null, data: { apparatus: hasil.alatUkur ? [{ nama: hasil.alatUkur, sn: "" }] : [], kualitatif: [], kuantitatif: ukur.map((u) => ({ ...u, set: "" })), preventif: [], emas } });
+  await prisma.$transaction([
+    prisma.perintahKerja.update({ where: { id: wo.id }, data: { ujiFungsi: laik == null ? null : laik ? "Laik" : "Tidak laik", tindakan: ada ? hasil.catatan || null : `Alat tidak ditemukan saat inspeksi. ${hasil.catatan}`.trim(), status: "Selesai", tanggalMulai: wo.tanggalMulai ?? wo.createdAt, tanggalSelesai: new Date() } }),
+    ...(lembar ? [lembar] : []),
+  ]);
   await tutupJadwal(wo.jadwalId);
-  if (wo.alatId && hasil.masalah === "Alat") await laporKerusakan(wo.alatId, `Temuan inspeksi ${wo.nomor}: ${hasil.catatan || "alat bermasalah"}`, s.user.nama, s.user.email);
+  if (wo.alatId && laik === false) await laporKerusakan(wo.alatId, `Temuan inspeksi ${wo.nomor}: tidak laik (${(diubah ? [alasanUbah] : sistem.sebab).join("; ")}). ${hasil.catatan}`.trim(), s.user);
   if (wo.alatId && hasil.masalah === "Aksesoris") await prisma.alat.update({ where: { id: wo.alatId }, data: { catatan: `Laporan kondisi aksesoris (${wo.nomor}): ${hasil.kelengkapan || hasil.catatan}`.slice(0, 2000) } });
-  if (wo.alatId && hasil.keberadaan === "Ada") await prisma.alat.update({ where: { id: wo.alatId }, data: { tanggalInventarisasi: new Date() } });
-  await audit("IMMS: inspeksi", { email: s.user.email, objek: wo.nomor, detail: `${laik ? "Laik" : "Tidak laik"}; masalah: ${hasil.masalah || "-"}` });
+  if (wo.alatId && ada) await prisma.alat.update({ where: { id: wo.alatId }, data: { tanggalInventarisasi: new Date() } });
+  await audit("IMMS: inspeksi", { email: s.user.email, objek: wo.nomor, detail: `${laik == null ? "Alat tidak ditemukan" : laik ? "Laik" : "Tidak laik"}; ${ukur.length} hasil ukur${diubah ? `; kesimpulan sistem diubah: ${alasanUbah}` : ""}` });
   segar("/imms/inspeksi", "/imms/jadwal", "/imms/keluhan", `/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
 /* ───────── Perbaikan (F06) — alur Permenkes 65/2016 ───────── */
-async function laporKerusakan(alatId: number, keluhan: string, pelapor: string, email?: string | null) {
+async function laporKerusakan(alatId: number, keluhan: string, u: { id?: string | null; nama: string; email?: string | null }) {
   const alat = await prisma.alat.findUnique({ where: { id: alatId }, select: { nama: true, unitKerjaId: true, lokasi: true } });
   if (!alat) return null;
-  const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId, namaAlat: alat.nama, unitKerjaId: alat.unitKerjaId, lokasi: alat.lokasi, pelapor, kontak: email ?? null, keluhan: keluhan.slice(0, 2000), prioritas: "Tinggi" } });
+  const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId, namaAlat: alat.nama, unitKerjaId: alat.unitKerjaId, lokasi: alat.lokasi, pelapor: u.nama, pelaporId: Number(u.id) || null, kontak: u.email ?? null, keluhan: keluhan.slice(0, 2000), prioritas: "Tinggi" } });
+  await audit("IMMS: laporan keluhan", { email: u.email, objek: wr.nomor, detail: `${alat.nama} — Tinggi (otomatis)` });
+  await kabariSetelahSimpan(wr.id);
   return wr;
 }
 
@@ -120,7 +223,8 @@ export async function buatKeluhan(f: FormData) {
   const keluhan = teks(f, "keluhan");
   if (keluhan.length < 5) throw new Error("Tuliskan keluhan.");
   const prioritas = ["Darurat", "Tinggi", "Normal", "Rendah"].includes(teks(f, "prioritas")) ? teks(f, "prioritas") : "Normal";
-  const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId: alat.id, namaAlat: alat.nama, unitKerjaId: alat.unitKerjaId, lokasi: alat.lokasi, pelapor: s.user.nama, kontak: s.user.email, keluhan, prioritas, status: "Ditinjau" } });
+  const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId: alat.id, namaAlat: alat.nama, unitKerjaId: alat.unitKerjaId, lokasi: alat.lokasi, pelapor: s.user.nama, pelaporId: Number(s.user.id) || null, kontak: s.user.email, keluhan, prioritas, status: "Ditinjau" } });
+  await kabariSetelahSimpan(wr.id);
   await audit("IMMS: laporan keluhan", { email: s.user.email, objek: wr.nomor, detail: prioritas });
   segar("/imms/keluhan");
   redirect("/imms/keluhan?dibuat=" + wr.nomor);
@@ -142,6 +246,7 @@ export async function terimaKeluhan(f: FormData) {
 
 export async function tolakKeluhan(f: FormData) {
   const s = await sesiImms("Operator");
+  await wajib(s, "proses");
   const wr = await prisma.permintaanKerja.update({ where: { id: id(f) }, data: { status: "Ditolak", catatanPetugas: teks(f, "alasan") || "Ditolak" } });
   await audit("IMMS: keluhan ditolak", { email: s.user.email, objek: wr.nomor });
   segar("/imms/keluhan");
@@ -149,8 +254,11 @@ export async function tolakKeluhan(f: FormData) {
 
 export async function simpanAnalisis(f: FormData) {
   const s = await sesiImms("Operator");
+  await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo || wo.status === "Selesai" || wo.status === "Batal") throw new Error("Perintah kerja sudah ditutup");
+  const analisis = teks(f, "analisis");
+  if (analisis.length < 3) throw new Error("Isi analisis kerusakan.");
   const pelaksana = teks(f, "pelaksana") === "Pihak Ketiga" ? "Pihak Ketiga" : "Internal";
   const perluSukuCadang = f.get("perluSukuCadang") === "1";
   const perluUsulan = pelaksana === "Pihak Ketiga" || perluSukuCadang;
@@ -159,9 +267,10 @@ export async function simpanAnalisis(f: FormData) {
   const biaya = angka(f, "perkiraanBiaya");
   await prisma.perintahKerja.update({
     where: { id: wo.id },
-    data: { analisis: teks(f, "analisis") || null, pelaksana, perluSukuCadang, tanggapanPada: wo.tanggapanPada ?? new Date(),
+    data: { analisis, analisisPada: wo.analisisPada ?? new Date(), pelaksana, perluSukuCadang, // analisis pertama = akhir waktu tanggap
+      tanggapanPada: wo.tanggapanPada ?? new Date(),
       usulan: perluUsulan ? usulan : null, perkiraanBiaya: perluUsulan && biaya >= 0 ? biaya : null,
-      usulanStatus: perluUsulan ? "Diajukan" : null, usulanOleh: perluUsulan ? s.user.nama : null, usulanPada: perluUsulan ? new Date() : null, usulanCatatan: null,
+      usulanStatus: perluUsulan ? "Diajukan" : null, usulanOleh: perluUsulan ? s.user.nama : null, usulanPada: perluUsulan ? new Date() : null, usulanCatatan: null, usulanDiputuskanOleh: null, usulanDiputuskanPada: null,
       ...(perluUsulan ? {} : { status: "Dikerjakan", tanggalMulai: wo.tanggalMulai ?? new Date() }) },
   });
   if (perluSukuCadang && wo.alatId) await prisma.alat.update({ where: { id: wo.alatId }, data: { alasanTidakOperasi: "Menunggu suku cadang" } });
@@ -173,14 +282,14 @@ export async function setujuiUsulan(f: FormData) { await putuskanUsulan(f, true)
 export async function tolakUsulan(f: FormData) { await putuskanUsulan(f, false); }
 
 async function putuskanUsulan(f: FormData, setuju: boolean) {
-  const s = await sesiImms("Admin");
-  await wajib(s, "setujui");
+  const s = await sesiImms("Operator");
+  const ket = await wajibJabatan(s, "usulan");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo || wo.usulanStatus !== "Diajukan") throw new Error("Usulan tidak menunggu persetujuan");
   const catatan = teks(f, "catatan", 1000);
   if (!setuju && catatan.length < 3) throw new Error("Tuliskan alasan penolakan.");
-  await prisma.perintahKerja.update({ where: { id: wo.id }, data: { usulanStatus: setuju ? "Disetujui" : "Ditolak", usulanCatatan: `${catatan || (setuju ? "Disetujui" : "")} — ${s.user.nama}, ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}` } });
-  await audit("IMMS: keputusan usulan", { email: s.user.email, objek: wo.nomor, detail: setuju ? "Disetujui" : `Ditolak: ${catatan}` });
+  await prisma.perintahKerja.update({ where: { id: wo.id }, data: { usulanStatus: setuju ? "Disetujui" : "Ditolak", usulanDiputuskanOleh: s.user.nama, usulanDiputuskanPada: new Date(), usulanCatatan: `${catatan || (setuju ? "Disetujui" : "")} — ${s.user.nama}, ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}` } });
+  await audit("IMMS: keputusan usulan", { email: s.user.email, objek: wo.nomor, detail: (setuju ? "Disetujui" : `Ditolak: ${catatan}`) + ket });
   segar("/imms/persetujuan", "/imms/perbaikan", `/imms/perbaikan/${wo.nomor}`);
 }
 

@@ -9,7 +9,8 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
   { nama: "Farmasi", tingkat: "Operator", ket: "Alat kesehatan & BMHP farmasi, rantai dingin" },
   { nama: "Engineer", tingkat: "Operator", ket: "Teknisi pelaksana perintah kerja" },
   { nama: "IPSRS", tingkat: "Operator", ket: "Pemeliharaan sarana & prasarana rumah sakit" },
-  { nama: "Kepala Instalasi", tingkat: "Operator", ket: "Menyetujui & memantau pekerjaan instalasinya" },
+  { nama: "Kepala Instalasi", tingkat: "Operator", ket: "Memvalidasi nilai EM & jadwal, memantau pekerjaan instalasinya" },
+  { nama: "Pimpinan", tingkat: "Operator", ket: "Menyetujui/menolak usulan suku cadang & pihak ketiga, melihat laporan (EMAS)" },
   { nama: "Kepala Ruangan", tingkat: "Operator", ket: "Mengelola & menyetujui keperluan alat di ruangannya" },
   { nama: "PJ Unit Pelayanan", tingkat: "Operator", ket: "Penanggung jawab alat di unit pelayanan" },
   { nama: "Pengguna Ruangan", tingkat: "Viewer", ket: "Melapor kerusakan & melihat alat di ruangannya" },
@@ -50,6 +51,8 @@ export const AKSI = [
   { kode: "ekspor", label: "Izinkan Unduh / Ekspor" },
   { kode: "setujui", label: "Izinkan Persetujuan (usulan, TTE)" },
   { kode: "proses", label: "Izinkan Proses Perintah Kerja" },
+  { kode: "validasi", label: "Izinkan Validasi Nilai EM & Jadwal (kepala instalasi)" },
+  { kode: "usulan", label: "Izinkan Keputusan Usulan Perbaikan (pimpinan)" },
 ] as const;
 export type KodeAksi = (typeof AKSI)[number]["kode"];
 
@@ -61,8 +64,8 @@ export const MENU_AKSES: { grup: string; item: { href: string; label: string }[]
   { grup: "Modul", item: [{ href: "/cmms", label: "CMMS (TRILUX CMMS LITE)" }, { href: "/imms", label: "EMAS" }, { href: "/monitoring", label: "SI-LOGGER" }, { href: "/tracking", label: "SI-TRACKING" }, { href: "/avicenna", label: "AVICENNA" }, { href: "/smart-mfk", label: "SMART MFK" }, { href: "/jdih", label: "JDIH" }, { href: "/nomenklatur", label: "NOMENKLATUR (RCD)" }] },
   // Halaman EMAS satu per satu (selain sakelar "/imms" di grup Modul yang menutup seluruh EMAS). Diatur juga dari EMAS → CMS Pengguna.
   { grup: "EMAS", item: [
-    { href: "/imms/inventaris", label: "EMAS · Inventaris Alat" }, { href: "/imms/data-alat", label: "EMAS · Kelola Data Alat" }, { href: "/imms/nilai-em", label: "EMAS · Nilai EM" }, { href: "/imms/kalibrasi", label: "EMAS · Kalibrasi" },
-    { href: "/imms/jadwal", label: "EMAS · Jadwal" }, { href: "/imms/terencana", label: "EMAS · Pemeliharaan Terencana" }, { href: "/imms/inspeksi", label: "EMAS · Inspeksi" },
+    { href: "/imms/inventaris", label: "EMAS · Inventaris Alat" }, { href: "/imms/data-alat", label: "EMAS · Kelola Data Alat" }, { href: "/imms/nilai-em", label: "EMAS · Nilai EM" }, { href: "/imms/kalibrasi", label: "EMAS · Kalibrasi" }, { href: "/imms/kir", label: "EMAS · Kartu Inventaris Ruangan" }, { href: "/imms/penghapusan", label: "EMAS · Usulan Penghapusan" },
+    { href: "/imms/jadwal", label: "EMAS · Jadwal" }, { href: "/imms/terencana", label: "EMAS · Pemeliharaan Terencana" }, { href: "/imms/inspeksi", label: "EMAS · Inspeksi" }, { href: "/imms/promotif", label: "EMAS · Pemeliharaan Promotif" },
     { href: "/imms/keluhan", label: "EMAS · Laporan Keluhan" }, { href: "/imms/penilaian", label: "EMAS · Penilaian Perbaikan" }, { href: "/imms/permintaan-alat", label: "EMAS · Permintaan Alat" }, { href: "/imms/perbaikan", label: "EMAS · Perintah Kerja" }, { href: "/imms/persetujuan", label: "EMAS · Persetujuan Usulan" },
     { href: "/imms/suku-cadang", label: "EMAS · Suku Cadang & BHP" },
     { href: "/imms/laporan", label: "EMAS · Laporan & Indikator" }, { href: "/imms/audit", label: "EMAS · Jejak Audit" }, { href: "/imms/sinkron", label: "EMAS · Sinkron Data" },

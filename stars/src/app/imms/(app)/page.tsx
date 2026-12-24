@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { whereLingkup } from "@/lib/lingkup-alat";
-import { AMBANG_EM, fmtTgl, indikator, kerusakanPerAlat, hitungEm, PRIORITAS_WHO, batasSelesai } from "@/lib/imms";
+import { AMBANG_EM, fmtJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
 import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 import { KisahEmas } from "@/components/imms/kisah-emas";
@@ -20,17 +20,16 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const kini = new Date(), awalBulan = new Date(kini.getFullYear(), kini.getMonth(), 1);
   const lk = await whereLingkup(); // bawaan: alat elektromedik saja
   const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, usulan, kpi, kor] = await Promise.all([
-    prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true } }),
+    prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, emRiwayatAwal: true } }),
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lte: new Date(kini.getTime() + 30 * 86_400_000) } } }),
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lt: kini } } }),
     prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),
     prisma.perintahKerja.count({ where: { status: { in: ["Terbuka", "Dikerjakan"] } } }),
     prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } }),
     indikator(awalBulan, new Date(kini.getFullYear(), kini.getMonth() + 1, 1)),
-    prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 8, include: { alat: { select: { nama: true, kode: true } } } }),
+    prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 8, include: { permintaan: { select: { createdAt: true } }, alat: { select: { nama: true, kode: true } } } }),
   ]);
-  const rusak = await kerusakanPerAlat();
-  const em = alat.map((a) => hitungEm(a, rusak.get(a.id) ?? 0));
+  const em = alat.map(await penghitungEm());
   const dinilai = em.filter((e) => e.lengkap).length, program = em.filter((e) => (e.total ?? 0) >= AMBANG_EM).length;
   const tidakOperasi = alat.filter((a) => a.statusOperasi !== "Beroperasi").length;
   const c = await bacaCms(), B = TEKS_BAWAAN, be = c.beranda;
@@ -85,10 +84,10 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       {be.tampilIndikator && <section aria-label="Indikator kinerja bulan ini">
         <h2 className="mb-2 text-[15px] font-semibold">{atau(be.judulIndikator, B.judulIndikator)} <span className="redup2 text-[12px] font-normal">(WHO IMMIS 2025)</span></h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          <Kartu judul="Kepatuhan PM" nilai={kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`} ket={`${kpi.terencanaSelesai}/${kpi.terencana} terencana & inspeksi`} />
-          <Kartu judul="Waktu tanggap" nilai={kpi.tanggap == null ? "—" : `${kpi.tanggap} j`} ket="rata-rata keluhan → ditangani" />
-          <Kartu judul="MTTR" nilai={kpi.mttr == null ? "—" : `${kpi.mttr} j`} ket="rata-rata waktu perbaikan" />
-          <Kartu judul="Downtime" nilai={`${kpi.downtime} j`} ket={`${kpi.korektif} perbaikan`} />
+          <Kartu judul="Kepatuhan PM" nilai={kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`} ket={kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"} />
+          <Kartu judul="Waktu tanggap" nilai={fmtMenit(kpi.tanggap.rataMenit)} ket={kpi.tanggap.persen == null ? `target ≤ ${TARGET_TANGGAP_MENIT} menit` : `${kpi.tanggap.persen}% dalam ${TARGET_TANGGAP_MENIT} menit`} />
+          <Kartu judul="MTTR" nilai={fmtJam(kpi.mttr)} ket="rata-rata waktu perbaikan" />
+          <Kartu judul="Downtime" nilai={fmtJam(kpi.downtime)} ket={`${kpi.perAlat.length} alat`} />
           <Kartu judul="Selesai tepat waktu" nilai={kpi.tepatWaktu == null ? "—" : `${kpi.tepatWaktu}%`} ket="sesuai batas prioritas" />
         </div>
       </section>}
@@ -97,7 +96,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         {kor.length === 0 ? <p className="redup text-[13px]">Tidak ada perbaikan terbuka.</p> : (
           <ul className="divide-y" style={{ borderColor: "var(--garis)" }}>
             {kor.map((w) => {
-              const batas = batasSelesai(w.createdAt, w.prioritas), lewat = batas < kini;
+              const batas = batasSelesai(w.permintaan?.createdAt ?? w.createdAt, w.prioritas), lewat = batas < kini;
               return (
                 <li key={w.id} className="flex flex-wrap items-center gap-2 py-2 text-[13px]">
                   <Link href={`/imms/perbaikan/${w.nomor}`} className="tautan font-semibold">{w.nomor}</Link>

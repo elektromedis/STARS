@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { kabariSetelahSimpan } from "@/lib/notif-laporan";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { bolehAksi } from "@/lib/role";
@@ -48,8 +49,9 @@ export async function nilaiPerbaikan(f: FormData) {
   let lanjut = "";
   if (hasil === "Belum berfungsi" && wo.alat) {
     // Alur TRILUX "gagal memperbaiki": buka laporan keluhan tindak lanjut.
-    const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId: wo.alat.id, namaAlat: wo.alat.nama, unitKerjaId: wo.alat.unitKerjaId, lokasi: wo.alat.lokasi, pelapor: s.user.nama, kontak: s.user.email ?? null, keluhan: `Tindak lanjut ${wo.nomor}: alat dinyatakan belum berfungsi oleh ruangan.${catatan ? ` ${catatan}` : ""}`.slice(0, 2000), prioritas: "Tinggi", status: "Ditinjau" } });
+    const wr = await prisma.permintaanKerja.create({ data: { nomor: await nomorBerikut("WR"), alatId: wo.alat.id, namaAlat: wo.alat.nama, unitKerjaId: wo.alat.unitKerjaId, lokasi: wo.alat.lokasi, pelapor: s.user.nama, pelaporId: Number(s.user.id) || null, kontak: s.user.email ?? null, keluhan: `Tindak lanjut ${wo.nomor}: alat dinyatakan belum berfungsi oleh ruangan.${catatan ? ` ${catatan}` : ""}`.slice(0, 2000), prioritas: "Tinggi", status: "Ditinjau" } });
     lanjut = wr.nomor;
+    await kabariSetelahSimpan(wr.id);
   }
   await audit("EMAS: penilaian perbaikan", { email: s.user.email, objek: wo.nomor, detail: `${rating}/5 · ${hasil}${lanjut ? ` · ${lanjut}` : ""}` });
   segar("/imms/penilaian", "/imms/keluhan");

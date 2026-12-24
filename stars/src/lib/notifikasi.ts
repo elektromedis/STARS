@@ -11,7 +11,7 @@ export async function notifikasiPetugas(o: { penggunaId: number | null; unit: st
   const hariIni = new Date(`${kini.toISOString().slice(0, 10)}T00:00:00Z`).toISOString();
   const [baru, woSaya, r] = await Promise.all([
     prisma.permintaanKerja.findMany({
-      where: { ...b.permintaan, status: "Baru", createdAt: { gte: new Date(kini.getTime() - 30 * HARI) } }, orderBy: { createdAt: "desc" }, take: 20,
+      where: { ...b.permintaan, status: { in: ["Baru", "Ditinjau"] }, perintah: null, createdAt: { gte: new Date(kini.getTime() - 30 * HARI) } }, orderBy: { createdAt: "desc" }, take: 20,
       select: { nomor: true, namaAlat: true, prioritas: true, createdAt: true, video: true, foto: true, unitKerja: { select: { nama: true } } },
     }),
     o.penggunaId

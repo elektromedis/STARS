@@ -9,6 +9,7 @@ import { audit, ipDari } from "@/lib/audit";
 import { nomorBerikut, skemaPermintaan } from "@/lib/pemeliharaan";
 import { bacaTtdCoret, simpanTtdCoret } from "@/lib/ttd-coret";
 import { folderPermintaan } from "@/lib/lapor-simpan";
+import { kabariSetelahSimpan } from "@/lib/notif-laporan";
 import { bacaBukti, simpanBukti, type BuktiSiap } from "@/lib/bukti-simpan";
 
 export const dynamic = "force-dynamic";
@@ -70,12 +71,13 @@ export async function POST(req: NextRequest) {
     const wr = await prisma.permintaanKerja.create({ data: {
       nomor: await nomorBerikut("WR"), namaAlat: d.namaAlat, alatId: d.alatId ?? null, unitKerjaId, lokasi: d.lokasi || null,
       pelapor: d.pelapor, kontak: d.kontak || sesi.user.email || null, keluhan: d.keluhan, prioritas: d.prioritas,
-      foto, video, ttdPelapor, status: "Ditinjau",
+      foto, video, ttdPelapor, status: "Ditinjau", pelaporId: Number(sesi.user.id) || null,
     } });
     const n = await simpanBukti(bukti, { permintaanId: wr.id }, sesi.user.nama ?? sesi.user.email ?? null);
     const jumlah = (foto ? 1 : 0) + (video ? 1 : 0) + n;
     await audit("IMMS: laporan keluhan", { email: sesi.user.email, ip: ipDari(req.headers), objek: wr.nomor, detail: `${d.namaAlat} — ${d.prioritas}${jumlah ? ` +${jumlah} bukti` : ""}` });
     revalidatePath("/imms/keluhan");
+    await kabariSetelahSimpan(wr.id);
     return NextResponse.json({ nomor: wr.nomor });
   } catch (err) {
     await Promise.all(tertulis.map((n) => unlink(join(folderPermintaan(), n)).catch(() => {})));

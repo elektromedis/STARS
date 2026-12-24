@@ -1,4 +1,4 @@
-import { sesiImms, PERAN_IMMS } from "@/lib/imms-sesi";
+import { sesiImms, peranEmas } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
 import { emailSiap } from "@/lib/email";
@@ -22,7 +22,7 @@ export default async function AkunEmas() {
     <div className="space-y-5">
       <section className="kaca panel">
         <h2>{u?.nama ?? s.user.nama}</h2>
-        <p className="redup text-[13px]">{u?.email} · {PERAN_IMMS[s.user.peran] ?? s.user.peran}{u?.unitKerja ? ` · ${u.unitKerja.nama}` : ""}</p>
+        <p className="redup text-[13px]">{u?.email} · {await peranEmas(s.user)}{u?.unitKerja ? ` · ${u.unitKerja.nama}` : ""}</p>
       </section>
       {pref && (
         <section className="kaca panel">

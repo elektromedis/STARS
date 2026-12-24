@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { auth } from "@/auth";
-import { AMBANG_EM, hitungEm, kerusakanPerAlat } from "@/lib/imms";
+import { AMBANG_EM, penghitungEm } from "@/lib/imms";
 import { Cari, Hal, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 import { petaGanda, LABEL_GANDA } from "@/lib/alat-ganda";
 
@@ -29,7 +29,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
     prisma.alat.findMany({ where, orderBy: [{ nama: "asc" }], skip: (hal - 1) * PER, take: PER, include: { unitKerja: { select: { nama: true } }, ruangan: { select: { nama: true } } } }),
     prisma.unitKerja.findMany({ orderBy: { urut: "asc" }, select: { id: true, nama: true } }),
   ]);
-  const [rusak, ganda] = await Promise.all([kerusakanPerAlat(alat.map((a) => a.id)), petaGanda()]);
+  const [hitung, ganda] = await Promise.all([penghitungEm(alat.map((a) => a.id)), petaGanda()]);
   const dasar = `/imms/inventaris?q=${encodeURIComponent(q)}&unit=${sp.unit ?? ""}&kondisi=${sp.kondisi ?? ""}`;
   return (
     <div>
@@ -48,7 +48,7 @@ export default async function Inventaris({ searchParams }: { searchParams: Promi
           <thead><tr><th>Kode</th><th>Nama alat</th><th>Merek / tipe</th><th>No. seri</th><th>Lokasi</th><th>Kondisi</th><th>EM</th></tr></thead>
           <tbody>
             {alat.map((a) => {
-              const e = hitungEm(a, rusak.get(a.id) ?? 0);
+              const e = hitung(a);
               return (
                 <tr key={a.id}>
                   <td className="whitespace-nowrap"><Link className="tautan font-medium" href={`/imms/inventaris/${encodeURIComponent(a.kode)}`}>{a.kode}</Link></td>

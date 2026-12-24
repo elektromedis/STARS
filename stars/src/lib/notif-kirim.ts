@@ -49,7 +49,8 @@ export async function kirimNotifPerubahan(): Promise<number> {
       await simpanPengaturan(KURSOR, String(akhir?.id ?? 0) || "0", "sistem");
       if (akhir) return 0;
     }
-    const log = await prisma.auditLog.findMany({ where: { id: { gt: kursor || 0 }, ...saringPerubahan }, orderBy: { id: "asc" }, take: 500 });
+    // Laporan kerusakan baru dikirim seketika oleh notif-laporan.ts, jadi tidak diulang di ringkasan ini.
+    const log = await prisma.auditLog.findMany({ where: { id: { gt: kursor || 0 }, ...saringPerubahan, aksi: { notIn: ["permintaan.buat", "IMMS: laporan keluhan"] } }, orderBy: { id: "asc" }, take: 500 });
     const akhir = await prisma.auditLog.findFirst({ where: { id: { gt: kursor || 0 } }, orderBy: { id: "desc" }, select: { id: true } });
     if (akhir) await simpanPengaturan(KURSOR, String(akhir.id), "sistem");
     if (!log.length) return 0;

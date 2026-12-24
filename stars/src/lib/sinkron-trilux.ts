@@ -250,7 +250,7 @@ const keluhan: Adaptor = {
     if (beda(u, lama, "alat")) d.alatId = u.alat;
     if (beda(u, lama, "status")) d.status = { baru: "Baru", proses: "Diproses", selesai: "Selesai", tolak: "Ditolak" }[String(u.status)] ?? "Baru";
     if (s) { if (Object.keys(d).length) await prisma.permintaanKerja.update({ where: { id: s.id }, data: d }); return s.id; }
-    return (await prisma.permintaanKerja.create({ data: { ...d, nomor: await nomorBerikut("WR"), pelapor: "TRILUX", prioritas: "Normal", createdAt: keDate(u.dibuat) ?? undefined } as never })).id;
+    return (await prisma.permintaanKerja.create({ data: { ...d, nomor: await nomorBerikut("WR"), pelapor: "TRILUX", dikabariPada: new Date(), prioritas: "Normal", createdAt: keDate(u.dibuat) ?? undefined } as never })).id;
   },
 };
 

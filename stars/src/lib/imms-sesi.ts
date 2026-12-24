@@ -6,9 +6,21 @@ import { cukup, type Peran } from "./peran";
 /**
  * Peran IMMS dipetakan ke peran STARS (proposal Tabel 3.5):
  * Pengguna ruangan = Viewer (dengan unit kerja) · Teknisi elektromedis = Operator ·
- * Kepala instalasi / Pimpinan (penyetuju usulan) = Admin · Admin sistem = Super Admin.
+ * Kepala instalasi (validasi nilai EM & jadwal) dan Pimpinan (keputusan usulan) = Operator dengan peran jabatan
+ * masing-masing (role "Kepala Instalasi" / "Pimpinan", lihat wewenang() di role.ts) · Admin sistem = Super Admin.
  */
-export const PERAN_IMMS: Record<string, string> = { Viewer: "Pengguna ruangan", Operator: "Teknisi elektromedis", Admin: "Kepala instalasi / Pimpinan", "Super Admin": "Admin sistem", Tamu: "Tamu (baca saja)", Dosen: "Dosen Pembimbing (baca saja)" };
+export const PERAN_IMMS: Record<string, string> = { Viewer: "Pengguna ruangan", Operator: "Teknisi elektromedis", Admin: "Administrator", "Super Admin": "Admin sistem", Tamu: "Tamu (baca saja)", Dosen: "Dosen Pembimbing (baca saja)" };
+
+/** Sebutan peran di EMAS: jabatan khusus lebih dulu, lalu tingkatan. */
+export async function peranEmas(u: { id?: string | null; peran: string }) {
+  if (u.peran === "Operator") {
+    const { aksesPengguna } = await import("./role");
+    const r = (await aksesPengguna(u.id))?.role;
+    if (r === "Kepala Instalasi") return "Kepala instalasi elektromedis";
+    if (r && r !== "Elektromedis") return r;
+  }
+  return PERAN_IMMS[u.peran] ?? u.peran;
+}
 
 export async function sesiImms(minimal: Peran = "Viewer") {
   const s = await auth();

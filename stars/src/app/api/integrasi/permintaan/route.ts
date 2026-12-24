@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { kabariSetelahSimpan } from "@/lib/notif-laporan";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { nomorBerikut } from "@/lib/pemeliharaan";
@@ -32,13 +33,14 @@ export async function POST(req: NextRequest) {
   const unit = !alat && namaUnit ? await prisma.unitKerja.findUnique({ where: { nama: namaUnit }, select: { id: true } }) : null;
   const prioritas = PRIORITAS.includes(str(b.prioritas, 20)) ? str(b.prioritas, 20) : "Normal";
   const nomor = await nomorBerikut("WR");
-  await prisma.permintaanKerja.create({
+  const wr = await prisma.permintaanKerja.create({
     data: {
       nomor, alatId: alat?.id ?? null, namaAlat, unitKerjaId: alat?.unitKerjaId ?? unit?.id ?? null, lokasi: str(b.lokasi, 200) || null,
       pelapor, kontak: str(b.kontak, 120) || null, keluhan: `${penanda(ref)} ${keluhan}`, prioritas, kodeLacak: randomBytes(9).toString("base64url"), status: "Baru",
     },
   });
   await audit("permintaan.buat", { email: "SMART MFK", objek: nomor, detail: `dari laporan SMART MFK ${ref} — ${namaAlat} — ${prioritas}` });
+  await kabariSetelahSimpan(wr.id);
   return NextResponse.json({ nomor });
 }
 
