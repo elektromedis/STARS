@@ -28,6 +28,22 @@ export const ANIMASI = [
 ] as const;
 export type KodeAnimasi = (typeof ANIMASI)[number]["kode"];
 
+/**
+ * Versi tampilan EMAS yang bisa dipilih di CMS Tampilan. Hanya kerangka, warna, dan Beranda yang berbeda;
+ * data, menu, dan alur kerja sama persis, jadi berganti versi tidak mengubah data dan tidak perlu bangun ulang.
+ */
+export const VERSI_TAMPILAN = [
+  { kode: "1.1.1", nama: "Kaca cair", ket: "Gaya kaca tembus pandang seperti macOS 27. Menu mengambang, dock di bawah, kadar kaca bisa diatur tiap orang." },
+  { kode: "1.1.0", nama: "Lapang", ket: "Gaya halaman lebar dengan menu turun. Monitor pasien 3D terurai saat digulir. Bawaan." },
+  { kode: "1.0.0", nama: "Klasik", ket: "Tampilan sebelumnya. Logo 3D di kiri, dock di bawah." },
+] as const;
+export type VersiTampilan = (typeof VERSI_TAMPILAN)[number]["kode"];
+export const VERSI_BAWAAN: VersiTampilan = "1.1.0";
+/** Kuki "Lihat dulu": versi yang sedang dicoba di satu perangkat. */
+export const KUKI_LIHAT_VERSI = "emas-lihat-versi";
+/** Versi 1.1.x memakai kerangka dan Beranda baru. */
+export const versiBaru = (v: VersiTampilan) => v !== "1.0.0";
+
 export type EmasCms = {
   identitas: { nama: string; kepanjangan: string; tagline: string; instansi: string };
   beranda: {
@@ -41,7 +57,7 @@ export type EmasCms = {
   grup: Record<string, string>;
   halaman: Record<string, HalamanCms>;
   lapor: { judul: string; deskripsi: string; judulPanduan: string; langkah: LangkahLapor[] };
-  tampilan: { aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
+  tampilan: { versi: VersiTampilan; aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
     judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; item: MediaCms[];
@@ -79,7 +95,7 @@ export const CMS_BAWAAN: EmasCms = {
   grup: {},
   halaman: {},
   lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
-  tampilan: { aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
+  tampilan: { versi: VERSI_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
   media: { aktif: true, publik: true, posisi: "bawah-hero", judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
 };
 
@@ -187,6 +203,7 @@ export function bersihkanCms(masuk: unknown): EmasCms {
       langkah: [0, 1, 2].map((i) => { const l = ob(langkahMasuk[i]); return { judul: tk(l.judul, 40), rinci: tk(l.rinci, 500), media: berkasSah(l.media, false) }; }),
     },
     tampilan: {
+      versi: VERSI_TAMPILAN.find((v) => v.kode === ta.versi)?.kode ?? VERSI_BAWAAN,
       aksen: /^#[0-9a-f]{6}$/i.test(tk(ta.aksen, 7)) ? tk(ta.aksen, 7) : "", logo: berkasSah(ta.logo, true), logoInstansi: berkasSah(ta.logoInstansi, true),
       animasi: (ANIMASI.find((a) => a.kode === ta.animasi)?.kode ?? "bawaan") as KodeAnimasi,
     },

@@ -4,12 +4,19 @@ import { QrScan } from "@/components/layout/qr-scan";
 import { AksiEmas } from "@/components/imms/aksi-emas";
 import { NavPublikHp } from "@/components/imms/nav-publik-hp";
 import { KisahGulir } from "@/components/imms/kisah-gulir";
-import { bacaCms } from "@/lib/emas-cms-server";
-import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
+import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
+import { KerangkaPublikBaru } from "@/components/imms/baru/kerangka";
+import { atau, TEKS_BAWAAN, urlMedia, versiBaru } from "@/lib/emas-cms";
 
 /** Halaman EMAS tanpa akun (lapor kerusakan & lacak laporan). Tidak menampilkan data inventaris. */
 export default async function LayoutPublik({ children }: { children: React.ReactNode }) {
-  const c = await bacaCms(), nama = atau(c.identitas.nama, TEKS_BAWAAN.nama);
+  const c = await bacaCms(), nama = atau(c.identitas.nama, TEKS_BAWAAN.nama), { versi } = await versiTampil();
+  if (versiBaru(versi)) return (
+    <>
+      <KerangkaPublikBaru versi={versi} cms={{ identitas: c.identitas, menu: c.menu, grup: c.grup, halaman: c.halaman, logo: c.tampilan.logo, bilahInfo: "" }}>{children}</KerangkaPublikBaru>
+      <QrScan />
+    </>
+  );
   return (
     <>
       <div className="imms-menubar">

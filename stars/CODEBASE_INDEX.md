@@ -841,6 +841,15 @@
 - `editor-produk.tsx` — EditorProduk, produkKosong, ProdukForm
 - `tambah-kandidat.tsx` — TambahKandidat
 
+**src\components\imms\baru/** (tampilan EMAS 1.1.x; versi dipilih di CMS Tampilan, 1.0.0 memakai shell.tsx)
+- `kerangka.tsx` — KerangkaBaru, KerangkaPublikBaru
+- `menu-atas.tsx` — MenuAtas
+- `menu-konteks.tsx` — MenuKonteks, PilMenu, KakiMenu
+- `beranda.tsx` — BerandaBaru
+- `gerak.ts` — pasangGerak (semua animasi Beranda)
+- `model-monitor.js` — Model (monitor pasien 3D di canvas)
+- `isi.ts`, `gambar.tsx`, `pemasang.tsx`, `kerangka.css`, `beranda.css`
+
 **src\components\imms/**
 - `cetak.tsx` — TombolCetak
 - `daftar-wo.tsx` — DaftarWo

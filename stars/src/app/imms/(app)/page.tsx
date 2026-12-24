@@ -8,8 +8,9 @@ import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 import { KisahEmas } from "@/components/imms/kisah-emas";
 import { auth } from "@/auth";
 import { sesiBacaBerlaku } from "@/lib/imms-sesi";
-import { bacaCms } from "@/lib/emas-cms-server";
-import { atau, isiTempat, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
+import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
+import { atau, isiTempat, TEKS_BAWAAN, urlMedia, versiBaru } from "@/lib/emas-cms";
+import { BerandaBaru } from "@/components/imms/baru/beranda";
 import { GaleriEmas } from "@/components/imms/galeri-emas";
 import { AnimasiBeranda } from "@/components/imms/animasi-beranda";
 import { GsapBeranda } from "@/components/imms/gsap-beranda";
@@ -44,10 +45,31 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     terlambatTeks: terlambat ? `, ${terlambat} di antaranya terlambat` : ", tidak ada yang terlambat", kepatuhanTeks: kpi.kepatuhanPm == null ? "" : ` Kepatuhan PM bulan ini ${kpi.kepatuhanPm}%.` };
   const kisah = c.kisah.map((k) => ({ kata: k.kata, judul: k.judul, teks: k.teks ? isiTempat(k.teks, nilaiKisah) : "" }));
   const judulKartu = (k: keyof typeof B.kartu) => isiTempat(atau(be.kartu[k], B.kartu[k]), nilaiKisah);
+  const pemberitahuan = (ditolak || tertutup) ? <>
+    {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
+    {tertutup && <div className="kaca panel text-[13px]" role="alert">Halaman itu dimatikan untuk peran Anda. Hubungi Admin sistem bila perlu.</div>}
+  </> : null;
+  // Versi 1.1.x: angka dan teks yang sama, susunan berbeda.
+  if (versiBaru((await versiTampil()).versi)) return (
+    <BerandaBaru c={c} masuk={masuk} dosen={dosen} nilai={nilaiKisah} galeri={galeri} pemberitahuan={pemberitahuan && <div className="eb-kabar">{pemberitahuan}</div>}
+      kartu={[
+        { kunci: "alat", judul: judulKartu("alat"), nilai: String(alat.length), ket: `${tidakOperasi} tidak beroperasi`, href: masuk ? "/imms/inventaris" : undefined },
+        { kunci: "program", judul: judulKartu("program"), nilai: String(program), ket: `${dinilai} dari ${alat.length} sudah dinilai`, href: masuk ? "/imms/nilai-em" : undefined },
+        { kunci: "jadwal", judul: judulKartu("jadwal"), nilai: String(jatuhTempo), ket: terlambat ? `${terlambat} terlambat` : "Tidak ada yang terlambat", nada: terlambat ? "merah" : undefined, href: masuk ? "/imms/jadwal" : undefined },
+        { kunci: "keluhan", judul: judulKartu("keluhan"), nilai: `${keluhanBaru} / ${woTerbuka}`, ket: usulan ? `${usulan} usulan menunggu persetujuan` : "keluhan baru / WO terbuka", nada: usulan ? "kuning" : undefined, href: masuk ? "/imms/keluhan" : undefined },
+      ]}
+      indikator={[
+        { kunci: "pm", judul: "Kepatuhan PM", nilai: kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`, ket: `${kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"}${kpi.tanpaTempo ? `. ${kpi.tanpaTempo} selesai tanpa tanggal jatuh tempo` : ""}` },
+        { kunci: "tanggap", judul: "Waktu tanggap", nilai: fmtMenit(kpi.tanggap.rataMenit), ket: kpi.tanggap.persen == null ? `target ≤ ${TARGET_TANGGAP_MENIT} menit` : `${kpi.tanggap.persen}% dalam ${TARGET_TANGGAP_MENIT} menit` },
+        { kunci: "mttr", judul: "MTTR", nilai: fmtDurasiJam(kpi.mttr), ket: "rata-rata waktu perbaikan" },
+        { kunci: "downtime", judul: "Downtime", nilai: fmtDurasiJam(kpi.downtime), ket: `${kpi.perAlat.length} alat` },
+        { kunci: "tepat", judul: "Selesai tepat waktu", nilai: kpi.tepatWaktu == null ? "—" : `${kpi.tepatWaktu}%`, ket: "sesuai batas prioritas" },
+      ]}
+      perbaikan={masuk ? kor.map((w) => { const batas = batasSelesai(w.permintaan?.createdAt ?? w.createdAt, w.prioritas); return { nomor: w.nomor, nama: w.alat?.nama ?? w.deskripsi, prioritas: PRIORITAS_WHO[w.prioritas]?.label ?? w.prioritas, nada: w.prioritas === "Darurat" ? "merah" : w.prioritas === "Tinggi" ? "kuning" : "biru", batas: fmtTgl(batas), lewat: batas < kini }; }) : null} />
+  );
   return (
     <div className="space-y-5">
-      {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
-      {tertutup && <div className="kaca panel text-[13px]" role="alert">Halaman itu dimatikan untuk peran Anda. Hubungi Admin sistem bila perlu.</div>}
+      {pemberitahuan}
       {c.media.posisi === "atas" && galeri}
       <AnimasiBeranda jenis={c.tampilan.animasi} className="kaca panel emas-panggung text-center" label={nama}>
         {c.tampilan.logo ? <img src={urlMedia(c.tampilan.logo)} alt="" width={112} height={112} className="emas-logo-cms mx-auto mb-3 block" style={{ width: 112, height: 112 }} /> : <LogoEmasHidup ukuran={112} className="mx-auto mb-3 block" />}

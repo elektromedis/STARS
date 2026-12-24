@@ -1,0 +1,172 @@
+/* EMAS versi tampilan 1.1.x (24 Des 2026): token warna, menu atas, dan penyesuaian komponen lama.
+   Berlaku hanya bila .imms memiliki data-baru (CMS Tampilan → Versi). Versi 1.0.0 tidak tersentuh berkas ini.
+   1.1.0 = polos dan lapang. 1.1.1 = kaca cair (bagian bawah berkas). */
+
+.imms.imms[data-baru] {
+  --bg: #fff; --muka: #fff; --muka2: #f2f7f6; --teal: #d6f4ee; --biru2: #dfe9ff; --ungu2: #ece6ff; --karang: #ffe3dd;
+  --ink: #0f2422; --ink2: #45605d; --garis: rgba(15, 36, 34, .12); --bar: rgba(255, 255, 255, .95); --tirai: rgba(255, 255, 255, .85); --taut: #1a4fe0;
+  --gelap: #04181c; --sudut: 28px; --sudut2: 22px; --halus: cubic-bezier(.32, .08, .24, 1); --eb-atas: 52px; --eb-t: calc(100dvh - 52px);
+  --teks: var(--ink); --teks2: var(--ink2); --teks3: #5f7774; --kaca: var(--muka2); --kaca-kuat: var(--muka); --kaca-tepi: transparent; --kilau: none; --bayang: none;
+  --hijau: #177a4b; --kuning: #9a5200; --merah: #c8321f; --emas-gradasi: var(--aksen);
+  background: var(--bg); color: var(--ink); font-family: var(--font-sans), system-ui, sans-serif;
+}
+.imms[data-baru] { --aksen: #1f56f0; --aksen-lembut: rgba(31, 86, 240, .12); }
+html.dark .imms.imms[data-baru] {
+  --bg: #071013; --muka: #12211f; --muka2: #101d1f; --teal: #0b2f30; --biru2: #13254b; --ungu2: #251d45; --karang: #43201b;
+  --ink: #ecf7f5; --ink2: #a9c4c0; --garis: rgba(236, 247, 245, .15); --bar: rgba(7, 16, 19, .95); --tirai: rgba(7, 16, 19, .88); --taut: #9db8ff;
+  --teks3: #8aa5a1; --hijau: #4fd18b; --kuning: #ffc163; --merah: #ff8a76; background: var(--bg);
+}
+html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255, .24); }
+.imms.imms[data-baru]::before, .imms.imms[data-baru]::after { display: none; }
+
+/* ---------- menu atas ---------- */
+.eb-menu { position: absolute; inset: 0 0 auto; z-index: 50; transition: transform .4s var(--halus), visibility .4s; }
+.imms[data-geser="1"] .eb-menu:not([data-buka="1"]) { transform: translateY(-101%); visibility: hidden; }
+.eb-menu::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; background: var(--bar); z-index: 1; }
+.eb-bar { max-width: 1240px; margin: auto; height: 52px; padding-inline: 18px; display: flex; align-items: center; gap: 4px; position: relative; z-index: 2; }
+.eb-merek { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; font-size: 17px; letter-spacing: .06em; }
+.eb-merek img { width: 26px; height: 26px; }
+.eb-utama { display: flex; }
+.eb-utama button, .eb-utama a { display: flex; align-items: center; gap: 6px; padding: 0 13px; height: 44px; font-size: 14px; color: var(--ink2); transition: color .2s; white-space: nowrap; }
+.eb-utama :is(button, a):hover, .eb-utama button[aria-expanded="true"], .eb-utama a[aria-current], .eb-utama [data-aktif] { color: var(--ink); }
+.eb-utama a[aria-current], .eb-utama [data-aktif] { font-weight: 600; }
+.eb-utama em { font-style: normal; font-size: 11px; font-weight: 700; min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #c8321f; color: #fff; text-align: center; }
+.eb-ikon { width: 44px; height: 44px; display: grid; place-items: center; flex: none; color: var(--ink); }
+.eb-ikon svg { width: 20px; height: 20px; }
+.eb-lonceng > div { display: grid; place-items: center; width: 100%; height: 100%; }
+.eb-lonceng > div > button { width: 44px; height: 44px; justify-content: center; }
+.eb-lonceng .emas-titik { top: 4px; right: 3px; background: #c8321f; }
+.imms.imms[data-baru] .emas-panel-notif { top: 48px; background: var(--muka); border: 1px solid var(--garis); box-shadow: 0 24px 60px -24px rgba(4, 24, 28, .5); }
+.eb-garis2 { display: none; position: relative; }
+.eb-garis2 i { position: absolute; left: 13px; width: 18px; height: 1.8px; border-radius: 2px; background: currentColor; transition: transform .32s var(--halus); }
+.eb-garis2 i:first-child { transform: translateY(-3.5px); } .eb-garis2 i:last-child { transform: translateY(3.5px); }
+.eb-garis2[aria-expanded="true"] i:first-child { transform: rotate(45deg); } .eb-garis2[aria-expanded="true"] i:last-child { transform: rotate(-45deg); }
+.eb-panel { position: absolute; inset: 0 0 auto; background: var(--bg); padding-top: 52px; clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path .42s var(--halus), visibility .42s; overflow-y: auto; overscroll-behavior: contain; max-height: 100dvh; }
+.eb-menu[data-buka="1"] .eb-panel { clip-path: inset(0); visibility: visible; }
+.eb-panel-isi { max-width: 1240px; margin: auto; padding: 26px 18px 54px; display: flex; flex-wrap: wrap; gap: 22px 80px; }
+.eb-panel small { display: block; color: var(--ink2); font-size: 13px; margin-bottom: 8px; } .eb-panel small span { margin-left: 8px; opacity: .8; }
+.eb-panel li > :is(a, button), .eb-panel form > button { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 15px; font-weight: 600; text-align: left; }
+.eb-panel .besar li > :is(a, button), .eb-panel .besar form > button, .eb-panel ul.besar li > :is(a, button) { font-size: 23px; letter-spacing: -.02em; min-height: 44px; }
+.eb-panel li > :is(a, button):hover, .eb-panel li > a[aria-current], .eb-panel form > button:hover { color: var(--taut); }
+.eb-panel li > :is(a, button), .eb-panel form > button { white-space: nowrap; } .eb-panel ul.dua { columns: 2; column-gap: 64px; } .eb-panel ul.dua li { break-inside: avoid; }
+.eb-ikon-menu { display: none; width: 20px; height: 20px; flex: none; }
+.eb-panel .kembali, .eb-kanan { display: none; }
+.eb-panel [style*="--i"] { opacity: 0; transform: translateY(-6px); animation: eb-turun .34s var(--halus) forwards; animation-delay: calc(var(--i) * 20ms + 60ms); }
+@keyframes eb-turun { to { opacity: 1; transform: none; } }
+.eb-cari { width: 100%; } .eb-cari .kotak { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; } .eb-cari .kotak svg { width: 24px; height: 24px; flex: none; color: var(--ink2); }
+.eb-cari input { flex: 1; min-width: 0; height: 48px; font-size: 24px; font-weight: 600; letter-spacing: -.02em; border: 0; background: none; color: var(--ink); outline: 0; } .eb-cari input::placeholder { color: var(--ink2); opacity: 1; }
+.eb-cari ul.alat { margin-bottom: 18px; } .eb-cari ul.alat a { color: var(--taut); }
+.eb-tirai { position: absolute; inset: 0; background: var(--tirai); z-index: 48; opacity: 0; pointer-events: none; transition: opacity .32s; } .eb-tirai[data-ada="1"] { opacity: 1; pointer-events: auto; }
+.eb-pindai-tempat > button { display: none; }
+.imms[data-baru] :is(.eb-menu, .eb) :focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; border-radius: 8px; } .imms[data-baru] .eb-cari input:focus-visible { outline: 0; }
+
+/* ---------- halaman EMAS di dalam kerangka baru ---------- */
+.imms.imms[data-baru] .imms-jendela { position: absolute; inset: 52px 0 0; border-radius: 0; background: none; border: 0; box-shadow: none; }
+.imms.imms[data-baru] .imms-isi { padding-left: 0; }
+.imms.imms[data-baru] .imms-gulir { padding: 0 max(4vw, 18px) 48px; }
+.imms.imms[data-baru] .imms-gulir > * { max-width: 1400px; margin-inline: auto; }
+.imms.imms[data-baru] .imms-gulir:has(.eb) { padding: 0; } .imms.imms[data-baru] .imms-gulir:has(.eb) > :has(.eb) { max-width: none; }
+.imms.imms[data-baru] .imms-alat { padding: clamp(24px, 3.4vw, 46px) 0 18px; flex-wrap: wrap; }
+.imms.imms[data-baru] .imms-alat h1 { font-size: clamp(28px, 3.4vw, 42px); letter-spacing: -.03em; line-height: 1.1; }
+.imms.imms[data-baru] .kaca { background: var(--muka2); border: 0; box-shadow: none; }
+.imms.imms[data-baru] .panel { border-radius: var(--sudut2); padding: 20px; } .imms.imms[data-baru] .panel h2 { font-size: 18px; letter-spacing: -.01em; }
+.imms.imms[data-baru] .angka { font-size: 34px; letter-spacing: -.03em; }
+.imms.imms[data-baru] .emas-teks { background: none; color: var(--ink); }
+.imms.imms[data-baru] .kapsul { background: var(--garis); border-color: transparent; box-shadow: none; height: 34px; color: var(--ink); }
+.imms.imms[data-baru] .kapsul.utama, .imms.imms[data-baru] .cms-tab button[aria-selected="true"] { background: var(--aksen); color: #fff; }
+.imms.imms[data-baru] .kapsul.bahaya { color: var(--merah); }
+.imms.imms[data-baru] :is(.isian, select, textarea) { background: var(--muka); border: 1px solid var(--garis); box-shadow: none; }
+.imms.imms[data-baru] .isian.cari { border-radius: 99px; }
+.imms.imms[data-baru] :is(.emas-petunjuk, .emas-bilah-info) { background: var(--biru2); border: 0; margin-block: 0 14px; } .imms.imms[data-baru] .emas-tamu { margin: 14px auto 4px; }
+.imms.imms[data-baru] .imms-gulir:has(.eb) :is(.emas-bilah-info, .emas-tamu) { margin: 10px 18px; max-width: none; }
+.imms.imms[data-baru] .emas-publik { inset: 52px 0 0; padding: clamp(20px, 3vw, 40px) 18px 56px; }
+.imms.imms[data-baru] .emas-publik .bg-card { background: var(--muka2); border-color: transparent; box-shadow: none; } .imms.imms[data-baru] .emas-publik .bg-background\/60 { background: var(--muka); }
+.imms.imms[data-baru] .imms-masuk { background: var(--teal); } .imms.imms[data-baru] .imms-masuk .kaca { background: var(--bg); }
+.imms.imms[data-baru] .emas-bantuan { background: var(--muka); border: 1px solid var(--garis); box-shadow: 0 24px 60px -24px rgba(4, 24, 28, .5); }
+.imms.imms[data-baru] .emas-pindai-kotak { background: var(--muka); }
+/* 1.1.0: bantuan, aksesibilitas, presentasi pindah ke menu atas; yang mengambang hanya tombol ke atas */
+.imms[data-versi="1.1.0"] :is(.emas-aksi-tombol:not(.emas-aksi-atas), .emas-aksi-pemicu) { display: none; }
+.imms.imms[data-versi="1.1.0"] .emas-aksi { bottom: 24px; opacity: 1; } .imms.imms[data-versi="1.1.0"] .emas-aksi-atas { width: 44px; height: 44px; justify-content: center; background: var(--aksen); box-shadow: none; }
+
+@media (max-width: 1023px) { .eb-utama :is(button, a) { padding: 0 9px; } }
+@media (max-width: 833px) {
+  .eb-utama, .eb-orang { display: none; } .eb-garis2 { display: grid; } .eb-bar { padding-inline: 14px 6px; gap: 0; }
+  .eb-panel { height: 100dvh; } .eb-panel-isi { padding: 14px 30px calc(60px + env(safe-area-inset-bottom)); display: block; }
+  .eb-panel .besar li > :is(a, button), .eb-panel .besar form > button, .eb-panel ul.besar li > :is(a, button) { font-size: 25px; min-height: 50px; width: 100%; }
+  .eb-panel .kecil li > :is(a, button) { font-size: 17px; min-height: 44px; width: 100%; } .eb-panel-isi > * + * { margin-top: 24px; } .eb-panel ul.dua { columns: 1; }
+  .eb-panel li > a { white-space: normal; }
+  .eb-kanan { display: block; width: 20px; height: 20px; margin-left: auto; color: var(--ink2); }
+  .eb-panel .kembali { display: flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 0 6px -10px; font-size: 16px; color: var(--ink2); } .kembali svg { width: 20px; height: 20px; }
+  .imms.imms[data-baru] .emas-panel-notif { position: fixed; top: 58px; left: 8px; right: 8px; width: auto; }
+}
+
+/* ---------- 1.1.1: kaca cair, gaya macOS 27 ----------
+   Ciri: kaca lebih menyebarkan isi di belakangnya, tepi sedikit gelap, kilau atas terang, sudut lebih kecil, bilah menyambung saat digulir,
+   ikon menu berwarna, dan kadar kaca bisa digeser dari bening ke buram (--kadar 0..1).
+   Agar ringan: blur asli hanya di lapisan kecil yang mengambang (bilah atas, panel menu, dock). Panel isi cukup semi-bening karena wallpaper sudah halus. */
+.imms.imms[data-versi="1.1.1"] {
+  --sudut: 20px; --sudut2: 16px; --eb-t: 100dvh; --putih: 255, 255, 255; --isi: calc(46% + var(--kadar, .5) * 46%); --lapis: calc(34% + var(--kadar, .5) * 54%);
+  --kaca-isi: color-mix(in srgb, #fff var(--isi), transparent); --kaca-lapis: color-mix(in srgb, #f7fbff var(--lapis), transparent);
+  --tepi: inset 0 1px 0 rgba(255, 255, 255, .98), inset 1px 0 0 rgba(255, 255, 255, .5), inset 0 -1px 0 rgba(255, 255, 255, .35), 0 0 0 .75px rgba(12, 38, 66, .24);
+  --muka2: var(--kaca-isi); --teal: transparent; --biru2: var(--kaca-isi); --ungu2: var(--kaca-isi); --karang: var(--kaca-isi); --tirai: rgba(214, 230, 244, .45); --ink2: #35504f; --teks3: #4d6664;
+  background:
+    radial-gradient(58vmax 34vmax at 88% 6%, #a9c8ff 0 42%, transparent 72%),
+    radial-gradient(64vmax 40vmax at 4% 22%, #9fe9dc 0 38%, transparent 72%),
+    radial-gradient(60vmax 38vmax at 96% 74%, #ffc9bd 0 30%, transparent 72%),
+    radial-gradient(70vmax 40vmax at 20% 104%, #c9bdff 0 36%, transparent 74%), #e4f0f6;
+}
+html.dark .imms.imms[data-versi="1.1.1"] {
+  --muka2: var(--kaca-isi); --teal: transparent; --biru2: var(--kaca-isi); --ungu2: var(--kaca-isi); --karang: var(--kaca-isi);
+  --kaca-isi: color-mix(in srgb, #0f1f2b var(--isi), transparent); --kaca-lapis: color-mix(in srgb, #12222e var(--lapis), transparent); --tirai: rgba(4, 12, 18, .5); --ink2: #bcd3d1; --teks3: #9bb5b2;
+  --tepi: inset 0 1px 0 rgba(255, 255, 255, .34), inset 1px 0 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(255, 255, 255, .08), 0 0 0 .75px rgba(0, 0, 0, .6);
+  background:
+    radial-gradient(58vmax 34vmax at 88% 6%, #1c3f86 0 38%, transparent 72%),
+    radial-gradient(64vmax 40vmax at 4% 22%, #0c5f5a 0 34%, transparent 72%),
+    radial-gradient(60vmax 38vmax at 96% 74%, #6b2f36 0 26%, transparent 72%),
+    radial-gradient(70vmax 40vmax at 20% 104%, #3a2c7d 0 34%, transparent 74%), #06121a;
+}
+.imms.imms[data-versi="1.1.1"] .imms-jendela { inset: 0; }
+.imms.imms[data-versi="1.1.1"] .imms-gulir { padding-top: 58px; padding-bottom: 112px; } .imms.imms[data-versi="1.1.1"] .imms-gulir:has(.eb) { padding: 0; }
+.imms.imms[data-versi="1.1.1"] .imms-gulir:has(.eb) > :is(.emas-tamu, .emas-bilah-info):first-child { margin-top: 62px; }
+.imms.imms[data-versi="1.1.1"] .emas-publik { inset: 0; padding-top: 78px; padding-bottom: 112px; }
+.imms.imms[data-versi="1.1.1"] .imms-masuk { background: none; }
+.imms.imms[data-versi="1.1.1"] :is(.kaca, .emas-publik .bg-card, .imms-masuk .kaca) { background: linear-gradient(155deg, rgba(var(--putih), .38), transparent 38%), var(--kaca-isi); box-shadow: var(--tepi), 0 14px 34px -24px rgba(12, 38, 66, .55); }
+html.dark .imms.imms[data-versi="1.1.1"] { --putih: 150, 190, 210; }
+html.dark .imms.imms[data-versi="1.1.1"] :is(.kaca, .emas-publik .bg-card, .imms-masuk .kaca) { background: linear-gradient(155deg, rgba(var(--putih), .14), transparent 38%), var(--kaca-isi); }
+.imms.imms[data-versi="1.1.1"] .kaca .kaca { box-shadow: none; }
+.imms.imms[data-versi="1.1.1"] .kapsul { background: linear-gradient(180deg, rgba(var(--putih), .55), rgba(var(--putih), .12)), var(--kaca-isi); box-shadow: var(--tepi); }
+html.dark .imms.imms[data-versi="1.1.1"] .kapsul { background: linear-gradient(180deg, rgba(var(--putih), .2), transparent), var(--kaca-isi); }
+.imms.imms[data-versi="1.1.1"] :is(.kapsul.utama, .cms-tab button[aria-selected="true"]) { background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 55%), var(--aksen); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 0 0 .75px rgba(8, 30, 90, .4), 0 8px 18px -10px var(--aksen); }
+.imms.imms[data-versi="1.1.1"] :is(.isian, select, textarea) { background: color-mix(in srgb, var(--muka) 78%, transparent); }
+
+/* lapisan mengambang dengan blur asli */
+.imms[data-versi="1.1.1"] .eb-menu::before { background: none; transition: background .25s, box-shadow .25s; }
+.imms[data-versi="1.1.1"] .eb-menu[data-lepas="1"]:not([data-buka="1"])::before { background: var(--kaca-lapis); backdrop-filter: blur(calc(8px + var(--kadar, .5) * 12px)) saturate(170%); -webkit-backdrop-filter: blur(calc(8px + var(--kadar, .5) * 12px)) saturate(170%); box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .4), 0 .75px 0 rgba(12, 38, 66, .2); }
+.imms[data-versi="1.1.1"] .eb-utama :is(button, a) { height: 34px; border-radius: 99px; transition: color .2s, background .25s, box-shadow .25s; color: var(--ink); }
+.imms[data-versi="1.1.1"] .eb-utama :is(button:hover, a:hover, [aria-expanded="true"], [data-aktif], a[aria-current]) { background: linear-gradient(180deg, rgba(var(--putih), .7), rgba(var(--putih), .25)); box-shadow: var(--tepi); }
+html.dark .imms[data-versi="1.1.1"] .eb-utama :is(button:hover, a:hover, [aria-expanded="true"], [data-aktif], a[aria-current]) { background: linear-gradient(180deg, rgba(var(--putih), .3), rgba(var(--putih), .08)); }
+.imms[data-versi="1.1.1"] .eb-panel { inset: 8px 8px auto; padding-top: 46px; border-radius: 24px; background: linear-gradient(165deg, rgba(var(--putih), .4), transparent 30%), color-mix(in srgb, var(--muka) calc(58% + var(--kadar, .5) * 38%), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 .75px rgba(12, 38, 66, .28); max-height: calc(100dvh - 16px); clip-path: inset(0 0 100% 0 round 24px); }
+html.dark .imms[data-versi="1.1.1"] .eb-panel { background: linear-gradient(165deg, rgba(var(--putih), .14), transparent 30%), color-mix(in srgb, #0c1a24 calc(66% + var(--kadar, .5) * 32%), transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 .75px rgba(255, 255, 255, .14); }
+.imms[data-versi="1.1.1"] .eb-menu[data-buka="1"] .eb-panel { clip-path: inset(0 round 24px); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); }
+.imms[data-versi="1.1.1"] .eb-ikon-menu { display: block; color: #1f56f0; } .imms[data-versi="1.1.1"] .eb-panel li:nth-child(4n + 2) .eb-ikon-menu { color: #0b8f80; } .imms[data-versi="1.1.1"] .eb-panel li:nth-child(4n + 3) .eb-ikon-menu { color: #d2462f; } .imms[data-versi="1.1.1"] .eb-panel li:nth-child(4n) .eb-ikon-menu { color: #7a5cff; }
+html.dark .imms[data-versi="1.1.1"] .eb-panel .eb-ikon-menu { filter: brightness(1.5); }
+.eb-kadar { width: min(280px, 100%); } .eb-kadar input { width: 100%; height: 32px; accent-color: var(--aksen); cursor: pointer; } .eb-kadar p { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); }
+.imms.imms[data-versi="1.1.1"] .emas-dock {
+  background: linear-gradient(170deg, rgba(var(--putih), .5), transparent 45%), var(--kaca-lapis); border: 0; border-radius: 26px; box-shadow: var(--tepi), 0 18px 40px -20px rgba(12, 38, 66, .6);
+  backdrop-filter: blur(calc(6px + var(--kadar, .5) * 14px)) saturate(180%) !important; -webkit-backdrop-filter: blur(calc(6px + var(--kadar, .5) * 14px)) saturate(180%) !important;
+}
+html.dark .imms.imms[data-versi="1.1.1"] .emas-dock { background: linear-gradient(170deg, rgba(var(--putih), .2), transparent 45%), var(--kaca-lapis); }
+.imms[data-versi="1.1.1"] .emas-dock-ubin { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -6px 10px -6px rgba(0, 0, 0, .3), 0 0 0 .75px rgba(12, 38, 66, .3); }
+.imms.imms[data-versi="1.1.1"] :is(.emas-panel-notif, .emas-bantuan, .emas-pindai-kotak) { background: color-mix(in srgb, var(--muka) 96%, transparent); }
+.imms.imms[data-versi="1.1.1"] .emas-aksi-tombol { background: linear-gradient(180deg, rgba(var(--putih), .5), transparent), var(--kaca-lapis); border: 0; box-shadow: var(--tepi); } .imms.imms[data-versi="1.1.1"] .emas-aksi-atas { background: var(--aksen); }
+@media (max-width: 833px) { .imms[data-versi="1.1.1"] .eb-panel { height: calc(100dvh - 16px); } }
+@media (prefers-reduced-transparency: reduce) { .imms.imms[data-versi="1.1.1"] { --kadar: 1 !important; --isi: 100%; --lapis: 100%; } .imms[data-versi="1.1.1"] :is(.eb-panel, .eb-menu)::before { backdrop-filter: none !important; } }
+
+@media (prefers-reduced-motion: reduce) { .eb-menu, .eb-menu *, .eb-menu::before, .eb-tirai { animation: none !important; transition: none !important; } .eb-panel [style*="--i"] { opacity: 1; transform: none; } }
+html.a11y-diam :is(.eb-menu, .eb-menu *, .eb-tirai) { animation: none !important; transition: none !important; } html.a11y-diam .eb-panel [style*="--i"] { opacity: 1; transform: none; }
+
+@media print {
+  :is(.eb-menu, .eb-tirai, .eb-lokal, .eb-pindai-tempat) { display: none !important; }
+  .imms.imms[data-baru] { background: #fff; } .imms.imms[data-baru] :is(.imms-jendela, .emas-publik) { position: static; } .imms.imms[data-baru] .imms-gulir { overflow: visible; padding: 0; }
+  .imms.imms[data-baru] .kaca { background: #fff; box-shadow: none; } .imms.imms[data-baru] .imms-alat form { display: none; }
+}

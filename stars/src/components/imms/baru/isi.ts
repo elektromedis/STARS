@@ -1,0 +1,38 @@
+/** Isi tetap Beranda versi 1.1.x: bagian alat, adegan gulir, dan gambar. Angka nyata datang dari server, bukan dari sini. */
+export type Pose = { yaw: number; pitch: number; z: number; urai?: number; fx?: number; fy?: number; fz?: number; dx?: number; dy?: number; tembus?: number };
+
+export const BAGIAN: { n: string; t: string; p: Pose }[] = [
+  { n: "Stiker QR", t: "Pindai dengan HP. Halaman alat terbuka, siap lapor.", p: { yaw: 0.3, pitch: 0.12, z: 2.3, fx: 116, fy: -55, fz: 38 } },
+  { n: "Stiker kalibrasi", t: "Hijau berarti laik pakai. Tanggal berikutnya ada di EMAS.", p: { yaw: -0.42, pitch: 0.1, z: 2.6, fx: 116, fy: -8, fz: 38 } },
+  { n: "Nilai EM", t: "Fungsi, risiko, pemeliharaan, dan riwayat dijumlahkan. Nilai 12 ke atas masuk program.", p: { yaw: -0.36, pitch: 0.16, z: 1.16, urai: 0.75, tembus: 1 } },
+  { n: "Suku cadang", t: "Pemakaian suku cadang tercatat di perintah kerja dan mengurangi stok.", p: { yaw: 0.72, pitch: 0.26, z: 1.02, urai: 0.95, tembus: 1, fz: -120 } },
+  { n: "Riwayat", t: "Semua perbaikan alat ini, dari laporan sampai tanda tangan.", p: { yaw: 0.12, pitch: 0.04, z: 1.5, fx: -27, fy: -5, fz: 17 } },
+];
+
+/** [kemajuan gulir 0..1, pose alat] */
+export const KUNCI_GULIR: [number, Pose][] = [
+  [0, { yaw: 0.5, pitch: 0.16, z: 1 }], [0.16, { yaw: 0.02, pitch: 0.06, z: 1 }], [0.34, { yaw: -0.72, pitch: 0.28, z: 0.78, urai: 0.85 }], [0.48, { yaw: -0.8, pitch: 0.28, z: 0.76, urai: 0.95 }],
+  [0.6, { yaw: -0.32, pitch: 0.14, z: 1.12, urai: 0.75, tembus: 1 }], [0.74, { yaw: -0.24, pitch: 0.12, z: 1.16, urai: 0.75, tembus: 1 }], [0.9, { yaw: 0.36, pitch: 0.14, z: 1 }], [1, { yaw: 0.46, pitch: 0.16, z: 1 }],
+];
+export const JENDELA_BABAK: [number, number][] = [[-1, 0.15], [0.24, 0.47], [0.56, 0.75], [0.84, 2]];
+export const BABAK = [
+  { j: "Dari luar, satu alat.", t: "Di EMAS, alat ini punya identitas, nilai, jadwal, dan riwayat." },
+  { j: "Kenali tiap bagian.", t: "Merek, nomor seri, ruangan, sampai suku cadangnya. Satu stiker QR membuka semuanya." },
+  { j: "Nilai EM di intinya.", t: "Fungsi 7, risiko 3, pemeliharaan 3, riwayat 2. Jumlahnya 15. Nilai 12 ke atas masuk program." },
+  { j: "Riwayat mengubah jadwal.", t: "Dulu nilainya 13, inspeksi setahun sekali. Setelah beberapa kali rusak jadi 15, inspeksi setahun dua kali." },
+];
+
+/** Contoh perhitungan pada kartu sorotan (bukan data rumah sakit). */
+export const CONTOH_EM: [string, number, boolean?][] = [["Timbangan", 8], ["Suction", 11], ["Monitor", 13], ["Monitor, setelah sering rusak", 15, true], ["Ventilator", 19]];
+export const JADWAL_CONTOH = [1, 7, 14, 20, 27, 33, 39, 46], LEWAT_CONTOH = 28;
+export const TTD: [string, string][] = [
+  ["Pelapor", "M6 28C16 4 22 6 20 24s8 6 14-6 8 2 6 10 10 2 16-6 6 8 26-2"],
+  ["Teknisi", "M8 20c10-14 18-10 10 4s6 10 16-8 12-4 8 6 12 6 20-6 8 6 18 2"],
+  ["Ruangan", "M8 30 22 8l8 22M14 22h13M38 28c4-20 14-20 12-8s-6 14 4 6 12-8 26-4"],
+];
+
+/** "KENALI. RAWAT. KENDALIKAN." → "Kenali. Rawat. Kendalikan." Teks yang sudah berhuruf kecil dibiarkan. */
+export function judulTenang(t: string) {
+  if (t !== t.toUpperCase()) return t;
+  return t.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
+}

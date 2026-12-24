@@ -1,0 +1,60 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useMemo } from "react";
+import { Info, ScanBarcode } from "lucide-react";
+import { keluarImms as keluar } from "@/app/imms/actions";
+import { terapkanMenu, type VersiTampilan } from "@/lib/emas-cms";
+import { AksiEmas } from "../aksi-emas";
+import { DockEmas } from "../dock";
+import { KisahGulir } from "../kisah-gulir";
+import { judulHalaman, MENU, MENU_PUBLIK, type CmsKerangka } from "../shell";
+import { MenuAtas } from "./menu-atas";
+import { MenuKonteks } from "./menu-konteks";
+
+type Isi = { nama?: string; peran?: string; tingkat?: number; menunggu?: number; publik?: boolean; cms?: CmsKerangka; versi: VersiTampilan; children: React.ReactNode };
+
+/** Kerangka versi 1.1.x: menu atas menggantikan panel kiri. Dock bawah hanya di 1.1.1 (kaca cair). */
+export function KerangkaBaru({ nama = "Pengunjung", peran = "Tanpa akun", tingkat = -1, menunggu = 0, publik = false, cms, versi, children }: Isi) {
+  const path = usePathname() ?? "/imms", kaca = versi === "1.1.1", beranda = path === "/imms";
+  const grup = useMemo(() => terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup)
+    .map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length), [publik, cms, tingkat]);
+  const bacaSaja = peran.startsWith("Tamu") || peran.startsWith("Dosen");
+  return (
+    <MenuKonteks.Provider value={grup}>
+      <MenuAtas grup={grup} publik={publik} nama={nama} peran={peran} menunggu={menunggu} cms={cms} kaca={kaca} />
+      <div className="imms-jendela">
+        <div className="imms-isi">
+          <div className="imms-gulir">
+            {bacaSaja && <div className="emas-tamu" role="status"><b>{peran.startsWith("Dosen") ? "Dashboard Dosen Pembimbing" : "Mode pratinjau"}</b>: hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">Masuk dengan akun petugas</button></form></div>}
+            {!beranda && <div className="imms-alat">
+              <h1>{judulHalaman(path, cms)}</h1>
+              {!publik && <form action="/imms/pindai" role="search" className="relative ml-auto w-full max-w-[280px]">
+                <ScanBarcode size={15} className="redup2 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden />
+                <input name="k" className="isian cari" placeholder="Pindai / ketik barcode alat…" aria-label="Barcode alat" autoComplete="off" />
+              </form>}
+            </div>}
+            {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
+            {cms?.halaman[path]?.petunjuk && <div className="emas-petunjuk" role="note"><Info aria-hidden size={15} /><span>{cms.halaman[path].petunjuk}</span></div>}
+            {children}<KisahGulir />
+          </div>
+        </div>
+      </div>
+      {kaca && <DockEmas publik={publik} menu={cms?.menu} />}
+      <AksiEmas publik={publik} />
+    </MenuKonteks.Provider>
+  );
+}
+
+/** Halaman tanpa akun (Lapor, Lacak) pada versi 1.1.x. */
+export function KerangkaPublikBaru({ cms, versi, children }: { cms: CmsKerangka; versi: VersiTampilan; children: React.ReactNode }) {
+  const kaca = versi === "1.1.1", grup = useMemo(() => terapkanMenu(MENU_PUBLIK, cms.menu, cms.grup), [cms]);
+  return (
+    <>
+      <MenuAtas grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />
+      <div className="emas-publik">{children}<KisahGulir /></div>
+      {kaca && <DockEmas publik menu={cms.menu} />}
+      <AksiEmas publik />
+    </>
+  );
+}

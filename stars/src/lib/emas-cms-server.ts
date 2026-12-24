@@ -1,7 +1,8 @@
 import { cache } from "react";
 import { join } from "node:path";
+import { cookies } from "next/headers";
 import { prisma } from "./prisma";
-import { bersihkanCms, CMS_BAWAAN, KUNCI_CMS, type EmasCms } from "./emas-cms";
+import { bersihkanCms, CMS_BAWAAN, KUKI_LIHAT_VERSI, KUNCI_CMS, VERSI_TAMPILAN, type EmasCms } from "./emas-cms";
 
 export const folderCms = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "emas-cms");
 
@@ -11,6 +12,13 @@ export const bacaCms = cache(async (): Promise<EmasCms> => {
     const r = await prisma.pengaturan.findUnique({ where: { kunci: KUNCI_CMS } });
     return r ? bersihkanCms(JSON.parse(r.nilai)) : CMS_BAWAAN;
   } catch { return CMS_BAWAAN; }
+});
+
+/** Versi tampilan untuk permintaan ini: yang dicoba di perangkat ini ("Lihat dulu"), atau yang dipilih di CMS Tampilan. */
+export const versiTampil = cache(async () => {
+  const dipakai = (await bacaCms()).tampilan.versi, coba = (await cookies()).get(KUKI_LIHAT_VERSI)?.value;
+  const versi = VERSI_TAMPILAN.find((v) => v.kode === coba)?.kode ?? dipakai;
+  return { versi, dicoba: versi !== dipakai };
 });
 
 /** Simpan CMS (selalu lewat pembersih). Baca langsung dari DB, bukan cache, agar daftar media tidak tertimpa. */

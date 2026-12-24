@@ -4,11 +4,11 @@ import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { MENU, MENU_PUBLIK } from "@/components/imms/shell";
 import { MENU_DOCK } from "@/components/imms/dock";
-import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, TEKS_BAWAAN as B, urlMedia, type EmasCms, type MediaCms } from "@/lib/emas-cms";
+import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
 
-const TAB = ["Identitas & warna", "Beranda", "Menu umum", "Media dashboard"] as const;
+const TAB = ["Versi", "Identitas & warna", "Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
 
 /** Semua menu yang bisa diubah: menu samping (petugas + tanpa akun) dan dock bawah, tanpa duplikat. */
@@ -61,7 +61,7 @@ function PilihLogo({ label, bantuan, nilai, bawaanLabel, foto, ubah, tambah }: {
 
 export function EditorCms({ awal }: { awal: EmasCms }) {
   const [c, setC] = useState<EmasCms>(awal);
-  const [tab, setTab] = useState<Tab>("Identitas & warna");
+  const [tab, setTab] = useState<Tab>("Versi");
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
   const [berubah, setBerubah] = useState(false);
   const [sibuk, mulai] = useTransition();
@@ -122,12 +122,30 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     <div className="space-y-4">
       <section className="kaca panel">
         <h2>CMS Tampilan</h2>
-        <p className="redup text-[13px]">Ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
+        <p className="redup text-[13px]">Pilih versi tampilan, ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
         <div className="cms-tab mt-3" role="tablist">
           {TAB.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className="kapsul" onClick={() => setTab(t)}>{t}</button>)}
           <a href="/imms" target="_blank" rel="noopener" className="kapsul ml-auto"><ExternalLink size={14} /> Lihat dashboard</a>
         </div>
       </section>
+
+      {tab === "Versi" && (
+        <section className="kaca panel" aria-labelledby="judul-versi">
+          <h2 id="judul-versi">Versi tampilan EMAS</h2>
+          <p className="redup mb-4 text-[13px]">Pilih satu, lalu tekan Simpan perubahan. Semua pengguna langsung memakai versi itu. Data alat, menu, dan akun tidak berubah.</p>
+          <div className="cms-versi" role="radiogroup" aria-labelledby="judul-versi">
+            {VERSI_TAMPILAN.map((v) => (
+              <label key={v.kode} data-pilih={c.tampilan.versi === v.kode ? "1" : undefined}>
+                <span className="contoh" data-v={v.kode} aria-hidden="true"><i /><b /><u /><u /><u /><s /></span>
+                <span className="flex items-center gap-2"><input type="radio" name="versi-tampilan" checked={c.tampilan.versi === v.kode} onChange={() => atur("tampilan", { versi: v.kode })} />
+                  <b>EMAS v.{v.kode}</b> <span className="redup">{v.nama}</span>{awal.tampilan.versi === v.kode && <span className="lencana hijau ml-auto">Dipakai</span>}</span>
+                <small>{v.ket}</small>
+                <a className="tautan text-[13px]" href={`/api/imms/versi?v=${v.kode}`} target="_blank" rel="noopener">Lihat dulu di perangkat ini</a>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
 
       {tab === "Identitas & warna" && (
         <section className="kaca panel space-y-4">
@@ -154,7 +172,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
               <select className="isian" value={c.tampilan.animasi} onChange={(e) => atur("tampilan", { animasi: e.target.value as EmasCms["tampilan"]["animasi"] })}>
                 {ANIMASI.map((a) => <option key={a.kode} value={a.kode}>{a.label}</option>)}
               </select>
-              <small>Semua berhenti saat panggung tidak terlihat, tab disembunyikan, atau pengguna memilih gerak dikurangi.</small>
+              <small>Pilihan gaya berlaku di v.1.0.0. Di v.1.1.0 dan v.1.1.1 hanya “Tanpa animasi” yang berpengaruh.</small>
             </label>
           </div>
         </section>
