@@ -35,16 +35,16 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("emas:gulir", f); window.removeEventListener("keydown", esc); };
   }, []);
-  // Tampilan 4.0.0 ke atas: tombol mengecil hilang saat digulir ke bawah, muncul lagi saat digulir ke atas (gayanya di etalase.css).
+  // Tampilan 4.0.0 ke atas: tombol jadi samar seperti kaca saat digulir ke bawah, jelas lagi saat digulir ke atas (gayanya di etalase.css).
   const aksi = useRef<HTMLDivElement>(null), path = usePathname();
   useEffect(() => {
-    const tampil = (b: boolean) => { if (aksi.current) aksi.current.dataset.sembunyi = b ? "0" : "1"; };
-    let layar: HTMLElement | null = null, lalu = 0; tampil(true);
+    const jelas = (b: boolean) => { if (aksi.current) aksi.current.dataset.samar = b ? "0" : "1"; };
+    let layar: HTMLElement | null = null, lalu = 0; jelas(true);
     const f = (e: Event) => {
       const g = e.target as HTMLElement; if (!(g instanceof HTMLElement) || !g.matches(".imms-gulir, .emas-publik")) return;
       const y = Math.max(0, Math.min(g.scrollTop, g.scrollHeight - g.clientHeight)); // pantulan tepi layar HP tidak dihitung
       if (layar !== g) { layar = g; lalu = 0; }
-      if (y < 24) { tampil(true); lalu = y; } else if (Math.abs(y - lalu) > 8) { tampil(y < lalu); lalu = y; }
+      if (y < 24) { jelas(true); lalu = y; } else if (Math.abs(y - lalu) > 8) { jelas(y < lalu); lalu = y; }
     };
     document.addEventListener("scroll", f, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", f, { capture: true });
