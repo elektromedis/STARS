@@ -4,6 +4,7 @@ import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { signIn, signOut } from "@/auth";
 import { tujuanAman } from "@/lib/alamat";
+import { googleSiap } from "@/lib/masuk-google";
 
 export type StatusLogin = { error?: string } | undefined;
 
@@ -22,6 +23,12 @@ export async function masuk(_sebelumnya: StatusLogin, formData: FormData): Promi
     throw e;
   }
   redirect(tujuan);
+}
+
+/** Tombol "Lanjutkan dengan Google" di EMAS: ke halaman Google, lalu kembali ke /imms bila akunnya disetujui. */
+export async function masukGoogle() {
+  if (!googleSiap()) redirect("/imms/login");
+  await signIn("google", { redirectTo: "/imms" }, { prompt: "select_account" });
 }
 
 export async function keluar() {

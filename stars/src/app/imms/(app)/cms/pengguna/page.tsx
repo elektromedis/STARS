@@ -12,10 +12,10 @@ export const dynamic = "force-dynamic";
 export default async function HalamanCmsPengguna() {
   const s = await sesiImms("Super Admin");
   if (s.user.peran !== "Super Admin") redirect(`/imms?ditolak=${encodeURIComponent("Admin sistem (Super Admin)")}`);
-  const [pengguna, units, role, akses] = await Promise.all([
+  const [pengguna, units, role, akses, menunggu] = await Promise.all([
     prisma.pengguna.findMany({ where: { menunggu: false }, orderBy: [{ aktif: "desc" }, { nama: "asc" }], select: { id: true, nama: true, email: true, peran: true, role: true, unitKerjaId: true, aktif: true, terakhirLogin: true, wajibGantiSandi: true, catatanDaftar: true } }),
     prisma.unitKerja.findMany({ orderBy: { urut: "asc" }, select: { id: true, nama: true } }),
-    semuaRole(), bacaSemuaAkses(),
+    semuaRole(), bacaSemuaAkses(), prisma.pengguna.count({ where: { menunggu: true } }),
   ]);
   const jumlah: Record<string, number> = {};
   for (const p of pengguna) { const r = p.role ?? roleBawaan(p.peran); jumlah[r] = (jumlah[r] ?? 0) + 1; }
@@ -23,6 +23,7 @@ export default async function HalamanCmsPengguna() {
   return (
     <EditorPengguna
       saya={Number(s.user.id)}
+      menunggu={menunggu}
       pengguna={pengguna.map(({ wajibGantiSandi: wajib, catatanDaftar: jabatan, ...p }) => ({ ...p, wajib, jabatan, terakhirLogin: p.terakhirLogin?.toISOString() ?? null }))}
       units={units}
       role={role.map((r) => ({ nama: r.nama, tingkat: r.tingkat, ket: r.ket, kustom: Boolean(r.kustom), jumlah: jumlah[r.nama] ?? 0 }))}

@@ -1,12 +1,15 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
+import { headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
-import { audit } from "./lib/audit";
+import { audit, ipDari } from "./lib/audit";
 import { batasi } from "./lib/rate-limit";
 import { masukBerhasil, mulaiMasuk } from "./lib/batas-masuk";
+import { akunDariGoogle, googleSiap, halamanTolakGoogle } from "./lib/masuk-google";
 import { cekTamu, PERAN_DOSEN, PERAN_TAMU, statusDosen } from "./lib/tamu";
 
 const MAKS_GAGAL_AKUN = 10; // setelah ini akun dikunci 15 menit
@@ -16,7 +19,23 @@ const skemaLogin = z.object({ email: z.string().trim().toLowerCase().min(3).max(
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    /** Google: hanya akun yang sudah ada dan disetujui (lib/masuk-google.ts). Cara masuk lain sudah diperiksa di authorize(). */
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== "google") return true;
+      const ip = ipDari(await headers());
+      const r = await akunDariGoogle(profile, ip);
+      if (!("akun" in r)) return halamanTolakGoogle(r.sebab);
+      Object.assign(user, r.akun); // diteruskan ke jwt(): isi sesi sama dengan masuk memakai sandi
+      await prisma.pengguna.update({ where: { id: Number(r.akun.id) }, data: { terakhirLogin: new Date() } });
+      await audit("login.google", { email: r.akun.email, ip });
+      return true;
+    },
+  },
   providers: [
+    // Bawaan penyedia Google menyimpan alamat foto; di sini hanya id, nama, dan email.
+    ...(googleSiap() ? [Google({ profile: (p) => ({ id: p.sub, email: p.email, name: p.name, nama: p.name, peran: "Viewer", unitKerjaId: null, unitKerja: null }) })] : []),
     Credentials({
       name: "Email dan sandi",
       credentials: { email: { label: "Email", type: "email" }, password: { label: "Sandi", type: "password" } },
