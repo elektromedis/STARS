@@ -238,11 +238,14 @@ Menu **ALLIES** membantu siklus alat dari **Analisa Kebutuhan** sampai **Penghap
 Pre-Market → Post-Market untuk alat penggantinya. Skor dan status dihitung dari data STARS. Mode gratis memakai Hermes 3 lewat Ollama di server sendiri (`vps.bat` menu 8), sehingga data tidak dikirim ke layanan AI luar. Alternatifnya, bila `ANTHROPIC_API_KEY`
 dipasang, pengguna yang login dapat memakai **Karyawan AI** (Koordinator, Inventaris, Pemeliharaan, Kalibrasi, Perencanaan) melalui LLM cloud.
 Pertanyaan dan data alat yang relevan dikirim ke penyedia AI; email, NIK/NIP, dan nomor telepon disaring otomatis, tetapi **nama orang dan data pasien
-jangan diketik**. Karyawan AI hanya membaca dan memberi saran. Tanpa kunci API atau tanpa login, ALLIES memakai mesin aturan lokal. STARS tidak menyimpan pertanyaan.
+jangan diketik**. Karyawan AI hanya membaca dan memberi saran. Tanya ALLIES wajib login. Tanpa AI, ALLIES memakai mesin aturan lokal. Data asli hanya dikirim ke layanan AI luar bila berbayar dan `ALLIES_DATA_ASLI=ya`. STARS tidak menyimpan pertanyaan.
 
 - **Kantor AI** (`/allies/kantor`, wajib login): simulasi visual Karyawan AI; jumlah karyawan aktif dan angka ruangan mengikuti tugas nyata.
 - **Pengetahuan AI** (Admin): unggah pedoman, peraturan, SOP, atau manual; ALLIES menyebut judul dan halaman sumber. Hasil OCR wajib dicek ke dokumen asli.
 - **Diagram siklus 10 tahap**: angka di tiap simpul adalah jumlah alat yang sedang berada di tahap itu.
+- **Tombol ALLIES** (kiri bawah, di EMAS dan STARS): tanya data atau minta draf, misalnya "Lapor infus pump ICU, layar mati". Draf baru tersimpan setelah tombol **Setuju** ditekan. ALLIES tidak bisa menghapus, memvalidasi, atau menyetujui usulan. Hak akses mengikuti akun.
+- **Mikrofon**: suara diproses pembuat browser. Jangan sebut data pasien.
+- **Mode uji Gemini** (Super Admin, ikon tabung uji): di server jalankan `bash aktifkan-gemini.sh` di folder `deploy`, lalu tempel kunci dari Google AI Studio. Hanya data contoh; pesan berisi kode alat, nama pegawai, atau nomor laporan asli tidak dikirim.
 - **Tanya ALLIES**: ketik nama/kode alat, "kalibrasi jatuh tempo", "alat yang perlu diganti", atau nama tahap
   (mis. "pengadaan", "penghapusan").
 - **Kartu siklus alat**: posisi satu alat di tahap 1–10, skor kelayakan penghapusan (0–100) beserta alasannya, dan saran tindakan.

@@ -1,23 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "@/auth";
-import { unitTerkunci } from "@/lib/akses";
-import { jawabAllies, type Jawaban } from "@/lib/allies";
-import { aiAktif, jawabAI, type Riwayat } from "@/lib/allies-ai";
+import { aksesAllies } from "@/lib/allies-akses";
+import { saranAwal, tanyaAsisten } from "@/lib/allies-asisten";
 import { KARYAWAN, type IdKaryawan } from "@/lib/allies-karyawan";
+import { bolehDataAsli, labelOtak, ujiTersedia, type Riwayat } from "@/lib/allies-otak";
 import { ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
+const TANPA_SIMPAN = { headers: { "Cache-Control": "no-store" } };
 
-/** Tanya ALLIES: login + kunci API → mode AI; selain itu mesin aturan lokal. Pesan tidak disimpan oleh STARS. */
+/** Keadaan asisten untuk akun yang sedang masuk (tombol mengambang hanya tampil bila masuk = true). */
+export async function GET() {
+  const a = await aksesAllies();
+  if (!a) return NextResponse.json({ masuk: false }, TANPA_SIMPAN);
+  const ai = bolehDataAsli() && !a.bacaSaja;
+  return NextResponse.json({ masuk: true, nama: a.nama.split(/[ ,]/)[0], saran: saranAwal(a), draf: a.aksi.length > 0, ai, label: ai ? labelOtak() : "Tanpa AI · mesin aturan", uji: a.superAdmin && ujiTersedia() }, TANPA_SIMPAN);
+}
+
+/** Tanya ALLIES. Wajib masuk; hak akses mengikuti akun. Percakapan tidak disimpan di server, hanya draf yang disiapkan. */
 export async function POST(req: NextRequest) {
-  const ip = ipDari(req.headers) ?? "lokal";
-  if (!batasi(`allies:${ip}`, 40, 60_000).boleh) return NextResponse.json({ error: "Terlalu banyak pertanyaan; tunggu sebentar." }, { status: 429 });
-  let pesan = "", riwayat: Riwayat = [], karyawan: IdKaryawan = "umum";
+  const ip = ipDari(req.headers) ?? "lokal", akses = await aksesAllies();
+  if (!akses) return NextResponse.json({ error: "Masuk dulu untuk bertanya ke ALLIES." }, { status: 401 });
+  if (!batasi(`allies:${akses.id ?? ip}`, 40, 60_000).boleh) return NextResponse.json({ error: "Terlalu banyak pertanyaan; tunggu sebentar." }, { status: 429 });
+  let pesan = "", riwayat: Riwayat = [], karyawan: IdKaryawan = "umum", uji = false;
   try {
-    const j = (await req.json()) as { pesan?: unknown; riwayat?: unknown; karyawan?: unknown };
-    pesan = typeof j.pesan === "string" ? j.pesan.slice(0, 500) : "";
+    const j = (await req.json()) as { pesan?: unknown; riwayat?: unknown; karyawan?: unknown; uji?: unknown };
+    pesan = typeof j.pesan === "string" ? j.pesan.trim().slice(0, 500) : "";
+    uji = j.uji === true;
     if (KARYAWAN.some((k) => k.id === j.karyawan)) karyawan = j.karyawan as IdKaryawan;
     if (Array.isArray(j.riwayat)) {
       riwayat = j.riwayat.slice(-8).flatMap((m: { peran?: unknown; teks?: unknown }) => ((m?.peran === "user" || m?.peran === "assistant") && typeof m.teks === "string" && m.teks.trim() ? [{ peran: m.peran, teks: m.teks.slice(0, 3000) }] : []));
@@ -26,20 +36,11 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Format salah." }, { status: 400 });
   }
-  const kunci = await unitTerkunci();
-  const unit = kunci?.id ?? null;
-  const sesi = await auth();
-  let jawab: Jawaban | null = null, catatan = "";
-  if (sesi?.user && aiAktif() && pesan.trim()) {
-    if (!batasi(`allies-ai:${sesi.user.email ?? ip}`, 60, 3_600_000).boleh) catatan = "Batas 60 pertanyaan AI per jam tercapai. Jawaban ini dari mesin lokal ALLIES.";
-    else {
-      try { jawab = await jawabAI(pesan, riwayat, karyawan, unit); }
-      catch (e) { console.error("ALLIES AI gagal:", e instanceof Error ? e.name : "galat"); catatan = "Layanan AI sedang tidak tersedia. Jawaban ini dari mesin lokal ALLIES."; }
-    }
+  if (!pesan) return NextResponse.json({ error: "Tulis pertanyaannya dulu." }, { status: 400 });
+  try {
+    return NextResponse.json(await tanyaAsisten({ pesan, riwayat, akses, uji, karyawan, bolehAi: () => batasi(`allies-ai:${akses.kunci}`, 60, 3_600_000).boleh }), TANPA_SIMPAN);
+  } catch (e) {
+    console.error("[allies] gagal:", e instanceof Error ? e.name : "galat");
+    return NextResponse.json({ error: "ALLIES gagal membaca data. Coba lagi." }, { status: 500 });
   }
-  if (!jawab) {
-    jawab = await jawabAllies(pesan, unit);
-    if (catatan) jawab = { ...jawab, blok: [{ jenis: "teks", isi: catatan }, ...jawab.blok] };
-  }
-  return NextResponse.json(jawab, { headers: { "Cache-Control": "no-store" } });
 }

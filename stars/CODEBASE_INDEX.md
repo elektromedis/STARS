@@ -462,7 +462,10 @@
 - `route.ts` — GET, dynamic, runtime
 
 **src\app\api\allies/**
-- `route.ts` — POST, dynamic, maxDuration
+- `route.ts` — GET, POST, dynamic, maxDuration
+
+**src\app\api\allies\draf/**
+- `route.ts` — POST (Setuju/Batal draf), dynamic, runtime
 
 **src\app\api\auth\[...nextauth]/**
 - `route.ts` — runtime
@@ -797,9 +800,12 @@
 - `robot-login.tsx` — RobotLogin, ModeRobot
 
 **src\components\allies/**
+- `asisten.tsx` — tombol & panel ALLIES mengambang, dipasang sekali di AppShell (EMAS + STARS) · AsistenAllies
 - `diagram-siklus.tsx` — DiagramSiklus
 - `kantor-ai.tsx` — KantorAI
+- `kartu-draf.tsx` — kartu draf dengan tombol Setuju/Batal · KartuDraf
 - `obrolan-allies.tsx` — ObrolanAllies
+- `suara.ts` — suara browser (Web Speech API) · useSuara, bacakan, diamkan, teksLisan
 
 **src\components\avicenna/**
 - `simulasi-vr.tsx` — SimulasiVr
@@ -952,7 +958,15 @@
 - `alamat.ts` — Alamat (origin) STARS yang sedang dipakai browser — localhost, IP LAN, atau alamat https Tailscale/domain. · asalPermintaan, tujuanAman, urlLogin, normalAlamat, alamatQr, tautanLapor, tautanAlat
 - `alat-berkas.ts` — simpanFotoAlat, hapusFotoAlat, periksaDokumenAlat, simpanDokumenAlat, hapusDokumenAlatJikaYatim, folderFotoAlat, folderDokumenAlat, POLA_FOTO_ALAT +2
 - `alat-ganda.ts` — Alat "Ganda (double)": nomor seri yang sama dipakai lebih dari satu alat. · kunciSeri, kelompokGanda, petaGanda, kembaranSeri, LABEL_GANDA
-- `allies-ai.ts` — adaKode, jawabAI, aiAktif, labelAi, Riwayat
+- `allies-ai.ts` — adaKode, jawabAI, aiAktif, labelAi, keBlok, Riwayat
+- `allies-akses.ts` — hak akses asisten = hak akses akun · aksesAllies, hitungAkses, AksesAllies
+- `allies-asisten.ts` — asisten ALLIES EMAS & STARS: aturan (0 token) → AI bila diizinkan → mesin lama · tanyaAsisten, saranAwal
+- `allies-contoh.ts` — data karangan mode uji, tanpa prisma · bacaContoh, drafContoh, ALAT_CONTOH
+- `allies-data.ts` — fungsi baca data dibatasi hak akses, tanpa nama pelapor/isi keluhan · bacaData, cariAlat, whereAlat
+- `allies-draf-jenis.ts` — jenis & isian draf (aman di browser) · JENIS_DRAF, KODE_DRAF, periksaIsian
+- `allies-draf.ts` — siapkan, setujui (sekali jalan, lewat server action EMAS), batalkan draf · siapkanDraf, setujuiDraf, batalkanDraf
+- `allies-niat.ts` — pengenal maksud pertanyaan rutin, murni · kenaliNiat, pisahKeluhan, calonKode
+- `allies-otak.ts` — penghubung model AI (Claude, Gemini), penjaga data asli, batas biaya · tanyaOtak, bolehDataAsli, pastikanContoh, biayaBulanIni
 - `allies-kantor.ts` — dataKantor, divisiPublik, TugasKantor, DivisiKantor
 - `allies-karyawan.ts` — KARYAWAN, IdKaryawan
 - `allies-siklus.ts` — ALLIES — Agen pengelolaan alat medik STARS (tanpa AI eksternal: aturan + data STARS). · LABEL_FASE, SIKLUS, TAHAP, KEPUTUSAN, keputusan, UMUR_TEKNIS_BAWAAN, Fase, IdTahap +2

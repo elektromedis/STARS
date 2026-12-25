@@ -5,6 +5,7 @@
 import { prisma } from "./prisma";
 import { statusKalibrasi, type StatusKalibrasi } from "./kalibrasi";
 import { cariPengetahuan } from "./pengetahuan";
+import type { DrafTampil } from "./allies-draf-jenis";
 import { keputusan, SIKLUS, TAHAP, UMUR_TEKNIS_BAWAAN, type IdTahap, type KunciKeputusan } from "./allies-siklus";
 
 const HARI = 86_400_000;
@@ -153,7 +154,8 @@ export type BlokJawaban =
   | { jenis: "langkah"; judul: string; butir: string[] }
   | { jenis: "tautan"; butir: { label: string; href: string }[] };
 
-export type Jawaban = { blok: BlokJawaban[]; saran: string[]; ai?: boolean; oleh?: string; asli?: string };
+/** draf = aksi yang disiapkan, menunggu tombol Setuju. sumber = dari mana jawabannya (ditampilkan kecil di bawah jawaban). tidakDikirim = pesan ditahan penjaga data, jangan ikut riwayat. */
+export type Jawaban = { blok: BlokJawaban[]; saran: string[]; ai?: boolean; oleh?: string; asli?: string; draf?: DrafTampil[]; sumber?: string; tidakDikirim?: boolean };
 
 const SARAN_AWAL = ["Alat mana yang sebaiknya dihapus/diganti?", "Kalibrasi apa yang jatuh tempo?", "Apa saja tahap siklus alat?", "Laporan kerusakan yang belum selesai", "Syarat pengadaan alat baru", "Cara melapor insiden alat"];
 

@@ -14,6 +14,7 @@ export function keEmas(href: string): string | null {
   const p = u.pathname;
   const kode = u.searchParams.get("kode");
   if (p === "/alat" && kode) return `/imms/inventaris/${encodeURIComponent(kode)}`;
+  if (p === "/allies" && u.searchParams.get("alat")) return `/imms/inventaris/${encodeURIComponent(u.searchParams.get("alat")!)}`;
   if (p === "/alat" || p === "/admin/alat" || p === "/admin/mutasi") return "/imms/inventaris";
   if (p === "/admin/pemeliharaan" || p === "/pemeliharaan") return "/imms/perbaikan";
   if (p === "/admin/jadwal") return "/imms/jadwal";
