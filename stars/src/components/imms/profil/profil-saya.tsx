@@ -1,12 +1,12 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { Camera, KeyRound, Save, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Camera, KeyRound, MonitorPlay, Save, Trash2 } from "lucide-react";
 import { aturStatusSaya, hapusFotoSaya, simpanFotoSaya, simpanProfilSaya } from "@/app/imms/(app)/akun/actions";
 import { UbahSandi } from "@/app/akun/ubah-sandi";
 import { inisial, STATUS_HARI, type HasilProfil } from "@/lib/profil";
 import { potongFoto } from "./foto";
-import { PresentasiProfil, type DataPresentasiProfil } from "./presentasi-profil";
 import { IsianPegawai, type NilaiProfil } from "./isian";
 
 const Pesan = ({ h }: { h: HasilProfil }) => (h ? <p className="profil-pesan" data-ok={h.ok ? "1" : "0"} role={h.ok ? "status" : "alert"}>{h.ok ?? h.error}</p> : null);
@@ -14,11 +14,10 @@ const Pesan = ({ h }: { h: HasilProfil }) => (h ? <p className="profil-pesan" da
 type Isi = {
   nama: string; login: string; peran: string; jabatan: string | null; unit: string | null; foto: string | null; status: string | null;
   ruanganId: number | null; ruangan: { unit: string; item: { id: number; nama: string }[] }[]; pj: string[]; nilai: NilaiProfil;
-  presentasi: Pick<DataPresentasiProfil, "ketPeran" | "angka">;
 };
 
 /** Kepala (foto, status hari ini) + data profil + kotak ubah kata sandi milik pengguna yang sedang masuk. */
-export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ruanganId, ruangan, pj, nilai, presentasi }: Isi) {
+export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ruanganId, ruangan, pj, nilai }: Isi) {
   const [hasilAtas, setHasilAtas] = useState<HasilProfil>(undefined);
   const [sibuk, mulai] = useTransition();
   const berkas = useRef<HTMLInputElement>(null);
@@ -37,7 +36,7 @@ export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ru
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (st?.kolom) form.current?.querySelector<HTMLElement>(`[name="${st.kolom}"]`)?.focus(); }, [st]);
 
-  const st0 = STATUS_HARI.find((x) => x.kode === status), semua = unit ? `Semua ruangan di ${unit}` : "Semua Ruangan/Instalasi";
+  const semua = unit ? `Semua ruangan di ${unit}` : "Semua Ruangan/Instalasi";
   return (<>
     <section className="kaca panel">
       <div className="profil-kepala">
@@ -46,7 +45,7 @@ export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ru
           <h2>{nama}</h2>
           <p className="redup text-[13px]">{[jabatan, peran].filter(Boolean).join(" · ")}</p>
           <div className="profil-tombol">
-            <PresentasiProfil d={{ nama, foto, jabatan, peran, status: st0 ?? null, unit: unit ?? "Semua unit", ruangan: ruangan.flatMap((g) => g.item).find((r) => r.id === ruanganId)?.nama ?? semua, pj, nilai, ...presentasi }} />
+            <Link href="/imms/presentasi?dari=akun" className="kapsul utama"><MonitorPlay aria-hidden /> Presentasi</Link>
             <button type="button" className="kapsul" disabled={sibuk} onClick={() => berkas.current?.click()}><Camera aria-hidden /> {foto ? "Ganti foto" : "Pasang foto"}</button>
             {foto && <button type="button" className="kapsul bahaya" disabled={sibuk} onClick={() => { if (confirm("Hapus foto profil?")) jalan(hapusFotoSaya); }}><Trash2 aria-hidden /> Hapus foto</button>}
             <input ref={berkas} type="file" accept="image/*" hidden aria-label="Pilih foto profil" onChange={(e) => { kirimFoto(e.target.files?.[0]); e.target.value = ""; }} />

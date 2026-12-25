@@ -56,7 +56,7 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
             <li><b>Lapor kerusakan:</b> buka <Link className="tautan" href="/imms/lapor" onClick={() => setBantuan(false)}>Lapor Kerusakan</Link>, scan QR pada alat atau cari namanya, tulis gejalanya, lalu kirim. Tidak perlu akun.</li>
             <li><b>Lacak laporan:</b> nomor laporan tersimpan di perangkat ini; lihat statusnya di <Link className="tautan" href="/imms/riwayat" onClick={() => setBantuan(false)}>Lacak Laporan</Link>.</li>
             {!publik && <li><b>Cari alat:</b> ketik atau pindai barcode di kotak pencarian kanan atas.</li>}
-            <li><b>Presentasi:</b> tombol Presentasi menampilkan ringkasan EMAS layar penuh yang diperbarui otomatis. Panah kiri/kanan untuk berpindah, F untuk layar penuh.</li>
+            <li><b>Presentasi:</b> tombol Presentasi menampilkan ringkasan EMAS layar penuh yang diperbarui otomatis. Panah kiri/kanan untuk berpindah, F untuk layar penuh. Setelah masuk, isinya sesuai akun Anda; tekan Ubah untuk mengatur slide atau mengunduh PowerPoint dan PDF.</li>
             <li><b>Tampilan:</b> tombol Aksesibilitas mengatur ukuran teks, kontras, dan menghentikan animasi. Tombol bulan/matahari di bilah atas mengganti mode gelap.</li>
           </ol>
           {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="kapsul utama mt-3 w-full"><MessageCircle aria-hidden /> Hubungi Unit Elektromedik</a>
