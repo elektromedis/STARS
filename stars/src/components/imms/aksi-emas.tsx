@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
 import { Aksesibilitas } from "@/components/layout/aksesibilitas";
 import { useSitus } from "@/components/layout/use-situs";
+import { teksTerang } from "@/lib/latar";
 
 /**
  * Tombol mengambang EMAS (meniru STARS): Bantuan, Aksesibilitas, Presentasi langsung, dan Kembali ke atas.
@@ -39,15 +40,30 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   const aksi = useRef<HTMLDivElement>(null), path = usePathname();
   useEffect(() => {
     const jelas = (b: boolean) => { if (aksi.current) aksi.current.dataset.samar = b ? "0" : "1"; };
-    let layar: HTMLElement | null = null, lalu = 0; jelas(true);
+    // Saat samar, ikon mengikuti latar di belakangnya: teks terang berarti latarnya gelap, jadi ikonnya putih.
+    const latar = () => {
+      if (!document.elementsFromPoint) return;
+      document.querySelectorAll<HTMLElement>(".emas-aksi-tombol, .al-buka").forEach((b) => {
+        const r = b.getBoundingClientRect(); if (!r.width) return;
+        for (const x of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
+          const terang = x.closest(".emas-aksi, .al") ? null : teksTerang(getComputedStyle(x).color);
+          if (terang !== null) { b.dataset.latar = terang ? "gelap" : "terang"; break; }
+        }
+      });
+    };
+    let jadwal = 0, terakhir = 0;
+    const cekLatar = () => { clearTimeout(jadwal); if (Date.now() - terakhir > 120) { terakhir = Date.now(); latar(); } jadwal = window.setTimeout(latar, 140); };
+    const tema = new MutationObserver(cekLatar); tema.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    let layar: HTMLElement | null = null, lalu = 0; jelas(true); cekLatar();
     const f = (e: Event) => {
       const g = e.target as HTMLElement; if (!(g instanceof HTMLElement) || !g.matches(".imms-gulir, .emas-publik")) return;
       const y = Math.max(0, Math.min(g.scrollTop, g.scrollHeight - g.clientHeight)); // pantulan tepi layar HP tidak dihitung
       if (layar !== g) { layar = g; lalu = 0; }
+      cekLatar();
       if (y < 24) { jelas(true); lalu = y; } else if (Math.abs(y - lalu) > 8) { jelas(y < lalu); lalu = y; }
     };
     document.addEventListener("scroll", f, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", f, { capture: true });
+    return () => { document.removeEventListener("scroll", f, { capture: true }); clearTimeout(jadwal); tema.disconnect(); };
   }, [path]);
   const naik = () => {
     const g = document.querySelector<HTMLElement>(".imms-gulir, .emas-publik");
