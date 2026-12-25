@@ -1,6 +1,6 @@
 /* EMAS versi tampilan 2.0.0 ke atas (24 Des 2026): token warna, menu atas, dan penyesuaian komponen lama.
    Berlaku hanya bila .imms memiliki data-baru (CMS Tampilan → Versi). Versi 1.0.0 tidak tersentuh berkas ini.
-   2.0.0 = polos dan lapang. 3.0.0 = kaca cair (bagian bawah berkas). 4.0.0 = etalase (etalase.css). */
+   2.0.0 = polos dan lapang. 3.0.0 = kaca cair (bagian bawah berkas). 4.0.0 = etalase (etalase.css). 5.0.0 = etalase + jelajah.css. */
 
 .imms.imms[data-baru] {
   --bg: #fff; --muka: #fff; --muka2: #f2f7f6; --teal: #d6f4ee; --biru2: #dfe9ff; --ungu2: #ece6ff; --karang: #ffe3dd;

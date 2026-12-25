@@ -31,6 +31,27 @@ export const TTD: [string, string][] = [
   ["Ruangan", "M8 30 22 8l8 22M14 22h13M38 28c4-20 14-20 12-8s-6 14 4 6 12-8 26-4"],
 ];
 
+/** Rincian tiap bagian alat di "Lihat lebih dekat" (5.0.0), urutannya mengikuti BAGIAN. Rentang nilai mengikuti risiko-who.ts. */
+export const RINCI_BAGIAN: [string, string][][] = [
+  [["Isi", "Identitas, kalibrasi, riwayat"], ["Siapa", "Semua orang, tanpa akun"], ["Lanjut", "Langsung lapor dari halaman itu"]],
+  [["Hijau", "Laik pakai"], ["Tersimpan", "Sertifikat dan tanggal berikutnya"], ["Terlihat", "Yang dekat dan yang lewat tanggal"]],
+  [["12 sampai 14", "Inspeksi setahun sekali"], ["15 sampai 18", "Setahun dua kali"], ["19 ke atas", "Setahun tiga kali"]],
+  [["Dicatat", "Di perintah kerja"], ["Stok", "Berkurang saat dipakai"], ["Menipis", "Ditandai merah"]],
+  [["Dihitung", "Kerusakan 30 bulan terakhir"], ["Tidak pernah", "Nilai EM turun 2"], ["Lebih dari 5 kali", "Nilai EM naik 2"]],
+];
+
+/** Skor awal contoh pada hitungan nilai EM (5.0.0), bukan data rumah sakit. rusak = jumlah kerusakan dalam 30 bulan. */
+export type SkorSimulasi = { nama: string; gambar: NamaGambar; f: number; a: number; m: number; rusak: number };
+export const SIMULASI_AWAL: SkorSimulasi[] = [
+  { nama: "Timbangan", gambar: "timbangan", f: 6, a: 2, m: 2, rusak: 0 }, { nama: "Suction", gambar: "suction", f: 8, a: 3, m: 2, rusak: 0 },
+  { nama: "Monitor", gambar: "monitor", f: 7, a: 3, m: 3, rusak: 2 }, { nama: "Ventilator", gambar: "ventilator", f: 10, a: 5, m: 4, rusak: 2 },
+];
+export const KALENDER_CONTOH: { bulan: string; s?: "selesai" | "lewat" | "dekat"; status: string; alat: string; ket: string }[] = ([
+  ["Januari", "Monitor pasien", "Laik pakai. Sertifikat tersimpan."], ["Februari", "Infusion pump", "Laik pakai. Sertifikat tersimpan."], ["Maret", "Defibrilator", "Laik pakai. Sertifikat tersimpan."], ["April", "Timbangan bayi", "Laik pakai setelah disetel ulang."],
+  ["Mei", "Suction", "Laik pakai. Sertifikat tersimpan."], ["Juni", "Ventilator", "Laik pakai. Sertifikat tersimpan."], ["Juli", "EKG", "Lewat tanggal. Perlu dijadwalkan lagi."], ["Agustus", "Tensimeter", "Sudah dekat. Siapkan alat dan ruangannya."],
+  ["September", "Syringe pump", "Sudah dekat. Siapkan alat dan ruangannya."], ["Oktober", "Nebulizer", "Terjadwal."], ["November", "Inkubator", "Terjadwal."], ["Desember", "Lampu operasi", "Terjadwal."],
+] as const).map(([bulan, alat, ket], i) => ({ bulan, alat, ket, s: i < 6 ? "selesai" : i === 6 ? "lewat" : i < 9 ? "dekat" : undefined, status: i < 6 ? "Selesai" : i === 6 ? "Lewat" : i < 9 ? "Dekat" : "Terjadwal" }));
+
 /** "KENALI. RAWAT. KENDALIKAN." → "Kenali. Rawat. Kendalikan." Teks yang sudah berhuruf kecil dibiarkan. */
 export function judulTenang(t: string) {
   if (t !== t.toUpperCase()) return t;

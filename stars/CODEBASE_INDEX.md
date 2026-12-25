@@ -848,7 +848,7 @@
 - `editor-produk.tsx` — EditorProduk, produkKosong, ProdukForm
 - `tambah-kandidat.tsx` — TambahKandidat
 
-**src\components\imms\baru/** (tampilan EMAS 2.0.0 ke atas; versi dipilih di CMS Tampilan, 1.0.0 memakai shell.tsx; 4.0.0 memakai menu-etalase, beranda-etalase, gambar-alat, gerak-etalase, etalase.css)
+**src\components\imms\baru/** (tampilan EMAS 2.0.0 ke atas; versi dipilih di CMS Tampilan, 1.0.0 memakai shell.tsx; 4.0.0 memakai menu-etalase, beranda-etalase, gambar-alat, gerak-etalase, etalase.css; 5.0.0 memakai menu-etalase, beranda-jelajah, simulasi, etalase.css + jelajah.css)
 - `kerangka.tsx` — KerangkaBaru, KerangkaPublikBaru
 - `menu-atas.tsx` — MenuAtas
 - `menu-konteks.tsx` — MenuKonteks, PilMenu, KakiMenu

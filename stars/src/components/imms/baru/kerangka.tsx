@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useMemo } from "react";
 import { Info, ScanBarcode } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
-import { terapkanMenu, type VersiTampilan } from "@/lib/emas-cms";
+import { terapkanMenu, versiEtalase, type VersiTampilan } from "@/lib/emas-cms";
 import { AksiEmas } from "../aksi-emas";
 import { DockEmas } from "../dock";
 import { KisahGulir } from "../kisah-gulir";
@@ -15,9 +15,9 @@ import { MenuKonteks } from "./menu-konteks";
 
 type Isi = { nama?: string; peran?: string; tingkat?: number; menunggu?: number; publik?: boolean; cms?: CmsKerangka; versi: VersiTampilan; children: React.ReactNode };
 
-/** Kerangka versi 2.0.0 ke atas: menu atas menggantikan panel kiri. Dock bawah hanya di 3.0.0 (kaca cair); menu besar bergambar dan tab halaman di 4.0.0 (etalase). */
+/** Kerangka versi 2.0.0 ke atas: menu atas menggantikan panel kiri. Dock bawah hanya di 3.0.0 (kaca cair); menu besar bergambar dan tab halaman di 4.0.0 dan 5.0.0 (etalase). */
 export function KerangkaBaru({ nama = "Pengunjung", peran = "Tanpa akun", tingkat = -1, menunggu = 0, publik = false, cms, versi, children }: Isi) {
-  const path = usePathname() ?? "/imms", kaca = versi === "3.0.0", etalase = versi === "4.0.0", beranda = path === "/imms";
+  const path = usePathname() ?? "/imms", kaca = versi === "3.0.0", etalase = versiEtalase(versi), beranda = path === "/imms";
   const grup = useMemo(() => terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup)
     .map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length), [publik, cms, tingkat]);
   const bacaSaja = peran.startsWith("Tamu") || peran.startsWith("Dosen");
@@ -53,8 +53,8 @@ export function KerangkaPublikBaru({ cms, versi, children }: { cms: CmsKerangka;
   const kaca = versi === "3.0.0", grup = useMemo(() => terapkanMenu(MENU_PUBLIK, cms.menu, cms.grup), [cms]);
   return (
     <>
-      {versi === "4.0.0" ? <MenuEtalase grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} /> : <MenuAtas grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />}
-      <div className="emas-publik">{versi === "4.0.0" && <TabSaudara grup={grup} />}{children}<KisahGulir /></div>
+      {versiEtalase(versi) ? <MenuEtalase grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} /> : <MenuAtas grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />}
+      <div className="emas-publik">{versiEtalase(versi) && <TabSaudara grup={grup} />}{children}<KisahGulir /></div>
       {kaca && <DockEmas publik menu={cms.menu} />}
       <AksiEmas publik />
     </>

@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { bersihkanCms, CMS_BAWAAN, kenaliVersi, VERSI_BAWAAN, VERSI_TAMPILAN, versiBaru } from "../../src/lib/emas-cms";
-import { BABAK, BAGIAN, JENDELA_BABAK, judulTenang, KUNCI_GULIR, MENU_GAMBAR } from "../../src/components/imms/baru/isi";
+import { bersihkanCms, CMS_BAWAAN, kenaliVersi, VERSI_BAWAAN, VERSI_TAMPILAN, versiBaru, versiEtalase } from "../../src/lib/emas-cms";
+import { BABAK, BAGIAN, JENDELA_BABAK, judulTenang, KUNCI_GULIR, MENU_GAMBAR, RINCI_BAGIAN, SIMULASI_AWAL } from "../../src/components/imms/baru/isi";
+import { hitungEm, intervalDariEm } from "../../src/lib/imms-hitung";
+import { FUNGSI_ALAT, KEBUTUHAN_PEMELIHARAAN, RISIKO_FISIK } from "../../src/lib/risiko-who";
 import { Model } from "../../src/components/imms/baru/model-monitor";
 
 test("versi bawaan 2.0.0, juga untuk CMS lama yang belum punya versi", () => {
@@ -19,7 +21,7 @@ test("tiap versi bertahan setelah disimpan; isian lain tidak berubah", () => {
     assert.equal(hasil.tampilan.versi, v.kode);
     assert.deepEqual({ ...hasil, tampilan: { ...hasil.tampilan, versi: "x" } }, { ...isi, tampilan: { ...isi.tampilan, versi: "x" } });
   }
-  assert.deepEqual(VERSI_TAMPILAN.map((v) => [v.kode, versiBaru(v.kode)]), [["4.0.0", true], ["3.0.0", true], ["2.0.0", true], ["1.0.0", false]]);
+  assert.deepEqual(VERSI_TAMPILAN.map((v) => [v.kode, versiBaru(v.kode)]), [["5.0.0", true], ["4.0.0", true], ["3.0.0", true], ["2.0.0", true], ["1.0.0", false]]);
 });
 
 test("nomor lama 1.1.0 dan 1.1.1 yang masih tersimpan tetap dikenali sebagai 2.0.0 dan 3.0.0", () => {
@@ -46,4 +48,20 @@ test("adegan gulir lengkap dan model tergambar di setiap pose tanpa galat", () =
   const ctx = new Proxy({}, { get: (_t, k) => (k === "createLinearGradient" || k === "createRadialGradient" ? () => ({ addColorStop() {} }) : k === "canvas" ? { width: 800, height: 500 } : (...a: unknown[]) => { titik++; for (const x of a) if (typeof x === "number") assert.ok(Number.isFinite(x), String(k)); }), set: () => true });
   for (const p of [...BAGIAN.map((b) => b.p), ...KUNCI_GULIR.map((k) => k[1])]) Model.gambar(ctx as never, 800, 500, { urai: 0, fx: 0, fy: 0, fz: 0, dx: 0, dy: 0, tembus: 0, ...p }, 1.7);
   assert.ok(titik > 5000);
+});
+
+test("5.0.0: memakai menu etalase, dan contoh hitungan EM mengikuti rumus EMAS", () => {
+  assert.deepEqual(VERSI_TAMPILAN.filter((v) => versiEtalase(v.kode)).map((v) => v.kode), ["5.0.0", "4.0.0"]);
+  const em = (s: (typeof SIMULASI_AWAL)[number], rusak = s.rusak) => hitungEm({ emFungsi: s.f, emRisiko: s.a, emPemeliharaan: s.m, emRiwayatAwal: null }, rusak);
+  assert.deepEqual(SIMULASI_AWAL.map((s) => em(s).total), [8, 11, 13, 19]);
+  // Monitor yang sering rusak: 13 jadi 15, inspeksi dari setahun sekali jadi dua kali (sama dengan BABAK).
+  assert.deepEqual([em(SIMULASI_AWAL[2]).interval, em(SIMULASI_AWAL[2], 6).total, em(SIMULASI_AWAL[2], 6).interval], [12, 15, 6]);
+  for (const s of SIMULASI_AWAL) assert.ok(FUNGSI_ALAT.some((p) => p.nilai === s.f) && RISIKO_FISIK.some((p) => p.nilai === s.a) && KEBUTUHAN_PEMELIHARAAN.some((p) => p.nilai === s.m));
+});
+
+test("5.0.0: rincian tiap bagian lengkap dan batas intervalnya benar", () => {
+  assert.equal(RINCI_BAGIAN.length, BAGIAN.length);
+  assert.equal(BAGIAN[2].n, "Nilai EM");
+  assert.deepEqual([11, 12, 14, 15, 18, 19].map(intervalDariEm), [null, 12, 12, 6, 6, 4]);
+  assert.deepEqual([hitungEm({ emFungsi: 7, emRisiko: 3, emPemeliharaan: 3, emRiwayatAwal: null }, 0).h, hitungEm({ emFungsi: 7, emRisiko: 3, emPemeliharaan: 3, emRiwayatAwal: null }, 6).h], [-2, 2]);
 });
