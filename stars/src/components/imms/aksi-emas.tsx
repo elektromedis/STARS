@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
@@ -36,11 +36,10 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("emas:gulir", f); window.removeEventListener("keydown", esc); };
   }, []);
-  // Tampilan 4.0.0 ke atas: tombol jadi samar seperti kaca saat digulir ke bawah, jelas lagi saat digulir ke atas (gayanya di etalase.css).
-  const aksi = useRef<HTMLDivElement>(null), path = usePathname();
+  // Tampilan 4.0.0 ke atas: tombol selalu samar seperti kaca (data-samar), jelas saat kursor, fokus, atau disentuh (gayanya di etalase.css).
+  const path = usePathname();
   useEffect(() => {
-    const jelas = (b: boolean) => { if (aksi.current) aksi.current.dataset.samar = b ? "0" : "1"; };
-    // Saat samar, ikon mengikuti latar di belakangnya: teks terang berarti latarnya gelap, jadi ikonnya putih.
+    // Ikon mengikuti latar di belakangnya: teks terang berarti latarnya gelap, jadi ikonnya putih.
     const latar = () => {
       if (!document.elementsFromPoint) return;
       document.querySelectorAll<HTMLElement>(".emas-aksi-tombol, .al-buka").forEach((b) => {
@@ -56,16 +55,10 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     let jadwal = 0, terakhir = 0;
     const cekLatar = () => { clearTimeout(jadwal); if (Date.now() - terakhir > 120) { terakhir = Date.now(); latar(); } jadwal = window.setTimeout(latar, 140); };
     const tema = new MutationObserver(cekLatar); tema.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    let layar: HTMLElement | null = null, lalu = 0; jelas(true); cekLatar();
-    const f = (e: Event) => {
-      const g = e.target as HTMLElement; if (!(g instanceof HTMLElement) || !g.matches(".imms-gulir, .emas-publik")) return;
-      const y = Math.max(0, Math.min(g.scrollTop, g.scrollHeight - g.clientHeight)); // pantulan tepi layar HP tidak dihitung
-      if (layar !== g) { layar = g; lalu = 0; }
-      cekLatar();
-      if (y < 24) { jelas(true); lalu = y; } else if (Math.abs(y - lalu) > 8) { jelas(y < lalu); lalu = y; }
-    };
+    cekLatar(); const susulan = window.setTimeout(latar, 1200); // tombol ALLIES dan isi halaman bisa muncul belakangan
+    const f = (e: Event) => { if (e.target instanceof HTMLElement && e.target.matches(".imms-gulir, .emas-publik")) cekLatar(); };
     document.addEventListener("scroll", f, { capture: true, passive: true });
-    return () => { document.removeEventListener("scroll", f, { capture: true }); clearTimeout(jadwal); tema.disconnect(); };
+    return () => { document.removeEventListener("scroll", f, { capture: true }); clearTimeout(jadwal); clearTimeout(susulan); tema.disconnect(); };
   }, [path]);
   const naik = () => {
     const g = document.querySelector<HTMLElement>(".imms-gulir, .emas-publik");
@@ -75,7 +68,7 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   return (
     <>
       {!adaDock && <button type="button" className="emas-aksi-pemicu" onClick={() => setBukaHp((b) => !b)} aria-expanded={bukaHp} aria-label={bukaHp ? "Tutup menu lainnya" : "Lainnya: bantuan, aksesibilitas, presentasi"}>{bukaHp ? <X aria-hidden /> : <Ellipsis aria-hidden />}</button>}
-      <div ref={aksi} className="emas-aksi" role="group" aria-label="Bantuan cepat" data-hp-buka={bukaHp ? "1" : "0"} data-dock={adaDock ? "1" : "0"} onClick={() => setBukaHp(false)}>
+      <div className="emas-aksi" data-samar="1" role="group" aria-label="Bantuan cepat" data-hp-buka={bukaHp ? "1" : "0"} data-dock={adaDock ? "1" : "0"} onClick={() => setBukaHp(false)}>
         <button type="button" className="emas-aksi-tombol" onClick={() => setBantuan(true)} aria-label="Bantuan" title="Bantuan (Alt+H)"><CircleHelp aria-hidden /><span>Bantuan</span></button>
         <button type="button" className="emas-aksi-tombol emas-aksi-a11y" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
         <Link href="/imms/presentasi" className="emas-aksi-tombol" aria-label="Presentasi langsung" title="Presentasi langsung"><MonitorPlay aria-hidden /><span>Presentasi</span></Link>
