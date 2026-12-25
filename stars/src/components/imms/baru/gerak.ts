@@ -2,7 +2,7 @@ import { Model } from "./model-monitor";
 import { BAGIAN, JENDELA_BABAK, KUNCI_GULIR, type Pose } from "./isi";
 
 /**
- * Semua gerak Beranda versi 1.1.x: panggung 3D, alat terurai saat digulir, kalimat menyala, angka menghitung, galeri, langkah lapor, bilah bagian.
+ * Semua gerak Beranda versi 2.0.0 ke atas: panggung 3D, alat terurai saat digulir, kalimat menyala, angka menghitung, galeri, langkah lapor, bilah bagian.
  * Teks dan tautan sudah lengkap dari server; berkas ini hanya menggerakkan. Bila skrip gagal atau gerak dikurangi, isi tetap terbaca.
  * Mengembalikan fungsi pelepas (dipanggil saat pindah halaman).
  */
@@ -37,7 +37,7 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
     raf = 0; let lagi = false;
     for (const f of [...pekerjaan]) if (f(now)) lagi = true;
     for (const p of panggung) if (p.tampak) {
-      const jalan = !diam();
+      const jalan = !diam() && akar.dataset.jeda !== "1"; // tombol jeda di hero (4.0.0)
       if (p.kotor || (jalan && now - p.akhir > 31)) p.gambar(now); // gelombang layar dibatasi 30 bingkai per detik
       if (jalan) lagi = true;
     }
@@ -60,12 +60,16 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
 
   /* ---------- hero: bergoyang pelan, ikut penunjuk ---------- */
   const arah = { x: 0, y: 0, tx: 0, ty: 0 };
+  let lamaHero = 0, laluHero = 0; // waktu hero berjalan sendiri supaya tidak melompat setelah dijeda
   buatPanggung(".eb-k-hero", (now) => {
-    const t = diam() ? 0 : now / 1000, turun = diam() ? 0 : jepit(layar.scrollTop / tinggi());
+    lamaHero += jepit(now - laluHero, 0, 60); laluHero = now;
+    const t = diam() ? 0 : lamaHero / 1000, turun = diam() ? 0 : jepit(layar.scrollTop / tinggi());
     arah.x += (arah.tx - arah.x) * 0.08; arah.y += (arah.ty - arah.y) * 0.08;
     return { ...KOSONG, yaw: 0.46 + Math.sin(t * 0.5) * 0.09 + arah.x * 0.3 - turun * 0.5, pitch: 0.17 + Math.sin(t * 0.37) * 0.025 + arah.y * 0.14, dy: 0.03 };
   });
-  if (matchMedia("(hover:hover)").matches) $(".eb-hero")?.addEventListener("pointermove", (e) => { const m = e as PointerEvent; arah.tx = m.clientX / innerWidth - 0.5; arah.ty = m.clientY / innerHeight - 0.5; const p = $(".eb-kata"); if (p && imms.dataset.versi === "1.1.1") { const r = p.getBoundingClientRect(); p.style.setProperty("--mx", `${m.clientX - r.left}px`); p.style.setProperty("--my", `${m.clientY - r.top}px`); } }, pasif); // kilau kaca ikut penunjuk
+  const bJeda = $<HTMLButtonElement>(".et-jeda");
+  bJeda?.addEventListener("click", () => { const j = akar.dataset.jeda !== "1"; akar.dataset.jeda = j ? "1" : "0"; bJeda.setAttribute("aria-label", j ? "Putar gerak gambar" : "Jeda gerak gambar"); bangun(); }, opsi);
+  if (matchMedia("(hover:hover)").matches) $(".eb-hero")?.addEventListener("pointermove", (e) => { const m = e as PointerEvent; arah.tx = m.clientX / innerWidth - 0.5; arah.ty = m.clientY / innerHeight - 0.5; const p = $(".eb-kata"); if (p && imms.dataset.versi === "3.0.0") { const r = p.getBoundingClientRect(); p.style.setProperty("--mx", `${m.clientX - r.left}px`); p.style.setProperty("--my", `${m.clientY - r.top}px`); } }, pasif); // kilau kaca ikut penunjuk
 
   /* ---------- lihat dekat ---------- */
   const dekat = $(".eb-dekat"), pilihan = $$(".eb-pilihan li");

@@ -1,4 +1,4 @@
-/** Isi tetap Beranda versi 1.1.x: bagian alat, adegan gulir, dan gambar. Angka nyata datang dari server, bukan dari sini. */
+/** Isi tetap Beranda versi 2.0.0 ke atas: bagian alat, adegan gulir, dan gambar. Angka nyata datang dari server, bukan dari sini. */
 export type Pose = { yaw: number; pitch: number; z: number; urai?: number; fx?: number; fy?: number; fz?: number; dx?: number; dy?: number; tembus?: number };
 
 export const BAGIAN: { n: string; t: string; p: Pose }[] = [
@@ -36,3 +36,13 @@ export function judulTenang(t: string) {
   if (t !== t.toUpperCase()) return t;
   return t.toLowerCase().replace(/(^|[.!?]\s+)(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase());
 }
+
+/** Gambar milik versi 4.0.0 (gambar-alat.tsx) dan pasangannya untuk tiap halaman menu. */
+export type NamaGambar = "monitor" | "infus" | "ventilator" | "defibrilator" | "timbangan" | "suction" | "stiker" | "hp" | "lacak" | "kalibrasi" | "suku" | "laporan" | "jadwal" | "nilai" | "buku" | "ruangan" | "periksa" | "kerja" | "tanda" | "ajar" | "sinkron" | "atur" | "orang";
+export const MENU_GAMBAR: Record<string, NamaGambar> = {
+  "/imms/inventaris": "monitor", "/imms/data-alat": "infus", "/imms/nomenklatur": "buku", "/imms/nilai-em": "nilai", "/imms/kalibrasi": "kalibrasi", "/imms/kir": "ruangan", "/imms/penghapusan": "suku",
+  "/imms/jadwal": "jadwal", "/imms/terencana": "periksa", "/imms/inspeksi": "ventilator", "/imms/promotif": "ajar",
+  "/imms/keluhan": "hp", "/imms/penilaian": "periksa", "/imms/permintaan-alat": "defibrilator", "/imms/perbaikan": "kerja", "/imms/persetujuan": "tanda",
+  "/imms/suku-cadang": "suku", "/imms/laporan": "laporan", "/imms/audit": "lacak", "/imms/sinkron": "sinkron", "/imms/lapor": "hp", "/imms/riwayat": "lacak", "/imms/presentasi": "ajar",
+  "/imms/cms/tampilan": "atur", "/imms/cms/pengguna": "orang", "/imms/cms/inventaris": "monitor", "/imms/cms/pemeliharaan": "jadwal", "/imms/cms/perbaikan": "kerja", "/imms/cms/logistik": "suku", "/imms/cms/laporan": "laporan",
+};

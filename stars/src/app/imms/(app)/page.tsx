@@ -11,6 +11,7 @@ import { sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { atau, isiTempat, TEKS_BAWAAN, urlMedia, versiBaru } from "@/lib/emas-cms";
 import { BerandaBaru } from "@/components/imms/baru/beranda";
+import { BerandaEtalase } from "@/components/imms/baru/beranda-etalase";
 import { GaleriEmas } from "@/components/imms/galeri-emas";
 import { AnimasiBeranda } from "@/components/imms/animasi-beranda";
 import { GsapBeranda } from "@/components/imms/gsap-beranda";
@@ -49,9 +50,10 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     {ditolak && <div className="kaca panel text-[13px]" role="alert">Halaman itu memerlukan peran <b>{ditolak}</b>.</div>}
     {tertutup && <div className="kaca panel text-[13px]" role="alert">Halaman itu dimatikan untuk peran Anda. Hubungi Admin sistem bila perlu.</div>}
   </> : null;
-  // Versi 1.1.x: angka dan teks yang sama, susunan berbeda.
-  if (versiBaru((await versiTampil()).versi)) return (
-    <BerandaBaru c={c} masuk={masuk} dosen={dosen} nilai={nilaiKisah} galeri={galeri} pemberitahuan={pemberitahuan && <div className="eb-kabar">{pemberitahuan}</div>}
+  // Versi 2.0.0 ke atas: angka dan teks yang sama, susunan berbeda.
+  const { versi } = await versiTampil(), BerandaVersi = versi === "4.0.0" ? BerandaEtalase : BerandaBaru;
+  if (versiBaru(versi)) return (
+    <BerandaVersi c={c} masuk={masuk} dosen={dosen} nilai={nilaiKisah} galeri={galeri} pemberitahuan={pemberitahuan && <div className="eb-kabar">{pemberitahuan}</div>}
       kartu={[
         { kunci: "alat", judul: judulKartu("alat"), nilai: String(alat.length), ket: `${tidakOperasi} tidak beroperasi`, href: masuk ? "/imms/inventaris" : undefined },
         { kunci: "program", judul: judulKartu("program"), nilai: String(program), ket: `${dinilai} dari ${alat.length} sudah dinilai`, href: masuk ? "/imms/nilai-em" : undefined },
