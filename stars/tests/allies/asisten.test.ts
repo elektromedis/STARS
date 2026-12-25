@@ -139,3 +139,17 @@ test("AI gagal: tetap dijawab tanpa AI", async () => {
   assert.match(isiTeks(await tanya(teknisi, "bagaimana cara merawat pompa")), /tidak tersedia/);
 });
 test("harga model tidak dikenal dihitung mahal", () => { assert.equal(otak.hitungBiaya("claude", "claude-baru", 1e6, 0), 10); assert.equal(otak.hitungBiaya("ollama", "x", 1e6, 1e6), 0); });
+
+test("AI lokal: hanya untuk akun yang boleh melihat data alat, dan hanya data unitnya", async () => {
+  process.env.ALLIES_LLM_URL = process.env.GEMINI_BASE_URL!;
+  const jawab = { message: { content: "Ventilator tercatat rusak berat." } };
+  balas = [jawab];
+  const tanpaAlat = { ...teknisi, data: { ...teknisi.data, alat: false } };
+  await asisten.tanyaAsisten({ pesan: "bagaimana keadaan ventilator di gedung", riwayat: [], akses: tanpaAlat });
+  assert.equal(minta.length, 0, "tidak boleh memanggil AI lokal");
+  const j = await asisten.tanyaAsisten({ pesan: "bagaimana keadaan ventilator di gedung", riwayat: [], akses: teknisi });
+  assert.equal(minta.length, 1); assert.match(JSON.stringify(minta[0].body), /EM-ICU-013/); assert.match(String(j.sumber), /data tetap di server/);
+  balas = [jawab]; minta = [];
+  await asisten.tanyaAsisten({ pesan: "bagaimana keadaan ventilator di gedung", riwayat: [], akses: ruangan });
+  assert.doesNotMatch(JSON.stringify(minta), /EM-ICU/, "data unit lain tidak ikut");
+});
