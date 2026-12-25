@@ -10,7 +10,7 @@ const jepit = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const halus = (t: number) => t * t * (3 - 2 * t);
 const campur = (a: number, b: number, t: number) => a + (b - a) * t;
 type Lengkap = Required<Pose>;
-const KOSONG: Lengkap = { yaw: 0, pitch: 0, z: 1, urai: 0, fx: 0, fy: 0, fz: 0, dx: 0, dy: 0, tembus: 0 };
+const KOSONG: Lengkap = { yaw: 0, pitch: 0, z: 1, urai: 0, fx: 0, fy: 0, fz: 0, dx: 0, dy: 0, tembus: 0, buka: 0 };
 const NAMA = Object.keys(KOSONG) as (keyof Lengkap)[];
 const AWAL: Pose = { yaw: -0.5, pitch: 0.2, z: 0.92 };
 const LAMA_SOROTAN = 5200, BATAS_HP = 834;
@@ -90,6 +90,8 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
     terpilih = i; dari = { ...kini }; mulai = performance.now();
     dekat.classList.toggle("terpilih", i >= 0); pilihan.forEach((l, j) => l.classList.toggle("pilih", j === i));
     bTutup.hidden = i < 0; bNaik.disabled = i <= 0; bTurun.disabled = i >= BAGIAN.length - 1;
+    // HP: bagian ini ditempatkan tepat di bawah bilah atas, supaya keterangannya tidak tertutup menu bawah.
+    if (i >= 0 && hp()) layar!.scrollTo({ top: layar!.scrollTop + atas(dekat) - 60, behavior: diam() ? "auto" : "smooth" });
     if (fokus) (i < 0 ? $(".eb-pilihan button") : bTutup)?.focus({ preventScroll: true });
     bangun();
   }
