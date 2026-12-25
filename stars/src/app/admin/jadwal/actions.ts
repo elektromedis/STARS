@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { sesiApi } from "@/lib/sesi";
 import { audit, ipDari } from "@/lib/audit";
 import { nomorBerikut, skemaJadwal, tambahHari } from "@/lib/pemeliharaan";
+import { tempoBerikut } from "@/lib/imms";
 
 export type StatusAksi = { ok?: string; error?: string } | undefined;
 
@@ -66,6 +67,7 @@ async function terbitkanWo(jadwalId: number, email: string | null | undefined) {
   const kini = new Date();
   let berikut = tambahHari(j.berikutnya ?? kini, j.intervalHari);
   while (berikut <= kini) berikut = tambahHari(berikut, j.intervalHari);
+  if (j.jenisKegiatan) berikut = await tempoBerikut(j, berikut); // jadwal EMAS: hari kerja, maksimal 5 jam efektif sehari
   const nomor = await nomorBerikut("WO");
   await prisma.$transaction([
     prisma.perintahKerja.create({ data: { nomor, alatId: j.alatId, jadwalId: j.id, jenis: j.jenisKegiatan === "Inspeksi" ? "Inspeksi" : "Preventif", jatuhTempo: j.berikutnya, jadwalBelumValid: j.jenisKegiatan != null && !j.divalidasiPada, deskripsi: `${j.jenisKegiatan === "Inspeksi" ? "Inspeksi" : "Pemeliharaan preventif"}: ${j.nama} — ${j.alat.nama} (${j.alat.kode})`, prioritas: "Normal", checklist: j.checklist, status: "Terbuka" } }),

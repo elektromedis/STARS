@@ -8,6 +8,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { BULAN30, batasSelesai, bulanKeHari, downtimePerAlat, hitungEm, kepatuhan, waktuTanggap, type Kerusakan } from "./imms-hitung";
+import { lamaKegiatan, pilihTempo } from "./hari-kerja";
 
 export * from "./imms-hitung";
 
@@ -68,6 +69,22 @@ export const CEKLIS_TERENCANA = [
   "Uji fungsi setelah pemeliharaan",
 ].join("\n");
 
+/**
+ * Jatuh tempo berikutnya untuk satu jadwal EMAS: hari kerja yang jam efektifnya masih cukup, dihitung dari jadwal EMAS
+ * lain yang aktif. `batas` = tanggal paling lambat (bawaan: sasaran, agar interval tidak terlampaui).
+ */
+export async function tempoBerikut(j: { id?: number; alatId: number; jenisKegiatan: string | null }, sasaran: Date, batas = sasaran): Promise<Date> {
+  const [alat, lain] = await Promise.all([
+    prisma.alat.findUnique({ where: { id: j.alatId }, select: { nama: true, emPemeliharaan: true } }),
+    prisma.jadwalPreventif.findMany({
+      where: { aktif: true, jenisKegiatan: { not: null }, berikutnya: { gte: new Date(), lte: new Date(batas.getTime() + HARI) }, alat: { aktif: true }, ...(j.id ? { id: { not: j.id } } : {}) },
+      select: { berikutnya: true, jenisKegiatan: true, alat: { select: { nama: true, emPemeliharaan: true } } },
+    }),
+  ]);
+  const beban = lain.map((x) => ({ tanggal: x.berikutnya!, jam: lamaKegiatan(x.alat.nama, x.alat.emPemeliharaan, x.jenisKegiatan === "Inspeksi") }));
+  return pilihTempo(sasaran, lamaKegiatan(alat?.nama ?? "", alat?.emPemeliharaan ?? null, j.jenisKegiatan === "Inspeksi"), beban, new Date(), batas);
+}
+
 async function sinkronJadwal(alatId: number, jenis: JenisKegiatan, bulan: number | null) {
   const nama = JADWAL_EMAS[jenis];
   const ada = await prisma.jadwalPreventif.findFirst({ where: { alatId, nama } });
@@ -81,7 +98,9 @@ async function sinkronJadwal(alatId: number, jenis: JenisKegiatan, bulan: number
   const akhir = ada?.terakhir ?? (await prisma.perintahKerja.findFirst({ where: { alatId, jenis, status: "Selesai", tanggalSelesai: { not: null } }, orderBy: { tanggalSelesai: "desc" }, select: { tanggalSelesai: true } }))?.tanggalSelesai ?? null;
   const hitung = akhir ? new Date(akhir.getTime() + intervalHari * HARI) : pekanDepan;
   const sudahLewat = ada?.aktif && ada.berikutnya && ada.berikutnya.getTime() < kini ? ada.berikutnya : null; // yang sudah terlambat tetap terlambat
-  const berikutnya = hitung.getTime() > kini ? hitung : sudahLewat ?? pekanDepan;
+  const sasaran = hitung.getTime() > kini ? hitung : pekanDepan;
+  // Jadwal baru tanpa dasar tanggal boleh mundur sampai satu interval agar beban harian tidak menumpuk.
+  const berikutnya = sudahLewat && sasaran === pekanDepan ? sudahLewat : await tempoBerikut({ id: ada?.id, alatId, jenisKegiatan: jenis }, sasaran, sasaran === pekanDepan ? new Date(kini + intervalHari * HARI) : sasaran);
   const isi = { intervalHari, berikutnya, terakhir: akhir, aktif: true, divalidasiOleh: null, divalidasiPada: null };
   if (ada) await prisma.jadwalPreventif.update({ where: { id: ada.id }, data: isi });
   else await prisma.jadwalPreventif.create({ data: { alatId, nama, jenisKegiatan: jenis, checklist: jenis === "Preventif" ? CEKLIS_TERENCANA : null, ...isi } });
