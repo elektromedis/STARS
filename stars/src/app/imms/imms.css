@@ -539,6 +539,7 @@ html.a11y-diam .emas-nav-hp-item, html.a11y-diam .emas-nav-hp-item::after, html.
     animation: emas-aksi-muncul .35s cubic-bezier(.2, .9, .25, 1.15);
   }
   .emas-aksi[data-hp-buka="1"][data-dock="0"] { bottom: calc(66px + env(safe-area-inset-bottom)); }
+  body:has(.emas-aksi[data-hp-buka="1"]) .al-buka { display: none; } /* panel Lainnya memakai tempat tombol ALLIES */
   .emas-aksi[data-hp-buka="1"] .emas-aksi-tombol span { max-width: 120px; opacity: 1; margin-left: 8px; }
   .emas-aksi-pemicu {
     display: grid; place-items: center; position: fixed; z-index: 48; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom));
