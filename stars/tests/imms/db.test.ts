@@ -10,6 +10,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { AddressInfo } from "node:net";
+import { hariKerja, lamaKegiatan } from "../../src/lib/hari-kerja";
+import { hariWib } from "../../src/lib/imms-hitung";
 
 const lewati = process.env.SIMGPS_SKIP_DB_TEST === "1";
 const dir = mkdtempSync(join(tmpdir(), "emas-uji-"));
@@ -62,8 +64,21 @@ test("jatuh tempo pertama mengikuti pelaksanaan terakhir jenis kegiatan yang sam
   await prisma.perintahKerja.create({ data: { nomor: "WO-EM2", alatId: a.id, jenis: "Preventif", deskripsi: "PM", status: "Selesai", tanggalSelesai: selesai } });
   await imms.perbaruiEm(a.id, "Penilaian", "uji");
   const j = await jadwal(a.id);
-  assert.equal(j.Preventif.berikutnya!.getTime(), selesai.getTime() + 183 * HARI);
-  assert.ok(Math.abs(j.Inspeksi.berikutnya!.getTime() - Date.now() - 7 * HARI) < 60_000);
+  // Hari kerja terakhir sebelum (atau tepat pada) selesai + 183 hari; tidak pernah melewati intervalnya.
+  const sasaran = selesai.getTime() + 183 * HARI, pm = j.Preventif.berikutnya!;
+  assert.ok(hariKerja(pm) && hariWib(pm) <= hariWib(new Date(sasaran)) && sasaran - pm.getTime() < 12 * HARI);
+  assert.ok(hariKerja(j.Inspeksi.berikutnya!) && Math.abs(j.Inspeksi.berikutnya!.getTime() - Date.now() - 7 * HARI) < 9 * HARI);
+});
+
+test("banyak jadwal baru sekaligus disebar: hari kerja saja, maksimal 5 jam efektif sehari", { skip: lewati }, async () => {
+  const id: number[] = [];
+  for (let i = 0; i < 12; i++) { const a = await alatBaru(`SEBAR-${i}`, { emFungsi: 9, emRisiko: 5, emPemeliharaan: 4 }); id.push(a.id); await imms.perbaruiEm(a.id, "Penilaian", "uji"); }
+  const semua = await prisma.jadwalPreventif.findMany({ where: { aktif: true, jenisKegiatan: { not: null } }, include: { alat: true } });
+  assert.equal(semua.filter((x) => id.includes(x.alatId)).length, 24);
+  const hari = new Map<number, number>();
+  for (const x of semua) { assert.ok(hariKerja(x.berikutnya!)); const n = hariWib(x.berikutnya!); hari.set(n, (hari.get(n) ?? 0) + lamaKegiatan(x.alat.nama, x.alat.emPemeliharaan, x.jenisKegiatan === "Inspeksi")); }
+  assert.ok(Math.max(...hari.values()) <= 5 + 1e-9);
+  await prisma.jadwalPreventif.deleteMany({ where: { alatId: { in: id } } });
 });
 
 test("wewenang: jabatan terpisah; admin sistem hanya menggantikan selama jabatan kosong", { skip: lewati }, async () => {

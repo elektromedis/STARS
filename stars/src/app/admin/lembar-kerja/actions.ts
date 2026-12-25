@@ -8,6 +8,7 @@ import { sesiHalaman } from "@/lib/sesi";
 import { audit, ipDari } from "@/lib/audit";
 import { buatTte } from "@/lib/tte";
 import { HASIL_LK, nomorLKBaru, type IsiLK } from "@/lib/lembar-kerja";
+import { tempoBerikut } from "@/lib/imms";
 
 const s = (fd: FormData, k: string, n = 300) => String(fd.get(k) ?? "").trim().slice(0, n);
 const pesan = (url: string, k: "ok" | "error", t: string): never => redirect(`${url}${url.includes("?") ? "&" : "?"}${k}=${encodeURIComponent(t)}`);
@@ -87,8 +88,10 @@ export async function putuskanLK(fd: FormData) {
   await prisma.lembarKerja.update({ where: { nomor }, data: { status: "Disetujui" } });
   // Tindak lanjut otomatis: catat tanggal uji fungsi / perbarui jadwal preventif alat.
   if (l.kegiatan === "Inspeksi") await prisma.alat.update({ where: { id: l.alatId }, data: { tanggalUjiFungsi: l.tanggal } });
-  else for (const j of await prisma.jadwalPreventif.findMany({ where: { alatId: l.alatId, aktif: true, OR: [{ jenisKegiatan: null }, { jenisKegiatan: "Preventif" }] } }))
-    await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: l.tanggal, berikutnya: new Date(l.tanggal.getTime() + j.intervalHari * 864e5) } });
+  else for (const j of await prisma.jadwalPreventif.findMany({ where: { alatId: l.alatId, aktif: true, OR: [{ jenisKegiatan: null }, { jenisKegiatan: "Preventif" }] } })) {
+    const berikut = new Date(l.tanggal.getTime() + j.intervalHari * 864e5);
+    await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: l.tanggal, berikutnya: j.jenisKegiatan ? await tempoBerikut(j, berikut) : berikut } });
+  }
   await audit("lk.setujui", { email: se.user.email, ip, objek: nomor });
   revalidatePath("/admin/lembar-kerja");
   pesan(url, "ok", "Lembar kerja disetujui & ditandatangani secara elektronik.");

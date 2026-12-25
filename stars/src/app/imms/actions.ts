@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { sesiAksiImms as sesiImms, tolakTamu } from "@/lib/imms-sesi";
 import { nomorBerikut } from "@/lib/pemeliharaan";
-import { perbaruiEm, type JenisKegiatan } from "@/lib/imms";
+import { perbaruiEm, tempoBerikut, type JenisKegiatan } from "@/lib/imms";
 import { bolehAksi, wewenang, type KodeAksi } from "@/lib/role";
 import { kesimpulanInspeksi, putuskanBaris, type BarisUkur } from "@/lib/batas-ukur";
 import { kabariSetelahSimpan } from "@/lib/notif-laporan";
@@ -126,7 +126,7 @@ export async function buatInspeksiAlat(f: FormData) {
 async function tutupJadwal(jadwalId: number | null) {
   if (!jadwalId) return;
   const j = await prisma.jadwalPreventif.findUnique({ where: { id: jadwalId } });
-  if (j) await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: new Date(), berikutnya: new Date(Date.now() + j.intervalHari * 86_400_000) } });
+  if (j) await prisma.jadwalPreventif.update({ where: { id: j.id }, data: { terakhir: new Date(), berikutnya: await tempoBerikut(j, new Date(Date.now() + j.intervalHari * 86_400_000)) } });
 }
 
 /** Simpan lembar kerja hasil pemeriksaan: tepat satu per perintah kerja preventif/inspeksi (naskah Tabel 3.8). */
