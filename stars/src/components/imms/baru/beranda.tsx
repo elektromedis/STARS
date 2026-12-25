@@ -67,7 +67,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
               : <><Link className="eb-pil" href="/imms/lapor">{atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "")}</Link><Link className="eb-pil garisan" href="/imms/riwayat">Lacak laporan</Link></>}
           </p>
         </div>
-        <canvas className="eb-k-hero" role="img" aria-label="Monitor pasien tiga dimensi dengan stiker QR EMAS" />
+        <canvas className="eb-k-hero" role="img" aria-label="Monitor pasien GE B650 dan CARESCAPE ONE, tiga dimensi, dengan stiker QR EMAS" />
       </section>
 
       {c.media.posisi === "bawah-hero" && galeri && <div className="eb-galeri">{galeri}</div>}

@@ -60,7 +60,7 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
       {c.media.posisi === "atas" && galeri && <div className="eb-galeri">{galeri}</div>}
 
       <section className="eb-hero" id="eb-atas" aria-labelledby="eb-h1">
-        <canvas className="eb-k-hero" role="img" aria-label="Monitor pasien tiga dimensi dengan stiker QR EMAS" />
+        <canvas className="eb-k-hero" role="img" aria-label="Monitor pasien GE B650 dan CARESCAPE ONE, tiga dimensi, dengan stiker QR EMAS" />
         <div className="eb-kata">
           {dosen && <p className="eb-dosen">{atau(be.labelDosen, B.labelDosen)}</p>}
           <p className="et-kepala">{nama}</p>
@@ -141,7 +141,7 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
       </section>
 
       {c.media.posisi === "bawah" && galeri && <div className="eb-galeri">{galeri}</div>}
-      <div className="et-catatan"><p>* Muka monitor memakai foto unit GE B650 di RSUD. Isi alat, stiker, dan gambar lain adalah ilustrasi. Hitungan nilai EM, riwayat, kalender, dan tabel contoh bukan data rumah sakit.</p><p>* Batas program nilai EM saat ini {nilai.ambang}. Alur kerja mengikuti Permenkes 65/2016 dan WHO IMMIS 2025.</p></div>
+      <div className="et-catatan"><p>* Muka monitor memakai foto unit GE B650 dan CARESCAPE ONE di RSUD. Isi alat, stiker, dan gambar lain adalah ilustrasi. Hitungan nilai EM, riwayat, kalender, dan tabel contoh bukan data rumah sakit.</p><p>* Batas program nilai EM saat ini {nilai.ambang}. Alur kerja mengikuti Permenkes 65/2016 dan WHO IMMIS 2025.</p></div>
       <footer className="eb-kaki"><KakiMenu /><p>{nama}. {kepanjangan}.{c.identitas.instansi && ` ${c.identitas.instansi}.`}</p></footer>
       <PemasangGerak mati={c.tampilan.animasi === "mati"} etalase />
     </div></div>

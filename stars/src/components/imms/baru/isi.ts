@@ -1,5 +1,5 @@
 /** Isi tetap Beranda versi 2.0.0 ke atas: bagian alat, adegan gulir, dan gambar. Angka nyata datang dari server, bukan dari sini. */
-export type Pose = { yaw: number; pitch: number; z: number; urai?: number; fx?: number; fy?: number; fz?: number; dx?: number; dy?: number; tembus?: number; buka?: number };
+export type Pose = { yaw: number; pitch: number; z: number; urai?: number; fx?: number; fy?: number; fz?: number; dx?: number; dy?: number; tembus?: number; buka?: number; kawan?: number };
 
 export const BAGIAN: { n: string; t: string; p: Pose }[] = [
   { n: "Stiker QR", t: "Pindai dengan HP. Halaman alat terbuka, siap lapor.", p: { yaw: 0.3, pitch: 0.12, z: 3.1, fx: 58, fy: 98, fz: 38 } },

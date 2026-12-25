@@ -1,3 +1,4 @@
+import fotoCs1 from "./foto/monitor-cs1.webp";
 import fotoLayar from "./foto/monitor-layar.webp";
 import fotoRangka from "./foto/monitor-rangka.webp";
 import { Model } from "./model-monitor";
@@ -12,9 +13,9 @@ const jepit = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const halus = (t: number) => t * t * (3 - 2 * t);
 const campur = (a: number, b: number, t: number) => a + (b - a) * t;
 type Lengkap = Required<Pose>;
-const KOSONG: Lengkap = { yaw: 0, pitch: 0, z: 1, urai: 0, fx: 0, fy: 0, fz: 0, dx: 0, dy: 0, tembus: 0, buka: 0 };
+const KOSONG: Lengkap = { yaw: 0, pitch: 0, z: 1, urai: 0, fx: 0, fy: 0, fz: 0, dx: 0, dy: 0, tembus: 0, buka: 0, kawan: 0 };
 const NAMA = Object.keys(KOSONG) as (keyof Lengkap)[];
-const AWAL: Pose = { yaw: -0.5, pitch: 0.2, z: 0.92 };
+const AWAL: Pose = { yaw: -0.5, pitch: 0.2, z: 0.78, fx: -62, kawan: 1 };
 const LAMA_SOROTAN = 5200, BATAS_HP = 834;
 
 type Panggung = { k: HTMLCanvasElement; tampak: boolean; kotor: boolean; akhir: number; ukur: () => void; gambar: (now: number) => void };
@@ -61,7 +62,7 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
   }
 
   // Foto muka monitor dimuat sekali, lalu semua panggung digambar ulang. Bila gagal, alat tetap tampil polos.
-  for (const [nama, f] of [["rangka", fotoRangka], ["layar", fotoLayar]] as const) {
+  for (const [nama, f] of [["rangka", fotoRangka], ["layar", fotoLayar], ["cs1", fotoCs1]] as const) {
     const g = new Image();
     g.onload = () => { Model.foto({ [nama]: g }); if (lepas) return; panggung.forEach((p) => { p.kotor = true; }); bangun(); };
     g.src = f.src;
@@ -74,7 +75,7 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
     lamaHero += jepit(now - laluHero, 0, 60); laluHero = now;
     const t = diam() ? 0 : lamaHero / 1000, turun = diam() ? 0 : jepit(layar.scrollTop / tinggi());
     arah.x += (arah.tx - arah.x) * 0.08; arah.y += (arah.ty - arah.y) * 0.08;
-    return { ...KOSONG, yaw: 0.46 + Math.sin(t * 0.5) * 0.09 + arah.x * 0.3 - turun * 0.5, pitch: 0.17 + Math.sin(t * 0.37) * 0.025 + arah.y * 0.14, dy: 0.03 };
+    return { ...KOSONG, yaw: 0.46 + Math.sin(t * 0.5) * 0.09 + arah.x * 0.3 - turun * 0.5, pitch: 0.17 + Math.sin(t * 0.37) * 0.025 + arah.y * 0.14, dy: 0.03, z: 0.82, fx: -58, kawan: 1 };
   });
   const bJeda = $<HTMLButtonElement>(".et-jeda");
   bJeda?.addEventListener("click", () => { const j = akar.dataset.jeda !== "1"; akar.dataset.jeda = j ? "1" : "0"; bJeda.setAttribute("aria-label", j ? "Putar gerak gambar" : "Jeda gerak gambar"); bangun(); }, opsi);
