@@ -210,6 +210,8 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
   const tautan = $$<HTMLAnchorElement>(".eb-lokal nav a"), bagian = tautan.map((a) => $(a.hash));
   const navLokal = (b: boolean) => { nav?.classList.toggle("buka", b); bLokal?.setAttribute("aria-expanded", String(b)); };
   bLokal?.addEventListener("click", () => navLokal(!nav?.classList.contains("buka")), opsi);
+  // Daftar bagian di HP menutup saat menekan di luarnya.
+  document.addEventListener("pointerdown", (e) => { if (lokal && !lokal.contains(e.target as Node)) navLokal(false); }, opsi);
   let bagianKini = -2;
   const garisKe = (b: number) => { if (!garis) return; const a = tautan[b]; garis.style.opacity = a ? "1" : "0"; if (a) garis.style.transform = `translateX(${a.offsetLeft + 12}px) scaleX(${Math.max(1, a.offsetWidth - 24)})`; };
   function gulir() {

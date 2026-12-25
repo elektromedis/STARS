@@ -74,6 +74,7 @@ export function judulHalaman(path: string, cms?: CmsKerangka) {
   if (path === "/imms/notifikasi") return "Notifikasi";
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";
+  if (path === "/imms/presentasi/ubah") return "Ubah Presentasi";
   if (path === "/imms/cms") return "CMS";
   return atau(cms?.identitas.nama, "EMAS");
 }

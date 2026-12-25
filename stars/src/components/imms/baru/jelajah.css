@@ -17,7 +17,7 @@
 .ej .et-teks .ej-rumus { margin-top: 14px; font-size: 14.5px; font-variant-numeric: tabular-nums; }
 .ej .et-podium { height: clamp(330px, 29vw, 420px); } .ej .et-podium > button { cursor: pointer; } .ej .et-podium i { transition: height .5s var(--halus); } .ej .et-podium i[data-masuk] { background: linear-gradient(#8ff3e2, #2aa594); }
 .ej .et-podium svg { transition: opacity .3s; } .ej .et-podium button:not([aria-pressed="true"]) :is(svg, i) { opacity: .5; } .ej .et-podium button:hover :is(svg, i) { opacity: .85; } .ej .et-podium button[aria-pressed="true"] span { font-weight: 700; opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
-.ej-geser { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; padding: 22px 24px; background: rgba(255, 255, 255, .07); border-radius: 16px; } .ej-geser label { display: grid; gap: 2px; } .ej-geser label > span { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; } .ej-geser output { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ej-geser { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 32px; padding: 22px 24px; background: rgba(255, 255, 255, .07); border-radius: 16px; } .ej-geser label { display: grid; gap: 2px; } .ej-geser label > span { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; } .ej-geser em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ej-geser input { width: 100%; height: 34px; margin: 0; accent-color: #5eead4; cursor: pointer; touch-action: pan-y; } .ej-geser small { min-height: 2.8em; font-size: 13px; line-height: 1.4; color: #b4c2bf; }
 .ej-geser > p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; font-size: 13px; color: #b4c2bf; } .ej-geser > p button { min-height: 32px; font-weight: 700; color: #fff; text-decoration: underline; text-underline-offset: 4px; } .ej-geser > p button:disabled { opacity: .45; text-decoration: none; }
 .imms[data-versi="5.0.0"] .ej .ej-nilai :focus-visible { outline-color: #fff; }
@@ -29,6 +29,10 @@
 
 /* cerita: kalimat menyala, lalu kartu */
 .ej .eb-nyala { --ink: #f3f6f5; --ink2: #a9c4c0; --garis: rgba(243, 246, 245, .24); --tebal: rgba(243, 246, 245, .45); --bg: #0c1110; padding-block: clamp(70px, 8vw, 120px); } .ej .eb-nyala-teks { max-width: 20em; margin: 0 0 clamp(40px, 5vw, 72px); font-weight: 800; }
+
+/* bayangan lantai memudar di tepi gambar; bingkai HP terlihat di mode gelap */
+.ej .eb-dekat.terpilih .eb-k-dekat { -webkit-mask-image: linear-gradient(#000 84%, transparent); mask-image: linear-gradient(#000 84%, transparent); }
+html.dark .ej .eb-hp { outline: 1px solid rgba(243, 246, 245, .28); }
 
 /* langkah lapor bertab */
 .ej .eb-lapor { background: var(--muka2); } .ej .eb-langkah article { border-radius: 16px; } .ej .eb-langkah article small { font-size: 14px; font-weight: 700; color: var(--taut); } .ej .eb-lapor > .et-aksi { justify-content: center; margin-top: 32px; } .ej .eb-adegan { border-radius: 12px; }
