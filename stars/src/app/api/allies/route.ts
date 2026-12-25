@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { auth } from "@/auth";
 import { aksesAllies } from "@/lib/akses";
 import { sesiApi } from "@/lib/sesi";
 import { jawabAllies, type Jawaban } from "@/lib/allies";
