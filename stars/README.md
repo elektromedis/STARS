@@ -32,7 +32,7 @@ npm run build
 
 - Tombol **Masuk** → `/login`. Akun pertama (Super Admin) dibuat otomatis dari `SUPERADMIN_EMAIL`/`SUPERADMIN_PASSWORD` di `.env` saat seed atau saat server pertama kali start. Ganti sandinya lewat Admin → Pengguna.
 - Peran: **Viewer** (lihat admin) < **Operator** (unggah data; bisa dibatasi satu unit kerja) < **Admin** (semua unit, kelola pengguna, cadangan) < **Super Admin**.
-- Perlindungan: sesi 8 jam, 5 percobaan login per 15 menit per IP, akun terkunci 15 menit setelah 10 sandi salah, semua kejadian tercatat di audit log (Admin → Sistem).
+- Perlindungan: sesi 8 jam, 5 sandi salah per akun dan 40 per IP dalam 15 menit, akun terkunci 15 menit setelah 10 sandi salah, semua kejadian tercatat di audit log (Admin → Sistem).
 
 ## Administrasi Excel (`/admin`)
 

@@ -371,7 +371,7 @@ Bila Docker belum boleh dipasang, alternatif sementara: `jalankan-produksi.bat` 
 | Login & sesi | Auth.js v5 (`src/auth.ts`, `src/auth.config.ts`), Credentials + bcrypt (cost 12), sesi JWT 8 jam, halaman `/login` |
 | Peran | `src/lib/peran.ts`: Viewer < Operator < Admin < Super Admin; pemeriksaan di setiap halaman/route lewat `src/lib/sesi.ts`, bukan hanya menyembunyikan tombol |
 | Batas unit | Operator dengan `unitKerjaId` hanya boleh menyimpan baris unitnya (baris lain ditandai error) |
-| Pembatas login | `src/lib/rate-limit.ts`: 5 percobaan / 15 menit per IP; akun dikunci 15 menit setelah 10 sandi salah |
+| Pembatas login | `src/lib/batas-masuk.ts`: 5 sandi salah per akun+IP dan 40 per IP / 15 menit (sejak 25 Des 2026); akun dikunci 15 menit setelah 10 sandi salah |
 | Audit | tabel `AuditLog` (login berhasil/gagal/dibatasi, impor, kelola pengguna, cadangan, sinkron) di Admin → Sistem |
 | Kelola pengguna | `/admin/pengguna` (Admin+): tambah, ubah peran/unit/aktif, setel ulang sandi; hanya Super Admin yang menetapkan Super Admin; tidak bisa menonaktifkan diri sendiri |
 | Super Admin pertama | otomatis dari `SUPERADMIN_EMAIL/PASSWORD` saat seed **atau** saat server start (`src/instrumentation.ts` → `src/lib/bootstrap.ts`) bila belum ada pengguna |

@@ -5,7 +5,8 @@ import { z } from "zod";
 import { authConfig } from "./auth.config";
 import { prisma } from "./lib/prisma";
 import { audit } from "./lib/audit";
-import { batasi, reset } from "./lib/rate-limit";
+import { batasi } from "./lib/rate-limit";
+import { masukBerhasil, mulaiMasuk } from "./lib/batas-masuk";
 import { cekTamu, PERAN_DOSEN, PERAN_TAMU, statusDosen } from "./lib/tamu";
 
 const MAKS_GAGAL_AKUN = 10; // setelah ini akun dikunci 15 menit
@@ -25,10 +26,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
 
-        // 1) pembatas per IP: 5 percobaan / 15 menit
-        const b = batasi(`login:${ip}`, 5, KUNCI_MENIT * 60 * 1000);
+        // 1) pembatas per akun+IP dan per IP (lihat lib/batas-masuk.ts)
+        const b = mulaiMasuk(ip, email);
         if (!b.boleh) {
-          await audit("login.dibatasi", { email, ip, detail: `IP melebihi 5 percobaan; coba lagi ${b.sisaDetik}s` });
+          await audit("login.dibatasi", { email, ip, detail: `${b.sebab}; coba lagi ${b.sisaDetik}s` });
           return null;
         }
 
@@ -56,7 +57,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         await prisma.pengguna.update({ where: { id: u.id }, data: { gagalLogin: 0, terkunciSampai: null, terakhirLogin: new Date() } });
-        reset(`login:${ip}`);
+        masukBerhasil(ip, email);
         await audit("login.berhasil", { email, ip });
         return { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: u.peran, unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null };
       },

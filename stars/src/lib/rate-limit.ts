@@ -20,6 +20,12 @@ export function reset(kunci: string) {
   ember.delete(kunci);
 }
 
+/** Batalkan satu hitungan (mis. percobaan yang ternyata berhasil), tanpa menghapus hitungan lain pada kunci yang sama. */
+export function kembalikan(kunci: string) {
+  const e = ember.get(kunci);
+  if (e && e.hitung > 0) e.hitung -= 1;
+}
+
 // bersihkan entri lama tiap 10 menit agar memori tidak membengkak
 if (typeof setInterval === "function") {
   const t = setInterval(() => {
