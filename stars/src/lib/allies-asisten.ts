@@ -122,7 +122,8 @@ export async function tanyaAsisten({ pesan, riwayat, akses, uji = false, karyawa
     if (h.total || h.tolak || !["cari_alat", "detail_alat"].includes(niat.fungsi) || akses.bacaSaja || !bolehDataAsli()) return { blok: blokBaca(h), saran: lanjutan(akses, niat.fungsi), asli: aslinya(h), sumber: aturan };
   }
   let catatan = "";
-  if (!akses.bacaSaja && bolehDataAsli()) {
+  // AI lokal membaca data semua alat (tanpa pemeriksaan per kelompok data): hanya untuk akun yang boleh melihat data alat.
+  if (!akses.bacaSaja && bolehDataAsli() && (penyedia() !== "ollama" || akses.data.alat)) {
     if (!bolehAi()) catatan = "Batas pertanyaan AI per jam tercapai. Jawaban ini tanpa AI.";
     else try { return penyedia() === "ollama" ? { ...(await jawabAI(pesan, riwayat, karyawan, akses.unit)), sumber: labelOtak() } : await denganAi({ uji: false, akses, pesan, riwayat }); }
     catch (e) { console.error("[allies] AI gagal:", e instanceof Error ? e.message : "galat"); catatan = e instanceof BatasBiaya ? "Batas biaya AI bulan ini tercapai. Jawaban ini tanpa AI." : "AI sedang tidak tersedia. Jawaban ini tanpa AI."; }
