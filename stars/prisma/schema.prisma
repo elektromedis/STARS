@@ -39,6 +39,7 @@ model Ruangan {
   aktif        Boolean   @default(true)
   padananAspak String? // ruang standar ASPAK (Fase G)
   alat         Alat[]
+  pengguna     Pengguna[]
 
   @@unique([nama, unitKerjaId])
   @@index([unitKerjaId])
@@ -67,6 +68,20 @@ model Pengguna {
   catatanDaftar  String?
   /// token rahasia umpan kalender (.ics) pribadi untuk Google Calendar "Dari URL"
   tokenKalender  String?           @unique
+  // Profil EMAS (/imms/akun). Data pribadi: hanya tampil bagi pemilik akun dan Super Admin (CMS Pengguna).
+  /// nama berkas di UPLOAD_DIR/emas-profil, disajikan lewat /api/imms/profil/foto/[id]
+  foto           String?
+  /// status hari ini (lib/profil.ts); hanya berlaku pada statusTanggal (YYYY-MM-DD, WIB)
+  statusHari     String?
+  statusTanggal  String?
+  /// ruangan tempat bertugas, keterangan saja (batas akses tetap unitKerjaId). null = semua ruangan
+  ruangan        Ruangan?          @relation(fields: [ruanganId], references: [id])
+  ruanganId      Int?
+  telepon        String?
+  nip            String?
+  noStr          String?
+  noSip          String?
+  pangkat        String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
   perintahKerja  PerintahKerja[]   @relation("TeknisiPerintah")

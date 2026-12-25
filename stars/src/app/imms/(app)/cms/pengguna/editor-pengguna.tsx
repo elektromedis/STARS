@@ -3,8 +3,9 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, Plus, Save, Search, Trash2 } from "lucide-react";
+import { KeyRound, Plus, Save, Search, Trash2, UserRound } from "lucide-react";
 import { TabKartuAkun } from "./kartu-akun";
+import { PanelProfil } from "./panel-profil";
 import { hapusRoleCms, setelSandiCms, simpanAksesCms, simpanPenggunaCms, simpanRoleCms, type HasilPengguna } from "./actions";
 
 type Pengguna = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null; wajib: boolean; jabatan: string | null };
@@ -36,6 +37,7 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
   const daftar = useMemo(() => pengguna.filter((p) => !cari || `${p.nama} ${p.email} ${p.role ?? ""}`.toLowerCase().includes(cari.toLowerCase())), [pengguna, cari]);
   const baris = (p: Pengguna) => ubahan[p.id] ?? p;
   const ubahBaris = (p: Pengguna, v: Partial<Pengguna>) => setUbahan((u) => ({ ...u, [p.id]: { ...baris(p), ...v } }));
+  const [profil, setProfil] = useState<number | null>(null);
   const pilihRole = (nama: string) => role.find((r) => r.nama === nama);
 
   // ---------- Peran ----------
@@ -85,6 +87,8 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
           })}><Plus size={15} /> Tambah pengguna</button>
         </section>
 
+        {profil && <PanelProfil key={profil} id={profil} tutup={() => setProfil(null)} />}
+
         <section className="kaca panel space-y-3">
           <div className="relative max-w-sm"><Search size={15} className="redup2 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden />
             <input className="isian cari" placeholder="Cari nama, email, peran…" value={cari} onChange={(e) => setCari(e.target.value)} aria-label="Cari pengguna" /></div>
@@ -109,6 +113,7 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
                           if (r.ok) setUbahan((u) => { const n = { ...u }; delete n[p0.id]; return n; });
                           return r;
                         })} aria-label={`Simpan ${p.nama}`}><Save size={14} /></button>
+                        <button type="button" className="kapsul" onClick={() => setProfil(p0.id)} aria-label={`Profil ${p.nama}`} title="Profil"><UserRound size={14} /></button>
                         <button type="button" className="kapsul" disabled={sibuk} onClick={() => {
                           const s = prompt(`Sandi baru untuk ${p.email} (min. 8 karakter):`);
                           if (s) jalankan(() => setelSandiCms(p.id, s));
