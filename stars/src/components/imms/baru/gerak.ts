@@ -79,7 +79,16 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
     return p;
   };
   let terpilih = -1, dari = poseMilik(-1), kini = { ...dari }, mulai = 0;
-  const pDekat = buatPanggung(".eb-k-dekat", () => kini);
+  // data-putar (5.0.0): alat bisa diputar dengan menyeret. Sudut dibatasi karena model digambar dari depan.
+  const seret = { x: 0, y: 0, aktif: false, px: 0, py: 0 }, kDekat = $<HTMLCanvasElement>(".eb-k-dekat[data-putar]");
+  const pDekat = buatPanggung(".eb-k-dekat", () => (seret.x || seret.y ? { ...kini, yaw: jepit(kini.yaw + seret.x, -1, 1), pitch: jepit(kini.pitch + seret.y, -0.1, 0.55) } : kini));
+  kDekat?.addEventListener("pointerdown", (e) => { seret.aktif = true; seret.px = e.clientX; seret.py = e.clientY; kDekat.setPointerCapture(e.pointerId); kDekat.dataset.seret = "1"; }, opsi);
+  kDekat?.addEventListener("pointermove", (e) => {
+    if (!seret.aktif || !pDekat) return;
+    seret.x = jepit(kini.yaw + seret.x + (e.clientX - seret.px) * 0.007, -1, 1) - kini.yaw; seret.y = jepit(kini.pitch + seret.y + (e.clientY - seret.py) * 0.004, -0.1, 0.55) - kini.pitch;
+    seret.px = e.clientX; seret.py = e.clientY; pDekat.kotor = true; bangun();
+  }, opsi);
+  for (const n of ["pointerup", "pointercancel"]) kDekat?.addEventListener(n, () => { seret.aktif = false; delete kDekat.dataset.seret; }, opsi);
   pekerjaan.add((now) => {
     if (!mulai) return false;
     const t = diam() ? 1 : jepit((now - mulai) / 950), e = 1 - (1 - t) ** 3, tuju = poseMilik(terpilih);
@@ -91,6 +100,7 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
   const bNaik = $<HTMLButtonElement>(".eb-naik"), bTurun = $<HTMLButtonElement>(".eb-turun"), bTutup = $<HTMLButtonElement>(".eb-tutup");
   function pilih(i: number, fokus = false) {
     if (!dekat || !bNaik || !bTurun || !bTutup) return;
+    kini.yaw += seret.x; kini.pitch += seret.y; seret.x = seret.y = 0; // lanjut dari posisi yang diseret
     terpilih = i; dari = { ...kini }; mulai = performance.now();
     dekat.classList.toggle("terpilih", i >= 0); pilihan.forEach((l, j) => l.classList.toggle("pilih", j === i));
     bTutup.hidden = i < 0; bNaik.disabled = i <= 0; bTurun.disabled = i >= BAGIAN.length - 1;

@@ -12,6 +12,7 @@ import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { atau, isiTempat, TEKS_BAWAAN, urlMedia, versiBaru } from "@/lib/emas-cms";
 import { BerandaBaru } from "@/components/imms/baru/beranda";
 import { BerandaEtalase } from "@/components/imms/baru/beranda-etalase";
+import { BerandaJelajah } from "@/components/imms/baru/beranda-jelajah";
 import { GaleriEmas } from "@/components/imms/galeri-emas";
 import { AnimasiBeranda } from "@/components/imms/animasi-beranda";
 import { GsapBeranda } from "@/components/imms/gsap-beranda";
@@ -51,7 +52,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     {tertutup && <div className="kaca panel text-[13px]" role="alert">Halaman itu dimatikan untuk peran Anda. Hubungi Admin sistem bila perlu.</div>}
   </> : null;
   // Versi 2.0.0 ke atas: angka dan teks yang sama, susunan berbeda.
-  const { versi } = await versiTampil(), BerandaVersi = versi === "4.0.0" ? BerandaEtalase : BerandaBaru;
+  const { versi } = await versiTampil(), BerandaVersi = versi === "5.0.0" ? BerandaJelajah : versi === "4.0.0" ? BerandaEtalase : BerandaBaru;
   if (versiBaru(versi)) return (
     <BerandaVersi c={c} masuk={masuk} dosen={dosen} nilai={nilaiKisah} galeri={galeri} pemberitahuan={pemberitahuan && <div className="eb-kabar">{pemberitahuan}</div>}
       kartu={[

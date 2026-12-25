@@ -8,13 +8,15 @@ import { KakiMenu, PetakPintasan, PilMenu, TautMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
 
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
-const FOTO: Record<string, NamaGambar> = { alat: "monitor", program: "nilai", jadwal: "jadwal", keluhan: "hp", pm: "periksa", tanggap: "lacak", mttr: "kerja", downtime: "ventilator", tepat: "kalibrasi" };
-const CERITA: NamaGambar[] = ["stiker", "kalibrasi", "tanda"], PODIUM: NamaGambar[] = ["timbangan", "suction", "monitor", "monitor", "ventilator"];
+export const FOTO: Record<string, NamaGambar> = { alat: "monitor", program: "nilai", jadwal: "jadwal", keluhan: "hp", pm: "periksa", tanggap: "lacak", mttr: "kerja", downtime: "ventilator", tepat: "kalibrasi" };
+export const CERITA: NamaGambar[] = ["stiker", "kalibrasi", "tanda"];
+const PODIUM: NamaGambar[] = ["timbangan", "suction", "monitor", "monitor", "ventilator"];
 const ALAT: [NamaGambar, string, string][] = [["monitor", "Monitor pasien", "monitor"], ["infus", "Infusion pump", "infusion"], ["ventilator", "Ventilator", "ventilator"], ["defibrilator", "Defibrilator", "defibri"]];
-const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"], CATAT = [["Infusion pump", "IGD", "Baterai lemah"], ["Monitor pasien", "ICU", "Layar mati"], ["Suction", "Bedah", "Daya hisap turun"]];
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+export const CATAT = [["Infusion pump", "IGD", "Baterai lemah"], ["Monitor pasien", "ICU", "Layar mati"], ["Suction", "Bedah", "Daya hisap turun"]];
 
 /** Deret kartu yang digeser: garis kemajuan dan dua panah bulat di bawahnya. */
-function Deret({ label, children }: { label: string; children: React.ReactNode }) {
+export function Deret({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div data-deret="">
       <ul className="et-rel et-giliran" tabIndex={0} aria-label={label}>{children}</ul>
