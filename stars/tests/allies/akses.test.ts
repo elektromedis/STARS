@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cakupanAllies } from "../../src/lib/akses";
+import { cakupanAllies } from "../../src/lib/akses-allies";
 
 test("Viewer selalu mendapat akses baca lintas unit, termasuk tanpa unit", () => {
   assert.deepEqual(cakupanAllies("Viewer", null), { boleh: true, unitId: null, peran: "Viewer" });
