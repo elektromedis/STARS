@@ -8,7 +8,9 @@ import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { adalahPeran } from "@/lib/peran";
 import { AKSI, MENU_AKSES, ROLE_PENUH, bacaRoleKustom, bacaSemuaAkses, namaRole, roleDikenal, simpanAksesRole, simpanRoleKustom } from "@/lib/role";
-import { sandiAcak } from "@/lib/nama-pengguna";
+import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
+import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
+import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
 import { buatPengguna, setelUlangSandi, ubahPengguna } from "@/app/admin/pengguna/actions";
 
 export type HasilPengguna = { ok: boolean; pesan: string };
@@ -40,6 +42,47 @@ export async function setelSandiCms(id: number, sandi: string): Promise<HasilPen
   await superAdmin();
   const fd = new FormData(); fd.set("id", String(id)); fd.set("sandi", sandi);
   return hasil(await setelUlangSandi(undefined, fd));
+}
+
+/* ───────── Profil satu pengguna: diambil saat dibuka, tidak ikut dikirim bersama daftar ───────── */
+const KOLOM_PROFIL = { telepon: true, nip: true, noStr: true, noSip: true, pangkat: true } as const;
+export type ProfilCms = { id: number; nama: string; email: string; foto: string | null; status: string | null; unit: string | null; ruangan: string | null; pj: string[]; nilai: { telepon: string | null; nip: string | null; noStr: string | null; noSip: string | null; pangkat: string | null } };
+export async function bacaProfilCms(id: number): Promise<ProfilCms | null> {
+  await superAdmin();
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, nama: true, email: true, foto: true, statusHari: true, statusTanggal: true, unitKerjaId: true, unitKerja: { select: { nama: true } }, ruangan: { select: { id: true, nama: true, unitKerjaId: true, aktif: true } }, ...KOLOM_PROFIL } }) : null;
+  if (!u) return null;
+  const r = u.ruangan?.aktif && (!u.unitKerjaId || u.ruangan.unitKerjaId === u.unitKerjaId) ? u.ruangan : null;
+  return { id: u.id, nama: u.nama, email: u.email, foto: urlFoto(u.id, u.foto), status: statusBerlaku(u)?.label ?? null, unit: u.unitKerja?.nama ?? null, ruangan: r?.nama ?? null,
+    pj: await penanggungJawab(u.unitKerjaId ?? r?.unitKerjaId ?? null, r?.id ?? null), nilai: { telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat } };
+}
+
+export async function simpanProfilCms(id: number, _prev: HasilProfil, fd: FormData): Promise<HasilProfil> {
+  const s = await superAdmin();
+  if (modeBaca()) return { error: "Server ini baca saja." };
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, nama: true, email: true, ...KOLOM_PROFIL } }) : null;
+  if (!u) return { error: "Pengguna tidak ditemukan." };
+  const nama = String(fd.get("nama") ?? "").trim().replace(/\s+/g, " ");
+  if (nama.length < 2 || nama.length > 100) return { error: "Nama 2–100 huruf.", kolom: "nama" };
+  const login = skemaEmailAtauNama.safeParse(fd.get("email"));
+  if (!login.success) return { error: login.error.issues[0]?.message, kolom: "email" };
+  const kembar = await prisma.pengguna.findUnique({ where: { email: login.data }, select: { id: true } });
+  if (kembar && kembar.id !== u.id) return { error: "Nama pengguna itu sudah dipakai akun lain.", kolom: "email" };
+  const p = skemaProfil.safeParse(Object.fromEntries(Object.keys(KOLOM_PROFIL).map((k) => [k, fd.get(k)])));
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Isian tidak valid.", kolom: String(p.error.issues[0]?.path[0] ?? "") };
+  const data = { nama, email: login.data, ...p.data };
+  const berubah = (Object.keys(data) as (keyof typeof data)[]).filter((k) => data[k] !== u[k]);
+  if (!berubah.length) return { ok: "Tidak ada yang berubah." };
+  await prisma.pengguna.update({ where: { id: u.id }, data });
+  await audit("pengguna.profil", { email: s.user.email, ip: ipDari(await headers()), objek: login.data, detail: `kolom: ${berubah.join(", ")}` }); // nilainya sengaja tidak dicatat
+  segar();
+  return { ok: berubah.includes("email") ? "Tersimpan. Pemilik akun masuk dengan nama pengguna baru." : "Profil tersimpan." };
+}
+
+export async function hapusFotoCms(id: number): Promise<HasilPengguna> {
+  const s = await superAdmin();
+  if (modeBaca() || !Number.isInteger(id) || !(await gantiFoto(id, null))) return { ok: false, pesan: "Foto tidak bisa dihapus." };
+  await audit("pengguna.profil", { email: s.user.email, ip: ipDari(await headers()), objek: `akun ${id}`, detail: "foto dihapus" });
+  return { ok: true, pesan: "Foto dihapus." };
 }
 
 /* ───────── Kartu akun: sandi awal acak, tampil sekali untuk dicetak ───────── */

@@ -1,0 +1,22 @@
+/* Halaman Akun Saya & panel profil di CMS Pengguna. Memakai token warna EMAS, jadi mengikuti semua versi tampilan. */
+.profil-kepala { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.profil-foto { width: 96px; height: 96px; flex: none; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--aksen-lembut); color: var(--aksen); font-size: 32px; font-weight: 700; }
+.profil-foto img { width: 100%; height: 100%; object-fit: cover; }
+.profil-kepala-teks { min-width: 0; flex: 1 1 220px; }
+.imms .profil-kepala-teks h2 { margin-bottom: 2px; font-size: 20px; overflow-wrap: anywhere; }
+.profil-tombol { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.imms .profil-tombol .kapsul, .imms .profil-status .kapsul, .imms .profil-simpan .kapsul { height: auto; min-height: 40px; }
+.profil-status { display: flex; flex-wrap: wrap; gap: 8px; }
+.imms.imms .profil-status .kapsul[aria-pressed="true"] { background: var(--aksen); color: #fff; border-color: transparent; }
+.profil-grid { display: grid; gap: 14px 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .profil-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.profil-grid .isian { min-height: 40px; }
+.profil-grid small { display: block; margin-top: 4px; font-size: 12px; color: var(--teks2); }
+.profil-grid .lbl { display: block; font-size: 12px; font-weight: 600; color: var(--teks2); margin-bottom: 4px; }
+.profil-tetap { min-height: 40px; padding: 7px 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.profil-simpan { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.profil-pesan { font-size: 13px; } .profil-pesan[data-ok="1"] { color: var(--hijau); } .profil-pesan[data-ok="0"] { color: var(--merah); }
+.isian[aria-invalid="true"] { border-color: var(--merah) !important; }
+.profil-sandi summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--aksen); }
+.profil-sandi[open] summary { margin-bottom: 10px; }
+@media (max-width: 767px) { .imms.imms .profil-grid .isian, .imms.imms .profil-sandi input { font-size: 16px; } }

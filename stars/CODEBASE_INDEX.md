@@ -624,6 +624,7 @@
 - `page.tsx` — default:Beranda
 
 **src\app\imms\(app)\akun/**
+- `actions.ts` — simpanProfilSaya, aturStatusSaya, simpanFotoSaya, hapusFotoSaya
 - `page.tsx` — metadata, default:AkunEmas
 
 **src\app\imms\(app)\audit/**
@@ -853,6 +854,7 @@
 **src\components\imms/**
 - `cetak.tsx` — TombolCetak
 - `daftar-wo.tsx` — DaftarWo
+- `dek-slide.tsx` — Slideshow di jendela bergaya macOS · DekSlide, Angka
 - `dock.tsx` — DockEmas
 - `favicon-emas.tsx` — FaviconEmas
 - `hapus-konfirmasi.tsx` — HapusKonfirmasi
@@ -1066,6 +1068,8 @@
 - `stok.ts` — statusBarang, JENIS_BARANG, JENIS_MUTASI, HARI_PERINGATAN, skemaBarang, skemaMutasi, StatusBarang
 - `tahap.ts` — Pilihan khusus filter tahap: "Semua Tahapan" pada tahun terpilih. · SEMUA_TAHAP, labelTahap, labelFilter, labelNilai, TAHAP_URUT
 - `tampilan-skrip.ts` — KUNCI_TAMPILAN, SKRIP_TAMPILAN
+- `profil-server.ts` — Foto profil & penanggung jawab ruangan (server saja) · folderProfil, gantiFoto, fotoSah, penanggungJawab, ruanganPilihan
+- `profil.ts` — Profil pengguna EMAS: status hari ini, pangkat, skema isian · STATUS_HARI, PANGKAT, skemaProfil, statusBerlaku, hariWib
 - `tamu.ts` — Tautan pratinjau EMAS tanpa akun (mis. untuk dosen pembimbing / tamu): baca saja, berbatas waktu, · statusTamu, buatTamu, cekTamu, statusDosen, aturDosen, PERAN_TAMU, cabutTamu, PERAN_DOSEN
 - `token-sandi.ts` — cekToken, sidik
 - `tracking.ts` — Live Tracking: posisi proses kerja di setiap menu (sudah sampai mana), dihitung langsung dari data STARS. · dataTracking, lacakNomor, Tahapan, Alur, Kejadian
