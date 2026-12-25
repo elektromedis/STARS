@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
 import { Aksesibilitas } from "@/components/layout/aksesibilitas";
 import { useSitus } from "@/components/layout/use-situs";
@@ -34,6 +35,20 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("emas:gulir", f); window.removeEventListener("keydown", esc); };
   }, []);
+  // Tampilan 4.0.0 ke atas: tombol mengecil hilang saat digulir ke bawah, muncul lagi saat digulir ke atas (gayanya di etalase.css).
+  const aksi = useRef<HTMLDivElement>(null), path = usePathname();
+  useEffect(() => {
+    const tampil = (b: boolean) => { if (aksi.current) aksi.current.dataset.sembunyi = b ? "0" : "1"; };
+    let layar: HTMLElement | null = null, lalu = 0; tampil(true);
+    const f = (e: Event) => {
+      const g = e.target as HTMLElement; if (!(g instanceof HTMLElement) || !g.matches(".imms-gulir, .emas-publik")) return;
+      const y = Math.max(0, Math.min(g.scrollTop, g.scrollHeight - g.clientHeight)); // pantulan tepi layar HP tidak dihitung
+      if (layar !== g) { layar = g; lalu = 0; }
+      if (y < 24) { tampil(true); lalu = y; } else if (Math.abs(y - lalu) > 8) { tampil(y < lalu); lalu = y; }
+    };
+    document.addEventListener("scroll", f, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", f, { capture: true });
+  }, [path]);
   const naik = () => {
     const g = document.querySelector<HTMLElement>(".imms-gulir, .emas-publik");
     g?.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -42,9 +57,9 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   return (
     <>
       {!adaDock && <button type="button" className="emas-aksi-pemicu" onClick={() => setBukaHp((b) => !b)} aria-expanded={bukaHp} aria-label={bukaHp ? "Tutup menu lainnya" : "Lainnya: bantuan, aksesibilitas, presentasi"}>{bukaHp ? <X aria-hidden /> : <Ellipsis aria-hidden />}</button>}
-      <div className="emas-aksi" role="group" aria-label="Bantuan cepat" data-hp-buka={bukaHp ? "1" : "0"} data-dock={adaDock ? "1" : "0"} onClick={() => setBukaHp(false)}>
+      <div ref={aksi} className="emas-aksi" role="group" aria-label="Bantuan cepat" data-hp-buka={bukaHp ? "1" : "0"} data-dock={adaDock ? "1" : "0"} onClick={() => setBukaHp(false)}>
         <button type="button" className="emas-aksi-tombol" onClick={() => setBantuan(true)} aria-label="Bantuan" title="Bantuan (Alt+H)"><CircleHelp aria-hidden /><span>Bantuan</span></button>
-        <button type="button" className="emas-aksi-tombol" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
+        <button type="button" className="emas-aksi-tombol emas-aksi-a11y" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
         <Link href="/imms/presentasi" className="emas-aksi-tombol" aria-label="Presentasi langsung" title="Presentasi langsung"><MonitorPlay aria-hidden /><span>Presentasi</span></Link>
         {keAtas && <button type="button" className="emas-aksi-tombol emas-aksi-atas" onClick={naik} aria-label="Kembali ke atas" title="Kembali ke atas"><ChevronUp aria-hidden /></button>}
       </div>
