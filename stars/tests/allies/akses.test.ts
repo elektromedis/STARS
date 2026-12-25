@@ -2,9 +2,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cakupanAllies } from "../../src/lib/akses-allies";
 
-test("Viewer selalu mendapat akses baca lintas unit, termasuk tanpa unit", () => {
-  assert.deepEqual(cakupanAllies("Viewer", null), { boleh: true, unitId: null, peran: "Viewer" });
-  assert.deepEqual(cakupanAllies("Viewer", 12), { boleh: true, unitId: null, peran: "Viewer" });
+test("Viewer tanpa unit mendapat akses baca lintas unit", () => {
+  assert.deepEqual(cakupanAllies("Viewer", null, null), { boleh: true, unitId: null, peran: "Viewer" });
+  assert.deepEqual(cakupanAllies("Viewer", undefined, ""), { boleh: true, unitId: null, peran: "Viewer" });
+});
+
+test("Viewer dengan unit valid hanya mendapat unitnya", () => {
+  assert.deepEqual(cakupanAllies("Viewer", 12, "ICU"), { boleh: true, unitId: 12, peran: "Viewer" });
+});
+
+test("Viewer dengan profil unit tidak konsisten ditolak", () => {
+  assert.deepEqual(cakupanAllies("Viewer", null, "ICU"), { boleh: false, alasan: "VIEWER_UNIT_TIDAK_VALID" });
 });
 
 test("Operator hanya mendapat cakupan unit yang valid", () => {
