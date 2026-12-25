@@ -1619,3 +1619,30 @@ model LampiranBukti {
   @@index([permintaanId])
   @@index([perintahId])
 }
+
+/// ALLIES: draf aksi yang disiapkan asisten. Baru dijalankan setelah pemiliknya menekan Setuju, tepat satu kali.
+model DrafAllies {
+  id             Int       @id @default(autoincrement())
+  penggunaId     Int
+  aksi           String // KodeDraf di lib/allies-draf-jenis.ts
+  isian          String // JSON: nilai isian + pilihan yang ditawarkan
+  status         String    @default("Menunggu") // Menunggu | Diproses | Disetujui | Dibatalkan | Gagal
+  hasil          String? // tautan hasil atau pesan galat
+  createdAt      DateTime  @default(now())
+  diputuskanPada DateTime?
+
+  @@index([penggunaId, status])
+}
+
+/// ALLIES: pemakaian model AI per panggilan (tanpa isi percakapan), untuk batas biaya bulanan.
+model PemakaianAi {
+  id          Int      @id @default(autoincrement())
+  waktu       DateTime @default(now())
+  penyedia    String
+  model       String
+  tokenMasuk  Int      @default(0)
+  tokenKeluar Int      @default(0)
+  biayaUsd    Float    @default(0)
+
+  @@index([waktu])
+}

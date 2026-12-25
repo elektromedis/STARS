@@ -6,6 +6,7 @@ import { ArrowRight, Bot, CheckCircle2, CircleAlert, Loader2, Send, TriangleAler
 import { cn } from "@/lib/utils";
 import type { BlokJawaban, Jawaban } from "@/lib/allies";
 import { KARYAWAN, type IdKaryawan } from "@/lib/allies-karyawan";
+import { KartuDraf } from "./kartu-draf";
 
 type Pesan = { dari: "saya"; teks: string } | { dari: "allies"; jawab: Jawaban };
 
@@ -117,6 +118,7 @@ export function ObrolanAllies({ pembuka, saranAwal, ai = false, aiLabel = "AI", 
             <div className="grid max-w-[92%] gap-3 rounded-2xl rounded-tl-sm border bg-teal-50/60 px-3.5 py-3 text-sm text-navy-800">
               {m.jawab.oleh && <p className="text-xs font-semibold text-teal-800">{m.jawab.oleh} · jawaban AI, periksa sebelum dipakai</p>}
               {m.jawab.blok.map((b, j) => <Blok key={j} b={b} />)}
+              {m.jawab.draf?.map((d) => <div key={d.id} className="al"><KartuDraf draf={d} /></div>)}
             </div>
           </div>
         ))}

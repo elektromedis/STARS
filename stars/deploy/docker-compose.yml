@@ -44,7 +44,13 @@ services:
       # ALLIES AI: kosong = mesin lokal; profil "ai" mengisi http://ollama:11434
       ALLIES_LLM_URL: ${ALLIES_LLM_URL:-}
       ALLIES_MODEL: ${ALLIES_MODEL:-hermes3:3b}
+      ALLIES_PENYEDIA: ${ALLIES_PENYEDIA:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # gratis = hanya mode uji dengan data contoh. Data asli butuh "berbayar" DAN ALLIES_DATA_ASLI=ya
+      GEMINI_TINGKAT: ${GEMINI_TINGKAT:-gratis}
+      ALLIES_DATA_ASLI: ${ALLIES_DATA_ASLI:-tidak}
+      ALLIES_BATAS_USD_BULAN: ${ALLIES_BATAS_USD_BULAN:-5}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-465}
       SMTP_USER: ${SMTP_USER:-}

@@ -97,6 +97,7 @@ async function KartuAlat({ a }: { a: AnalisaAlat }) {
 export default async function AlliesPage({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
   const kunci = await unitTerkunci();
+  const masuk = Boolean((await auth())?.user);
   const [r, pembuka] = await Promise.all([ringkasanAllies(kunci?.id ?? null), jawabAllies("halo", kunci?.id ?? null)]);
   const qAlat = satu(sp.alat).slice(0, 120);
   const qn = qAlat.toLowerCase();
@@ -142,7 +143,12 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
 
       {/* Tanya + Agenda */}
       <section id="tanya" className="mb-10 grid scroll-mt-24 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <ObrolanAllies pembuka={pembuka} saranAwal={SARAN_PEMBUKA} ai={aiAktif() && Boolean((await auth())?.user)} aiLabel={labelAi()} />
+        {masuk ? <ObrolanAllies pembuka={pembuka} saranAwal={SARAN_PEMBUKA} ai={aiAktif()} aiLabel={labelAi()} /> : (
+          <Card className="grid place-items-center p-8 text-center">
+            <div className="max-w-sm"><Bot className="mx-auto size-10 text-teal-600" aria-hidden /><p className="mt-3 text-lg font-semibold text-navy-800">Masuk untuk bertanya ke ALLIES</p><p className="mt-1 text-sm text-muted-foreground">Jawaban mengikuti hak akses akun Anda.</p>
+              <Button variant="teal" className="mt-4" asChild><Link href="/login?callbackUrl=%2Fallies%23tanya">Masuk</Link></Button></div>
+          </Card>
+        )}
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-amber-500" /> Agenda prioritas</CardTitle><CardDescription>Disusun otomatis dari data terkini; klik untuk melihat kartu siklus alat.</CardDescription></CardHeader>
           <CardContent>

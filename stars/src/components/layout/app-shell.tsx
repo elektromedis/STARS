@@ -15,12 +15,13 @@ import { Aksesibilitas } from "./aksesibilitas";
 import { LatarGalaksi, LatarGerbang } from "./tampilan";
 import { Sidebar } from "./sidebar";
 import { PenjagaAkses } from "./use-akses";
+import { AsistenAllies } from "@/components/allies/asisten";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const jalur = usePathname();
   // EMAS (/imms) dan halaman publik Perjalanan Alat (/perjalanan, layar penuh) memakai kerangkanya sendiri.
-  if (jalur?.startsWith("/imms") || jalur?.startsWith("/perjalanan")) return <BahasaProvider>{children}</BahasaProvider>;
-  return <BahasaProvider><Shell>{children}</Shell></BahasaProvider>;
+  if (jalur?.startsWith("/imms") || jalur?.startsWith("/perjalanan")) return <BahasaProvider>{children}<AsistenAllies /></BahasaProvider>;
+  return <BahasaProvider><Shell>{children}</Shell><AsistenAllies /></BahasaProvider>;
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

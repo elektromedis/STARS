@@ -1,3 +1,4 @@
+import { aiAktif } from "@/lib/allies-ai";
 import type { Metadata } from "next";
 import { sesiHalaman } from "@/lib/sesi";
 import { KARYAWAN } from "@/lib/allies-karyawan";
@@ -15,7 +16,7 @@ export default async function KaryawanAiPage() {
     <KaryawanAiPanel
       karyawan={KARYAWAN.map((k) => ({ id: k.id, nama: k.nama, bidang: k.bidang, tugas: TUGAS[k.id], jadwal: jadwal[k.id], terakhir: log.find((c) => c.karyawan === k.id)?.waktu ?? null }))}
       log={log.slice(0, 60)}
-      ai={Boolean(process.env.ANTHROPIC_API_KEY || process.env.ALLIES_LLM_URL)}
+      ai={aiAktif()}
     />
   );
 }
