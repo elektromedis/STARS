@@ -19,8 +19,8 @@ const kirim = (n: string) => window.dispatchEvent(new Event(n));
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
 /**
- * Menu atas versi 1.1.x: bilah tipis dengan menu turun per grup (laptop), menu layar penuh (HP), dan panel cari.
- * Isinya daftar menu yang sama dengan versi 1.0.0 (sudah disaring peran dan CMS). Kadar kaca hanya ada di 1.1.1.
+ * Menu atas versi 2.0.0 ke atas: bilah tipis dengan menu turun per grup (laptop), menu layar penuh (HP), dan panel cari.
+ * Isinya daftar menu yang sama dengan versi 1.0.0 (sudah disaring peran dan CMS). Kadar kaca hanya ada di 3.0.0.
  */
 export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { grup: MenuGrup[]; publik: boolean; nama: string; peran: string; menunggu: number; cms?: CmsKerangka; kaca: boolean }) {
   const namaApp = atau(cms?.identitas.nama, TEKS_BAWAAN.nama), path = usePathname() ?? "/imms", router = useRouter();
@@ -45,7 +45,7 @@ export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { g
     try { const k = localStorage.getItem(KUNCI_KACA); if (k !== null && Number.isFinite(+k)) setKadar(Math.max(0, Math.min(100, +k))); } catch {}
   }, []);
   useEffect(() => { if (kaca) kepala.current?.closest<HTMLElement>(".imms")?.style.setProperty("--kadar", String(kadar / 100)); }, [kadar, kaca]);
-  // Bilah kaca baru muncul begitu ada isi yang lewat di bawahnya (1.1.1).
+  // Bilah kaca baru muncul begitu ada isi yang lewat di bawahnya (3.0.0).
   useEffect(() => {
     if (!kaca) return;
     const k = kepala.current, g = k?.closest(".imms")?.querySelector<HTMLElement>(".imms-gulir, .emas-publik"); if (!k || !g) return;

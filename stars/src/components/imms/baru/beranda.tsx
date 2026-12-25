@@ -8,7 +8,7 @@ import { PemasangGerak } from "./pemasang";
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };
 export type Perbaikan = { nomor: string; nama: string; prioritas: string; nada: string; batas: string; lewat: boolean };
 
-const Panah = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+export const Panah = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 /** Bagian berisi angka nyata: dipasang tepat di bawah hero untuk petugas, dan di bawah cerita untuk pengunjung. */
 function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan }: { kartu: Ringkas[]; indikator: Ringkas[]; judulIndikator: string; perbaikan: Perbaikan[] | null; judulPerbaikan: string }) {
@@ -27,7 +27,7 @@ function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan
 }
 
 /**
- * Beranda versi 1.1.0 dan 1.1.1. Susunan sama; warna dan bahan (polos / kaca cair) diatur beranda.css lewat data-versi.
+ * Beranda versi 2.0.0 dan 3.0.0. Susunan sama; warna dan bahan (polos / kaca cair) diatur beranda.css lewat data-versi.
  * Semua teks CMS yang ada di versi 1.0.0 tetap dipakai: nama, slogan, instansi, cerita, langkah lapor, judul kartu, galeri, dan bagian yang ditampilkan.
  */
 export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaikan, galeri, pemberitahuan }: {

@@ -33,15 +33,20 @@ export type KodeAnimasi = (typeof ANIMASI)[number]["kode"];
  * data, menu, dan alur kerja sama persis, jadi berganti versi tidak mengubah data dan tidak perlu bangun ulang.
  */
 export const VERSI_TAMPILAN = [
-  { kode: "1.1.1", nama: "Kaca cair", ket: "Gaya kaca tembus pandang seperti macOS 27. Menu mengambang, dock di bawah, kadar kaca bisa diatur tiap orang." },
-  { kode: "1.1.0", nama: "Lapang", ket: "Gaya halaman lebar dengan menu turun. Monitor pasien 3D terurai saat digulir. Bawaan." },
+  { kode: "4.0.0", nama: "Etalase", ket: "Gaya situs produk. Menu besar bergambar, panel cari lebar, spanduk penuh, dan deret kartu yang digeser." },
+  { kode: "3.0.0", nama: "Kaca cair", ket: "Gaya kaca tembus pandang seperti macOS 27. Menu mengambang, dock di bawah, kadar kaca bisa diatur tiap orang." },
+  { kode: "2.0.0", nama: "Lapang", ket: "Gaya halaman lebar dengan menu turun. Monitor pasien 3D terurai saat digulir. Bawaan." },
   { kode: "1.0.0", nama: "Klasik", ket: "Tampilan sebelumnya. Logo 3D di kiri, dock di bawah." },
 ] as const;
 export type VersiTampilan = (typeof VERSI_TAMPILAN)[number]["kode"];
-export const VERSI_BAWAAN: VersiTampilan = "1.1.0";
+export const VERSI_BAWAAN: VersiTampilan = "2.0.0";
 /** Kuki "Lihat dulu": versi yang sedang dicoba di satu perangkat. */
 export const KUKI_LIHAT_VERSI = "emas-lihat-versi";
-/** Versi 1.1.x memakai kerangka dan Beranda baru. */
+/** Nomor lama (24 Des 2026) yang mungkin masih tersimpan di CMS atau kuki. */
+const NOMOR_LAMA: Record<string, VersiTampilan> = { "1.1.0": "2.0.0", "1.1.1": "3.0.0" };
+/** Kode versi yang dikenal (nomor lama ikut diterjemahkan); selain itu undefined. */
+export const kenaliVersi = (v: unknown): VersiTampilan | undefined => VERSI_TAMPILAN.find((x) => x.kode === v)?.kode ?? (typeof v === "string" && Object.hasOwn(NOMOR_LAMA, v) ? NOMOR_LAMA[v] : undefined);
+/** Versi 2.0.0 ke atas memakai kerangka dan Beranda baru. */
 export const versiBaru = (v: VersiTampilan) => v !== "1.0.0";
 
 export type EmasCms = {
@@ -203,7 +208,7 @@ export function bersihkanCms(masuk: unknown): EmasCms {
       langkah: [0, 1, 2].map((i) => { const l = ob(langkahMasuk[i]); return { judul: tk(l.judul, 40), rinci: tk(l.rinci, 500), media: berkasSah(l.media, false) }; }),
     },
     tampilan: {
-      versi: VERSI_TAMPILAN.find((v) => v.kode === ta.versi)?.kode ?? VERSI_BAWAAN,
+      versi: kenaliVersi(ta.versi) ?? VERSI_BAWAAN,
       aksen: /^#[0-9a-f]{6}$/i.test(tk(ta.aksen, 7)) ? tk(ta.aksen, 7) : "", logo: berkasSah(ta.logo, true), logoInstansi: berkasSah(ta.logoInstansi, true),
       animasi: (ANIMASI.find((a) => a.kode === ta.animasi)?.kode ?? "bawaan") as KodeAnimasi,
     },

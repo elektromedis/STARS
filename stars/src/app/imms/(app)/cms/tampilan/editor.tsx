@@ -172,7 +172,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
               <select className="isian" value={c.tampilan.animasi} onChange={(e) => atur("tampilan", { animasi: e.target.value as EmasCms["tampilan"]["animasi"] })}>
                 {ANIMASI.map((a) => <option key={a.kode} value={a.kode}>{a.label}</option>)}
               </select>
-              <small>Pilihan gaya berlaku di v.1.0.0. Di v.1.1.0 dan v.1.1.1 hanya “Tanpa animasi” yang berpengaruh.</small>
+              <small>Pilihan gaya berlaku di v.1.0.0. Di versi lain hanya “Tanpa animasi” yang berpengaruh.</small>
             </label>
           </div>
         </section>
