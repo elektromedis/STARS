@@ -1,8 +1,12 @@
 import { auth } from "@/auth";
+import { cakupanAllies, type CakupanAllies } from "./akses-allies";
+
+export { cakupanAllies };
+export type { CakupanAllies };
 
 /**
- * Akun Viewer yang punya unit kerja hanya boleh melihat data & dokumen unitnya sendiri.
- * Mengembalikan unit yang mengunci tampilan, atau null bila tidak dibatasi.
+ * Akun Viewer lama untuk area non-ALLIES. Jangan gunakan helper ini untuk ALLIES:
+ * kebijakan ALLIES tersendiri ada di akses-allies.ts.
  */
 export async function unitTerkunci(): Promise<{ id: number | null; nama: string } | null> {
   const s = await auth();
@@ -10,31 +14,7 @@ export async function unitTerkunci(): Promise<{ id: number | null; nama: string 
   return null;
 }
 
-
-
-export type CakupanAllies =
-  | { boleh: true; unitId: number | null; peran: "Viewer" | "Operator" | "Admin" | "Super Admin" }
-  | { boleh: false; alasan: "TIDAK_LOGIN" | "PERAN_TIDAK_DIDUKUNG" | "OPERATOR_TANPA_UNIT" };
-
-/** Resolver murni agar kebijakan akses dapat diuji tanpa sesi atau database. */
-export function cakupanAllies(peran: unknown, unitId: unknown): CakupanAllies {
-  if (peran === "Viewer" || peran === "Admin" || peran === "Super Admin") {
-    return { boleh: true, unitId: null, peran };
-  }
-  if (peran === "Operator") {
-    if (typeof unitId !== "number" || !Number.isInteger(unitId) || unitId <= 0) {
-      return { boleh: false, alasan: "OPERATOR_TANPA_UNIT" };
-    }
-    return { boleh: true, unitId, peran };
-  }
-  return { boleh: false, alasan: "PERAN_TIDAK_DIDUKUNG" };
-}
-
-/**
- * Cakupan khusus ALLIES sesuai kebijakan akses:
- * Viewer = baca semua unit; Operator = unit yang ditetapkan; Admin/Super Admin = semua unit.
- * Null pada unitId hanya berarti semua unit setelah role tervalidasi di sini.
- */
+/** Resolusi akses ALLIES dari identitas sesi yang telah terautentikasi. */
 export async function aksesAllies(): Promise<CakupanAllies> {
   const s = await auth();
   if (!s?.user) return { boleh: false, alasan: "TIDAK_LOGIN" };
