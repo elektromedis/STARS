@@ -4,7 +4,8 @@ import { ArrowRight, BookOpen, Bot, CheckCircle2, ChevronDown, Circle, CircleAle
 import { auth } from "@/auth";
 import { aiAktif, labelAi } from "@/lib/allies-ai";
 import { prisma } from "@/lib/prisma";
-import { unitTerkunci } from "@/lib/akses";
+import { aksesAllies } from "@/lib/akses";
+import { sesiHalaman } from "@/lib/sesi";
 import { jawabAllies, ringkasanAllies, SARAN_PEMBUKA, type AnalisaAlat } from "@/lib/allies";
 import { KEPUTUSAN, keputusan, LABEL_FASE, SIKLUS, TAHAP, type IdTahap } from "@/lib/allies-siklus";
 import { Button } from "@/components/ui/button";
@@ -96,8 +97,38 @@ async function KartuAlat({ a }: { a: AnalisaAlat }) {
 
 export default async function AlliesPage({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
-  const kunci = await unitTerkunci();
-  const [r, pembuka] = await Promise.all([ringkasanAllies(kunci?.id ?? null), jawabAllies("halo", kunci?.id ?? null)]);
+  const sesi = await auth();
+
+  // Pengunjung tanpa akun hanya mendapat dashboard agregat. Tidak ada daftar alat,
+  // detail unit, rekomendasi aset, dokumen, atau chatbot pada jalur publik.
+  if (!sesi?.user) {
+    const [total, aktif, nonaktif] = await Promise.all([
+      prisma.alat.count(),
+      prisma.alat.count({ where: { aktif: true } }),
+      prisma.alat.count({ where: { aktif: false } }),
+    ]);
+    return (
+      <main className="mx-auto min-h-screen max-w-6xl px-4 py-10">
+        <section className="rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 p-8 text-white shadow-card">
+          <p className="text-sm font-medium text-teal-100">Dashboard publik · STARS</p>
+          <h1 className="mt-3 text-4xl font-extrabold tracking-tight">ALLIES</h1>
+          <p className="mt-3 max-w-2xl text-navy-100">Ringkasan agregat pengelolaan alat kesehatan. Data rinci tersedia bagi pengguna yang berwenang setelah masuk.</p>
+        </section>
+        <section aria-label="Ringkasan agregat inventaris" className="mt-8 grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border bg-white p-6 shadow-sm"><p className="text-sm text-slate-500">Total alat</p><p className="mt-2 text-4xl font-bold tabular-nums text-navy-900">{formatNumber(total)}</p></div>
+          <div className="rounded-2xl border bg-white p-6 shadow-sm"><p className="text-sm text-slate-500">Alat aktif</p><p className="mt-2 text-4xl font-bold tabular-nums text-navy-900">{formatNumber(aktif)}</p></div>
+          <div className="rounded-2xl border bg-white p-6 shadow-sm"><p className="text-sm text-slate-500">Alat nonaktif</p><p className="mt-2 text-4xl font-bold tabular-nums text-navy-900">{formatNumber(nonaktif)}</p></div>
+        </section>
+        <p className="mt-6 text-sm text-slate-500">Dashboard ini tidak menampilkan identitas alat, unit kerja, kondisi per alat, riwayat pemeliharaan, dokumen, atau hasil analisis individual.</p>
+      </main>
+    );
+  }
+
+  await sesiHalaman("Viewer");
+  const scope = await aksesAllies();
+  if (!scope.boleh) return <main className="p-8">Akses ALLIES tidak diizinkan.</main>;
+  const [r, pembuka] = await Promise.all([ringkasanAllies(scope.unitId), jawabAllies("halo", scope.unitId)]);
+  const labelCakupan = scope.unitId ? " · unit kerja Anda" : "";
   const qAlat = satu(sp.alat).slice(0, 120);
   const qn = qAlat.toLowerCase();
   const cocok = qAlat ? r.semua.filter((a) => a.kode.toLowerCase() === qn || `${a.kode} ${a.nama} ${a.merek ?? ""} ${a.model ?? ""}`.toLowerCase().includes(qn)) : [];
@@ -116,7 +147,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
       <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 p-6 text-white shadow-card md:p-10">
         <div className="grid items-center gap-6 xl:grid-cols-[1fr_1.1fr]">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">
-            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-teal-100"><Bot className="size-3.5" /> Agen pengelolaan alat medik STARS{kunci ? ` · unit ${kunci.nama}` : ""}</p>
+            <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-teal-100"><Bot className="size-3.5" /> Agen pengelolaan alat medik STARS{labelCakupan}</p>
             <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl"><span className="bg-gradient-to-r from-white via-teal-100 to-teal-300 bg-clip-text text-transparent">ALLIES</span></h1>
             <p className="mt-3 max-w-xl text-navy-100 md:text-lg">Membantu siklus hidup alat kesehatan dari <strong className="text-white">Analisa Kebutuhan</strong> sampai <strong className="text-white">Penghapusan</strong>, lalu mengulang siklus Pre-Market → Post-Market untuk alat penggantinya — berdasarkan data inventaris, pemeliharaan, kalibrasi, dan perencanaan STARS.</p>
             <div className="mt-6 flex flex-wrap gap-3">
