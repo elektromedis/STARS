@@ -94,10 +94,29 @@ async function KartuAlat({ a }: { a: AnalisaAlat }) {
   );
 }
 
+async function AlliesPublik() {
+  const [total, aktif] = await Promise.all([prisma.alat.count(), prisma.alat.count({ where: { aktif: true } })]);
+  return (
+    <>
+      <section className="mb-8 rounded-3xl bg-gradient-to-br from-navy-900 via-navy-800 to-teal-900 p-6 text-white shadow-card md:p-10">
+        <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">ALLIES</h1>
+        <p className="mt-3 max-w-xl text-navy-100 md:text-lg">Asisten pengelolaan alat kesehatan. Masuk untuk bertanya dan melihat data alat sesuai hak akses akun Anda.</p>
+        <Button variant="teal" size="lg" className="mt-6" asChild><Link href="/login?callbackUrl=%2Fallies"><Bot /> Masuk</Link></Button>
+      </section>
+      <section aria-label="Jumlah alat" className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Total alat" value={formatNumber(total)} />
+        <StatCard label="Alat aktif" value={formatNumber(aktif)} />
+        <StatCard label="Alat nonaktif" value={formatNumber(total - aktif)} />
+      </section>
+    </>
+  );
+}
+
 export default async function AlliesPage({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
+  // Tanpa login hanya jumlah alat: tidak ada kode, unit, kondisi, atau rekomendasi per alat.
+  if (!(await auth())?.user) return <AlliesPublik />;
   const kunci = await unitTerkunci();
-  const masuk = Boolean((await auth())?.user);
   const [r, pembuka] = await Promise.all([ringkasanAllies(kunci?.id ?? null), jawabAllies("halo", kunci?.id ?? null)]);
   const qAlat = satu(sp.alat).slice(0, 120);
   const qn = qAlat.toLowerCase();
@@ -143,12 +162,7 @@ export default async function AlliesPage({ searchParams }: { searchParams: Promi
 
       {/* Tanya + Agenda */}
       <section id="tanya" className="mb-10 grid scroll-mt-24 gap-4 lg:grid-cols-[1.3fr_1fr]">
-        {masuk ? <ObrolanAllies pembuka={pembuka} saranAwal={SARAN_PEMBUKA} ai={aiAktif()} aiLabel={labelAi()} /> : (
-          <Card className="grid place-items-center p-8 text-center">
-            <div className="max-w-sm"><Bot className="mx-auto size-10 text-teal-600" aria-hidden /><p className="mt-3 text-lg font-semibold text-navy-800">Masuk untuk bertanya ke ALLIES</p><p className="mt-1 text-sm text-muted-foreground">Jawaban mengikuti hak akses akun Anda.</p>
-              <Button variant="teal" className="mt-4" asChild><Link href="/login?callbackUrl=%2Fallies%23tanya">Masuk</Link></Button></div>
-          </Card>
-        )}
+        <ObrolanAllies pembuka={pembuka} saranAwal={SARAN_PEMBUKA} ai={aiAktif()} aiLabel={labelAi()} />
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-amber-500" /> Agenda prioritas</CardTitle><CardDescription>Disusun otomatis dari data terkini; klik untuk melihat kartu siklus alat.</CardDescription></CardHeader>
           <CardContent>
