@@ -39,8 +39,8 @@ export function SimulasiEm({ children }: { children: React.ReactNode }) {
         </div>
         <div className="ej-geser">
           {GESER.map(({ k, nama, min, maks, label }) => (
-            <label key={k}><span><b>{nama}</b><output>{s[k]}{k === "rusak" ? " kali" : ""}</output></span>
-              <input type="range" min={min} max={maks} step={1} value={s[k]} aria-valuetext={`${s[k]}. ${label(s[k])}`} onChange={(e) => { const n = Number(e.target.value); setSkor((l) => l.map((x, j) => (j === i ? { ...x, [k]: n } : x))); }} />
+            <label key={k}><span><b>{nama}</b><em>{s[k]}{k === "rusak" ? " kali" : ""}</em></span>
+              <input type="range" aria-label={nama} min={min} max={maks} step={1} value={s[k]} aria-valuetext={`${s[k]}. ${label(s[k])}`} onChange={(e) => { const n = Number(e.target.value); setSkor((l) => l.map((x, j) => (j === i ? { ...x, [k]: n } : x))); }} />
               <small>{label(s[k])}</small></label>
           ))}
           <p>Contoh hitungan, bukan data rumah sakit. <button type="button" disabled={!berubah} onClick={() => setSkor((l) => l.map((x, j) => (j === i ? { ...SIMULASI_AWAL[j] } : x)))}>Kembalikan contoh</button></p>
