@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { unitTerkunci } from "@/lib/akses";
+import { aksesAllies } from "@/lib/akses";
 import { jawabAllies, SARAN_PEMBUKA } from "@/lib/allies";
 import { aiAktif, labelAi } from "@/lib/allies-ai";
 import { dataKantor } from "@/lib/allies-kantor";
@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Page() {
   await sesiHalaman("Viewer");
-  const kunci = await unitTerkunci();
-  const [divisi, pembuka] = await Promise.all([dataKantor(kunci?.id ?? null), jawabAllies("halo", kunci?.id ?? null)]);
+  const scope = await aksesAllies();
+  if (!scope.boleh) return <div className="p-8">Akses ALLIES tidak diizinkan.</div>;
+  const [divisi, pembuka] = await Promise.all([dataKantor(scope.unitId), jawabAllies("halo", scope.unitId)]);
   return <div className="mx-auto max-w-[96rem] px-4 py-6"><KantorAI divisi={divisi} pembuka={pembuka} saranAwal={SARAN_PEMBUKA} ai={aiAktif()} aiLabel={labelAi()} /></div>;
 }
