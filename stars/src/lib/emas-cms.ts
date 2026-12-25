@@ -33,6 +33,7 @@ export type KodeAnimasi = (typeof ANIMASI)[number]["kode"];
  * data, menu, dan alur kerja sama persis, jadi berganti versi tidak mengubah data dan tidak perlu bangun ulang.
  */
 export const VERSI_TAMPILAN = [
+  { kode: "5.0.0", nama: "Jelajah", ket: "Gabungan 2.0.0 dan 4.0.0. Monitor 3D bisa diputar, nilai EM bisa dihitung sendiri, dengan menu besar dan angka lengkap." },
   { kode: "4.0.0", nama: "Etalase", ket: "Gaya situs produk. Menu besar bergambar, panel cari lebar, spanduk penuh, dan deret kartu yang digeser." },
   { kode: "3.0.0", nama: "Kaca cair", ket: "Gaya kaca tembus pandang seperti macOS 27. Menu mengambang, dock di bawah, kadar kaca bisa diatur tiap orang." },
   { kode: "2.0.0", nama: "Lapang", ket: "Gaya halaman lebar dengan menu turun. Monitor pasien 3D terurai saat digulir. Bawaan." },
@@ -48,6 +49,8 @@ const NOMOR_LAMA: Record<string, VersiTampilan> = { "1.1.0": "2.0.0", "1.1.1": "
 export const kenaliVersi = (v: unknown): VersiTampilan | undefined => VERSI_TAMPILAN.find((x) => x.kode === v)?.kode ?? (typeof v === "string" && Object.hasOwn(NOMOR_LAMA, v) ? NOMOR_LAMA[v] : undefined);
 /** Versi 2.0.0 ke atas memakai kerangka dan Beranda baru. */
 export const versiBaru = (v: VersiTampilan) => v !== "1.0.0";
+/** 4.0.0 dan 5.0.0 memakai kepala, menu besar, tab halaman, dan warna yang sama (etalase.css). */
+export const versiEtalase = (v: VersiTampilan) => v === "4.0.0" || v === "5.0.0";
 
 export type EmasCms = {
   identitas: { nama: string; kepanjangan: string; tagline: string; instansi: string };
