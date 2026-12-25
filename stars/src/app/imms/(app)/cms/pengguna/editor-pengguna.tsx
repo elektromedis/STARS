@@ -18,8 +18,8 @@ const Saklar = ({ nilai, ubah, label, kunci }: { nilai: boolean; ubah: (v: boole
   <button type="button" role="switch" aria-checked={nilai} aria-label={label} disabled={kunci} className="cms-saklar" onClick={() => ubah(!nilai)} />
 );
 
-export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halaman, tingkatan }: {
-  saya: number; pengguna: Pengguna[]; units: { id: number; nama: string }[]; role: Role[]; akses: Record<string, Akses>;
+export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, aksi, halaman, tingkatan }: {
+  saya: number; menunggu: number; pengguna: Pengguna[]; units: { id: number; nama: string }[]; role: Role[]; akses: Record<string, Akses>;
   aksi: { kode: string; label: string }[]; halaman: { href: string; label: string }[]; tingkatan: { nama: string; ket: string }[];
 }) {
   const router = useRouter();
@@ -56,6 +56,7 @@ export function EditorPengguna({ saya, pengguna, units, role, akses, aksi, halam
       <section className="kaca panel">
         <div className="flex flex-wrap items-center gap-2"><h2 className="!mb-0">CMS Pengguna</h2><Link href="/imms/cms" className="tautan ml-auto text-[13px]">‹ Semua CMS</Link></div>
         <p className="redup mt-1 text-[13px]">Kelola akun, tambah peran baru, dan nyalakan/matikan hak akses per peran. Akun dan peran sama dengan STARS (Admin → Pengguna / User System).</p>
+        {menunggu > 0 && <p className="mt-3 text-[13px]"><b>{menunggu} pendaftar menunggu persetujuan.</b> <a href="/admin/pengguna" className="tautan">Setujui atau tolak di Admin STARS</a></p>}
         <div className="cms-tab mt-3" role="tablist">
           {TAB.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className="kapsul" onClick={() => { setTab(t); setPesan(null); }}>{t}</button>)}
         </div>

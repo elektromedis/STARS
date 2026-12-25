@@ -26,6 +26,9 @@ services:
       # AUTH_URL sengaja TIDAK diisi: STARS dibuka dari beberapa alamat sekaligus (localhost, IP LAN,
       # https Tailscale/domain). Alamat diambil dari header permintaan (AUTH_TRUST_HOST).
       AUTH_TRUST_HOST: "true"
+      # Tombol "Lanjutkan dengan Google" di EMAS. Kosong = tombol tidak tampil.
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?isi SUPERADMIN_EMAIL}
       SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?isi SUPERADMIN_PASSWORD}
       SUPERADMIN_NAMA: ${SUPERADMIN_NAMA:-Super Admin STARS}
