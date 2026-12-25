@@ -3,6 +3,7 @@
 /*
    Model.gambar(ctx, W, H, pose, t)
    pose: yaw, pitch (radian), z (perbesaran), urai (0 utuh .. 1 terurai), fx, fy, fz (titik yang ditengahkan), dx, dy (geser, bagian dari W/H),
+   kawan (0 tidak ada .. 1 CARESCAPE ONE tampil di depan monitor),
    tembus (0 utuh .. 1 rangka depan dan layar hilang, papan nilai terlihat), buka (0 utuh .. 1 papan nilai ikut hilang, suku cadang terlihat) */
 export const Model = (() => {
   const PI = Math.PI, F = 1500;
@@ -24,7 +25,7 @@ export const Model = (() => {
   const BINGKAI = [[-132.4,-103.6],[-132.1,-106.9],[-131.1,-110.1],[-129.6,-113.1],[-127.4,-115.7],[-124.9,-117.8],[-121.9,-119.4],[-118.7,-120.3],[-115.4,-120.6],[-101.6,-122.9],[-76.1,-124.9],[-50.6,-126.3],[-25.0,-127.1],[0.5,-127.4],[26.0,-127.1],[51.5,-126.3],[77.1,-124.8],[102.6,-122.8],[116.5,-120.5],[119.8,-120.2],[123.0,-119.2],[125.9,-117.7],[128.5,-115.6],[130.6,-113.0],[132.2,-110.0],[133.2,-106.8],[133.5,-103.5],[133.9,103.2],[133.6,106.6],[132.6,109.8],[131.0,112.7],[128.9,115.3],[126.3,117.4],[123.4,119.0],[120.2,119.9],[116.9,120.3],[102.6,122.6],[77.1,124.6],[51.6,126.0],[26.1,126.9],[0.6,127.2],[-24.9,126.9],[-50.4,126.1],[-75.9,124.7],[-101.4,122.7],[-116.7,120.3],[-120.1,120.0],[-123.3,119.0],[-126.2,117.4],[-128.8,115.3],[-130.9,112.7],[-132.5,109.8],[-133.4,106.6],[-133.8,103.3]];
   const LUBANG = tepi(234.4, 175, 1.5, 0, -10.9, 2);
 
-  /** Foto muka: { rangka, layar }, diisi lewat Model.foto(). Sebelum termuat, alat digambar polos. */
+  /** Foto muka: { rangka, layar, cs1 }, diisi lewat Model.foto(). Sebelum termuat, alat digambar polos. */
   const foto = {};
   /** Tempel gambar pada bidang datar x0..x1, y0..y1. Dibagi petak kecil supaya ikut perspektif. */
   function tempelFoto(k, g, x0, y0, x1, y1, nx = 12, ny = 10) {
@@ -92,10 +93,21 @@ export const Model = (() => {
     { z: [18, 38], dangkal: 1.8, t: BINGKAI, l: LUBANG, w: CANG, g: 230, muka: rangka },
   ];
 
+  // CARESCAPE ONE (CS1) di depan monitor, memakai foto unit di ambulans RSUD. Pegangannya berlubang.
+  const CS1 = { x: -166, y: 77, z: 84, lebar: 186, tinggi: 104.3 };
+  const LEMPENG_CS1 = {
+    z: [-34, 0], g: 0, t: tepi(CS1.lebar, CS1.tinggi, 13.5), w: [228, 231, 233],
+    l: tepi(19, 91.6, 5, -65.4, 0.2), // lubang pegangan, sama dengan bagian tembus pada foto
+    muka(k) {
+      k.ctx.fillStyle = "#0e1014"; k.jalur(tepi(144, 92.6, 6, 18, 0), true); k.ctx.fill(); // kaca gelap di bawah foto
+      if (foto.cs1) tempelFoto(k, foto.cs1, -CS1.lebar / 2, -CS1.tinggi / 2, CS1.lebar / 2, CS1.tinggi / 2, 8, 5);
+    },
+  };
+
   let cadangan = null; // kanvas kedua, hanya dipakai saat papan atau rangka depan dibuat tembus
   function gambar(utama, W, H, pose, t) {
     let ctx = utama;
-    const { yaw = 0, pitch = 0, z = 1, urai = 0, fx = 0, fy = 0, fz = 0, dx = 0, dy = 0, bayang = 1, tembus = 0, buka = 0 } = pose;
+    const { yaw = 0, pitch = 0, z = 1, urai = 0, fx = 0, fy = 0, fz = 0, dx = 0, dy = 0, bayang = 1, tembus = 0, buka = 0, kawan = 0 } = pose;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const Z = z * Math.min(W / 400, H / 330);
     const putar = (x, y, q) => { const x1 = x * cy + q * sy, z1 = -x * sy + q * cy; return [x1, y * cp + z1 * sp, -y * sp + z1 * cp]; };
@@ -109,27 +121,46 @@ export const Model = (() => {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(3,40,44,${0.34 * bayang})`); g.addColorStop(1, "rgba(3,40,44,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 2 * PI); ctx.fill(); ctx.restore();
     }
+    if (bayang > 0 && kawan > 0.01) { // bayangan CS1
+      const p = pr(CS1.x, 138, CS1.z - 17), rx = (100 * Math.abs(cy) + 40 * Math.abs(sy)) * Z * 1.1, ry = 13 * Z;
+      ctx.save(); ctx.translate(p[0], p[1]); ctx.scale(1, ry / rx);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(3,40,44,${0.3 * bayang * kawan})`); g.addColorStop(1, "rgba(3,40,44,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 2 * PI); ctx.fill(); ctx.restore();
+    }
     const alpha = (i) => Math.max(0, Math.min(1, (i > 3 ? 1 - tembus : 1) * (i > 2 ? 1 - buka : 1)));
     const tempel = () => { if (ctx === utama) return; utama.globalAlpha = alphaKini; utama.drawImage(ctx.canvas, 0, 0); utama.globalAlpha = 1; ctx = utama; };
     let alphaKini = 1;
+    const siapkan = () => {
+      cadangan ||= document.createElement("canvas").getContext("2d");
+      if (cadangan.canvas.width !== W || cadangan.canvas.height !== H) { cadangan.canvas.width = W; cadangan.canvas.height = H; } else { cadangan.setTransform(1, 0, 0, 1, 0, 0); cadangan.clearRect(0, 0, W, H); }
+      ctx = cadangan;
+    };
     for (let i = 0; i < LEMPENG.length; i++) {
       const l = LEMPENG[i], al = alpha(i);
       if (i === 3 || i === 4) tempel(); // papan (3) dan rangka depan (4 ke atas) masing-masing satu lapis tembus
       if (al < 0.01 || ((i === 2 || i === 3) && urai + tembus + buka < 0.01)) continue; // isi alat tidak digambar saat alat utuh
       if ((i === 3 || i === 4) && al < 0.99 && typeof document !== "undefined") {
         alphaKini = al;
-        cadangan ||= document.createElement("canvas").getContext("2d");
-        if (cadangan.canvas.width !== W || cadangan.canvas.height !== H) { cadangan.canvas.width = W; cadangan.canvas.height = H; } else { cadangan.setTransform(1, 0, 0, 1, 0, 0); cadangan.clearRect(0, 0, W, H); }
-        ctx = cadangan;
+        siapkan();
       }
-      const gx = (l.x || 0) * urai, pl = (x, y, q) => pr(x + gx, y, q);
-      const z0 = l.z[0] + l.g * urai, z1 = l.z[1] + l.g * urai;
+      lempeng(l, (l.x || 0) * urai, 0, l.g * urai);
+    }
+    tempel();
+    if (kawan > 0.01) {
+      if (kawan < 0.99 && typeof document !== "undefined") { alphaKini = kawan; siapkan(); }
+      lempeng(LEMPENG_CS1, CS1.x, CS1.y, CS1.z);
+      tempel();
+    }
+
+    function lempeng(l, gx, gy, gz) {
+      const pl = (x, y, q) => pr(x + gx, y + gy, q);
+      const z0 = l.z[0] + gz, z1 = l.z[1] + gz;
       const jalur = (p, tutup, q = z1) => { ctx.beginPath(); p.forEach(([x, y], i) => { const a = pl(x, y, q); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); }); if (tutup) ctx.closePath(); };
       const zl = l.dangkal ? Math.max(z0, z1 - l.dangkal - 60 * urai) : z0; // saat utuh, layar hampir rata dengan bingkai seperti di foto
-      const sisi = (p, dalam, z0 = l.z[0] + l.g * urai) => { // dinding samping yang menghadap kamera
+      const sisi = (p, dalam, z0 = l.z[0] + gz) => { // dinding samping yang menghadap kamera
         for (let i = 0; i < p.length; i++) {
           const a = p[i], b = p[(i + 1) % p.length], ex = b[0] - a[0], ey = b[1] - a[1], e = Math.hypot(ex, ey); if (e < 0.01) continue;
-          const m = dalam ? -1 : 1, n = putar((ey / e) * m, (-ex / e) * m, 0), c = putar(a[0] + gx, a[1], (z0 + z1) / 2);
+          const m = dalam ? -1 : 1, n = putar((ey / e) * m, (-ex / e) * m, 0), c = putar(a[0] + gx, a[1] + gy, (z0 + z1) / 2);
           if (n[0] * -(c[0] - f0[0]) + n[1] * -(c[1] - f0[1]) + n[2] * (F - (c[2] - f0[2])) <= 0) continue;
           const k = 0.6 + 0.42 * Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
           const q = [pl(a[0], a[1], z0), pl(b[0], b[1], z0), pl(b[0], b[1], z1), pl(a[0], a[1], z1)];
@@ -149,7 +180,6 @@ export const Model = (() => {
         ctx.save(); ctx.setTransform(u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], o[0], o[1]); fn(ctx); ctx.restore();
       } }, t);
     }
-    tempel();
   }
   return { gambar, foto: (f) => Object.assign(foto, f) };
 })();
