@@ -1,16 +1,15 @@
+import fotoMonitor from "./foto/monitor-muka.webp";
 import { MENU_GAMBAR, type NamaGambar } from "./isi";
 
 /**
- * Gambar alat dan menu untuk versi 4.0.0 (Etalase). Semua digambar sendiri sebagai SVG 200 × 200, tanpa berkas gambar dari luar.
+ * Gambar alat dan menu untuk versi 4.0.0 (Etalase). Digambar sendiri sebagai SVG 200 × 200; monitor memakai foto unit GE B650 milik RSUD.
  * Warna tetap (tidak ikut mode gelap) supaya terbaca di petak abu terang maupun gelap.
  */
 const T = "#17211f", P = "#dbe3e1", P2 = "#f4f8f7", H = "#0f9f8e", H2 = "#6fe0cf", B = "#1f56f0", B2 = "#a9c2ff", M = "#ef6a54", U = "#7a5cff", U2 = "#cfc4ff", K = "#f2b134";
 const garis = (d: string, w = 6, s = T) => <path d={d} fill="none" stroke={s} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
 
 const ISI = {
-  monitor: <><rect x="22" y="36" width="156" height="110" rx="14" fill={P} /><rect x="22" y="36" width="156" height="104" rx="14" fill={T} /><rect x="32" y="46" width="104" height="84" rx="6" fill="#06302c" />
-    {garis("M36 66h18l5-12 8 24 6-12h58", 3.5, H2)}{garis("M36 92c8-14 16-14 24 0s16 14 24 0 16-14 24 0 14 12 20 4", 3.5, K)}{garis("M36 116h22l6-7 8 7h56", 3.5, B2)}
-    <g fontWeight="700" fontSize="20"><text x="143" y="70" fill={H2}>82</text><text x="143" y="98" fill={K}>97</text></g><circle cx="156" cy="120" r="8" fill={M} /><path d="M80 146h40l8 16H72z" fill="#b9c6c3" /><rect x="58" y="160" width="84" height="8" rx="4" fill="#93a4a0" /></>,
+  monitor: <image href={fotoMonitor.src} x="14" y="18" width="172" height="163" />,
   infus: <><path d="M150 20v156" stroke="#93a4a0" strokeWidth="7" strokeLinecap="round" /><path d="M136 22h28" stroke="#93a4a0" strokeWidth="6" strokeLinecap="round" /><rect x="34" y="60" width="118" height="92" rx="14" fill={P2} /><path d="M34 138h118a14 14 0 0 1-14 14H48a14 14 0 0 1-14-14z" fill={P} />
     <rect x="46" y="72" width="62" height="36" rx="6" fill={T} /><text x="54" y="98" fontSize="22" fontWeight="700" fill={H2}>25.0</text><circle cx="130" cy="82" r="9" fill={H} /><circle cx="130" cy="106" r="9" fill={M} /><g fill="#b9c6c3"><rect x="46" y="118" width="16" height="12" rx="4" /><rect x="68" y="118" width="16" height="12" rx="4" /><rect x="90" y="118" width="16" height="12" rx="4" /></g>
     <path d="M52 16h36v26a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10z" fill={B2} opacity=".85" /><path d="M70 52v8" stroke={B} strokeWidth="4" />{garis("M70 152c0 20-30 14-30 34", 4, B)}</>,

@@ -2,11 +2,11 @@
 export type Pose = { yaw: number; pitch: number; z: number; urai?: number; fx?: number; fy?: number; fz?: number; dx?: number; dy?: number; tembus?: number; buka?: number };
 
 export const BAGIAN: { n: string; t: string; p: Pose }[] = [
-  { n: "Stiker QR", t: "Pindai dengan HP. Halaman alat terbuka, siap lapor.", p: { yaw: 0.3, pitch: 0.12, z: 2.3, fx: 116, fy: -55, fz: 38 } },
-  { n: "Stiker kalibrasi", t: "Hijau berarti laik pakai. Tanggal berikutnya ada di EMAS.", p: { yaw: -0.42, pitch: 0.1, z: 2.6, fx: 116, fy: -8, fz: 38 } },
+  { n: "Stiker QR", t: "Pindai dengan HP. Halaman alat terbuka, siap lapor.", p: { yaw: 0.3, pitch: 0.12, z: 3.1, fx: 58, fy: 98, fz: 38 } },
+  { n: "Stiker kalibrasi", t: "Hijau berarti laik pakai. Tanggal berikutnya ada di EMAS.", p: { yaw: -0.42, pitch: 0.1, z: 3.2, fx: 22, fy: 96, fz: 38 } },
   { n: "Nilai EM", t: "Fungsi, risiko, pemeliharaan, dan riwayat dijumlahkan. Nilai 12 ke atas masuk program.", p: { yaw: -0.36, pitch: 0.16, z: 1.16, urai: 0.75, tembus: 1 } },
-  { n: "Suku cadang", t: "Pemakaian suku cadang tercatat di perintah kerja dan mengurangi stok.", p: { yaw: 0.42, pitch: 0.18, z: 1.4, urai: 0.95, tembus: 1, buka: 1, fx: 20, fy: 20, fz: -112 } },
-  { n: "Riwayat", t: "Semua perbaikan alat ini, dari laporan sampai tanda tangan.", p: { yaw: 0.12, pitch: 0.04, z: 1.5, fx: -27, fy: -5, fz: 17 } },
+  { n: "Suku cadang", t: "Pemakaian suku cadang tercatat di perintah kerja dan mengurangi stok.", p: { yaw: 0.42, pitch: 0.18, z: 1.4, urai: 0.95, tembus: 1, buka: 1, fx: 36, fy: 20, fz: -112 } },
+  { n: "Riwayat", t: "Semua perbaikan alat ini, dari laporan sampai tanda tangan.", p: { yaw: 0.12, pitch: 0.04, z: 1.22, fx: 0, fy: -6, fz: 36 } },
 ];
 
 /** [kemajuan gulir 0..1, pose alat] */

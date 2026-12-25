@@ -1,3 +1,5 @@
+import fotoLayar from "./foto/monitor-layar.webp";
+import fotoRangka from "./foto/monitor-rangka.webp";
 import { Model } from "./model-monitor";
 import { BAGIAN, JENDELA_BABAK, KUNCI_GULIR, type Pose } from "./isi";
 
@@ -56,6 +58,13 @@ export function pasangGerak(akar: HTMLElement, { mati = false }: { mati?: boolea
     const lihat = new IntersectionObserver(([e]) => { p.tampak = e.isIntersecting; p.kotor = true; bangun(); }, { root: layar, rootMargin: "80px" }); lihat.observe(k);
     const besar = new ResizeObserver(() => { p.ukur(); bangun(); }); besar.observe(k);
     pengamat.push(lihat, besar); panggung.push(p); return p;
+  }
+
+  // Foto muka monitor dimuat sekali, lalu semua panggung digambar ulang. Bila gagal, alat tetap tampil polos.
+  for (const [nama, f] of [["rangka", fotoRangka], ["layar", fotoLayar]] as const) {
+    const g = new Image();
+    g.onload = () => { Model.foto({ [nama]: g }); if (lepas) return; panggung.forEach((p) => { p.kotor = true; }); bangun(); };
+    g.src = f.src;
   }
 
   /* ---------- hero: bergoyang pelan, ikut penunjuk ---------- */
