@@ -1,5 +1,5 @@
 // Monitor pasien 3D EMAS. Digambar langsung di <canvas> 2D, tanpa pustaka. Muka dan layarnya foto monitor GE CARESCAPE B650 milik RSUD
-// (foto Aly, 25 Des 2026; stiker, nomor seri, dan latar sudah dihapus). Isi alat (papan nilai, baterai) tetap ilustrasi.
+// (foto Aly, 25 Des 2026; latar dan stiker lain sudah dihapus, label QR dan stiker kalibrasi dari foto dekatnya). Isi alat (papan nilai, baterai) tetap ilustrasi.
 /*
    Model.gambar(ctx, W, H, pose, t)
    pose: yaw, pitch (radian), z (perbesaran), urai (0 utuh .. 1 terurai), fx, fy, fz (titik yang ditengahkan), dx, dy (geser, bagian dari W/H),
@@ -17,15 +17,12 @@ export const Model = (() => {
   }
   const rgb = (c, k = 1, a = 1) => `rgba(${c.map((v) => Math.max(0, Math.min(255, Math.round(v * k)))).join(",")},${a})`;
 
-  // Pola stiker: hiasan mirip kode, bukan kode sungguhan.
-  const POLA = (() => { const o = []; let s = 7; for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) { s = (s * 73 + 41) % 1009; const sudut = (x < 4 && y < 4) || (x > 6 && y < 4) || (x < 4 && y > 6); if (!sudut && s % 2) o.push([x, y]); } return o; })();
-
   const CANG = [226, 229, 231], PAPAN = [10, 88, 82], KACA = [15, 21, 28], BATERAI = [38, 98, 255];
   // Garis tepi muka monitor, dijiplak dari foto yang sudah diluruskan (1 satuan = 4,35 piksel foto).
   const BINGKAI = [[-132.4,-103.6],[-132.1,-106.9],[-131.1,-110.1],[-129.6,-113.1],[-127.4,-115.7],[-124.9,-117.8],[-121.9,-119.4],[-118.7,-120.3],[-115.4,-120.6],[-101.6,-122.9],[-76.1,-124.9],[-50.6,-126.3],[-25.0,-127.1],[0.5,-127.4],[26.0,-127.1],[51.5,-126.3],[77.1,-124.8],[102.6,-122.8],[116.5,-120.5],[119.8,-120.2],[123.0,-119.2],[125.9,-117.7],[128.5,-115.6],[130.6,-113.0],[132.2,-110.0],[133.2,-106.8],[133.5,-103.5],[133.9,103.2],[133.6,106.6],[132.6,109.8],[131.0,112.7],[128.9,115.3],[126.3,117.4],[123.4,119.0],[120.2,119.9],[116.9,120.3],[102.6,122.6],[77.1,124.6],[51.6,126.0],[26.1,126.9],[0.6,127.2],[-24.9,126.9],[-50.4,126.1],[-75.9,124.7],[-101.4,122.7],[-116.7,120.3],[-120.1,120.0],[-123.3,119.0],[-126.2,117.4],[-128.8,115.3],[-130.9,112.7],[-132.5,109.8],[-133.4,106.6],[-133.8,103.3]];
   const LUBANG = tepi(234.4, 175, 1.5, 0, -10.9, 2);
 
-  /** Foto muka: { rangka, layar, cs1 }, diisi lewat Model.foto(). Sebelum termuat, alat digambar polos. */
+  /** Foto muka: { rangka, layar, cs1, stikerQr, stikerKalibrasi }, diisi lewat Model.foto(). Sebelum termuat, alat digambar polos. */
   const foto = {};
   /** Tempel gambar pada bidang datar x0..x1, y0..y1. Dibagi petak kecil supaya ikut perspektif. */
   function tempelFoto(k, g, x0, y0, x1, y1, nx = 12, ny = 10) {
@@ -67,20 +64,14 @@ export const Model = (() => {
   }
 
   function rangka(k) {
-    const { ctx, jalur, di } = k;
+    const { ctx, jalur } = k;
     if (foto.rangka) tempelFoto(k, foto.rangka, -136.2, -129, 136.2, 129);
-    // stiker QR EMAS (contoh, bukan kode sungguhan) di tempat kosong bawah layar
-    ctx.fillStyle = "rgba(20,30,34,.16)"; jalur(tepi(31, 37, 3.4, 58.6, 103.8, 3), true); ctx.fill();
-    ctx.fillStyle = "#fff"; jalur(tepi(31, 37, 3.4, 58, 103, 3), true); ctx.fill();
-    di(45.76, 88, (c) => {
-      c.scale(0.68, 0.68); c.fillStyle = "#0a2327"; const u = 36 / 11;
-      POLA.forEach(([x, y]) => c.fillRect(x * u, y * u, u * 1.04, u * 1.04));
-      [[0, 0], [8, 0], [0, 8]].forEach(([x, y]) => { c.fillRect(x * u, y * u, 3 * u, 3 * u); c.fillStyle = "#fff"; c.fillRect((x + 0.75) * u, (y + 0.75) * u, 1.5 * u, 1.5 * u); c.fillStyle = "#0a2327"; });
-      c.font = "700 7.5px Inter, system-ui, sans-serif"; c.textAlign = "center"; c.fillText("EMAS", 18, 45);
-    });
-    // stiker kalibrasi (contoh)
-    ctx.fillStyle = "#0e9f8e"; jalur(tepi(27, 27, 13.4, 22, 103, 8), true); ctx.fill();
-    di(22, 103, (c) => { c.strokeStyle = "#fff"; c.lineWidth = 2.7; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(-5.4, 0.5); c.lineTo(-1.3, 4.5); c.lineTo(5.9, -4); c.stroke(); });
+    // Stiker asli dari foto: label QR RSUD di kiri atas, stiker kalibrasi di bawah layar. Tulisannya tidak diubah.
+    for (const [g, x, y, w, h, r] of [[foto.stikerQr, -92.5, -110, 35, 18.1, 0.4], [foto.stikerKalibrasi, -16.5, 100, 40.3, 18, 1]]) {
+      if (!g) continue;
+      ctx.fillStyle = "rgba(20,30,34,.16)"; jalur(tepi(w, h, r, x + 0.3, y + 0.5, 2), true); ctx.fill();
+      tempelFoto(k, g, x - w / 2, y - h / 2, x + w / 2, y + h / 2, 5, 3);
+    }
   }
 
   // Lempeng dari belakang ke depan. g = geser maju mundur saat terurai, x = geser ke samping saat terurai (supaya suku cadang tidak tertutup papan).
