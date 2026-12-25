@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
-import { unitTerkunci } from "@/lib/akses";
+import { aksesAllies } from "@/lib/akses";
+import { sesiApi } from "@/lib/sesi";
 import { jawabAllies, type Jawaban } from "@/lib/allies";
 import { aiAktif, jawabAI, type Riwayat } from "@/lib/allies-ai";
 import { KARYAWAN, type IdKaryawan } from "@/lib/allies-karyawan";
@@ -12,6 +13,10 @@ export const maxDuration = 300;
 
 /** Tanya ALLIES: login + kunci API → mode AI; selain itu mesin aturan lokal. Pesan tidak disimpan oleh STARS. */
 export async function POST(req: NextRequest) {
+  const { sesi, tolak } = await sesiApi("Viewer");
+  if (tolak || !sesi?.user) return tolak ?? NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 });
+  const scope = await aksesAllies();
+  if (!scope.boleh) return NextResponse.json({ error: "Akses ALLIES tidak diizinkan." }, { status: 403 });
   const ip = ipDari(req.headers) ?? "lokal";
   if (!batasi(`allies:${ip}`, 40, 60_000).boleh) return NextResponse.json({ error: "Terlalu banyak pertanyaan; tunggu sebentar." }, { status: 429 });
   let pesan = "", riwayat: Riwayat = [], karyawan: IdKaryawan = "umum";
@@ -26,11 +31,9 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Format salah." }, { status: 400 });
   }
-  const kunci = await unitTerkunci();
-  const unit = kunci?.id ?? null;
-  const sesi = await auth();
+  const unit = scope.unitId;
   let jawab: Jawaban | null = null, catatan = "";
-  if (sesi?.user && aiAktif() && pesan.trim()) {
+  if (aiAktif() && pesan.trim()) {
     if (!batasi(`allies-ai:${sesi.user.email ?? ip}`, 60, 3_600_000).boleh) catatan = "Batas 60 pertanyaan AI per jam tercapai. Jawaban ini dari mesin lokal ALLIES.";
     else {
       try { jawab = await jawabAI(pesan, riwayat, karyawan, unit); }
