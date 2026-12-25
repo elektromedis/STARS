@@ -18,5 +18,5 @@ export async function unitTerkunci(): Promise<{ id: number | null; nama: string 
 export async function aksesAllies(): Promise<CakupanAllies> {
   const s = await auth();
   if (!s?.user) return { boleh: false, alasan: "TIDAK_LOGIN" };
-  return cakupanAllies(s.user.peran, s.user.unitKerjaId);
+  return cakupanAllies(s.user.peran, s.user.unitKerjaId, s.user.unitKerja);
 }
