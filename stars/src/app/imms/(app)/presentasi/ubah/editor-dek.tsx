@@ -81,9 +81,9 @@ export function EditorDek({ awal, unduh }: { awal: Dek; unduh: boolean }) {
       </ol>
       <button type="button" className="kapsul dek-tambah" onClick={tambah} disabled={dek.slide.length >= BATAS_DEK.slide}><Plus aria-hidden /> Tambah slide</button>
 
-      <div className="kaca panel dek-simpan">
+      <div className="kaca panel dek-simpan" data-berubah={berubah ? "1" : undefined}>
         <button type="button" className="kapsul utama" disabled={sibuk || !berubah} onClick={() => kirim(dek)}><Save aria-hidden /> {sibuk ? "Menyimpan…" : "Simpan"}</button>
-        <button type="button" className="kapsul" disabled={sibuk} onClick={() => { if (confirm("Kembalikan ke susunan awal? Teks dan slide buatan Anda akan hilang.")) kirim(null); }}><RotateCcw aria-hidden /> Susunan awal</button>
+        <button type="button" className="kapsul awal" disabled={sibuk} onClick={() => { if (confirm("Kembalikan ke susunan awal? Teks dan slide buatan Anda akan hilang.")) kirim(null); }}><RotateCcw aria-hidden /> Susunan awal</button>
         <div aria-live="polite">{pesan.error || pesan.ok ? <p className="profil-pesan" data-ok={pesan.ok ? "1" : "0"} role={pesan.ok ? "status" : "alert"}>{pesan.ok ?? pesan.error}</p> : berubah && <p className="redup text-[13px]">Belum disimpan</p>}</div>
       </div>
     </div>

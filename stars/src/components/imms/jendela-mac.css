@@ -69,8 +69,10 @@ html.a11y-diam .imms.imms .mac-jendela { transition: none; } html.a11y-diam .mac
 .imms .dek-nama:focus-visible, .imms .dek-aksi button:focus-visible, .imms .mac-ubah:focus-visible { outline: 3px solid var(--aksen); outline-offset: -2px; }
 .dek-isi { display: grid; gap: 6px; padding: 10px 4px 6px; } .dek-isi[hidden] { display: none; } .dek-isi .isian { width: 100%; font-size: 16px; } .dek-isi textarea.isian { height: auto; padding: 10px 12px; line-height: 1.5; }
 .imms.imms .dek-tambah, .imms.imms .dek-simpan .kapsul { min-height: 44px; }
-.dek-simpan { position: sticky; bottom: 14px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.imms.imms .dek-simpan { padding: 10px 14px; background: var(--kaca-kuat); }
-@media (max-width: 767px) { .dek-simpan { bottom: calc(100px + env(safe-area-inset-bottom)); } }
+.dek-simpan { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Hanya menempel di bawah layar selama ada perubahan yang belum disimpan; latarnya padat agar isi di belakangnya tidak tembus. */
+.imms.imms .dek-simpan[data-berubah] { position: sticky; bottom: 14px; z-index: 5; padding: 10px 14px; background: #fff !important; box-shadow: 0 14px 34px -14px rgba(15, 23, 42, .45); }
+html.dark .imms.imms .dek-simpan[data-berubah] { background: #1b1e29 !important; }
+@media (max-width: 767px) { .imms.imms .dek-simpan[data-berubah] { bottom: -8px; } .dek-simpan[data-berubah] .awal { display: none; } }
 @media (max-width: 560px) { .dek-kepala { flex-wrap: wrap; } .dek-nama { flex-basis: 100%; } .dek-aksi { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .dek-nama svg { transition: none; } }
