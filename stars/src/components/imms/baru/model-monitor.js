@@ -2,7 +2,7 @@
 /*
    Model.gambar(ctx, W, H, pose, t)
    pose: yaw, pitch (radian), z (perbesaran), urai (0 utuh .. 1 terurai), fx, fy, fz (titik yang ditengahkan), dx, dy (geser, bagian dari W/H),
-   tembus (0 utuh .. 1 rangka depan dan layar hampir hilang, papan terlihat) */
+   tembus (0 utuh .. 1 rangka depan dan layar hilang, papan nilai terlihat), buka (0 utuh .. 1 papan nilai ikut hilang, suku cadang terlihat) */
 export const Model = (() => {
   const PI = Math.PI, F = 1500;
   const L = (() => { const v = [-0.45, -0.68, 0.58], n = Math.hypot(...v); return v.map((a) => a / n); })();
@@ -84,21 +84,21 @@ export const Model = (() => {
     ctx.fillStyle = "#22c5a8"; jalur(tepi(6, 6, 2.9, 78, 91.5, 3), true); ctx.fill();
   }
 
-  // Lempeng dari belakang ke depan. g = arah geser saat terurai.
+  // Lempeng dari belakang ke depan. g = geser maju mundur saat terurai, x = geser ke samping saat terurai (supaya suku cadang tidak tertutup papan).
   const LEMPENG = [
     { z: [-46, -26], t: tepi(136, 66, 26, 0, -116), l: tepi(100, 34, 13, 0, -119), w: [150, 178, 175], g: -250 },
     { z: [-50, 18], t: BINGKAI, w: CANG, g: -250, muka(k) { const { ctx, jalur } = k; ctx.fillStyle = "#9fb8b5"; jalur(tepi(278, 190, 17), true); ctx.fill(); ctx.strokeStyle = "rgba(20,60,60,.22)"; ctx.lineWidth = k.s * 3; for (let i = 0; i < 6; i++) { k.jalur([[70 + i * 9, -60], [70 + i * 9, 10]]); ctx.stroke(); } } },
-    { z: [-13, 3], t: tepi(150, 84, 10, -46, 34), w: BATERAI, g: -120, muka(k) { k.di(-46, 34, (c) => { c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 17px Inter, system-ui, sans-serif"; c.fillText("Baterai", 0, 0); c.font = "500 10px Inter, system-ui, sans-serif"; c.fillText("Stok 4. Batas 2.", 0, 17); }); } },
+    { z: [-13, 3], t: tepi(150, 84, 10, -46, 34), w: BATERAI, g: -120, x: 105, muka(k) { k.di(-46, 34, (c) => { c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "700 17px Inter, system-ui, sans-serif"; c.fillText("Baterai", 0, 0); c.font = "500 10px Inter, system-ui, sans-serif"; c.fillText("Stok 4. Batas 2.", 0, 17); }); } },
     { z: [4, 9], t: tepi(268, 180, 12), w: PAPAN, g: -5, muka: papan },
     { z: [10, 17], t: tepi(240, 178, 12, -27, -5), w: KACA, g: 115, muka: layar },
     { z: [18, 38], t: BINGKAI, l: LUBANG, w: CANG, g: 230, muka: rangka },
     { z: [38, 52], t: tepi(36, 36, 17.9, 116, 36, 8), w: [203, 220, 217], g: 230, muka(k) { k.ctx.fillStyle = "#5f7f7b"; k.jalur(tepi(4, 13, 1.9, 116, 27, 3), true); k.ctx.fill(); } },
   ];
 
-  let cadangan = null; // kanvas kedua, hanya dipakai saat rangka depan dibuat tembus
+  let cadangan = null; // kanvas kedua, hanya dipakai saat papan atau rangka depan dibuat tembus
   function gambar(utama, W, H, pose, t) {
     let ctx = utama;
-    const { yaw = 0, pitch = 0, z = 1, urai = 0, fx = 0, fy = 0, fz = 0, dx = 0, dy = 0, bayang = 1, tembus = 0 } = pose;
+    const { yaw = 0, pitch = 0, z = 1, urai = 0, fx = 0, fy = 0, fz = 0, dx = 0, dy = 0, bayang = 1, tembus = 0, buka = 0 } = pose;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const Z = z * Math.min(W / 400, H / 330);
     const putar = (x, y, q) => { const x1 = x * cy + q * sy, z1 = -x * sy + q * cy; return [x1, y * cp + z1 * sp, -y * sp + z1 * cp]; };
@@ -112,39 +112,46 @@ export const Model = (() => {
       const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(3,40,44,${0.34 * bayang})`); g.addColorStop(1, "rgba(3,40,44,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 2 * PI); ctx.fill(); ctx.restore();
     }
+    const alpha = (i) => Math.max(0, Math.min(1, (i > 3 ? 1 - tembus : 1) * (i > 2 ? 1 - buka : 1)));
+    const tempel = () => { if (ctx === utama) return; utama.globalAlpha = alphaKini; utama.drawImage(ctx.canvas, 0, 0); utama.globalAlpha = 1; ctx = utama; };
+    let alphaKini = 1;
     for (let i = 0; i < LEMPENG.length; i++) {
-      const l = LEMPENG[i];
-      if (i === 4 && tembus > 0.01 && typeof document !== "undefined") {
+      const l = LEMPENG[i], al = alpha(i);
+      if (i === 3 || i === 4) tempel(); // papan (3) dan rangka depan (4 ke atas) masing-masing satu lapis tembus
+      if (al < 0.01) continue;
+      if ((i === 3 || i === 4) && al < 0.99 && typeof document !== "undefined") {
+        alphaKini = al;
         cadangan ||= document.createElement("canvas").getContext("2d");
         if (cadangan.canvas.width !== W || cadangan.canvas.height !== H) { cadangan.canvas.width = W; cadangan.canvas.height = H; } else { cadangan.setTransform(1, 0, 0, 1, 0, 0); cadangan.clearRect(0, 0, W, H); }
         ctx = cadangan;
       }
+      const gx = (l.x || 0) * urai, pl = (x, y, q) => pr(x + gx, y, q);
       const z0 = l.z[0] + l.g * urai, z1 = l.z[1] + l.g * urai;
-      const jalur = (p, tutup, q = z1) => { ctx.beginPath(); p.forEach(([x, y], i) => { const a = pr(x, y, q); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); }); if (tutup) ctx.closePath(); };
+      const jalur = (p, tutup, q = z1) => { ctx.beginPath(); p.forEach(([x, y], i) => { const a = pl(x, y, q); i ? ctx.lineTo(a[0], a[1]) : ctx.moveTo(a[0], a[1]); }); if (tutup) ctx.closePath(); };
       const sisi = (p, dalam) => { // dinding samping yang menghadap kamera
         for (let i = 0; i < p.length; i++) {
           const a = p[i], b = p[(i + 1) % p.length], ex = b[0] - a[0], ey = b[1] - a[1], e = Math.hypot(ex, ey); if (e < 0.01) continue;
-          const m = dalam ? -1 : 1, n = putar((ey / e) * m, (-ex / e) * m, 0), c = putar(a[0], a[1], (z0 + z1) / 2);
+          const m = dalam ? -1 : 1, n = putar((ey / e) * m, (-ex / e) * m, 0), c = putar(a[0] + gx, a[1], (z0 + z1) / 2);
           if (n[0] * -(c[0] - f0[0]) + n[1] * -(c[1] - f0[1]) + n[2] * (F - (c[2] - f0[2])) <= 0) continue;
           const k = 0.6 + 0.42 * Math.max(0, n[0] * L[0] + n[1] * L[1] + n[2] * L[2]);
-          const q = [pr(a[0], a[1], z0), pr(b[0], b[1], z0), pr(b[0], b[1], z1), pr(a[0], a[1], z1)];
+          const q = [pl(a[0], a[1], z0), pl(b[0], b[1], z0), pl(b[0], b[1], z1), pl(a[0], a[1], z1)];
           ctx.beginPath(); q.forEach((v, j) => (j ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1]))); ctx.closePath();
           ctx.fillStyle = ctx.strokeStyle = rgb(l.w, dalam ? k * 0.82 : k); ctx.lineWidth = 0.8; ctx.fill(); ctx.stroke();
         }
       };
       if (l.l) sisi(l.l, true);
       sisi(l.t, false);
-      const a = pr(-150, -106, z1), b = pr(150, 106, z1), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
+      const a = pl(-150, -106, z1), b = pl(150, 106, z1), g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
       g.addColorStop(0, rgb(l.w, 1.09)); g.addColorStop(1, rgb(l.w, 0.93)); ctx.fillStyle = g;
-      ctx.beginPath(); [l.t, l.l].forEach((p) => { if (!p) return; p.forEach(([x, y], i) => { const v = pr(x, y, z1); i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1]); }); ctx.closePath(); });
+      ctx.beginPath(); [l.t, l.l].forEach((p) => { if (!p) return; p.forEach(([x, y], i) => { const v = pl(x, y, z1); i ? ctx.lineTo(v[0], v[1]) : ctx.moveTo(v[0], v[1]); }); ctx.closePath(); });
       ctx.fill("evenodd");
       ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = Math.max(0.6, Z * 0.8); jalur(l.t, true); ctx.stroke(); // tepi terang
       if (l.muka) l.muka({ ctx, s: Z, jalur, di(x, y, fn) {
-        const o = pr(x, y, z1), u = pr(x + 1, y, z1), v = pr(x, y + 1, z1);
+        const o = pl(x, y, z1), u = pl(x + 1, y, z1), v = pl(x, y + 1, z1);
         ctx.save(); ctx.setTransform(u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], o[0], o[1]); fn(ctx); ctx.restore();
       } }, t);
     }
-    if (ctx !== utama) { utama.globalAlpha = 1 - 0.93 * Math.min(1, tembus); utama.drawImage(ctx.canvas, 0, 0); utama.globalAlpha = 1; }
+    tempel();
   }
   return { gambar };
 })();
