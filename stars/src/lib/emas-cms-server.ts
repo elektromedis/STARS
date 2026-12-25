@@ -2,7 +2,7 @@ import { cache } from "react";
 import { join } from "node:path";
 import { cookies } from "next/headers";
 import { prisma } from "./prisma";
-import { bersihkanCms, CMS_BAWAAN, KUKI_LIHAT_VERSI, KUNCI_CMS, VERSI_TAMPILAN, type EmasCms } from "./emas-cms";
+import { bersihkanCms, CMS_BAWAAN, KUKI_LIHAT_VERSI, KUNCI_CMS, kenaliVersi, type EmasCms } from "./emas-cms";
 
 export const folderCms = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "emas-cms");
 
@@ -17,7 +17,7 @@ export const bacaCms = cache(async (): Promise<EmasCms> => {
 /** Versi tampilan untuk permintaan ini: yang dicoba di perangkat ini ("Lihat dulu"), atau yang dipilih di CMS Tampilan. */
 export const versiTampil = cache(async () => {
   const dipakai = (await bacaCms()).tampilan.versi, coba = (await cookies()).get(KUKI_LIHAT_VERSI)?.value;
-  const versi = VERSI_TAMPILAN.find((v) => v.kode === coba)?.kode ?? dipakai;
+  const versi = kenaliVersi(coba) ?? dipakai;
   return { versi, dicoba: versi !== dipakai };
 });
 

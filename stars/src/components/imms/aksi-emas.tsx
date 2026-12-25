@@ -22,7 +22,7 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     const t = () => setBukaHp((b) => !b);
     const tutup = () => setBukaHp(false);
     window.addEventListener("emas:aksi", t);
-    const bantu = () => setBantuan(true); // dibuka dari menu atas (tampilan 1.1.x)
+    const bantu = () => setBantuan(true); // dibuka dari menu atas (tampilan 2.0.0 ke atas)
     window.addEventListener("emas:gulir", tutup);
     window.addEventListener("emas:bantuan", bantu);
     return () => { window.removeEventListener("emas:aksi", t); window.removeEventListener("emas:gulir", tutup); window.removeEventListener("emas:bantuan", bantu); };
