@@ -1,40 +1,13 @@
-import { prisma } from "@/lib/prisma";
-import { periode } from "@/lib/imms-laporan";
-import { whereLingkup } from "@/lib/lingkup-alat";
-import { AMBANG_EM, fmtDurasiJam, fmtMenit, indikator, penghitungEm } from "@/lib/imms";
-import { auth } from "@/auth";
-import { sesiBacaBerlaku } from "@/lib/imms-sesi";
-import { Presentasi, type DataPresentasi } from "./presentasi";
+import { siapkanPresentasi } from "@/lib/presentasi-server";
+import { Presentasi } from "./presentasi";
 
 export const metadata = { title: "Presentasi" };
 export const dynamic = "force-dynamic";
 
-/** Presentasi langsung EMAS: angka diambil saat ini dari basis data, diperbarui otomatis tiap menit. Tanpa login hanya angka ringkasan. */
-export default async function HalamanPresentasi() {
-  const sesi = await auth();
-  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran));
-  const kini = new Date(), bulanIni = periode(undefined);
-  const lk = await whereLingkup();
-  const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, kpi, kor] = await Promise.all([
-    prisma.alat.findMany({ where: { aktif: true, jenis: "Medik", ...lk }, select: { id: true, kondisi: true, statusOperasi: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, emRiwayatAwal: true, kategoriInventaris: true } }),
-    prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lte: new Date(kini.getTime() + 30 * 86_400_000) } } }),
-    prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lt: kini } } }),
-    prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),
-    prisma.perintahKerja.count({ where: { status: { in: ["Terbuka", "Dikerjakan"] } } }),
-    indikator(bulanIni.dari, bulanIni.sampai),
-    masuk ? prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 6, select: { nomor: true, prioritas: true, alat: { select: { nama: true } }, deskripsi: true } }) : Promise.resolve([]),
-  ]);
-  const em = alat.map(await penghitungEm());
-  const kondisi = new Map<string, number>();
-  for (const a of alat) kondisi.set(a.kondisi, (kondisi.get(a.kondisi) ?? 0) + 1);
-  const data: DataPresentasi = {
-    waktu: kini.toISOString(), masuk,
-    alat: alat.length, tidakOperasi: alat.filter((a) => a.statusOperasi !== "Beroperasi").length,
-    kondisi: [...kondisi.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4),
-    dinilai: em.filter((e) => e.lengkap).length, program: em.filter((e) => (e.total ?? 0) >= AMBANG_EM).length, ambang: AMBANG_EM,
-    jatuhTempo, terlambat, keluhanBaru, woTerbuka,
-    kpi: { kepatuhanPm: kpi.kepatuhanPm, tanggap: fmtMenit(kpi.tanggap.rataMenit), tanggapPersen: kpi.tanggap.persen, mttr: fmtDurasiJam(kpi.mttr), downtime: fmtDurasiJam(kpi.downtime), tepatWaktu: kpi.tepatWaktu, korektif: kpi.korektif },
-    perbaikan: kor.map((w) => ({ nomor: w.nomor, nama: w.alat?.nama ?? w.deskripsi ?? "-", prioritas: w.prioritas })),
-  };
-  return <Presentasi d={data} />;
+const ASAL: Record<string, string> = { akun: "/imms/akun", ubah: "/imms/presentasi/ubah" };
+
+/** Presentasi langsung EMAS: angka diambil saat ini dari basis data dan diperbarui otomatis tiap menit. Lihat lib/presentasi-server.ts untuk aturan isinya. */
+export default async function HalamanPresentasi({ searchParams }: { searchParams: Promise<{ dari?: string }> }) {
+  const [{ data, dek, id }, { dari }] = await Promise.all([siapkanPresentasi(), searchParams]);
+  return <Presentasi d={data} dek={dek} bisaUbah={id != null} asal={ASAL[dari ?? ""] ?? "/imms"} />;
 }

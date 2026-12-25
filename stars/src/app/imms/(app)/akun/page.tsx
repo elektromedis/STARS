@@ -1,7 +1,6 @@
 import { sesiImms, peranEmas } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
-import { roleBawaan, semuaRole } from "@/lib/role";
 import { emailSiap } from "@/lib/email";
 import { bacaPref, waSiap } from "@/lib/notif-kirim";
 import { keluarImms as keluar, aturModeDosen } from "@/app/imms/actions";
@@ -21,13 +20,6 @@ export default async function AkunEmas() {
   const ruangan = u ? await ruanganPilihan(u.unitKerjaId) : [];
   const ruanganId = ruangan.some((r) => r.id === u?.ruanganId) ? u!.ruanganId : null; // unit diganti admin → kembali ke "semua"
   const pj = u ? await penanggungJawab(u.unitKerjaId ?? (ruanganId ? u.ruangan!.unitKerjaId : null), ruanganId) : [];
-  const operator = cukup(s.user.peran, "Operator");
-  const [lapor, laporSelesai, kerja, kerjaSelesai, ket] = u ? await Promise.all([
-    prisma.permintaanKerja.count({ where: { pelaporId: u.id } }), prisma.permintaanKerja.count({ where: { pelaporId: u.id, status: "Selesai" } }),
-    operator ? prisma.perintahKerja.count({ where: { teknisiId: u.id, status: { in: ["Terbuka", "Dikerjakan"] } } }) : 0, operator ? prisma.perintahKerja.count({ where: { teknisiId: u.id, status: "Selesai" } }) : 0,
-    semuaRole().then((r) => r.find((x) => x.nama === (u.role ?? roleBawaan(u.peran)))?.ket ?? ""),
-  ]) : [0, 0, 0, 0, ""];
-  const angka = [{ v: lapor, k: "laporan saya kirim" }, { v: laporSelesai, k: "laporan saya selesai" }, ...(operator ? [{ v: kerja, k: "perintah kerja berjalan" }, { v: kerjaSelesai, k: "perintah kerja selesai" }] : [])];
   const grup = [...new Set(ruangan.map((r) => r.unitKerja.nama))].map((unit) => ({ unit, item: ruangan.filter((r) => r.unitKerja.nama === unit).map(({ id, nama }) => ({ id, nama })) }));
   const admin = cukup(s.user.peran, "Admin");
   const tamu = admin ? await statusTamu() : undefined;
@@ -37,7 +29,7 @@ export default async function AkunEmas() {
     <div className="space-y-5">
       {u ? (
         <ProfilSaya nama={u.nama} login={u.email} peran={await peranEmas(s.user)} jabatan={u.catatanDaftar} unit={u.unitKerja?.nama ?? null}
-          foto={urlFoto(u.id, u.foto)} status={statusBerlaku(u)?.kode ?? null} ruanganId={ruanganId} ruangan={grup} pj={pj} presentasi={{ ketPeran: ket, angka }}
+          foto={urlFoto(u.id, u.foto)} status={statusBerlaku(u)?.kode ?? null} ruanganId={ruanganId} ruangan={grup} pj={pj}
           nilai={{ telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat }} />
       ) : (
         <section className="kaca panel"><h2>{s.user.nama}</h2><p className="redup text-[13px]">{await peranEmas(s.user)}</p></section>

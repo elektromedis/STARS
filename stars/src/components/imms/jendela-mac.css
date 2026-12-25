@@ -41,6 +41,7 @@ html.a11y-diam .imms.imms .mac-jendela { transition: none; } html.a11y-diam .mac
 @media print { .mac-wadah { display: none; } }
 
 /* Presentasi profil */
+.emas-slide-ket { margin-top: -10px; text-align: center; color: var(--teks2); font-size: clamp(14px, 1.6vw, 18px); overflow-wrap: anywhere; }
 .pp-kenal { display: grid; justify-items: center; gap: 12px; text-align: center; }
 .pp-kenal .profil-foto { width: clamp(140px, 24vh, 220px); height: clamp(140px, 24vh, 220px); font-size: 64px; box-shadow: 0 0 0 5px var(--kaca-kuat), 0 24px 50px -22px rgba(15, 23, 42, .55); }
 .pp-kenal h2 { font-size: clamp(28px, 5vw, 56px); font-weight: 750; letter-spacing: -.025em; line-height: 1.08; overflow-wrap: anywhere; }
@@ -48,3 +49,28 @@ html.a11y-diam .imms.imms .mac-jendela { transition: none; } html.a11y-diam .mac
 .pp-daftar { display: grid; gap: 10px; width: min(760px, 100%); margin: 0; }
 .pp-daftar > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 18px; padding: 14px 20px; border-radius: 16px; background: var(--kaca-kuat); }
 .pp-daftar dt { color: var(--teks2); font-size: 15px; } .pp-daftar dd { margin: 0; font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+
+/* Teks buatan pengguna di slide, dan tombol Ubah di bilah jendela */
+.emas-slide-teks { display: grid; gap: 12px; width: min(900px, 100%); font-size: clamp(17px, 2.1vw, 26px); line-height: 1.45; text-align: center; overflow-wrap: anywhere; }
+.emas-slide-teks ul { display: grid; gap: 10px; margin: 0 auto; padding-left: 1.2em; list-style: disc; text-align: left; } .emas-slide-teks li::marker { color: var(--aksen); }
+.mac-ubah { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--aksen); white-space: nowrap; }
+
+/* Pengubah presentasi */
+.dek-saklar { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 14px; } .dek-saklar input { width: 20px; height: 20px; accent-color: var(--aksen); }
+.dek-daftar { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.imms.imms .dek-kartu { padding: 8px 10px; } .dek-kartu[data-sembunyi] .dek-nama { opacity: .6; }
+.dek-kepala { display: flex; align-items: center; gap: 6px; }
+.dek-nama { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; text-align: left; border-radius: 10px; }
+.dek-nama i { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; font-style: normal; font-size: 13px; font-weight: 700; background: var(--aksen-lembut); color: var(--aksen); }
+.dek-nama span { flex: 1; min-width: 0; } .dek-nama b { display: block; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; } .dek-nama small { color: var(--teks2); font-size: 12px; }
+.dek-nama svg { flex: none; transition: transform .2s; } .dek-nama[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dek-aksi { display: flex; } .dek-aksi button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--teks2); }
+.dek-aksi button:disabled { opacity: .3; } .dek-aksi button[aria-pressed="true"], .dek-aksi .hapus { color: var(--merah); }
+.imms .dek-nama:focus-visible, .imms .dek-aksi button:focus-visible, .imms .mac-ubah:focus-visible { outline: 3px solid var(--aksen); outline-offset: -2px; }
+.dek-isi { display: grid; gap: 6px; padding: 10px 4px 6px; } .dek-isi[hidden] { display: none; } .dek-isi .isian { width: 100%; font-size: 16px; } .dek-isi textarea.isian { height: auto; padding: 10px 12px; line-height: 1.5; }
+.imms.imms .dek-tambah, .imms.imms .dek-simpan .kapsul { min-height: 44px; }
+.dek-simpan { position: sticky; bottom: 14px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.imms.imms .dek-simpan { padding: 10px 14px; background: var(--kaca-kuat); }
+@media (max-width: 767px) { .dek-simpan { bottom: calc(100px + env(safe-area-inset-bottom)); } }
+@media (max-width: 560px) { .dek-kepala { flex-wrap: wrap; } .dek-nama { flex-basis: 100%; } .dek-aksi { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .dek-nama svg { transition: none; } }
