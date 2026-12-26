@@ -203,7 +203,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
   const panel = (k: number) => cn("grid gap-4 sm:grid-cols-2 [&>*]:min-w-0", langkah !== k && "hidden");
   return (
-    <form ref={formRef} onSubmit={kirimLaporan} noValidate className="grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">
+    <form ref={formRef} onSubmit={kirimLaporan} noValidate className="emas-lapor-form grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">
       {/* Panel langkah (kiri, gelap) */}
       <aside className="bg-navy-800 p-4 text-white md:p-5 dark:bg-[#0b1220]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200">Lapor kerusakan · {langkah + 1}/{LANGKAH.length}</p>
@@ -264,6 +264,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
         <div className={cn(L, "sm:col-span-2")}>
           <label htmlFor="lapor-alat">Nama / jenis alat yang bermasalah <span className="text-red-600">*</span></label>
+          <span className="emas-lapor-bantuan">Pilih saran alat, pindai QR, atau tulis nama alat jika belum terdaftar.</span>
           <Combobox
             id="lapor-alat" name="namaAlat" required maxLength={200} value={namaAlat} ikon={<Search className="size-4" />}
             placeholder="Cari nama alat, merek, atau nomor seri… (mis. Infusion Pump, Ventilator)"
@@ -296,6 +297,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
             renderSaran={(u) => <span className={cn(String(u.id) === unitId && "font-semibold text-teal-800")}><Sorot teks={u.nama} kunci={unitTeks === namaUnitTerpilih ? "" : unitTeks} /></span>}
             kosong="Unit tidak ditemukan — periksa ejaan."
           />
+          <span className="emas-lapor-bantuan">Pilih unit kerja tempat alat berada.</span>
           {unitSalah && <span className="text-xs font-normal text-red-700">Pilih unit dari daftar, atau kosongkan.</span>}
         </div>
 
@@ -312,6 +314,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
               </span>
             )}
           />
+          <span className="emas-lapor-bantuan">Contoh: Ruang ICU, bed 3.</span>
         </div>
 
         </div>
@@ -385,6 +388,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
         </label>
         <label className={L}>
           No. WhatsApp / kontak
+          <span className="emas-lapor-bantuan">Nomor aktif agar teknisi bisa menghubungi Anda.</span>
           <Input name="kontak" maxLength={120} value={isian.kontak} onChange={(e) => setIsian((s) => ({ ...s, kontak: e.target.value }))} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
         </label>
         <fieldset className="grid gap-2 sm:col-span-2">
