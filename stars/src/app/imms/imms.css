@@ -640,3 +640,26 @@ html.dark .imms-nav.emas-nav-stars, html.dark .kapsul.emas-kapsul-stars { color:
 }
 html.a11y-diam .imms-nav:not(button)::after, html.a11y-diam .kapsul.emas-kapsul-stars::after { animation: none !important; display: none; }
 html.a11y-diam .imms-nav.emas-nav-stars, html.a11y-diam .kapsul.emas-kapsul-stars { animation: none; }
+
+/* Formulir laporan EMAS: kaca bening, isian lega dan stabil di Safari iPhone. */
+.imms .emas-lapor-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 5px 18px rgba(28,55,88,.08);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  font-size: 16px;
+}
+.imms .emas-lapor-form textarea { min-height: 120px; }
+.imms .emas-lapor-bantuan { display:block; color:var(--teks2); font-size:12px; font-weight:400; line-height:1.45; }
+@media (max-width: 767px) {
+  .imms { height: 100vh; height: 100dvh; }
+  .imms .emas-publik { inset: 46px 0 0; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+  .imms .emas-lapor-form { width:100%; max-width:100%; border-radius:18px; }
+  .imms .emas-lapor-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { font-size:16px !important; }
+}
