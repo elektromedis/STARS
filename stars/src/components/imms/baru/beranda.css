@@ -1,6 +1,8 @@
 /* Beranda versi 2.0.0 ke atas. Warna berasal dari kerangka.css. Bagian 3.0.0 (kaca cair) ada di bawah.
    Yang bergerak hanya transform/opacity dan <canvas>; semuanya berhenti di luar layar atau saat gerak dikurangi. */
-.eb { font-size: 17px; line-height: 1.5; color: var(--ink); --sisi: max(5vw, 18px); --sisi-lebar: max(5vw, 18px, calc((100vw - 1240px) / 2)); overflow-x: clip; }
+ .eb { display: flex; flex-direction: column; font-size: 17px; line-height: 1.5; color: var(--ink); --sisi: max(5vw, 18px); --sisi-lebar: max(5vw, 18px, calc((100vw - 1240px) / 2)); overflow-x: clip; }
+.eb > :not(.eb-lokal):not([data-hal-beranda]) { order: 90; }
+.eb > .eb-kaki { order: 100; }
 .eb *, .eb *::before, .eb *::after { min-width: 0; } .eb [hidden] { display: none !important; }
 .eb :is(h1, h2) { font-weight: 700; letter-spacing: -.03em; line-height: 1.05; text-wrap: balance; } .eb h1 { font-size: clamp(40px, 6.4vw, 84px); } .eb h2 { font-size: clamp(32px, 4.6vw, 58px); }
 .eb canvas { display: block; width: 100%; }
@@ -69,6 +71,11 @@ section.eb-dekat { position: relative; background: var(--biru2); height: clamp(6
 .eb-arah { position: absolute; left: var(--sisi-lebar); top: 50%; transform: translateY(-50%); display: grid; gap: 12px; visibility: hidden; } .eb-dekat.terpilih .eb-arah { visibility: visible; } .eb-tutup { position: absolute; right: var(--sisi); top: 22px; } .eb-dekat .eb-bulat { background: var(--muka); }
 
 /* adegan dipaku */
+ .eb-hamilton { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(230px, .62fr); align-items: center; gap: clamp(24px, 5vw, 72px); padding: clamp(28px, 6vw, 84px) var(--sisi-lebar); background: #0b1110; color: #ecf7f5; overflow: clip; }
+.eb-hamilton > img { display: block; width: 100%; height: min(84svh, 820px); object-fit: contain; object-position: center; }
+.eb-hamilton-kata p { margin-bottom: 12px; color: #83b5ad; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+.eb-hamilton-kata h2 { font-size: clamp(34px, 5vw, 68px); }
+.eb-hamilton-kata span { display: block; margin-top: 16px; color: #a9c4c0; }
 .eb-paku { height: 460vh; background: var(--gelap); color: #ecf7f5; } .eb-lengket { position: sticky; top: 0; height: var(--eb-t); overflow: clip; } .eb-k-isi { position: absolute; inset: 0; height: 100%; }
 .eb-babak > div { position: absolute; left: var(--sisi-lebar); top: 50%; width: min(390px, 34vw); translate: 0 -50%; } .eb .eb-babak h2 { font-size: clamp(30px, 3.5vw, 48px); } .eb-babak p { margin-top: 16px; font-size: clamp(16px, 1.4vw, 20px); color: #a9c4c0; }
 .eb-nyala { background: var(--gelap); color: #ecf7f5; padding: clamp(70px, 10vw, 150px) var(--sisi); } .eb-nyala-teks { max-width: 980px; margin: auto; font-size: clamp(28px, 4.2vw, 54px); font-weight: 700; letter-spacing: -.03em; line-height: 1.16; } .eb-nyala-teks span { transition: opacity .35s; }
@@ -99,6 +106,7 @@ section.eb-dekat { position: relative; background: var(--biru2); height: clamp(6
   section.eb-dekat { height: clamp(440px, calc(100dvh - 64px - var(--bawah-hp, 0px)), 680px); } .eb-k-dekat { height: calc(100% - 196px); }
   .eb-pilihan { left: 14px; right: 14px; top: auto; bottom: 18px; transform: none; width: auto; padding: 0; gap: 8px; display: flex; flex-wrap: wrap; justify-content: center; } .eb-pilihan button { min-height: 46px; padding: 0 16px 0 12px; font-size: 15px; gap: 8px; }
   .eb-dekat.terpilih .eb-pilihan li:not(.pilih) { display: none; } .eb-dekat.terpilih .eb-pilihan { bottom: 76px; } .eb-dekat.terpilih .eb-pilihan li { width: 100%; border-radius: 20px; } .eb-pilihan p { padding: 13px 18px; font-size: 14.5px; line-height: 1.4; } .eb-arah { left: 50%; top: auto; bottom: 18px; transform: translateX(-50%); grid-auto-flow: column; } .eb-arah svg { transform: rotate(-90deg); }
+  .eb-hamilton { min-height: 100svh; grid-template-columns: 1fr; gap: 8px; padding: 36px 18px 110px; text-align: left; } .eb-hamilton > img { width: 100%; height: 68svh; } .eb-hamilton-kata h2 { font-size: 38px; }
   .eb-k-isi { height: 60%; top: 52px; } .eb-babak > div { left: 22px; right: 22px; width: auto; top: auto; bottom: max(34px, 6svh); translate: none; }
   .eb-tiga { grid-template-columns: 1fr; gap: 24px; } .eb-petak { grid-template-columns: 1fr; } .eb-petak article { height: 430px; }
   .eb-langkah article { grid-template-columns: 1fr; align-items: start; align-content: start; gap: 22px; } .eb-adegan { order: -1; height: 210px; } .eb-band > .eb-segmen { width: 100%; } .eb-segmen button { flex: 1 1 auto; padding: 0 3px; font-size: 12.5px; }
