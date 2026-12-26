@@ -68,6 +68,7 @@ export type EmasCms = {
   tampilan: { versi: VersiTampilan; aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
+    tampilan: "galeri" | "scroll"; scrollLayar: number;
     judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; item: MediaCms[];
   };
 };
@@ -104,7 +105,7 @@ export const CMS_BAWAAN: EmasCms = {
   halaman: {},
   lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
   tampilan: { versi: VERSI_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
-  media: { aktif: true, publik: true, posisi: "bawah-hero", judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
+  media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
 };
 
 /** Teks bawaan (ditampilkan sebagai contoh di formulir CMS dan dipakai bila isian kosong). */
@@ -217,6 +218,8 @@ export function bersihkanCms(masuk: unknown): EmasCms {
     },
     media: {
       aktif: bo(me.aktif, B.media.aktif), publik: bo(me.publik, B.media.publik), posisi,
+      tampilan: me.tampilan === "scroll" ? "scroll" : "galeri",
+      scrollLayar: Math.max(2, Math.min(12, Math.round(Number(me.scrollLayar) || B.media.scrollLayar))),
       judul: tk(me.judul, 80), keterangan: tk(me.keterangan, 300), otomatis: bo(me.otomatis, B.media.otomatis),
       durasi: Math.max(3, Math.min(60, Math.round(Number(me.durasi) || B.media.durasi))), suara: bo(me.suara, B.media.suara), item,
     },
