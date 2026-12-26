@@ -38,7 +38,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const tidakOperasi = alat.filter((a) => a.statusOperasi !== "Beroperasi").length;
   const c = await bacaCms(), B = TEKS_BAWAAN, be = c.beranda;
   const nama = atau(c.identitas.nama, B.nama), tagline = atau(c.identitas.tagline, B.tagline);
-  const mediaTampil = c.media.item.filter((m) => m.tampil && !m.aset);
+  const mediaTampil = c.media.item.filter((m) => m.tampil && !m.aset && !m.halaman6);
   const galeri = c.media.aktif && mediaTampil.length > 0 && (c.media.publik || masuk) ? (
     <GaleriEmas judul={atau(c.media.judul, B.media.judul)} keterangan={c.media.keterangan} otomatis={c.media.otomatis} durasi={c.media.durasi} suara={c.media.suara}
       item={mediaTampil.map((m) => ({ id: m.id, src: urlMedia(m.berkas), jenis: m.jenis, judul: m.judul, keterangan: m.keterangan }))}
