@@ -52,6 +52,22 @@ export async function mulai() {
       }, 20_000);
     }
   }
+  // Koreksi nilai EM dari Google Sheets, bawaan 00.00 WIB; hanya bila EM_SHEET_SYNC_ENABLED=true. Akun pengguna tidak pernah disinkron otomatis.
+  if (process.env.EM_SHEET_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet") {
+    const { cocokCron, cronValid } = await import("./lib/integrations/simgps/jadwal");
+    const { CRON_EM_BAWAAN, terapkanEm } = await import("./lib/sinkron-em-sheet");
+    const expr = process.env.EM_SHEET_SYNC_CRON || CRON_EM_BAWAAN;
+    if (!cronValid(expr)) console.error(`[em-sheet] EM_SHEET_SYNC_CRON tidak valid: ${expr}`);
+    else {
+      let menitTerakhir = "";
+      setInterval(() => {
+        const kini = new Date(), kunci = kini.toISOString().slice(0, 16);
+        if (kunci === menitTerakhir || !cocokCron(expr, kini)) return;
+        menitTerakhir = kunci;
+        terapkanEm(null, null).catch((e) => console.error("[em-sheet] gagal:", (e as Error).message));
+      }, 20_000);
+    }
+  }
   // Sinkron nomenklatur dari Google Spreadsheet (searah, hanya baca) tiap 15 menit; diam bila tautan belum diisi di EMAS › Sinkron Data.
   if (process.env.STARS_MODE !== "internet") {
     const { sinkronNomenklatur, MENIT_SINKRON } = await import("./lib/nomenklatur-sheet");

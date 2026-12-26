@@ -152,6 +152,13 @@ Halaman **ADMIN › CMS Pemeliharaan › Inventarisasi › Rekonsiliasi ASPAK** 
 - Istilah: "Lokasi" = RUANGAN, "Pelayanan" = UNIT KERJA. Ruangan baru ditebak unitnya dari awal nama (`unitUntukRuangan`); yang tidak cocok masuk unit "TIDAK ADA" untuk dicek.
 - Batas unggah server action: 32 MB (`next.config.mjs`).
 
+## Sinkron Google Sheets privat (EMAS: nilai EM dan akun)
+
+Hanya membaca sheet, lewat akun layanan Google (`GOOGLE_SHEETS_SYNC_CREDENTIALS`). Bagikan tiap sheet ke email akun layanan sebagai Pelihat. Dua langkah: **Periksa perubahan**, lalu **Terapkan**; penerapan ditolak bila sheet atau data berubah sejak diperiksa.
+
+- **Nilai EM** (EMAS › Nilai EM, Admin ke atas): tab `Validasi`, hanya baris Keputusan `Ubah` yang berisi koreksi. Nama jenis harus sama dengan nama alat. Sinkron tidak memvalidasi; nilai baru menunggu kepala instalasi. Nilai tervalidasi hanya ditimpa sampai `EM_SHEET_TIMPA_SAMPAI`; riwayat lama tetap ada. Jadwal otomatis 00.00 WIB, bawaan mati (`EM_SHEET_SYNC_ENABLED`), dan berjalan tanpa pratinjau.
+- **Akun** (EMAS › CMS Pengguna, Super Admin, manual saja): tab `Orang` dengan kolom `Sandi`. Ditolak bila sheet terbuka lewat link. Server hanya menyimpan hash sandi. Akun dan peran tingkat Admin tidak dibuat atau diubah dari sheet.
+
 ## API publik (hanya baca)
 
 | Endpoint | Keterangan |
