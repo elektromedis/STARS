@@ -11,7 +11,7 @@
 .eb-pil:hover { filter: brightness(1.1); } .eb-pil.garisan { background: none; color: var(--taut); border-color: currentColor; } .eb-pil.kecil { min-height: 34px; padding: 0 16px; font-size: 14px; }
 .eb-bulat { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--garis); flex: none; } .eb-bulat svg { width: 20px; height: 20px; stroke-width: 2.4; } .eb-bulat:disabled { opacity: .35; cursor: default; }
 .eb-band { padding: clamp(64px, 9vw, 130px) var(--sisi); } .eb-band > * { max-width: 1240px; margin-inline: auto; } .eb-tanpa-bawah { padding-bottom: clamp(28px, 4vw, 56px); }
-.eb-aksi { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; } .eb-galeri, .eb-kabar { max-width: 1240px; margin: 18px auto; padding-inline: 18px; display: grid; gap: 10px; }
+.eb-aksi { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px; } .eb-galeri, .eb-kabar { width: 100%; box-sizing: border-box; max-width: 1240px; margin: 18px auto; padding-inline: 18px; display: grid; gap: 10px; }
 
 /* bilah bagian */
 .eb-lokal { position: fixed; inset: 0 0 auto; z-index: 46; background: var(--bar); border-bottom: 1px solid var(--garis); transform: translateY(-101%); visibility: hidden; transition: transform .4s var(--halus), visibility .4s; }
