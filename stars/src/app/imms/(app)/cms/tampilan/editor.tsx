@@ -261,10 +261,20 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
                 <option value="bawah">Paling bawah</option>
               </select>
             </label>
-            <label className="cms-baris"><span>Lama tiap foto (detik)</span>
+            <label className="cms-baris"><span>Mode galeri</span>
+              <select className="isian" value={c.media.tampilan} onChange={(e) => atur("media", { tampilan: e.target.value as EmasCms["media"]["tampilan"] })}>
+                <option value="galeri">Galeri foto/video</option>
+                <option value="scroll">Putaran 2.5D mengikuti scroll</option>
+              </select>
+              <small>Mode scroll memakai foto aktif sesuai urutan di bawah. Setiap foto menjadi satu sudut; gunakan foto dari beberapa sisi.</small>
+            </label>
+            {c.media.tampilan === "scroll" ? <label className="cms-baris"><span>Panjang gerak scroll (layar)</span>
+              <input className="isian" type="number" min={2} max={12} value={c.media.scrollLayar} onChange={(e) => atur("media", { scrollLayar: Number(e.target.value) || 6 })} />
+              <small>{galeri.filter((m) => m.jenis === "foto" && m.tampil).length} foto aktif dipakai sebagai sudut. Tampilkan minimal 2 foto.</small>
+            </label> : <label className="cms-baris"><span>Lama tiap foto (detik)</span>
               <input className="isian" type="number" min={3} max={60} value={c.media.durasi} onChange={(e) => atur("media", { durasi: Number(e.target.value) || 7 })} />
               <small>Video diputar sampai selesai, lalu lanjut.</small>
-            </label>
+            </label>}
           </div>
           <div className="flex flex-wrap gap-4">
             <Cek label="Tampilkan galeri di Beranda" nilai={c.media.aktif} ubah={(v) => atur("media", { aktif: v })} />
@@ -304,6 +314,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
               ))}
             </div>
           )}
+          {c.media.tampilan === "scroll" && <p className="redup2 text-[12px]">Gunakan foto alat dari sudut berbeda. Foto ditampilkan utuh tanpa pemotongan supaya stiker kalibrasi dan barcode tetap terlihat. Putaran ini memakai rangkaian foto 2.5D; bukan model CAD 3D.</p>}
           <p className="redup2 text-[12px]">Video dari iPhone (.MOV) sebaiknya diubah ke MP4 dulu agar bisa diputar di semua browser.</p>
         </section>
       )}

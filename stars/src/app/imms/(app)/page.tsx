@@ -41,7 +41,8 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const mediaTampil = c.media.item.filter((m) => m.tampil && !m.aset);
   const galeri = c.media.aktif && mediaTampil.length > 0 && (c.media.publik || masuk) ? (
     <GaleriEmas judul={atau(c.media.judul, B.media.judul)} keterangan={c.media.keterangan} otomatis={c.media.otomatis} durasi={c.media.durasi} suara={c.media.suara}
-      item={mediaTampil.map((m) => ({ id: m.id, src: urlMedia(m.berkas), jenis: m.jenis, judul: m.judul, keterangan: m.keterangan }))} />
+      item={mediaTampil.map((m) => ({ id: m.id, src: urlMedia(m.berkas), jenis: m.jenis, judul: m.judul, keterangan: m.keterangan }))}
+      tampilan={c.media.tampilan} scrollLayar={c.media.scrollLayar} />
   ) : null;
   const nilaiKisah = { alat: alat.length, dinilai, program, jatuhTempo, terlambat, keluhan: keluhanBaru, wo: woTerbuka, kepatuhan: kpi.kepatuhanPm ?? "—", ambang: AMBANG_EM,
     terlambatTeks: terlambat ? `, ${terlambat} di antaranya terlambat` : ", tidak ada yang terlambat", kepatuhanTeks: kpi.kepatuhanPm == null ? "" : ` Kepatuhan PM bulan ini ${kpi.kepatuhanPm}%.` };
