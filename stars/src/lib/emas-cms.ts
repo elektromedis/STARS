@@ -12,7 +12,7 @@ export type HalamanCms = { judul?: string; petunjuk?: string };
 export type LangkahKisah = { kata: string; judul: string; teks: string };
 export type LangkahLapor = { judul: string; rinci: string; media: string };
 /** `aset` = berkas untuk logo/kartu Lapor (bukan isi galeri); selalu bisa dibuka tanpa login. */
-export type MediaCms = { id: string; berkas: string; jenis: "foto" | "video"; judul: string; keterangan: string; tampil: boolean; ukuran: number; diunggah: string; aset?: boolean };
+export type MediaCms = { id: string; berkas: string; jenis: "foto" | "video"; judul: string; keterangan: string; tampil: boolean; ukuran: number; diunggah: string; aset?: boolean; halaman6?: boolean };
 
 /** Pilihan animasi panggung Beranda (referensi gaya: Aceternity UI aurora/spotlight, Magic UI, Inspira UI partikel, hero 3D tilt). */
 export const ANIMASI = [
@@ -69,7 +69,7 @@ export type EmasCms = {
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
     tampilan: "galeri" | "scroll"; scrollLayar: number;
-    judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; halaman6: string; item: MediaCms[];
+    judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; item: MediaCms[];
   };
 };
 
@@ -124,7 +124,7 @@ export const CMS_BAWAAN: EmasCms = {
   halaman: {},
   lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
   tampilan: { versi: VERSI_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
-  media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, halaman6: "", item: [] },
+  media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
 };
 
 /** Teks bawaan (ditampilkan sebagai contoh di formulir CMS dan dipakai bila isian kosong). */
@@ -212,6 +212,7 @@ export function bersihkanCms(masuk: unknown): EmasCms {
     id: tk(x.id, 40) || String(x.berkas).split(".")[0], berkas: String(x.berkas), jenis: /\.(mp4|webm)$/i.test(String(x.berkas)) ? "video" : "foto",
     judul: tk(x.judul, 120), keterangan: tk(x.keterangan, 400), tampil: bo(x.tampil, true), ukuran: Math.max(0, Number(x.ukuran) || 0), diunggah: tk(x.diunggah, 40),
     ...(x.aset === true ? { aset: true } : {}),
+    ...(x.halaman6 === true && x.aset !== true && !/\.(mp4|webm)$/i.test(String(x.berkas)) ? { halaman6: true } : {}),
   }));
   const berkasSah = (v: unknown, fotoSaja: boolean) => { const b = tk(v, 60); return POLA_BERKAS_CMS.test(b) && (!fotoSaja || !/\.(mp4|webm)$/i.test(b)) ? b : ""; };
   const posisi = me.posisi === "atas" || me.posisi === "bawah" ? me.posisi : "bawah-hero";
@@ -245,8 +246,7 @@ export function bersihkanCms(masuk: unknown): EmasCms {
       tampilan: me.tampilan === "scroll" ? "scroll" : "galeri",
       scrollLayar: Math.max(2, Math.min(12, Math.round(Number(me.scrollLayar) || B.media.scrollLayar))),
       judul: tk(me.judul, 80), keterangan: tk(me.keterangan, 300), otomatis: bo(me.otomatis, B.media.otomatis),
-      durasi: Math.max(3, Math.min(60, Math.round(Number(me.durasi) || B.media.durasi))), suara: bo(me.suara, B.media.suara),
-      halaman6: (() => { const f = berkasSah(me.halaman6, true); return item.some((x) => x.berkas === f && x.jenis === "foto" && !x.aset) ? f : ""; })(), item,
+      durasi: Math.max(3, Math.min(60, Math.round(Number(me.durasi) || B.media.durasi))), suara: bo(me.suara, B.media.suara), item,
     },
   };
 }
