@@ -68,7 +68,6 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const [unggah, setUnggah] = useState<{ nama: string; persen: number }[]>([]);
   const [seret, setSeret] = useState(false);
   const pilih = useRef<HTMLInputElement>(null);
-  const pilihHamilton = useRef<HTMLInputElement>(null);
 
   /** Ubah sebagian isian (immutabel). */
   const atur = <K extends keyof EmasCms>(k: K, v: Partial<EmasCms[K]> | EmasCms[K]) => {
@@ -81,7 +80,6 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
 
   const menu = (href: string) => c.menu[href] ?? {};
   const galeri = c.media.item.filter((m) => !m.aset && !m.halaman6);
-  const fotoHamilton = c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset);
   const aturMenu = (href: string, v: { label?: string; sembunyi?: boolean; urut?: number }) => atur("menu", { ...c.menu, [href]: { ...menu(href), ...v } });
 
   // ---------- Media ----------
@@ -96,29 +94,6 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
       } catch (e) { setPesan({ ok: false, t: `${f.name}: ${e instanceof Error ? e.message : "gagal"}` }); }
       setUnggah((u) => u.filter((y) => y.nama !== f.name));
     }
-  };
-  /** Unggah foto khusus sesi Hamilton C3; foto langsung masuk slot halaman 6, terpisah dari media dashboard. */
-  const unggahHamilton = async (daftar: FileList | File[]) => {
-    for (const f of [...daftar]) {
-      setUnggah((u) => [...u, { nama: f.name, persen: 0 }]);
-      try {
-        const item = await unggahMediaCms(f, { kemajuan: (p) => setUnggah((u) => u.map((y) => (y.nama === f.name ? { ...y, persen: p } : y))) });
-        if (item.jenis !== "foto") throw new Error("Sesi 6 hanya menerima berkas foto.");
-        setC((x) => ({ ...x, media: { ...x.media, item: [...x.media.item, { ...item, halaman6: true }] } }));
-        setBerubah(true);
-        setPesan({ ok: true, t: `${f.name} terunggah khusus untuk sesi 6. Tekan Simpan perubahan.` });
-      } catch (e) { setPesan({ ok: false, t: `${f.name}: ${e instanceof Error ? e.message : "gagal"}` }); }
-      setUnggah((u) => u.filter((y) => y.nama !== f.name));
-    }
-  };
-  const geserHamilton = (id: string, arah: -1 | 1) => {
-    const item = [...c.media.item];
-    const indeks = item.map((m) => m.id).filter((mid) => fotoHamilton.some((m) => m.id === mid));
-    const i = indeks.indexOf(id), j = i + arah;
-    if (i < 0 || j < 0 || j >= indeks.length) return;
-    const a = item.findIndex((m) => m.id === indeks[i]), b = item.findIndex((m) => m.id === indeks[j]);
-    [item[a], item[b]] = [item[b], item[a]];
-    atur("media", { item });
   };
   /** Unggah logo (aset, tidak masuk galeri); hasilnya langsung tersimpan di server dan bisa dipilih. */
   const tambahAset = async (f: File) => {
@@ -297,11 +272,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
           </div>
           <div className="cms-baris">
             <span>Hamilton C3 · sesi gulir 6</span>
-            <small>Unggah foto langsung di sini. Foto khusus Hamilton tidak masuk Media dashboard dan hanya dipakai pada sesi 6. Tambahkan beberapa sudut agar alat berubah mengikuti scroll; foto ditampilkan utuh supaya stiker kalibrasi dan barcode tetap terlihat. {fotoHamilton.length} foto tersimpan.</small>
-            <button type="button" className="kapsul mt-2 w-fit" onClick={() => pilihHamilton.current?.click()} disabled={sibuk}><ImagePlus size={14} /> Unggah foto Hamilton untuk sesi 6</button>
-            <input ref={pilihHamilton} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { if (e.target.files) void unggahHamilton(e.target.files); e.target.value = ""; }} />
-            {unggah.map((u) => <div key={u.nama} className="mt-2 text-left text-[12px]">{u.nama} · {u.persen}%<div className="cms-kemajuan"><i style={{ width: `${u.persen}%` }} /></div></div>)}
-            {fotoHamilton.length > 0 && <div className="cms-media mt-3">{fotoHamilton.map((m, i) => <div key={m.id} className="cms-media-kartu"><div className="pratinjau"><img src={urlMedia(m.berkas)} alt={m.judul || "Foto Hamilton C3"} loading="lazy" /></div><div className="flex items-center gap-2 p-3"><span className="flex-1 text-[12px]">Sudut {i + 1} · {m.judul || m.berkas}</span><button type="button" className="kapsul" disabled={i === 0} onClick={() => geserHamilton(m.id, -1)} aria-label="Geser foto Hamilton ke atas"><ArrowUp size={14} /></button><button type="button" className="kapsul" disabled={i === fotoHamilton.length - 1} onClick={() => geserHamilton(m.id, 1)} aria-label="Geser foto Hamilton ke bawah"><ArrowDown size={14} /></button><button type="button" className="kapsul" onClick={() => hapus(m)} aria-label="Hapus foto Hamilton" disabled={sibuk}><Trash2 size={14} /></button></div></div>)}</div>}
+            <small>Model 2.5D dan potongan slice dibuat otomatis dari referensi resmi Hamilton C3. Bagian ini selalu tampil di Beranda; urutannya dapat diubah dengan tombol naik/turun di atas. Foto alat di Media dashboard tetap terpisah.</small>
           </div>
         </section>
       )}

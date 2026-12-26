@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Building2, Camera, Check, Circle, ExternalLink, Lightbulb, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Camera, Check, Circle, ExternalLink, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -48,24 +48,6 @@ const LANGKAH = [
 
 /** Contoh gejala yang sering dilaporkan: sekali ketuk menambah kalimat awal di uraian keluhan. */
 const CONTOH_GEJALA = ["Alat tidak menyala", "Alarm terus berbunyi", "Muncul pesan error di layar", "Hasil/pembacaan tidak akurat", "Baterai cepat habis", "Bagian fisik rusak/patah", "Bunyi atau bau tidak wajar"] as const;
-
-/** Kotak arahan per langkah: daftar hal yang membuat laporan lengkap, dicentang otomatis saat terpenuhi. */
-function ArahanLangkah({ butir }: { butir: { ok: boolean; teks: React.ReactNode; wajib?: boolean }[] }) {
-  const kurang = butir.filter((b) => !b.ok).length;
-  return (
-    <div role="status" aria-live="polite" className={cn("rounded-xl border p-3 text-sm", kurang ? "border-amber-200 bg-amber-50/80 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100" : "border-teal-200 bg-teal-50/80 text-teal-950 dark:border-teal-500/30 dark:bg-teal-500/10 dark:text-teal-100")}>
-      <p className="mb-1.5 flex items-center gap-1.5 font-semibold"><Lightbulb className="size-4 shrink-0" aria-hidden /> {kurang ? "Agar laporan lengkap dan cepat ditangani:" : "Langkah ini sudah lengkap. Lanjutkan."}</p>
-      <ul className="grid gap-1">
-        {butir.map((b, i) => (
-          <li key={i} className={cn("flex items-start gap-2", b.ok && "opacity-70")}>
-            {b.ok ? <Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden /> : <Circle className="mt-0.5 size-4 shrink-0 opacity-50" aria-hidden />}
-            <span>{b.teks}{b.wajib && !b.ok && <span className="ml-1 text-red-600">(wajib)</span>}<span className="sr-only">{b.ok ? " — sudah" : " — belum"}</span></span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 type Kirim = { tahap: "isi" | "kirim" | "selesai"; persen: number; error: string | null; nomor?: string; ringkasan?: RingkasanLapor };
 
@@ -221,7 +203,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
   const panel = (k: number) => cn("grid gap-4 sm:grid-cols-2 [&>*]:min-w-0", langkah !== k && "hidden");
   return (
-    <form ref={formRef} onSubmit={kirimLaporan} noValidate className="grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">
+    <form ref={formRef} onSubmit={kirimLaporan} noValidate className="emas-lapor-form grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">
       {/* Panel langkah (kiri, gelap) */}
       <aside className="bg-navy-800 p-4 text-white md:p-5 dark:bg-[#0b1220]">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200">Lapor kerusakan · {langkah + 1}/{LANGKAH.length}</p>
@@ -267,7 +249,6 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           <p className="flex items-start gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900"><ScanQrCode className="mt-0.5 size-4 shrink-0" /> {pesanQr}</p>
         )}
 
-        <ArahanLangkah butir={arahan} />
 
         {/* Langkah 1 — alat & lokasi */}
         <div ref={(el) => { langkahRef.current[0] = el; }} className={panel(0)}>
@@ -283,6 +264,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
         <div className={cn(L, "sm:col-span-2")}>
           <label htmlFor="lapor-alat">Nama / jenis alat yang bermasalah <span className="text-red-600">*</span></label>
+          <span className="emas-lapor-bantuan">Pilih saran alat, pindai QR, atau tulis nama alat jika belum terdaftar.</span>
           <Combobox
             id="lapor-alat" name="namaAlat" required maxLength={200} value={namaAlat} ikon={<Search className="size-4" />}
             placeholder="Cari nama alat, merek, atau nomor seri… (mis. Infusion Pump, Ventilator)"
@@ -315,6 +297,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
             renderSaran={(u) => <span className={cn(String(u.id) === unitId && "font-semibold text-teal-800")}><Sorot teks={u.nama} kunci={unitTeks === namaUnitTerpilih ? "" : unitTeks} /></span>}
             kosong="Unit tidak ditemukan — periksa ejaan."
           />
+          <span className="emas-lapor-bantuan">Pilih unit kerja tempat alat berada.</span>
           {unitSalah && <span className="text-xs font-normal text-red-700">Pilih unit dari daftar, atau kosongkan.</span>}
         </div>
 
@@ -331,6 +314,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
               </span>
             )}
           />
+          <span className="emas-lapor-bantuan">Contoh: Ruang ICU, bed 3.</span>
         </div>
 
         </div>
@@ -339,6 +323,7 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
         <div ref={(el) => { langkahRef.current[1] = el; }} className={panel(1)}>
         <div className={cn(L, "sm:col-span-2")}>
           <label htmlFor="lapor-keluhan">Uraian keluhan / kerusakan <span className="text-red-600">*</span></label>
+          <span className="emas-lapor-bantuan">Isi gejala, sejak kapan terjadi, dan dampaknya pada pelayanan.</span>
           <textarea id="lapor-keluhan" name="keluhan" required value={isian.keluhan} onChange={(e) => setIsian((s) => ({ ...s, keluhan: e.target.value }))} maxLength={2000} rows={4}
             className="flex w-full rounded-md border border-input bg-card px-3 py-2 text-sm placeholder:text-muted-foreground"
             placeholder={"Contoh: Infusion pump alarm \"occlusion\" terus berbunyi walau selang sudah dicek, sejak pagi ini. Pasien dipindah ke pump cadangan."} />
@@ -350,12 +335,14 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
         </div>
         <label className={L}>
           Tingkat urgensi
+          <span className="emas-lapor-bantuan">Pilih tingkat yang paling sesuai dengan dampak alat.</span>
           <Select name="prioritas" value={isian.prioritas} onChange={(e) => setIsian((s) => ({ ...s, prioritas: e.target.value }))}>
             {PRIORITAS.map((p) => <option key={p} value={p}>{p}</option>)}
           </Select>
         </label>
 
         <fieldset className="grid gap-1.5 text-sm">
+          <span className="emas-lapor-bantuan">Tambahkan foto atau video singkat bila tersedia.</span>
           <legend className="mb-1 font-medium text-navy-800">Foto / video (opsional)</legend>
           <div className="grid grid-cols-2 gap-2">
             <label className={cn("flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-input bg-card px-2 text-sm font-medium text-teal-700 transition hover:border-teal-400 hover:bg-teal-50 focus-within:ring-2 focus-within:ring-teal-300", foto && "border-teal-300 bg-teal-50")}>
@@ -396,13 +383,16 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
         <div ref={(el) => { langkahRef.current[2] = el; }} className={panel(2)}>
         <label className={L}>
           Nama pelapor <span className="text-red-600">*</span>
+          <span className="emas-lapor-bantuan">Nama lengkap untuk dicantumkan pada laporan.</span>
           <Input name="pelapor" required value={isian.pelapor} onChange={(e) => setIsian((s) => ({ ...s, pelapor: e.target.value }))} maxLength={120} placeholder="Nama Anda" autoComplete="name" />
         </label>
         <label className={L}>
           No. WhatsApp / kontak
+          <span className="emas-lapor-bantuan">Nomor aktif agar teknisi bisa menghubungi Anda.</span>
           <Input name="kontak" maxLength={120} value={isian.kontak} onChange={(e) => setIsian((s) => ({ ...s, kontak: e.target.value }))} placeholder="mis. 0812xxxxxxx (untuk salinan laporan via WA)" autoComplete="tel" inputMode="tel" />
         </label>
         <fieldset className="grid gap-2 sm:col-span-2">
+          <span className="emas-lapor-bantuan">Opsional. Bisa tanda tangan dengan jari atau pilih TTE ber-QR.</span>
           <legend className="mb-1 text-sm font-medium">Tanda tangan pelapor <span className="font-normal text-muted-foreground">(opsional)</span></legend>
           <div className="grid grid-cols-2 gap-2" role="radiogroup">
             {([["goresan", "Goresan jari", "Tanda tangan digores di layar"], ["tte", "TTE ber-QR", "Tanda tangan elektronik yang bisa diverifikasi"]] as const).map(([v, j, k]) => (

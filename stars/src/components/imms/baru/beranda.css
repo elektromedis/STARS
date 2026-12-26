@@ -143,3 +143,22 @@ html.dark .imms[data-versi="3.0.0"] :is(.eb-pilihan li, .eb-dekat .eb-bulat, .eb
 .imms[data-versi="3.0.0"] .eb-kaki { border: 0; padding-bottom: 124px; background: var(--kaca-isi); }
 @media (max-width: 833px) { .imms[data-versi="3.0.0"] .eb-lokal nav { top: 60px; left: 8px; right: 8px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--muka) 96%, transparent); box-shadow: var(--tepi), 0 20px 40px -24px rgba(12, 38, 66, .7); } .imms[data-versi="3.0.0"] .eb-babak > div { bottom: 122px; } .imms[data-versi="3.0.0"] .eb-k-isi { height: 54%; } }
 @media print { .eb { display: block; } .eb :is(canvas, .eb-kendali, .eb-dekat) { display: none; } }
+
+/* Hamilton C3: adegan Beranda penuh, tersusun dari irisan visual yang mengikuti scroll. */
+.eb-hamilton-scroll { position: relative; height: 480vh; min-height: 480svh; width: 100%; overflow: clip; background: #090e0d; color: #ecf7f5; }
+.eb-hamilton-panggung { position: sticky; top: 0; height: 100svh; height: 100dvh; min-height: 480px; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #172321 0, #0b1110 62%, #080d0c 100%); }
+.eb-hamilton-panggung canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.eb-hamilton-kata { position: absolute; z-index: 1; left: clamp(20px, 5vw, 72px); right: 24px; bottom: max(28px, env(safe-area-inset-bottom)); pointer-events: none; }
+.eb-hamilton-kata p { margin: 0 0 10px; color: #83b5ad; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
+.eb-hamilton-kata h2 { margin: 0; font-size: clamp(34px, 5vw, 68px); line-height: 1.04; }
+.eb-hamilton-kata span { display: block; margin-top: 12px; color: #a9c4c0; }
+.eb-hamilton-sumber { position: absolute; z-index: 1; right: 18px; top: 16px; color: #9ab3ad; font-size: 10px; }
+@media (max-width: 767px) {
+  .eb-hamilton-scroll { height: 430vh; min-height: 430svh; }
+  .eb-hamilton-panggung { min-height: 0; }
+  .eb-hamilton-kata { left: 20px; bottom: max(26px, env(safe-area-inset-bottom)); }
+  .eb-hamilton-sumber { right: 14px; top: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eb-hamilton-scroll { scroll-behavior: auto; }
+}
