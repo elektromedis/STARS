@@ -10,7 +10,7 @@ import { ProfilSaya } from "@/components/imms/profil/profil-saya";
 import { statusBerlaku, urlFoto } from "@/lib/profil";
 import { penanggungJawab, ruanganPilihan } from "@/lib/profil-server";
 import { statusDosen, statusTamu } from "@/lib/tamu";
-import { daftarDokumen } from "@/lib/dokumen-server";
+import { daftarDokumen } from "@/lib/dokumen-pengguna-server";
 
 export const metadata = { title: "Akun Saya" };
 

@@ -8,8 +8,8 @@ import { sesiAksiImms } from "@/lib/imms-sesi";
 import { batasi } from "@/lib/rate-limit";
 import { hariWib, kodeStatus, skemaProfil, STATUS_HARI, type HasilProfil } from "@/lib/profil";
 import { fotoSah, gantiFoto, modeBaca } from "@/lib/profil-server";
-import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-server";
-import type { HasilDokumen } from "@/lib/dokumen";
+import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-pengguna-server";
+import type { HasilDokumen } from "@/lib/dokumen-pengguna";
 
 /** Selalu akun milik sesi ini; id tidak pernah diambil dari formulir. */
 async function saya() {

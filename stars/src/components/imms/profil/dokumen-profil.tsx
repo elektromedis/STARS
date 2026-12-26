@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Download, Eye, FileText, Trash2, Upload } from "lucide-react";
-import { JENIS_DOKUMEN, TERIMA_DOKUMEN, jenisDokumen, statusBerlakuDok, ukuranTeks, type Dokumen, type HasilDokumen } from "@/lib/dokumen";
+import { JENIS_DOKUMEN, TERIMA_DOKUMEN, jenisDokumen, statusBerlakuDok, ukuranTeks, type Dokumen, type HasilDokumen } from "@/lib/dokumen-pengguna";
 
 const tanggal = (v: string) => new Date(v.length === 10 ? `${v}T00:00:00+07:00` : v).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium" });
 

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { folderDokumen, POLA_BERKAS } from "@/lib/dokumen-server";
+import { folderDokumen, POLA_BERKAS } from "@/lib/dokumen-pengguna-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

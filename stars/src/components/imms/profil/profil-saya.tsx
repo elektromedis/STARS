@@ -9,7 +9,7 @@ import { inisial, STATUS_HARI, type HasilProfil } from "@/lib/profil";
 import { potongFoto } from "./foto";
 import { IsianPegawai, type NilaiProfil } from "./isian";
 import { DokumenProfil, TabProfil } from "./dokumen-profil";
-import type { Dokumen } from "@/lib/dokumen";
+import type { Dokumen } from "@/lib/dokumen-pengguna";
 
 const TAB = ["Biodata", "Dokumen", "Data Akun"] as const;
 

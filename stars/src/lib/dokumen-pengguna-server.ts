@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";
 import { prisma } from "./prisma";
-import { BATAS_DOKUMEN, MAKS_DOKUMEN, jenisDokumen, urlDokumen, type Dokumen } from "./dokumen";
+import { BATAS_DOKUMEN, MAKS_DOKUMEN, jenisDokumen, urlDokumen, type Dokumen } from "./dokumen-pengguna";
 
 export const folderDokumen = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "emas-dokumen");
 export const POLA_BERKAS = /^[0-9a-f-]{36}\.(pdf|jpg|png)$/;

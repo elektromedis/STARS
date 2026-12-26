@@ -11,8 +11,8 @@ import { AKSI, MENU_AKSES, ROLE_PENUH, bacaRoleKustom, bacaSemuaAkses, namaRole,
 import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
 import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
 import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
-import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-server";
-import type { Dokumen, HasilDokumen } from "@/lib/dokumen";
+import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-pengguna-server";
+import type { Dokumen, HasilDokumen } from "@/lib/dokumen-pengguna";
 import { buatPengguna, setelUlangSandi, ubahPengguna } from "@/app/admin/pengguna/actions";
 
 export type HasilPengguna = { ok: boolean; pesan: string };
