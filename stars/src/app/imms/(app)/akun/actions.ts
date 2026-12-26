@@ -8,6 +8,8 @@ import { sesiAksiImms } from "@/lib/imms-sesi";
 import { batasi } from "@/lib/rate-limit";
 import { hariWib, kodeStatus, skemaProfil, STATUS_HARI, type HasilProfil } from "@/lib/profil";
 import { fotoSah, gantiFoto, modeBaca } from "@/lib/profil-server";
+import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-pengguna-server";
+import type { HasilDokumen } from "@/lib/dokumen-pengguna";
 
 /** Selalu akun milik sesi ini; id tidak pernah diambil dari formulir. */
 async function saya() {
@@ -69,4 +71,26 @@ export async function hapusFotoSaya(): Promise<HasilProfil> {
   await catat(u.email, "profil.foto", "foto dihapus");
   revalidatePath("/imms/akun");
   return { ok: "Foto dihapus." };
+}
+
+/** Unggah dokumen kepegawaian milik sendiri (STR, SIP, sertifikat, KTP, SK). */
+export async function unggahDokumenSaya(fd: FormData): Promise<HasilDokumen> {
+  const { u, error } = await saya();
+  if (!u) return { ok: false, pesan: error ?? "Akun tidak aktif." };
+  if (!batasi(`dokumen:${u.id}`, 20, 10 * 60 * 1000).boleh) return { ok: false, pesan: "Terlalu sering mengunggah. Coba lagi nanti." };
+  const r = await tambahDokumen(u.id, fd);
+  if ("error" in r) return { ok: false, pesan: r.error };
+  await catat(u.email, "profil.dokumen", `unggah: ${r.judul}`);
+  revalidatePath("/imms/akun");
+  return { ok: true, pesan: "Dokumen tersimpan.", dokumen: await daftarDokumen(u.id) };
+}
+
+export async function hapusDokumenSaya(id: number): Promise<HasilDokumen> {
+  const { u, error } = await saya();
+  if (!u) return { ok: false, pesan: error ?? "Akun tidak aktif." };
+  const d = await hapusDokumen(id, u.id);
+  if (!d) return { ok: false, pesan: "Dokumen tidak ditemukan." };
+  await catat(u.email, "profil.dokumen", `hapus: ${d.judul}`);
+  revalidatePath("/imms/akun");
+  return { ok: true, pesan: "Dokumen dihapus.", dokumen: await daftarDokumen(u.id) };
 }

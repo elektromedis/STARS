@@ -87,6 +87,24 @@ model Pengguna {
   perintahKerja  PerintahKerja[]   @relation("TeknisiPerintah")
   laporan        PermintaanKerja[] @relation("PelaporLaporan")
   tokenSandi     TokenSandi[]
+  dokumen        DokumenPengguna[]
+}
+
+/// Dokumen kepegawaian (STR, SIP, sertifikat, KTP, SK). Berkas di UPLOAD_DIR/emas-dokumen; hanya pemilik akun dan Super Admin yang bisa membuka.
+model DokumenPengguna {
+  id           Int      @id @default(autoincrement())
+  penggunaId   Int
+  pengguna     Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Cascade)
+  jenis        String
+  judul        String
+  nomor        String?
+  berlakuSampai String?
+  berkas       String   @unique
+  mime         String
+  ukuran       Int
+  createdAt    DateTime @default(now())
+
+  @@index([penggunaId])
 }
 
 /// Token sekali pakai "lupa sandi" (dikirim lewat email). Yang disimpan hanya sidik SHA-256; berlaku 30 menit.

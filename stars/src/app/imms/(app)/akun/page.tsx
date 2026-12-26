@@ -10,6 +10,7 @@ import { ProfilSaya } from "@/components/imms/profil/profil-saya";
 import { statusBerlaku, urlFoto } from "@/lib/profil";
 import { penanggungJawab, ruanganPilihan } from "@/lib/profil-server";
 import { statusDosen, statusTamu } from "@/lib/tamu";
+import { daftarDokumen } from "@/lib/dokumen-pengguna-server";
 
 export const metadata = { title: "Akun Saya" };
 
@@ -18,6 +19,7 @@ export default async function AkunEmas() {
   const id = Number(s.user.id); // NaN untuk Tamu/Dosen: tanpa profil
   const u = Number.isInteger(id) && id > 0 ? await prisma.pengguna.findUnique({ where: { id }, include: { unitKerja: { select: { nama: true } }, ruangan: { select: { unitKerjaId: true } } }, omit: { sandiHash: true, tokenKalender: true } }) : null;
   const ruangan = u ? await ruanganPilihan(u.unitKerjaId) : [];
+  const dokumen = u ? await daftarDokumen(u.id) : [];
   const ruanganId = ruangan.some((r) => r.id === u?.ruanganId) ? u!.ruanganId : null; // unit diganti admin → kembali ke "semua"
   const pj = u ? await penanggungJawab(u.unitKerjaId ?? (ruanganId ? u.ruangan!.unitKerjaId : null), ruanganId) : [];
   const grup = [...new Set(ruangan.map((r) => r.unitKerja.nama))].map((unit) => ({ unit, item: ruangan.filter((r) => r.unitKerja.nama === unit).map(({ id, nama }) => ({ id, nama })) }));
@@ -30,7 +32,7 @@ export default async function AkunEmas() {
       {u ? (
         <ProfilSaya nama={u.nama} login={u.email} peran={await peranEmas(s.user)} jabatan={u.catatanDaftar} unit={u.unitKerja?.nama ?? null}
           foto={urlFoto(u.id, u.foto)} status={statusBerlaku(u)?.kode ?? null} ruanganId={ruanganId} ruangan={grup} pj={pj}
-          nilai={{ telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat }} />
+          nilai={{ telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat }} dokumen={dokumen} />
       ) : (
         <section className="kaca panel"><h2>{s.user.nama}</h2><p className="redup text-[13px]">{await peranEmas(s.user)}</p></section>
       )}

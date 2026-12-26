@@ -111,7 +111,7 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
   const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length)
-    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []);
+    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/imms/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []);
   // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
   const navHp = useRef<HTMLElement>(null);
   useEffect(() => {

@@ -21,8 +21,8 @@ export function KerangkaBaru({ kuesioner = false, nama = "Pengunjung", peran = "
   const path = usePathname() ?? "/imms", kaca = versi === "3.0.0", etalase = versiEtalase(versi), beranda = path === "/imms";
   const grup = useMemo(() => terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup)
     .map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length)
-    // Kuesioner penelitian (aplikasi terpisah di /kuesioner) untuk Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis.
-    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []), [publik, cms, tingkat, kuesioner]);
+    // Kuesioner penelitian (modul /imms/kuesioner) untuk Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, Super Admin.
+    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/imms/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []), [publik, cms, tingkat, kuesioner]);
   const bacaSaja = peran.startsWith("Tamu") || peran.startsWith("Dosen");
   return (
     <MenuKonteks.Provider value={grup}>

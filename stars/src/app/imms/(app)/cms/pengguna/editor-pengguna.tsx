@@ -88,7 +88,16 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
           })}><Plus size={15} /> Tambah pengguna</button>
         </section>
 
-        {profil && <PanelProfil key={profil} id={profil} tutup={() => setProfil(null)} />}
+        {profil && (() => {
+          const p0 = pengguna.find((x) => x.id === profil);
+          return <PanelProfil key={profil} id={profil} tutup={() => setProfil(null)}
+            akun={p0 ? baris(p0) : null} sendiri={profil === saya} role={role.map((r) => ({ nama: r.nama, tingkat: r.tingkat }))} units={units} tingkatan={tingkatan.map((t) => t.nama)}
+            simpanAkun={(v) => jalankan(async () => {
+              const r = await simpanPenggunaCms({ id: v.id, nama: v.nama, email: v.email, peran: v.peran, role: v.role ?? "", unitKerjaId: v.unitKerjaId, aktif: v.aktif });
+              if (r.ok) setUbahan((u) => { const n = { ...u }; delete n[v.id]; return n; });
+              return r;
+            })} sibuk={sibuk} />;
+        })()}
 
         <section className="kaca panel space-y-3">
           <div className="relative max-w-sm"><Search size={15} className="redup2 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden />
@@ -101,7 +110,7 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
                   const p = baris(p0), diubah = Boolean(ubahan[p0.id]), sendiri = p0.id === saya;
                   return (
                     <tr key={p0.id}>
-                      <td><div className="font-semibold">{p.nama}</div><div className="redup2 text-[12px]">{p.email}{p.wajib ? " · belum aktif" : ""}</div></td>
+                      <td><button type="button" className="tautan text-left font-semibold" onClick={() => setProfil(p0.id)} title="Buka profil lengkap">{p.nama}</button><div className="redup2 text-[12px]">{p.email}{p.wajib ? " · belum aktif" : ""}{!p.aktif ? " · nonaktif" : ""}</div></td>
                       <td><select className="isian" value={p.role ?? ""} onChange={(e) => { const r = pilihRole(e.target.value); ubahBaris(p0, { role: e.target.value || null, ...(r ? { peran: r.tingkat } : {}) }); }} aria-label={`Peran ${p.nama}`}>
                         <option value="">— ikuti tingkatan —</option>{role.map((r) => <option key={r.nama} value={r.nama}>{r.nama}</option>)}</select></td>
                       <td><select className="isian" value={p.peran} disabled={sendiri} onChange={(e) => ubahBaris(p0, { peran: e.target.value })} aria-label={`Tingkatan ${p.nama}`}>{tingkatan.map((t) => <option key={t.nama}>{t.nama}</option>)}</select></td>
