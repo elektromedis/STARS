@@ -136,17 +136,18 @@ export function MenuEtalase({ grup, publik, nama, peran, menunggu, cms }: { grup
       <header ref={kepala} className="et-menu" data-buka={buka ? "1" : "0"} data-apa={typeof apa === "number" ? "grup" : apa}
         onPointerLeave={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(tunda.current); if (buka && (typeof apa === "number" || apa === "akun")) tunda.current = setTimeout(tutup, 240); }}
         onPointerEnter={() => clearTimeout(tunda.current)}>
-        <div className="et-atas">
-          <button type="button" onClick={() => kirim("emas:bantuan")}>Bantuan</button>
-          <button type="button" onClick={() => kirim("stars:a11y-buka")}>Aksesibilitas</button>
-          {publik ? <a href="/imms/login">Masuk petugas</a> : !bacaSaja && <a href="/admin" target="_blank" rel="noopener">Buka STARS<ArrowUpRight aria-hidden /></a>}
-        </div>
         <div className="et-bar">
-          <Link href="/imms" className="et-merek" aria-label={`${namaApp}, ke Beranda`}>{cms?.logo ? <img src={urlMedia(cms.logo)} alt="" className="emas-logo-cms" /> : <LogoEmasHidup ukuran={34} />}<b>{namaApp}</b></Link>
+          <Link href="/imms" className="et-merek" aria-label={`${namaApp}, ke Beranda`}>{cms?.logo ? <img src={urlMedia(cms.logo)} alt="" className="emas-logo-cms" /> : <LogoEmasHidup ukuran={22} />}<b>{namaApp}</b></Link>
           <nav className="et-utama" aria-label="Menu utama">
             {publik ? langsung.map((i) => <Link key={i.href} href={i.href} aria-current={aktif(i.href) ? "page" : undefined}><span>{i.label}</span></Link>)
               : utama.map((g, k) => <button key={g.judul} type="button" {...tombol(k)} onPointerEnter={hover(k)} data-aktif={g.item.some((i) => aktif(i.href)) ? "1" : undefined}><span>{g.judul}</span>{angka(g) > 0 && <em aria-label={`${angka(g)} menunggu persetujuan`}>{angka(g)}</em>}</button>)}
           </nav>
+          {/* Tautan utilitas sejajar menu utama, seperti samsung.com (Dukungan, For Business). */}
+          <div className="et-util">
+            <button type="button" onClick={() => kirim("emas:bantuan")}>Bantuan</button>
+            <button type="button" onClick={() => kirim("stars:a11y-buka")}>Aksesibilitas</button>
+            {publik ? <a href="/imms/login">Masuk petugas</a> : !bacaSaja && <a href="/admin" target="_blank" rel="noopener">Buka STARS<ArrowUpRight aria-hidden /></a>}
+          </div>
           <button type="button" className="et-ikon" {...tombol("cari")} aria-label="Cari"><Search aria-hidden /></button>
           {cariAlat && <button type="button" className="et-ikon et-hanya-lebar" onClick={() => kirim(BUKA_PINDAI)} aria-label="Pindai QR alat"><ScanQrCode aria-hidden /></button>}
           <button type="button" className="et-ikon et-hanya-lebar" onClick={gantiTema} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>

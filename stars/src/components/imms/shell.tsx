@@ -6,6 +6,7 @@ import { DockEmas } from "./dock";
 import { PindaiKamera } from "./pindai-kamera";
 import { AksiEmas } from "./aksi-emas";
 import { KisahGulir } from "./kisah-gulir";
+import { KakiHakCipta } from "./kaki-hakcipta";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -79,7 +80,7 @@ export function judulHalaman(path: string, cms?: CmsKerangka) {
   return atau(cms?.identitas.nama, "EMAS");
 }
 
-export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms, children }: { nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; cms?: CmsKerangka; children: React.ReactNode }) {
+export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, publik = false, cms, children }: { kuesioner?: boolean; nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; cms?: CmsKerangka; children: React.ReactNode }) {
   const namaApp = atau(cms?.identitas.nama, TEKS_BAWAAN.nama), kepanjangan = atau(cms?.identitas.kepanjangan, TEKS_BAWAAN.kepanjangan), tagline = atau(cms?.identitas.tagline, TEKS_BAWAAN.tagline);
   const logoKecil = (u: number) => (cms?.logo ? <img src={urlMedia(cms.logo)} alt="" width={u} height={u} className="emas-logo-cms" style={{ width: u, height: u }} /> : <LogoEmas ukuran={u} />);
   const path = usePathname() ?? "/imms";
@@ -109,7 +110,8 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
     const g = !gelap; setGelap(g); document.documentElement.classList.toggle("dark", g);
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
-  const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length);
+  const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length)
+    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []);
   // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
   const navHp = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -190,7 +192,7 @@ export function ImmsShell({ nama, peran, tingkat, menunggu, publik = false, cms,
           {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
           {cms?.halaman[path]?.petunjuk && <div className="emas-petunjuk" role="note"><Info aria-hidden size={15} /><span>{cms.halaman[path].petunjuk}</span></div>}
           <div className="emas-kemajuan" aria-hidden><i /></div>
-          <div className="imms-gulir">{children}<KisahGulir /></div>
+          <div className="imms-gulir">{children}<KakiHakCipta /><KisahGulir /></div>
         </div>
       </div>
       <DockEmas publik={publik} menu={cms?.menu} />

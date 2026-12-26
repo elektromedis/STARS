@@ -170,3 +170,10 @@ html.a11y-diam :is(.eb-menu, .eb-menu *, .eb-tirai) { animation: none !important
   .imms.imms[data-baru] { background: #fff; } .imms.imms[data-baru] :is(.imms-jendela, .emas-publik) { position: static; } .imms.imms[data-baru] .imms-gulir { overflow: visible; padding: 0; }
   .imms.imms[data-baru] .kaca { background: #fff; box-shadow: none; } .imms.imms[data-baru] .imms-alat form { display: none; }
 }
+
+/* Baris hak cipta ala apple.com (komponen KakiHakCipta), di bawah isi setiap halaman EMAS. */
+.emas-hakcipta { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; max-width: 1080px; margin: 0 auto; padding: 14px 22px 28px; border-top: 1px solid var(--garis); font-size: 12px; line-height: 1.33; color: var(--ink2, #6e6e73); }
+.emas-hakcipta-kiri { display: flex; flex-wrap: wrap; gap: 4px 30px; }
+.emas-hakcipta-tautan > * + *::before { content: "|"; display: inline-block; margin: 0 8px 0 9px; color: var(--garis); }
+.emas-hakcipta a { color: inherit; } .emas-hakcipta a:hover { text-decoration: underline; }
+@media print { .emas-hakcipta { display: none; } }

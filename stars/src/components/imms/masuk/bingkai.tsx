@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Moon, Sun } from "lucide-react";
 import { LogoEmas } from "@/components/imms/logo";
+import { KakiHakCipta } from "@/components/imms/kaki-hakcipta";
 import { useBahasa, type Bahasa } from "@/lib/bahasa";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
 import "./masuk.css";
@@ -43,6 +44,7 @@ export function BingkaiMasuk({ merek, kembali = "/imms", dokumen = false, childr
           <PilihBahasaMasuk /><TombolTema />
         </header>
         <main className="mk-isi">{children}</main>
+        <KakiHakCipta />
       </div>
       {!dokumen && (
         <aside className="mk-samping" aria-hidden>
