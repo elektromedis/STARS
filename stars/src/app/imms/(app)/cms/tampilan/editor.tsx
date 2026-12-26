@@ -4,11 +4,11 @@ import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { MENU, MENU_PUBLIK } from "@/components/imms/shell";
 import { MENU_DOCK } from "@/components/imms/dock";
-import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
+import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
 
-const TAB = ["Versi", "Identitas & warna", "Beranda", "Menu umum", "Media dashboard"] as const;
+const TAB = ["Versi", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
 
 /** Semua menu yang bisa diubah: menu samping (petugas + tanpa akun) dan dock bawah, tanpa duplikat. */
@@ -105,6 +105,11 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     } catch (e) { setPesan({ ok: false, t: `${f.name}: ${e instanceof Error ? e.message : "gagal"}` }); return null; }
   };
   const aturItem = (id: string, v: Partial<MediaCms>) => atur("media", { item: c.media.item.map((m) => (m.id === id ? { ...m, ...v } : m)) });
+  const geserUrutan = (i: number, arah: -1 | 1) => {
+    const j = i + arah; if (j < 0 || j >= c.beranda.urutan.length) return;
+    const urutan = [...c.beranda.urutan]; [urutan[i], urutan[j]] = [urutan[j], urutan[i]];
+    atur("beranda", { urutan });
+  };
   const geser = (id: string, d: number) => {
     const g = c.media.item.filter((m) => !m.aset), i = g.findIndex((m) => m.id === id), j = i + d;
     if (i < 0 || j < 0 || j >= g.length) return;
@@ -245,6 +250,34 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
             <div className="cms-grid">
               {SEMUA_GRUP.map((g) => <Isian key={g} label={g} nilai={c.grup[g] ?? ""} bawaan={g} maks={40} ubah={(v) => atur("grup", { ...c.grup, [g]: v })} />)}
             </div>
+          </div>
+        </section>
+      )}
+
+      {tab === "Urutan Beranda" && (
+        <section className="kaca panel space-y-4">
+          <div>
+            <h3 className="mb-2 text-[14px] font-semibold">Urutan Tampilan Beranda</h3>
+            <p className="redup2 mb-3 text-[12px]">Gunakan panah untuk mengatur urutan halaman. Hamilton C3 ditempatkan setelah “Lihat lebih dekat”.</p>
+            <ol className="space-y-2">
+              {c.beranda.urutan.map((k, i) => {
+                const halaman = HALAMAN_BERANDA.find((h) => h.kunci === k);
+                return <li key={k} className="flex items-center gap-3 rounded-xl border border-[var(--garis)] px-3 py-2">
+                  <span className="w-7 text-right text-[12px] redup2">{i + 1}.</span><b className="flex-1 text-[13px]">{halaman?.label ?? k}</b>
+                  <button type="button" className="kapsul" disabled={i === 0} onClick={() => geserUrutan(i, -1)} aria-label={`Naikkan ${halaman?.label ?? k}`}><ArrowUp size={14} /></button>
+                  <button type="button" className="kapsul" disabled={i === c.beranda.urutan.length - 1} onClick={() => geserUrutan(i, 1)} aria-label={`Turunkan ${halaman?.label ?? k}`}><ArrowDown size={14} /></button>
+                </li>;
+              })}
+            </ol>
+          </div>
+          <div className="cms-baris">
+            <span>Foto ventilator Hamilton C3 · halaman 6</span>
+            <select className="isian" value={c.media.halaman6} onChange={(e) => atur("media", { halaman6: e.target.value })}>
+              <option value="">Belum dipilih</option>
+              {galeri.filter((m) => m.jenis === "foto").map((m) => <option key={m.id} value={m.berkas}>{m.judul || m.berkas}</option>)}
+            </select>
+            <small>Unggah foto dari tab Media dashboard, lalu pilih di sini. Foto tampil utuh di latar gelap; bagian lain tetap memakai GE B650.</small>
+            {c.media.halaman6 && <img src={urlMedia(c.media.halaman6)} alt="Pratinjau foto Hamilton C3 untuk halaman 6" className="mt-2 max-h-[340px] w-full rounded-xl object-contain" />}
           </div>
         </section>
       )}
