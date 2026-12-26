@@ -68,6 +68,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const [unggah, setUnggah] = useState<{ nama: string; persen: number }[]>([]);
   const [seret, setSeret] = useState(false);
   const pilih = useRef<HTMLInputElement>(null);
+  const pilihHamilton = useRef<HTMLInputElement>(null);
 
   /** Ubah sebagian isian (immutabel). */
   const atur = <K extends keyof EmasCms>(k: K, v: Partial<EmasCms[K]> | EmasCms[K]) => {
@@ -79,7 +80,8 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const bawaan = () => { if (confirm("Kembalikan SEMUA isian CMS (termasuk sub menu modul) ke bawaan? Foto/video yang sudah diunggah tetap disimpan.")) mulai(async () => terima(await kembalikanBawaanCms())); };
 
   const menu = (href: string) => c.menu[href] ?? {};
-  const galeri = c.media.item.filter((m) => !m.aset);
+  const galeri = c.media.item.filter((m) => !m.aset && !m.halaman6);
+  const fotoHamilton = c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset);
   const aturMenu = (href: string, v: { label?: string; sembunyi?: boolean; urut?: number }) => atur("menu", { ...c.menu, [href]: { ...menu(href), ...v } });
 
   // ---------- Media ----------
@@ -94,6 +96,29 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
       } catch (e) { setPesan({ ok: false, t: `${f.name}: ${e instanceof Error ? e.message : "gagal"}` }); }
       setUnggah((u) => u.filter((y) => y.nama !== f.name));
     }
+  };
+  /** Unggah foto khusus sesi Hamilton C3; foto langsung masuk slot halaman 6, terpisah dari media dashboard. */
+  const unggahHamilton = async (daftar: FileList | File[]) => {
+    for (const f of [...daftar]) {
+      setUnggah((u) => [...u, { nama: f.name, persen: 0 }]);
+      try {
+        const item = await unggahMediaCms(f, { kemajuan: (p) => setUnggah((u) => u.map((y) => (y.nama === f.name ? { ...y, persen: p } : y))) });
+        if (item.jenis !== "foto") throw new Error("Sesi 6 hanya menerima berkas foto.");
+        setC((x) => ({ ...x, media: { ...x.media, item: [...x.media.item, { ...item, halaman6: true }] } }));
+        setBerubah(true);
+        setPesan({ ok: true, t: `${f.name} terunggah khusus untuk sesi 6. Tekan Simpan perubahan.` });
+      } catch (e) { setPesan({ ok: false, t: `${f.name}: ${e instanceof Error ? e.message : "gagal"}` }); }
+      setUnggah((u) => u.filter((y) => y.nama !== f.name));
+    }
+  };
+  const geserHamilton = (id: string, arah: -1 | 1) => {
+    const item = [...c.media.item];
+    const indeks = item.map((m) => m.id).filter((mid) => fotoHamilton.some((m) => m.id === mid));
+    const i = indeks.indexOf(id), j = i + arah;
+    if (i < 0 || j < 0 || j >= indeks.length) return;
+    const a = item.findIndex((m) => m.id === indeks[i]), b = item.findIndex((m) => m.id === indeks[j]);
+    [item[a], item[b]] = [item[b], item[a]];
+    atur("media", { item });
   };
   /** Unggah logo (aset, tidak masuk galeri); hasilnya langsung tersimpan di server dan bisa dipilih. */
   const tambahAset = async (f: File) => {
@@ -271,12 +296,12 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
             </ol>
           </div>
           <div className="cms-baris">
-            <span>Foto Hamilton C3 · halaman 6</span>
-            <small>{c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset).length} foto sudut ditandai. Unggah foto dari tab Media dashboard, lalu centang “Halaman 6 · Hamilton C3” pada tiap foto. Dua foto atau lebih akan berganti mengikuti scroll sebagai rangkaian 2.5D. Foto tetap utuh dan tidak dipotong; item ini tidak tampil di galeri umum.</small>
-            {c.media.item.find((m) => m.halaman6 && m.jenis === "foto" && !m.aset) && (() => {
-              const m = c.media.item.find((x) => x.halaman6 && x.jenis === "foto" && !x.aset)!;
-              return <img src={urlMedia(m.berkas)} alt="Pratinjau foto Hamilton C3 untuk halaman 6" className="mt-2 max-h-[340px] w-full rounded-xl object-contain" />;
-            })()}
+            <span>Hamilton C3 · sesi gulir 6</span>
+            <small>Unggah foto langsung di sini. Foto khusus Hamilton tidak masuk Media dashboard dan hanya dipakai pada sesi 6. Tambahkan beberapa sudut agar alat berubah mengikuti scroll; foto ditampilkan utuh supaya stiker kalibrasi dan barcode tetap terlihat. {fotoHamilton.length} foto tersimpan.</small>
+            <button type="button" className="kapsul mt-2 w-fit" onClick={() => pilihHamilton.current?.click()} disabled={sibuk}><ImagePlus size={14} /> Unggah foto Hamilton untuk sesi 6</button>
+            <input ref={pilihHamilton} type="file" hidden multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => { if (e.target.files) void unggahHamilton(e.target.files); e.target.value = ""; }} />
+            {unggah.map((u) => <div key={u.nama} className="mt-2 text-left text-[12px]">{u.nama} · {u.persen}%<div className="cms-kemajuan"><i style={{ width: `${u.persen}%` }} /></div></div>)}
+            {fotoHamilton.length > 0 && <div className="cms-media mt-3">{fotoHamilton.map((m, i) => <div key={m.id} className="cms-media-kartu"><div className="pratinjau"><img src={urlMedia(m.berkas)} alt={m.judul || "Foto Hamilton C3"} loading="lazy" /></div><div className="flex items-center gap-2 p-3"><span className="flex-1 text-[12px]">Sudut {i + 1} · {m.judul || m.berkas}</span><button type="button" className="kapsul" disabled={i === 0} onClick={() => geserHamilton(m.id, -1)} aria-label="Geser foto Hamilton ke atas"><ArrowUp size={14} /></button><button type="button" className="kapsul" disabled={i === fotoHamilton.length - 1} onClick={() => geserHamilton(m.id, 1)} aria-label="Geser foto Hamilton ke bawah"><ArrowDown size={14} /></button><button type="button" className="kapsul" onClick={() => hapus(m)} aria-label="Hapus foto Hamilton" disabled={sibuk}><Trash2 size={14} /></button></div></div>)}</div>}
           </div>
         </section>
       )}
@@ -336,7 +361,6 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
                     <textarea className="isian" rows={2} maxLength={400} value={m.keterangan} placeholder="Keterangan (opsional)" onChange={(e) => aturItem(m.id, { keterangan: e.target.value })} aria-label="Keterangan media" />
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Cek label="Tampil" nilai={m.tampil} ubah={(v) => aturItem(m.id, { tampil: v })} />
-                      {m.jenis === "foto" && <Cek label="Halaman 6 · Hamilton C3" nilai={Boolean(m.halaman6)} ubah={(v) => aturItem(m.id, { halaman6: v })} />}
                       <span className="ml-auto" />
                       <button type="button" className="kapsul" disabled={i === 0} onClick={() => geser(m.id, -1)} aria-label="Geser ke depan"><ArrowUp size={14} /></button>
                       <button type="button" className="kapsul" disabled={i === galeri.length - 1} onClick={() => geser(m.id, 1)} aria-label="Geser ke belakang"><ArrowDown size={14} /></button>
