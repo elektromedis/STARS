@@ -258,7 +258,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
         <section className="kaca panel space-y-4">
           <div>
             <h3 className="mb-2 text-[14px] font-semibold">Urutan Tampilan Beranda</h3>
-            <p className="redup2 mb-3 text-[12px]">Gunakan panah untuk mengatur urutan halaman. Hamilton C3 ditempatkan setelah “Lihat lebih dekat”.</p>
+            <p className="redup2 mb-3 text-[12px]">Gunakan panah untuk mengatur urutan halaman.</p>
             <ol className="space-y-2">
               {c.beranda.urutan.map((k, i) => {
                 const halaman = HALAMAN_BERANDA.find((h) => h.kunci === k);
@@ -269,10 +269,6 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
                 </li>;
               })}
             </ol>
-          </div>
-          <div className="cms-baris">
-            <span>Hamilton C3 · sesi gulir 6</span>
-            <small>Model 2.5D dan potongan slice dibuat otomatis dari referensi resmi Hamilton C3. Bagian ini selalu tampil di Beranda; urutannya dapat diubah dengan tombol naik/turun di atas. Foto alat di Media dashboard tetap terpisah.</small>
           </div>
         </section>
       )}

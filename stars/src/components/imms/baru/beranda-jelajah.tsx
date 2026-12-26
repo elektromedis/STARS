@@ -7,7 +7,6 @@ import { GAMBAR_LANGKAH } from "./gambar";
 import { BABAK, BAGIAN, judulTenang, RINCI_BAGIAN, type NamaGambar } from "./isi";
 import { KakiMenu, PetakPintasan, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
-import { HamiltonScroll } from "./hamilton-scroll";
 import { KalenderContoh, SimulasiEm } from "./simulasi";
 
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -22,7 +21,6 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
-  const halamanHamilton = <HamiltonScroll id="eb-hamilton" style={{ order: posisi("hamilton") }} />;
   const tombolLapor = atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "");
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
@@ -92,7 +90,6 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
         <button type="button" className="eb-bulat eb-tutup" aria-label="Tutup" hidden><Panah d="m6 6 12 12M18 6 6 18" /></button>
       </section>
 
-      {halamanHamilton}
       {be.tampilKisah && (
         <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir" data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <div className="eb-lengket">

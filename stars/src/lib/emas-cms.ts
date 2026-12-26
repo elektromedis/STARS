@@ -98,7 +98,6 @@ export const HALAMAN_BERANDA = [
   { kunci: "pintasan", label: "Pintasan" },
   { kunci: "sorotan", label: "Sorotan" },
   { kunci: "dekat", label: "Lihat lebih dekat" },
-  { kunci: "hamilton", label: "Hamilton C3 · halaman 6" },
   { kunci: "isi", label: "Isi alat" },
   { kunci: "nilai", label: "Nilai EM" },
   { kunci: "stiker", label: "Stiker QR" },
