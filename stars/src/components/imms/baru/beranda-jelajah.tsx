@@ -7,6 +7,7 @@ import { GAMBAR_LANGKAH } from "./gambar";
 import { BABAK, BAGIAN, judulTenang, RINCI_BAGIAN, type NamaGambar } from "./isi";
 import { KakiMenu, PetakPintasan, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
+import { GaleriEmas } from "../galeri-emas";
 import { KalenderContoh, SimulasiEm } from "./simulasi";
 
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -21,6 +22,17 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
+  const fotoHamilton = c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset).map((m) => ({
+    id: m.id, src: urlMedia(m.berkas), jenis: "foto" as const, judul: m.judul || "Hamilton C3", keterangan: m.keterangan,
+  }));
+  const halamanHamilton = fotoHamilton.length > 0 ? <div data-hal-beranda="hamilton" style={{ order: posisi("hamilton") }}>
+    {fotoHamilton.length > 1
+      ? <GaleriEmas judul="Ventilator Hamilton C3" keterangan="Foto unit RSUD Cipayung, digulir untuk melihat sudut alat. Foto ditampilkan utuh." item={fotoHamilton} otomatis={false} durasi={7} suara={false} tampilan="scroll" scrollLayar={3} />
+      : <section className="eb-hamilton" id="eb-hamilton" aria-labelledby="eb-hamilton-title">
+        <img src={fotoHamilton[0].src} alt="Ventilator Hamilton C3 RSUD Cipayung" />
+        <div className="eb-hamilton-kata"><p>HALAMAN 6 · VENTILATOR</p><h2 id="eb-hamilton-title">Hamilton C3.</h2><span>Foto ditampilkan utuh pada latar gelap.</span></div>
+      </section>}
+  </div> : null;
   const tombolLapor = atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "");
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
@@ -90,10 +102,7 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
         <button type="button" className="eb-bulat eb-tutup" aria-label="Tutup" hidden><Panah d="m6 6 12 12M18 6 6 18" /></button>
       </section>
 
-      {c.media.halaman6 && <section className="eb-hamilton" id="eb-hamilton" aria-labelledby="eb-hamilton-title" data-hal-beranda="hamilton" style={{ order: posisi("hamilton") }}>
-        <img src={urlMedia(c.media.halaman6)} alt="Ventilator Hamilton C3 RSUD Cipayung" />
-        <div className="eb-hamilton-kata"><p>HALAMAN 6 · VENTILATOR</p><h2 id="eb-hamilton-title">Hamilton C3.</h2><span>Identitas dan stiker alat tetap terlihat.</span></div>
-      </section>}
+      {halamanHamilton}
       {be.tampilKisah && (
         <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir" data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <div className="eb-lengket">
