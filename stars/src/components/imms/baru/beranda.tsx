@@ -11,11 +11,11 @@ export type Perbaikan = { nomor: string; nama: string; prioritas: string; nada: 
 export const Panah = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 /** Bagian berisi angka nyata: dipasang tepat di bawah hero untuk petugas, dan di bawah cerita untuk pengunjung. */
-function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan }: { kartu: Ringkas[]; indikator: Ringkas[]; judulIndikator: string; perbaikan: Perbaikan[] | null; judulPerbaikan: string }) {
+function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan, urutan }: { kartu: Ringkas[]; indikator: Ringkas[]; judulIndikator: string; perbaikan: Perbaikan[] | null; judulPerbaikan: string; urutan: number }) {
   if (!kartu.length && !indikator.length && !perbaikan) return null;
   const Isi = ({ k }: { k: Ringkas }) => <><span>{k.judul}</span><strong data-hitung="" data-nada={k.nada}>{k.nilai}</strong><small>{k.ket}</small></>;
   return (
-    <section className="eb-band eb-ringkas" id="eb-angka" aria-label="Angka saat ini">
+    <section className="eb-band eb-ringkas" id="eb-angka" aria-label="Angka saat ini" data-hal-beranda="ringkas" style={{ order: urutan }}>
       {kartu.length > 0 && <ul className="eb-angka">{kartu.map((k) => <li key={k.kunci}>{k.href ? <Link href={k.href}><Isi k={k} /></Link> : <div><Isi k={k} /></div>}</li>)}</ul>}
       {indikator.length > 0 && <><h3>{judulIndikator} <small>WHO IMMIS 2025</small></h3><ul className="eb-angka eb-lima">{indikator.map((k) => <li key={k.kunci}><div><Isi k={k} /></div></li>)}</ul></>}
       {perbaikan && <div className="eb-kerja"><h3>{judulPerbaikan} <Link href="/imms/perbaikan">Semua</Link></h3>
@@ -34,10 +34,11 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
   c: EmasCms; masuk: boolean; dosen: boolean; nilai: Record<string, string | number>; kartu: Ringkas[]; indikator: Ringkas[]; perbaikan: Perbaikan[] | null; galeri: React.ReactNode; pemberitahuan?: React.ReactNode;
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
+  const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
   const langkah = B.lapor.langkah.map((l, i) => ({ judul: atau(c.lapor.langkah[i]?.judul, l.judul), rinci: atau(c.lapor.langkah[i]?.rinci, l.rinci).split("\n").map((x) => x.trim()).filter(Boolean), media: c.lapor.langkah[i]?.media ?? "" }));
-  const ringkasan = <Ringkasan kartu={be.tampilKartu ? kartu : []} indikator={be.tampilIndikator ? indikator : []} perbaikan={be.tampilPerbaikan ? perbaikan : null} judulIndikator={atau(be.judulIndikator, B.judulIndikator)} judulPerbaikan={atau(be.judulPerbaikan, B.judulPerbaikan)} />;
+  const ringkasan = <Ringkasan kartu={be.tampilKartu ? kartu : []} indikator={be.tampilIndikator ? indikator : []} perbaikan={be.tampilPerbaikan ? perbaikan : null} judulIndikator={atau(be.judulIndikator, B.judulIndikator)} judulPerbaikan={atau(be.judulPerbaikan, B.judulPerbaikan)} urutan={posisi("ringkas")} />;
   const adaRingkas = (be.tampilKartu && kartu.length > 0) || (be.tampilIndikator && indikator.length > 0) || Boolean(be.tampilPerbaikan && perbaikan);
   return (
     // data-tampak: seluruh Beranda langsung tampil, tidak menunggu pengamat gulir halaman biasa (kisah-gulir.tsx).
@@ -54,10 +55,10 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         </div>
       </div>
 
-      {pemberitahuan}
-      {c.media.posisi === "atas" && galeri && <div className="eb-galeri">{galeri}</div>}
+      {pemberitahuan && <div style={{ order: 0 }}>{pemberitahuan}</div>}
+      {c.media.posisi === "atas" && galeri && <div className="eb-galeri" data-hal-beranda="galeri" style={{ order: posisi("galeri") }}>{galeri}</div>}
 
-      <section className="eb-hero" id="eb-atas" aria-labelledby="eb-h1">
+      <section className="eb-hero" id="eb-atas" aria-labelledby="eb-h1" data-hal-beranda="hero" style={{ order: posisi("hero") }}>
         <div className="eb-kata">
           {dosen && <p className="eb-dosen">{atau(be.labelDosen, B.labelDosen)}</p>}
           <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
@@ -70,10 +71,10 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         <canvas className="eb-k-hero" role="img" aria-label="Monitor pasien GE B650 dan CARESCAPE ONE, tiga dimensi, dengan stiker QR dan stiker kalibrasi" />
       </section>
 
-      {c.media.posisi === "bawah-hero" && galeri && <div className="eb-galeri">{galeri}</div>}
+      {c.media.posisi === "bawah-hero" && galeri && <div className="eb-galeri" data-hal-beranda="galeri" style={{ order: posisi("galeri") }}>{galeri}</div>}
       {masuk && ringkasan}
 
-      <section className="eb-band" id="eb-sorotan" aria-labelledby="eb-hs">
+      <section className="eb-band" id="eb-sorotan" aria-labelledby="eb-hs" data-hal-beranda="sorotan" style={{ order: posisi("sorotan") }}>
         <h2 id="eb-hs">Sorotan.</h2>
         <div className="eb-rel eb-rel-sorotan" tabIndex={0} role="group" aria-label="Galeri sorotan">
           <article className="eb-kartu k1"><p><b>Lapor tanpa akun.</b> Pindai stiker QR, tulis masalahnya, kirim.</p>
@@ -89,22 +90,26 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
           <button type="button" className="eb-bulat eb-putar" data-keadaan="jeda" aria-label="Jeda galeri"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="jeda" d="M9 6v12M15 6v12" /><path className="main" d="M8 5.5v13l10.5-6.5z" fill="currentColor" /><path className="ulang" d="M5 12a7 7 0 1 0 2.4-5.3M5 4v4h4" /></svg></button></div>
       </section>
 
-      <section className="eb-band eb-tanpa-bawah" id="eb-dekat" aria-labelledby="eb-hd"><h2 id="eb-hd">Lihat lebih dekat.</h2></section>
-      <section className="eb-dekat" aria-label="Penampil alat">
+      <section className="eb-band eb-tanpa-bawah" id="eb-dekat" aria-labelledby="eb-hd" data-hal-beranda="dekat" style={{ order: posisi("dekat") }}><h2 id="eb-hd">Lihat lebih dekat.</h2></section>
+      <section className="eb-dekat" aria-label="Penampil alat" data-hal-beranda="dekat" style={{ order: posisi("dekat") }}>
         <canvas className="eb-k-dekat" role="img" aria-label="Monitor pasien, berputar ke bagian yang dipilih" />
         <ul className="eb-pilihan">{BAGIAN.map((b) => <li key={b.n}><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M12 8v8M8 12h8" /></svg>{b.n}</button><p><b>{b.n}.</b> {b.t}</p></li>)}</ul>
         <div className="eb-arah"><button type="button" className="eb-bulat eb-naik" aria-label="Bagian sebelumnya"><Panah d="m5 15 7-7 7 7" /></button><button type="button" className="eb-bulat eb-turun" aria-label="Bagian berikutnya"><Panah d="m5 9 7 7 7-7" /></button></div>
         <button type="button" className="eb-bulat eb-tutup" aria-label="Tutup" hidden><Panah d="m6 6 12 12M18 6 6 18" /></button>
       </section>
 
+      {c.media.halaman6 && <section className="eb-hamilton" id="eb-hamilton" aria-labelledby="eb-hamilton-title" data-hal-beranda="hamilton" style={{ order: posisi("hamilton") }}>
+        <img src={urlMedia(c.media.halaman6)} alt="Ventilator Hamilton C3 RSUD Cipayung" />
+        <div className="eb-hamilton-kata"><p>HALAMAN 6 · VENTILATOR</p><h2 id="eb-hamilton-title">Hamilton C3.</h2><span>Identitas dan stiker alat tetap terlihat.</span></div>
+      </section>}
       {be.tampilKisah && <>
-        <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir">
+        <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir" data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <div className="eb-lengket">
             <canvas className="eb-k-isi" role="img" aria-label="Monitor pasien terurai: rangka, layar, papan nilai, baterai, dan bodi belakang" />
             <div className="eb-babak">{BABAK.map((b) => <div key={b.j}><h2>{b.j}</h2><p>{b.t}</p></div>)}</div>
           </div>
         </section>
-        <section className="eb-nyala" aria-label={`Cerita ${nama}`}>
+        <section className="eb-nyala" aria-label={`Cerita ${nama}`} data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <p className="eb-nyala-teks">{kalimat.map((k, i) => <span key={i}>{k}{i < kalimat.length - 1 ? " " : ""}</span>)}</p>
           <div className="eb-tiga">{kisah.map((k) => <div key={k.kata}><h3>{judulTenang(k.kata)}</h3><p>{k.teks}</p></div>)}</div>
         </section>
@@ -112,7 +117,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
 
       {!masuk && ringkasan}
 
-      <section className="eb-band" id="eb-fitur" aria-labelledby="eb-hf"><h2 id="eb-hf">Semua pekerjaan, satu layar.</h2>
+      <section className="eb-band" id="eb-fitur" aria-labelledby="eb-hf" data-hal-beranda="fitur" style={{ order: posisi("fitur") }}><h2 id="eb-hf">Semua pekerjaan, satu layar.</h2>
         <div className="eb-petak">
           <article className="p1"><h3>Inventaris</h3><p>Semua alat, satu daftar.</p><PilMenu href="/imms/inventaris" nama="Inventaris" />{GAMBAR_PETAK.inventaris}</article>
           <article className="p2"><h3>Kalibrasi</h3><p>Tanggalnya diingatkan, sertifikatnya tersimpan.</p><PilMenu href="/imms/kalibrasi" nama="Kalibrasi" />{GAMBAR_PETAK.kalibrasi}</article>
@@ -121,7 +126,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         </div>
       </section>
 
-      <section className="eb-band eb-lapor" id="eb-lapor" aria-labelledby="eb-hl">
+      <section className="eb-band eb-lapor" id="eb-lapor" aria-labelledby="eb-hl" data-hal-beranda="lapor" style={{ order: posisi("lapor") }}>
         <h2 id="eb-hl">Lapor dalam tiga langkah.</h2>
         <div className="eb-segmen" role="tablist" aria-label="Langkah lapor"><i aria-hidden="true" />{langkah.map((l, i) => <button key={i} type="button" role="tab" id={`eb-t${i}`} aria-controls={`eb-l${i}`} aria-selected={i === 0}>{l.judul}</button>)}</div>
         <div className="eb-rel eb-langkah" tabIndex={0} role="group" aria-label="Isi langkah">
@@ -131,8 +136,8 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         <p className="eb-aksi"><Link className="eb-pil" href="/imms/lapor">{atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "")}</Link></p>
       </section>
 
-      {c.media.posisi === "bawah" && galeri && <div className="eb-galeri">{galeri}</div>}
-      <footer className="eb-kaki"><KakiMenu /><p>{nama}. {kepanjangan}. Alur kerja: Permenkes 65/2016 dan WHO IMMIS 2025.</p></footer>
+      {c.media.posisi === "bawah" && galeri && <div className="eb-galeri" data-hal-beranda="galeri" style={{ order: posisi("galeri") }}>{galeri}</div>}
+      <footer className="eb-kaki" style={{ order: 100 }}><KakiMenu /><p>{nama}. {kepanjangan}. Alur kerja: Permenkes 65/2016 dan WHO IMMIS 2025.</p></footer>
       <PemasangGerak mati={c.tampilan.animasi === "mati"} />
     </div></div>
   );
