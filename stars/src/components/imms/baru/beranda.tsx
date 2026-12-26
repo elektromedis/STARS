@@ -4,6 +4,7 @@ import { BABAK, BAGIAN, CONTOH_EM, JADWAL_CONTOH, judulTenang, LEWAT_CONTOH, TTD
 import { GAMBAR_LANGKAH, GAMBAR_PETAK } from "./gambar";
 import { KakiMenu, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
+import { GaleriEmas } from "../galeri-emas";
 
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };
 export type Perbaikan = { nomor: string; nama: string; prioritas: string; nada: string; batas: string; lewat: boolean };
@@ -35,6 +36,17 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
+  const fotoHamilton = c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset).map((m) => ({
+    id: m.id, src: urlMedia(m.berkas), jenis: "foto" as const, judul: m.judul || "Hamilton C3", keterangan: m.keterangan,
+  }));
+  const halamanHamilton = fotoHamilton.length > 0 ? <div data-hal-beranda="hamilton" style={{ order: posisi("hamilton") }}>
+    {fotoHamilton.length > 1
+      ? <GaleriEmas judul="Ventilator Hamilton C3" keterangan="Foto unit RSUD Cipayung, digulir untuk melihat sudut alat. Foto ditampilkan utuh." item={fotoHamilton} otomatis={false} durasi={7} suara={false} tampilan="scroll" scrollLayar={3} />
+      : <section className="eb-hamilton" id="eb-hamilton" aria-labelledby="eb-hamilton-title">
+        <img src={fotoHamilton[0].src} alt="Ventilator Hamilton C3 RSUD Cipayung" />
+        <div className="eb-hamilton-kata"><p>HALAMAN 6 · VENTILATOR</p><h2 id="eb-hamilton-title">Hamilton C3.</h2><span>Foto ditampilkan utuh pada latar gelap.</span></div>
+      </section>}
+  </div> : null;
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
   const langkah = B.lapor.langkah.map((l, i) => ({ judul: atau(c.lapor.langkah[i]?.judul, l.judul), rinci: atau(c.lapor.langkah[i]?.rinci, l.rinci).split("\n").map((x) => x.trim()).filter(Boolean), media: c.lapor.langkah[i]?.media ?? "" }));
@@ -98,10 +110,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         <button type="button" className="eb-bulat eb-tutup" aria-label="Tutup" hidden><Panah d="m6 6 12 12M18 6 6 18" /></button>
       </section>
 
-      {c.media.halaman6 && <section className="eb-hamilton" id="eb-hamilton" aria-labelledby="eb-hamilton-title" data-hal-beranda="hamilton" style={{ order: posisi("hamilton") }}>
-        <img src={urlMedia(c.media.halaman6)} alt="Ventilator Hamilton C3 RSUD Cipayung" />
-        <div className="eb-hamilton-kata"><p>HALAMAN 6 · VENTILATOR</p><h2 id="eb-hamilton-title">Hamilton C3.</h2><span>Identitas dan stiker alat tetap terlihat.</span></div>
-      </section>}
+      {halamanHamilton}
       {be.tampilKisah && <>
         <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir" data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <div className="eb-lengket">
