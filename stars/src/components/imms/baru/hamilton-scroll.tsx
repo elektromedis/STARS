@@ -97,6 +97,7 @@ export function HamiltonScroll({ id, style }: { id: string; style?: React.CSSPro
       const relTop = r.top - rootTop;
       const p = Math.max(0, Math.min(1, (vh - relTop) / Math.max(1, r.height - vh)));
       host.dataset.progress = String(p);
+      const target = Math.round(p * (JUMLAH_BINGKAI - 1));
       // Load a small neighborhood around the scroll-selected frame. This keeps
       // the opening light while allowing the full Hamilton turntable to stream in.
       for (let offset = -2; offset <= 2; offset++) requestFrame(target + offset);
