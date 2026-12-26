@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Building2, Camera, Check, Circle, ExternalLink, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Building2, Camera, Check, ExternalLink, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -181,25 +181,6 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const mengirim = kirim.tahap === "kirim";
   const akhir = langkah === LANGKAH.length - 1;
   const kel = isian.keluhan.trim();
-  const arahan = [
-    [
-      { ok: Boolean(alat), teks: <>Pilih alat dari daftar saran (atau <b>Scan QR</b> pada stiker alat) agar laporan tertaut ke data inventaris.</> },
-      { ok: Boolean(namaAlat.trim()), teks: "Tulis nama/jenis alat bila alat tidak ada di daftar.", wajib: true },
-      { ok: Boolean(unitId), teks: "Pilih unit kerja tempat alat berada." },
-      { ok: lokasi.trim().length >= 3, teks: "Isi rincian ruangan, mis. \"Ruang ICU, bed 3\", supaya teknisi langsung menemukan alat." },
-    ],
-    [
-      { ok: kel.length >= 15, teks: "Jelaskan gejalanya (minimal satu kalimat). Ketuk contoh gejala di bawah bila perlu.", wajib: true },
-      { ok: /sejak|tadi|pagi|siang|sore|malam|kemarin|hari|jam|pukul|minggu|bulan/i.test(kel), teks: "Sebutkan kapan mulai terjadi (mis. \"sejak pagi ini\")." },
-      { ok: /pasien|layanan|pelayanan|tidak bisa dipakai|tidak dapat dipakai|terganggu|ditunda|cadangan|dipindah/i.test(kel), teks: "Sebutkan dampaknya ke pelayanan (mis. \"pasien dipindah ke alat cadangan\")." },
-      { ok: Boolean(foto || video), teks: "Lampirkan foto layar/bagian yang rusak, atau video singkat saat alarm berbunyi." },
-    ],
-    [
-      { ok: isian.pelapor.trim().length >= 3, teks: "Tulis nama lengkap Anda.", wajib: true },
-      { ok: /\d{9,}/.test(isian.kontak.replace(/\D/g, "")), teks: "Isi nomor WhatsApp agar teknisi bisa menghubungi dan Anda menerima salinan laporan." },
-      { ok: caraTtd === "tte" || Boolean(ttd), teks: "Tanda tangani laporan: goresan jari atau TTE ber-QR (opsional, tercetak di PDF laporan)." },
-    ],
-  ][langkah];
   const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
   const panel = (k: number) => cn("grid gap-4 sm:grid-cols-2 [&>*]:min-w-0", langkah !== k && "hidden");
   return (
