@@ -4,7 +4,6 @@ import { BABAK, BAGIAN, CONTOH_EM, JADWAL_CONTOH, judulTenang, LEWAT_CONTOH, TTD
 import { GAMBAR_LANGKAH, GAMBAR_PETAK } from "./gambar";
 import { KakiMenu, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
-import { HamiltonScroll } from "./hamilton-scroll";
 
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };
 export type Perbaikan = { nomor: string; nama: string; prioritas: string; nada: string; batas: string; lewat: boolean };
@@ -36,7 +35,6 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
-  const halamanHamilton = <HamiltonScroll id="eb-hamilton" style={{ order: posisi("hamilton") }} />;
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
   const langkah = B.lapor.langkah.map((l, i) => ({ judul: atau(c.lapor.langkah[i]?.judul, l.judul), rinci: atau(c.lapor.langkah[i]?.rinci, l.rinci).split("\n").map((x) => x.trim()).filter(Boolean), media: c.lapor.langkah[i]?.media ?? "" }));
@@ -100,7 +98,6 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
         <button type="button" className="eb-bulat eb-tutup" aria-label="Tutup" hidden><Panah d="m6 6 12 12M18 6 6 18" /></button>
       </section>
 
-      {halamanHamilton}
       {be.tampilKisah && <>
         <section className="eb-paku" id="eb-isi" aria-label="Isi alat, terbuka saat digulir" data-hal-beranda="isi" style={{ order: posisi("isi") }}>
           <div className="eb-lengket">
