@@ -1,5 +1,7 @@
 # Project
 
+@AGENTS.md
+
 ## Codebase Navigation
 **Always read `CODEBASE_INDEX.md` before opening any source file.**
 It contains the complete file map with exports and purpose for every file.
