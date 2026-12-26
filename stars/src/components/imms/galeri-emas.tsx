@@ -96,7 +96,7 @@ function GaleriScroll({ judul, keterangan, item, layar }: { judul: string; keter
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const tinggiLayar = root?.clientHeight ?? window.innerHeight;
-        const jarak = Math.max(1, el.offsetHeight - tinggiLayar);
+        const jarak = Math.max(1, el.offsetHeight);
         const p = Math.max(0, Math.min(1, (tinggiLayar - el.getBoundingClientRect().top) / jarak));
         const tujuan = Math.round(p * (item.length - 1));
         setIndex((lama) => (lama === tujuan ? lama : tujuan));
