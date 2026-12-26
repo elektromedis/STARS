@@ -11,6 +11,8 @@ import { AKSI, MENU_AKSES, ROLE_PENUH, bacaRoleKustom, bacaSemuaAkses, namaRole,
 import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
 import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
 import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
+import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-server";
+import type { Dokumen, HasilDokumen } from "@/lib/dokumen";
 import { buatPengguna, setelUlangSandi, ubahPengguna } from "@/app/admin/pengguna/actions";
 
 export type HasilPengguna = { ok: boolean; pesan: string };
@@ -46,14 +48,14 @@ export async function setelSandiCms(id: number, sandi: string): Promise<HasilPen
 
 /* ───────── Profil satu pengguna: diambil saat dibuka, tidak ikut dikirim bersama daftar ───────── */
 const KOLOM_PROFIL = { telepon: true, nip: true, noStr: true, noSip: true, pangkat: true } as const;
-export type ProfilCms = { id: number; nama: string; email: string; foto: string | null; status: string | null; unit: string | null; ruangan: string | null; pj: string[]; nilai: { telepon: string | null; nip: string | null; noStr: string | null; noSip: string | null; pangkat: string | null } };
+export type ProfilCms = { id: number; nama: string; email: string; foto: string | null; status: string | null; unit: string | null; ruangan: string | null; pj: string[]; nilai: { telepon: string | null; nip: string | null; noStr: string | null; noSip: string | null; pangkat: string | null }; dokumen: Dokumen[] };
 export async function bacaProfilCms(id: number): Promise<ProfilCms | null> {
   await superAdmin();
   const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, nama: true, email: true, foto: true, statusHari: true, statusTanggal: true, unitKerjaId: true, unitKerja: { select: { nama: true } }, ruangan: { select: { id: true, nama: true, unitKerjaId: true, aktif: true } }, ...KOLOM_PROFIL } }) : null;
   if (!u) return null;
   const r = u.ruangan?.aktif && (!u.unitKerjaId || u.ruangan.unitKerjaId === u.unitKerjaId) ? u.ruangan : null;
   return { id: u.id, nama: u.nama, email: u.email, foto: urlFoto(u.id, u.foto), status: statusBerlaku(u)?.label ?? null, unit: u.unitKerja?.nama ?? null, ruangan: r?.nama ?? null,
-    pj: await penanggungJawab(u.unitKerjaId ?? r?.unitKerjaId ?? null, r?.id ?? null), nilai: { telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat } };
+    pj: await penanggungJawab(u.unitKerjaId ?? r?.unitKerjaId ?? null, r?.id ?? null), nilai: { telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat }, dokumen: await daftarDokumen(u.id) };
 }
 
 export async function simpanProfilCms(id: number, _prev: HasilProfil, fd: FormData): Promise<HasilProfil> {
@@ -83,6 +85,44 @@ export async function hapusFotoCms(id: number): Promise<HasilPengguna> {
   if (modeBaca() || !Number.isInteger(id) || !(await gantiFoto(id, null))) return { ok: false, pesan: "Foto tidak bisa dihapus." };
   await audit("pengguna.profil", { email: s.user.email, ip: ipDari(await headers()), objek: `akun ${id}`, detail: "foto dihapus" });
   return { ok: true, pesan: "Foto dihapus." };
+}
+
+/* ───────── Dokumen kepegawaian milik pengguna lain (Super Admin) ───────── */
+export async function unggahDokumenCms(id: number, fd: FormData): Promise<HasilDokumen> {
+  const s = await superAdmin();
+  if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true } }) : null;
+  if (!u) return { ok: false, pesan: "Pengguna tidak ditemukan." };
+  const r = await tambahDokumen(u.id, fd);
+  if ("error" in r) return { ok: false, pesan: r.error };
+  await audit("pengguna.dokumen", { email: s.user.email, ip: ipDari(await headers()), objek: u.email, detail: `unggah: ${r.judul}` });
+  return { ok: true, pesan: "Dokumen tersimpan.", dokumen: await daftarDokumen(u.id) };
+}
+
+export async function hapusDokumenCms(id: number, penggunaId: number): Promise<HasilDokumen> {
+  const s = await superAdmin();
+  if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
+  const d = await hapusDokumen(id, penggunaId);
+  if (!d) return { ok: false, pesan: "Dokumen tidak ditemukan." };
+  await audit("pengguna.dokumen", { email: s.user.email, ip: ipDari(await headers()), objek: `akun ${penggunaId}`, detail: `hapus: ${d.judul}` });
+  return { ok: true, pesan: "Dokumen dihapus.", dokumen: await daftarDokumen(penggunaId) };
+}
+
+/**
+ * Reset sandi oleh Super Admin. Sandi lama tidak pernah bisa dilihat (disimpan sebagai hash bcrypt).
+ * Sandi sementara acak tampil sekali untuk diserahkan; pemilik akun wajib menggantinya saat masuk.
+ */
+export async function resetSandiCms(id: number): Promise<HasilPengguna & { sandi?: string }> {
+  const s = await superAdmin();
+  if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
+  if (String(id) === s.user.id) return { ok: false, pesan: "Untuk akun Anda sendiri, ganti sandi di Akun Saya → Data Akun." };
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true, peran: true, aktif: true } }) : null;
+  if (!u) return { ok: false, pesan: "Pengguna tidak ditemukan." };
+  const sandi = sandiAcak();
+  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(sandi, 12), wajibGantiSandi: true, gagalLogin: 0, terkunciSampai: null } });
+  await audit("pengguna.sandi", { email: s.user.email, ip: ipDari(await headers()), objek: u.email, detail: "reset: sandi sementara" });
+  segar();
+  return { ok: true, pesan: `Sandi ${u.email} direset. Serahkan sandi sementara ini; pemilik akun wajib menggantinya saat masuk.`, sandi };
 }
 
 /* ───────── Kartu akun: sandi awal acak, tampil sekali untuk dicetak ───────── */

@@ -3,21 +3,26 @@
 import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { Camera, KeyRound, MonitorPlay, Save, Trash2 } from "lucide-react";
-import { aturStatusSaya, hapusFotoSaya, simpanFotoSaya, simpanProfilSaya } from "@/app/imms/(app)/akun/actions";
+import { aturStatusSaya, hapusDokumenSaya, hapusFotoSaya, simpanFotoSaya, simpanProfilSaya, unggahDokumenSaya } from "@/app/imms/(app)/akun/actions";
 import { UbahSandi } from "@/app/akun/ubah-sandi";
 import { inisial, STATUS_HARI, type HasilProfil } from "@/lib/profil";
 import { potongFoto } from "./foto";
 import { IsianPegawai, type NilaiProfil } from "./isian";
+import { DokumenProfil, TabProfil } from "./dokumen-profil";
+import type { Dokumen } from "@/lib/dokumen";
+
+const TAB = ["Biodata", "Dokumen", "Data Akun"] as const;
 
 const Pesan = ({ h }: { h: HasilProfil }) => (h ? <p className="profil-pesan" data-ok={h.ok ? "1" : "0"} role={h.ok ? "status" : "alert"}>{h.ok ?? h.error}</p> : null);
 
 type Isi = {
   nama: string; login: string; peran: string; jabatan: string | null; unit: string | null; foto: string | null; status: string | null;
-  ruanganId: number | null; ruangan: { unit: string; item: { id: number; nama: string }[] }[]; pj: string[]; nilai: NilaiProfil;
+  ruanganId: number | null; ruangan: { unit: string; item: { id: number; nama: string }[] }[]; pj: string[]; nilai: NilaiProfil; dokumen: Dokumen[];
 };
 
-/** Kepala (foto, status hari ini) + data profil + kotak ubah kata sandi milik pengguna yang sedang masuk. */
-export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ruanganId, ruangan, pj, nilai }: Isi) {
+/** Kepala (foto, status hari ini) + tab Biodata, Dokumen, dan Data Akun milik pengguna yang sedang masuk. */
+export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ruanganId, ruangan, pj, nilai, dokumen }: Isi) {
+  const [tab, setTab] = useState<(typeof TAB)[number]>("Biodata");
   const [hasilAtas, setHasilAtas] = useState<HasilProfil>(undefined);
   const [sibuk, mulai] = useTransition();
   const berkas = useRef<HTMLInputElement>(null);
@@ -61,7 +66,9 @@ export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ru
     </section>
 
     <section className="kaca panel">
-      <h2>Data profil</h2>
+      <TabProfil tab={tab} pilih={setTab} daftar={TAB} />
+      <div hidden={tab !== "Biodata"}>
+      <h2>Biodata</h2>
       <form ref={form} onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => aksi(fd)); }}>
         <div className="profil-grid">
           <div><span className="lbl">Nama lengkap</span><div className="profil-tetap">{nama}</div></div>
@@ -81,14 +88,24 @@ export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ru
           <div aria-live="polite">{!menyimpan && <Pesan h={st} />}</div>
         </div>
       </form>
-    </section>
+      </div>
 
-    <section className="kaca panel">
-      <h2>Kata sandi</h2>
-      <details className="profil-sandi form-alat-emas">
-        <summary><KeyRound size={16} aria-hidden /> Ubah kata sandi</summary>
-        <UbahSandi />
-      </details>
+      {tab === "Dokumen" && (<>
+        <h2>Dokumen</h2>
+        <DokumenProfil awal={dokumen} unggah={unggahDokumenSaya} hapus={hapusDokumenSaya}
+          catatan="STR, SIP, sertifikat pelatihan, KTP, dan SK hanya bisa dibuka oleh Anda dan Super Admin. Pantau tanggal berlaku STR/SIP: tanda kuning muncul 90 hari sebelum habis." />
+      </>)}
+
+      {tab === "Data Akun" && (<>
+        <h2>Data Akun</h2>
+        <div className="profil-grid mb-4">
+          <div><span className="lbl">Nama pengguna / login</span><div className="profil-tetap">{login}</div></div>
+          <div><span className="lbl">Peran</span><div className="profil-tetap">{peran}</div></div>
+        </div>
+        <h3 className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><KeyRound size={15} aria-hidden /> Ubah kata sandi</h3>
+        <div className="form-alat-emas"><UbahSandi /></div>
+        <p className="redup mt-3 text-[12px]">Sandi disimpan teracak satu arah (hash), jadi tidak bisa dilihat siapa pun, termasuk admin. Lupa sandi? Minta Super Admin mereset: Anda mendapat sandi sementara dan wajib menggantinya saat masuk.</p>
+      </>)}
     </section>
   </>);
 }

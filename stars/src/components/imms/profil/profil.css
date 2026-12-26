@@ -20,3 +20,17 @@
 .profil-sandi summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--aksen); }
 .profil-sandi[open] summary { margin-bottom: 10px; }
 @media (max-width: 767px) { .imms.imms .profil-grid .isian, .imms.imms .profil-sandi input { font-size: 16px; } }
+
+/* Tab profil (Biodata | Dokumen | Data Akun) dan daftar dokumen kepegawaian */
+.profil-tab { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.profil-tab button[aria-selected="true"] { background: var(--aksen); color: #fff; border-color: transparent; }
+.dok-daftar { display: grid; gap: 8px; }
+.dok-baris { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--garis, rgba(0,0,0,.1)); border-radius: 12px; }
+.dok-ikon { flex: none; color: var(--aksen); }
+.dok-teks { display: grid; gap: 2px; min-width: 0; flex: 1 1 220px; font-size: 14px; overflow-wrap: anywhere; }
+.dok-berlaku { font-size: 12px; color: var(--teks2); }
+.dok-berlaku[data-st="segera"] { color: var(--kuning, #b7791f); font-weight: 600; }
+.dok-berlaku[data-st="habis"] { color: var(--merah); font-weight: 600; }
+.dok-aksi { display: flex; gap: 6px; }
+.imms .dok-aksi .kapsul { height: auto; min-height: 36px; }
+.sandi-sementara { font-family: ui-monospace, monospace; font-size: 20px; font-weight: 700; letter-spacing: .06em; user-select: all; }

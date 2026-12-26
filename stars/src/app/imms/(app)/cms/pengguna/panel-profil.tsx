@@ -2,10 +2,13 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Trash2, UserCog, X } from "lucide-react";
+import { KeyRound, Save, Trash2, UserCog, X } from "lucide-react";
 import { IsianPegawai } from "@/components/imms/profil/isian";
 import { inisial, type HasilProfil } from "@/lib/profil";
-import { bacaProfilCms, hapusFotoCms, simpanProfilCms, type ProfilCms } from "./actions";
+import { DokumenProfil, TabProfil } from "@/components/imms/profil/dokumen-profil";
+import { bacaProfilCms, hapusDokumenCms, hapusFotoCms, resetSandiCms, simpanProfilCms, unggahDokumenCms, type ProfilCms } from "./actions";
+
+const TAB = ["Biodata", "Dokumen", "Data Akun"] as const;
 
 export type AkunCms = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null; wajib: boolean; jabatan: string | null };
 
@@ -13,7 +16,8 @@ const waktu = (iso: string | null) => (iso ? new Date(iso).toLocaleString("id-ID
 
 /**
  * Profil lengkap satu pengguna untuk Super Admin (dibuka dengan mengeklik nama di tabel):
- * detail & pengaturan akun (peran, tingkatan, unit, aktif) serta data diri (nama, login, kontak, nomor kepegawaian).
+ * tab Biodata (nama, login, kontak, nomor kepegawaian), Dokumen (STR, SIP, sertifikat, KTP, SK), dan
+ * Data Akun (peran, tingkatan, unit, aktif, reset sandi). Sandi lama tidak bisa dilihat: tersimpan sebagai hash.
  */
 export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, simpanAkun, sibuk: sibukAkun }: {
   id: number; tutup: () => void; akun: AkunCms | null; sendiri: boolean;
@@ -29,6 +33,9 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
   const [p, setP] = useState<ProfilCms | null | undefined>(undefined);
   const [st, aksi, sibuk] = useActionState<HasilProfil, FormData>(simpanProfilCms.bind(null, id), undefined);
   const [pesanFoto, setPesanFoto] = useState("");
+  const [tab, setTab] = useState<(typeof TAB)[number]>("Biodata");
+  const [reset, setReset] = useState<{ pesan: string; ok: boolean; sandi?: string } | null>(null);
+  const [mereset, setMereset] = useState(false);
   useEffect(() => {
     let batal = false;
     bacaProfilCms(id).then((x) => { if (!batal) setP(x); }, () => { if (!batal) setP(null); });
@@ -56,7 +63,8 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
             {pesanFoto && <p role="status">{pesanFoto}</p>}
           </div>
         </div>
-        {a && (
+        <TabProfil tab={tab} pilih={setTab} daftar={TAB} />
+        {tab === "Data Akun" && a && (
           <div className="profil-akun my-4" aria-label="Akun">
             <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><UserCog size={15} aria-hidden /> Akun</h4>
             <p className="text-[13px]">Status: <b>{!a.aktif ? "Nonaktif (tidak dapat masuk)" : a.wajib ? "Belum aktif" : "Aktif"}</b> · Masuk terakhir: <b>{waktu(a.terakhirLogin)}</b></p>
@@ -77,9 +85,32 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
             <div className="profil-simpan">
               <button type="button" className="kapsul utama" disabled={!diubah || sibukAkun} onClick={() => simpanAkun(a)}><Save aria-hidden /> {sibukAkun ? "Menyimpan…" : "Simpan akun"}</button>
             </div>
+            <h4 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold"><KeyRound size={15} aria-hidden /> Kata sandi</h4>
+            <p className="redup text-[12px]">Sandi lama tidak bisa dilihat siapa pun, termasuk Super Admin, karena disimpan teracak satu arah (hash bcrypt). Bila pemilik akun lupa sandi, reset di sini.</p>
+            {sendiri ? <p className="mt-2 text-[13px]">Ini akun Anda sendiri. Ganti sandi di <a className="tautan" href="/imms/akun">Akun Saya → Data Akun</a>.</p> : (
+              <div className="profil-simpan">
+                <button type="button" className="kapsul bahaya" disabled={mereset} onClick={async () => {
+                  if (!confirm(`Reset sandi ${a.nama}? Sandi lamanya langsung tidak berlaku.`)) return;
+                  setMereset(true);
+                  try { setReset(await resetSandiCms(id)); } catch { setReset({ ok: false, pesan: "Gagal mereset. Coba lagi." }); } finally { setMereset(false); }
+                }}><KeyRound aria-hidden /> {mereset ? "Mereset…" : "Reset password"}</button>
+              </div>
+            )}
+            {reset && <div className="mt-3" role={reset.ok ? "status" : "alert"}>
+              <p className="profil-pesan" data-ok={reset.ok ? "1" : "0"}>{reset.pesan}</p>
+              {reset.sandi && <p className="mt-2">Sandi sementara: <span className="sandi-sementara">{reset.sandi}</span></p>}
+              {reset.sandi && <p className="redup text-[12px]">Hanya tampil sekali. Catat atau serahkan sekarang; setelah panel ditutup sandi ini tidak bisa dilihat lagi.</p>}
+            </div>}
           </div>
         )}
-        <h4 className="mb-2 text-[13px] font-semibold">Data diri</h4>
+        {tab === "Dokumen" && (
+          <div className="my-4">
+            <DokumenProfil awal={p.dokumen} unggah={(fd) => unggahDokumenCms(id, fd)} hapus={(d) => hapusDokumenCms(d, id)}
+              catatan="Dokumen kepegawaian hanya bisa dibuka oleh pemilik akun dan Super Admin. Setiap unggah dan hapus tercatat di audit." />
+          </div>
+        )}
+        <div hidden={tab !== "Biodata"}>
+        <h4 className="mb-2 text-[13px] font-semibold">Biodata</h4>
         <form ref={form} onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => aksi(fd)); }}>
           <div className="profil-grid">
             <div><label className="lbl" htmlFor="cms-nama">Nama lengkap</label><input id="cms-nama" name="nama" className="isian" required minLength={2} maxLength={100} defaultValue={p.nama} autoComplete="off" aria-invalid={st?.kolom === "nama" || undefined} /></div>
@@ -91,6 +122,7 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
             <div aria-live="polite">{!sibuk && st && <p className="profil-pesan" data-ok={st.ok ? "1" : "0"}>{st.ok ?? st.error}</p>}</div>
           </div>
         </form>
+        </div>
       </>)}
     </section>
   );
