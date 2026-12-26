@@ -271,13 +271,12 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
             </ol>
           </div>
           <div className="cms-baris">
-            <span>Foto ventilator Hamilton C3 · halaman 6</span>
-            <select className="isian" value={c.media.halaman6} onChange={(e) => atur("media", { halaman6: e.target.value })}>
-              <option value="">Belum dipilih</option>
-              {galeri.filter((m) => m.jenis === "foto").map((m) => <option key={m.id} value={m.berkas}>{m.judul || m.berkas}</option>)}
-            </select>
-            <small>Unggah foto dari tab Media dashboard, lalu pilih di sini. Foto tampil utuh di latar gelap; bagian lain tetap memakai GE B650.</small>
-            {c.media.halaman6 && <img src={urlMedia(c.media.halaman6)} alt="Pratinjau foto Hamilton C3 untuk halaman 6" className="mt-2 max-h-[340px] w-full rounded-xl object-contain" />}
+            <span>Foto Hamilton C3 · halaman 6</span>
+            <small>{c.media.item.filter((m) => m.halaman6 && m.jenis === "foto" && !m.aset).length} foto sudut ditandai. Unggah foto dari tab Media dashboard, lalu centang “Halaman 6 · Hamilton C3” pada tiap foto. Dua foto atau lebih akan berganti mengikuti scroll sebagai rangkaian 2.5D. Foto tetap utuh dan tidak dipotong; item ini tidak tampil di galeri umum.</small>
+            {c.media.item.find((m) => m.halaman6 && m.jenis === "foto" && !m.aset) && (() => {
+              const m = c.media.item.find((x) => x.halaman6 && x.jenis === "foto" && !x.aset)!;
+              return <img src={urlMedia(m.berkas)} alt="Pratinjau foto Hamilton C3 untuk halaman 6" className="mt-2 max-h-[340px] w-full rounded-xl object-contain" />;
+            })()}
           </div>
         </section>
       )}
@@ -337,6 +336,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
                     <textarea className="isian" rows={2} maxLength={400} value={m.keterangan} placeholder="Keterangan (opsional)" onChange={(e) => aturItem(m.id, { keterangan: e.target.value })} aria-label="Keterangan media" />
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Cek label="Tampil" nilai={m.tampil} ubah={(v) => aturItem(m.id, { tampil: v })} />
+                      {m.jenis === "foto" && <Cek label="Halaman 6 · Hamilton C3" nilai={Boolean(m.halaman6)} ubah={(v) => aturItem(m.id, { halaman6: v })} />}
                       <span className="ml-auto" />
                       <button type="button" className="kapsul" disabled={i === 0} onClick={() => geser(m.id, -1)} aria-label="Geser ke depan"><ArrowUp size={14} /></button>
                       <button type="button" className="kapsul" disabled={i === galeri.length - 1} onClick={() => geser(m.id, 1)} aria-label="Geser ke belakang"><ArrowDown size={14} /></button>
