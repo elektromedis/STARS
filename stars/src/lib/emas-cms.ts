@@ -55,7 +55,7 @@ export const versiEtalase = (v: VersiTampilan) => v === "4.0.0" || v === "5.0.0"
 export type EmasCms = {
   identitas: { nama: string; kepanjangan: string; tagline: string; instansi: string };
   beranda: {
-    labelDosen: string; tombolUtama: string; bilahInfo: string;
+    labelDosen: string; tombolUtama: string; bilahInfo: string; urutan: string[];
     tampilKisah: boolean; tampilKartu: boolean; tampilIndikator: boolean; tampilPerbaikan: boolean;
     judulIndikator: string; judulPerbaikan: string;
     kartu: { alat: string; program: string; jadwal: string; keluhan: string };
@@ -69,7 +69,7 @@ export type EmasCms = {
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
     tampilan: "galeri" | "scroll"; scrollLayar: number;
-    judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; item: MediaCms[];
+    judul: string; keterangan: string; otomatis: boolean; durasi: number; suara: boolean; halaman6: string; item: MediaCms[];
   };
 };
 
@@ -91,10 +91,29 @@ export const BATAS_VIDEO = 200 * 1024 * 1024; // 200 MB
 export const MAKS_MEDIA = 40;
 export const POLA_BERKAS_CMS = /^[0-9a-f-]{36}\.(jpg|png|webp|mp4|webm)$/i;
 
+export const HALAMAN_BERANDA = [
+  { kunci: "hero", label: "Pembuka" },
+  { kunci: "galeri", label: "Galeri" },
+  { kunci: "ringkas", label: "Ringkasan angka" },
+  { kunci: "pintasan", label: "Pintasan" },
+  { kunci: "sorotan", label: "Sorotan" },
+  { kunci: "dekat", label: "Lihat lebih dekat" },
+  { kunci: "hamilton", label: "Hamilton C3 · halaman 6" },
+  { kunci: "isi", label: "Isi alat" },
+  { kunci: "nilai", label: "Nilai EM" },
+  { kunci: "stiker", label: "Stiker QR" },
+  { kunci: "kalibrasi", label: "Kalibrasi" },
+  { kunci: "banding", label: "Dari kertas ke EMAS" },
+  { kunci: "cerita", label: "Cerita" },
+  { kunci: "fitur", label: "Fitur" },
+  { kunci: "lapor", label: "Cara lapor" },
+] as const;
+const URUTAN_BERANDA_BAWAAN = HALAMAN_BERANDA.map((h) => h.kunci);
+
 export const CMS_BAWAAN: EmasCms = {
   identitas: { nama: "", kepanjangan: "", tagline: "", instansi: "" },
   beranda: {
-    labelDosen: "", tombolUtama: "", bilahInfo: "",
+    labelDosen: "", tombolUtama: "", bilahInfo: "", urutan: [...URUTAN_BERANDA_BAWAAN],
     tampilKisah: true, tampilKartu: true, tampilIndikator: true, tampilPerbaikan: true,
     judulIndikator: "", judulPerbaikan: "",
     kartu: { alat: "", program: "", jadwal: "", keluhan: "" },
@@ -105,7 +124,7 @@ export const CMS_BAWAAN: EmasCms = {
   halaman: {},
   lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
   tampilan: { versi: VERSI_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
-  media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
+  media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, halaman6: "", item: [] },
 };
 
 /** Teks bawaan (ditampilkan sebagai contoh di formulir CMS dan dipakai bila isian kosong). */
@@ -200,6 +219,11 @@ export function bersihkanCms(masuk: unknown): EmasCms {
     identitas: { nama: tk(id.nama, 24), kepanjangan: tk(id.kepanjangan, 100), tagline: tk(id.tagline, 60), instansi: tk(id.instansi, 80) },
     beranda: {
       labelDosen: tk(be.labelDosen, 60), tombolUtama: tk(be.tombolUtama, 40), bilahInfo: tk(be.bilahInfo, 300),
+      urutan: (() => {
+        const m = Array.isArray(be.urutan) ? be.urutan.filter((x): x is string => typeof x === "string" && URUTAN_BERANDA_BAWAAN.includes(x as (typeof URUTAN_BERANDA_BAWAAN)[number])) : [];
+        const unik = [...new Set(m)];
+        return [...unik, ...URUTAN_BERANDA_BAWAAN.filter((x) => !unik.includes(x))];
+      })(),
       tampilKisah: bo(be.tampilKisah, B.beranda.tampilKisah), tampilKartu: bo(be.tampilKartu, B.beranda.tampilKartu),
       tampilIndikator: bo(be.tampilIndikator, B.beranda.tampilIndikator), tampilPerbaikan: bo(be.tampilPerbaikan, B.beranda.tampilPerbaikan),
       judulIndikator: tk(be.judulIndikator, 80), judulPerbaikan: tk(be.judulPerbaikan, 80),
@@ -221,7 +245,8 @@ export function bersihkanCms(masuk: unknown): EmasCms {
       tampilan: me.tampilan === "scroll" ? "scroll" : "galeri",
       scrollLayar: Math.max(2, Math.min(12, Math.round(Number(me.scrollLayar) || B.media.scrollLayar))),
       judul: tk(me.judul, 80), keterangan: tk(me.keterangan, 300), otomatis: bo(me.otomatis, B.media.otomatis),
-      durasi: Math.max(3, Math.min(60, Math.round(Number(me.durasi) || B.media.durasi))), suara: bo(me.suara, B.media.suara), item,
+      durasi: Math.max(3, Math.min(60, Math.round(Number(me.durasi) || B.media.durasi))), suara: bo(me.suara, B.media.suara),
+      halaman6: (() => { const f = berkasSah(me.halaman6, true); return item.some((x) => x.berkas === f && x.jenis === "foto" && !x.aset) ? f : ""; })(), item,
     },
   };
 }
