@@ -249,7 +249,6 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
           <p className="flex items-start gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900"><ScanQrCode className="mt-0.5 size-4 shrink-0" /> {pesanQr}</p>
         )}
 
-        <ArahanLangkah butir={arahan} />
 
         {/* Langkah 1 — alat & lokasi */}
         <div ref={(el) => { langkahRef.current[0] = el; }} className={panel(0)}>
