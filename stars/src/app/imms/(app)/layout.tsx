@@ -13,6 +13,9 @@ import { aksesPengguna, SEMUA_MENU } from "@/lib/role";
 
 export const dynamic = "force-dynamic";
 
+/** Peran yang melihat menu Kuesioner Penelitian (aplikasi di /kuesioner). */
+const PERAN_KUESIONER = new Set(["Top Manajemen", "Pimpinan", "Kepala Instalasi", "Kepala Ruangan", "Elektromedis", "Super Administrator"]);
+
 /**
  * Kerangka EMAS. Tanpa login hanya Beranda (ringkasan angka) yang terbuka, seperti dasbor publik STARS;
  * setiap halaman data memanggil sesiImms() sendiri sehingga pengunjung dialihkan ke halaman masuk.
@@ -29,10 +32,12 @@ export default async function Layout({ children }: { children: React.ReactNode }
   if (await wajibGantiSandi(s.user.id)) redirect(HALAMAN_GANTI_SANDI); // sandi awal dari admin harus diganti dulu
   const menunggu = await prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } });
   // Menu yang dimatikan untuk peran pengguna (CMS Pengguna) tidak ditampilkan.
+  let kuesioner = false;
   if (s.user.peran !== "Tamu" && s.user.peran !== "Dosen") {
     const a = await aksesPengguna(s.user.id);
+    kuesioner = !!a?.role && PERAN_KUESIONER.has(a.role);
     if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
   }
-  const isi = { cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
+  const isi = { kuesioner, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
   return baru ? <KerangkaBaru {...isi} versi={versi}>{children}</KerangkaBaru> : <ImmsShell {...isi}>{children}</ImmsShell>;
 }

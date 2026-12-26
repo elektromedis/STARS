@@ -3,7 +3,7 @@
 
 .imms.imms[data-baru][data-etalase] {
   --bg: #fff; --muka: #fff; --muka2: #f5f6f6; --teal: #fff; --biru2: #eef3ff; --ungu2: #f5f6f6; --karang: #f5f6f6;
-  --ink: #0b0f0e; --ink2: #56605e; --teks3: #66706e; --garis: #dcdfde; --tebal: #b4bbb9; --bar: #fff; --gelap: #0c1110; --sudut: 0px; --sudut2: 16px; --kepala: 96px; --eb-t: calc(100dvh - var(--kepala)); --tepi-layar: 24px;
+  --ink: #0b0f0e; --ink2: #56605e; --teks3: #66706e; --garis: #dcdfde; --tebal: #b4bbb9; --bar: #fff; --gelap: #0c1110; --sudut: 0px; --sudut2: 16px; --kepala: 62px; --eb-t: calc(100dvh - var(--kepala)); --tepi-layar: 24px;
 }
 html.dark .imms.imms[data-baru][data-etalase] {
   --bg: #090c0c; --muka: #141919; --muka2: #181e1e; --teal: #090c0c; --biru2: #16233f; --ungu2: #181e1e; --karang: #181e1e;
@@ -13,8 +13,8 @@ html.dark .imms.imms[data-baru][data-etalase] {
 /* ---------- kepala ---------- */
 .et-menu { position: absolute; inset: 0 0 auto; z-index: 50; background: var(--bar); transition: transform .4s var(--halus), visibility .4s; }
 .imms[data-geser="1"] .et-menu:not([data-buka="1"]) { transform: translateY(-101%); visibility: hidden; }
-.et-atas { display: flex; justify-content: flex-end; gap: 18px; height: 34px; padding: 8px var(--tepi-layar) 0; font-size: 13px; font-weight: 600; color: var(--ink); }
-.et-atas :is(a, button) { display: inline-flex; align-items: center; gap: 4px; height: 26px; } .et-atas :is(a, button):hover { text-decoration: underline; text-underline-offset: 4px; } .et-atas svg { width: 15px; height: 15px; }
+.et-util { display: flex; align-items: center; gap: 18px; margin-right: 14px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.et-util :is(a, button) { display: inline-flex; align-items: center; gap: 4px; height: 26px; } .et-util :is(a, button):hover { text-decoration: underline; text-underline-offset: 4px; } .et-util svg { width: 15px; height: 15px; }
 .et-bar { display: flex; align-items: center; height: 62px; padding-inline: var(--tepi-layar) calc(var(--tepi-layar) - 12px); position: relative; z-index: 2; background: var(--bar); }
 .et-merek { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-right: 26px; font-size: 21px; letter-spacing: .05em; } .et-merek b { font-weight: 800; } .et-merek img { width: 30px; height: 30px; }
 .et-utama { display: flex; margin-right: auto; min-width: 0; }
@@ -160,7 +160,7 @@ html:not(.a11y-kontras-tinggi) .imms.imms[data-baru][data-etalase] .emas-aksi[da
 @media (max-width: 1199px) { .et-utama :is(a, button) { padding: 0 8px; font-size: 15px; } .et-merek { margin-right: 12px; } .et-mega { grid-template-columns: minmax(0, 1fr) 200px; } .et-mega:not(.et-mega-kecil) .et-lajur:last-child { display: none; } }
 @media (max-width: 899px) {
   .imms.imms[data-baru][data-etalase] { --kepala: 60px; --tepi-layar: 18px; }
-  .et-atas, .et-utama, .et-hanya-lebar { display: none; } .et-hanya-hp { display: grid; } .et-bar { height: 60px; padding-inline: 16px 6px; } .et-merek { margin-right: auto; }
+  .et-util, .et-utama, .et-hanya-lebar { display: none; } .et-hanya-hp { display: grid; } .et-bar { height: 60px; padding-inline: 16px 6px; } .et-merek { margin-right: auto; }
   .et-panel, .et-menu[data-apa="cari"] .et-panel { height: calc(100dvh - var(--kepala)); } .et-menu[data-apa="cari"] .et-panel { height: 100dvh; }
   .et-penuh { padding: 6px 24px calc(100px + env(safe-area-inset-bottom)); } .et-cari-pil { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; padding: 0 16px; margin-bottom: 14px; border-radius: 99px; background: var(--muka2); color: var(--ink2); font-size: 16px; } .et-cari-pil svg { width: 18px; height: 18px; }
   .et-besar li > :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 50px; font-size: 25px; font-weight: 800; letter-spacing: -.03em; text-align: left; } .et-besar svg { width: 20px; height: 20px; margin-left: auto; }
@@ -179,3 +179,28 @@ html:not(.a11y-kontras-tinggi) .imms.imms[data-baru][data-etalase] .emas-aksi[da
 @media (prefers-reduced-motion: reduce) { .et-menu, .et-menu *, .et-tirai, .et-tab a::after, .et-petak svg { animation: none !important; transition: none !important; } .et-panel [style*="--i"] { opacity: 1; transform: none; } }
 html.a11y-diam :is(.et-menu, .et-menu *, .et-tirai, .et-tab a::after, .et-petak svg) { animation: none !important; transition: none !important; } html.a11y-diam .et-panel [style*="--i"] { opacity: 1; transform: none; }
 @media print { .imms.imms[data-baru][data-etalase] .emas-aksi { display: none; } .et :is(.et-kendali, .et-banding, .et-jeda) { display: none; } .et-siap .et-giliran > * { opacity: 1 !important; transform: none !important; } }
+
+/* ---------- kepala ala apple.com (globalnav), 26 Des 2026 ----------
+   Satu baris tipis 44px, tembus pandang kabur, isi selebar 1024px tersebar merata, teks 12px.
+   Bantuan, Aksesibilitas, Buka STARS ikut sebaris seperti tautan menu lain. Menimpa aturan kepala di atas. */
+.imms.imms[data-baru][data-etalase] { --kepala: 44px; }
+.et-menu { background: rgba(250, 250, 252, .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+html.dark .et-menu { background: rgba(22, 22, 23, .8); }
+.et-menu[data-buka="1"] { background: var(--bg); }
+.et-bar { height: 44px; max-width: 1024px; margin: 0 auto; padding-inline: 22px; background: transparent; justify-content: space-between; }
+.et-merek { min-height: 44px; margin-right: 8px; gap: 7px; font-size: 15px; letter-spacing: .06em; } .et-merek b { font-weight: 700; } .et-merek img { width: 20px; height: 20px; }
+.et-utama { flex: 1; justify-content: space-evenly; margin-right: 0; }
+.et-utama :is(a, button), .et-util :is(a, button) { height: 44px; padding: 0 8px; font-size: 12px; font-weight: 400; letter-spacing: -.01em; color: var(--ink); opacity: .8; transition: opacity .2s; }
+.et-utama :is(a, button):hover, .et-util :is(a, button):hover, .et-utama :is([aria-expanded="true"], a[aria-current], [data-aktif]) { opacity: 1; text-decoration: none; }
+.et-utama span { padding: 0; } .et-utama span::after { display: none; }
+.et-util { gap: 0; margin-right: 0; font-size: 12px; font-weight: 400; }
+.et-util svg { width: 10px; height: 10px; }
+.et-ikon { width: 34px; height: 44px; opacity: .8; } .et-ikon:hover { opacity: 1; } .et-ikon svg { width: 16px; height: 16px; stroke-width: 1.8; }
+.et-lonceng > div > button { width: 34px; height: 44px; }
+.imms.imms[data-baru][data-etalase] .emas-panel-notif { top: 44px; }
+@media (max-width: 899px) {
+  .imms.imms[data-baru][data-etalase] { --kepala: 48px; }
+  .et-bar { height: 48px; padding-inline: 16px 6px; justify-content: flex-start; }
+  .et-merek { margin-right: auto; }
+  .et-ikon, .et-lonceng > div > button { width: 40px; height: 48px; } .et-ikon svg { width: 18px; height: 18px; }
+}

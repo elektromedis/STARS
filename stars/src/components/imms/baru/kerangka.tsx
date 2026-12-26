@@ -2,7 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import { Info, ScanBarcode } from "lucide-react";
+import { ClipboardList, Info, ScanBarcode } from "lucide-react";
+import { KakiHakCipta } from "../kaki-hakcipta";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { terapkanMenu, versiEtalase, type VersiTampilan } from "@/lib/emas-cms";
 import { AksiEmas } from "../aksi-emas";
@@ -13,13 +14,15 @@ import { MenuAtas } from "./menu-atas";
 import { MenuEtalase, TabSaudara } from "./menu-etalase";
 import { MenuKonteks } from "./menu-konteks";
 
-type Isi = { nama?: string; peran?: string; tingkat?: number; menunggu?: number; publik?: boolean; cms?: CmsKerangka; versi: VersiTampilan; children: React.ReactNode };
+type Isi = { kuesioner?: boolean; nama?: string; peran?: string; tingkat?: number; menunggu?: number; publik?: boolean; cms?: CmsKerangka; versi: VersiTampilan; children: React.ReactNode };
 
 /** Kerangka versi 2.0.0 ke atas: menu atas menggantikan panel kiri. Dock bawah hanya di 3.0.0 (kaca cair); menu besar bergambar dan tab halaman di 4.0.0 dan 5.0.0 (etalase). */
-export function KerangkaBaru({ nama = "Pengunjung", peran = "Tanpa akun", tingkat = -1, menunggu = 0, publik = false, cms, versi, children }: Isi) {
+export function KerangkaBaru({ kuesioner = false, nama = "Pengunjung", peran = "Tanpa akun", tingkat = -1, menunggu = 0, publik = false, cms, versi, children }: Isi) {
   const path = usePathname() ?? "/imms", kaca = versi === "3.0.0", etalase = versiEtalase(versi), beranda = path === "/imms";
   const grup = useMemo(() => terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup)
-    .map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length), [publik, cms, tingkat]);
+    .map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length)
+    // Kuesioner penelitian (aplikasi terpisah di /kuesioner) untuk Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis.
+    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []), [publik, cms, tingkat, kuesioner]);
   const bacaSaja = peran.startsWith("Tamu") || peran.startsWith("Dosen");
   return (
     <MenuKonteks.Provider value={grup}>
@@ -38,7 +41,7 @@ export function KerangkaBaru({ nama = "Pengunjung", peran = "Tanpa akun", tingka
             {etalase && !beranda && <TabSaudara grup={grup} />}
             {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
             {cms?.halaman[path]?.petunjuk && <div className="emas-petunjuk" role="note"><Info aria-hidden size={15} /><span>{cms.halaman[path].petunjuk}</span></div>}
-            {children}<KisahGulir />
+            {children}<KakiHakCipta /><KisahGulir />
           </div>
         </div>
       </div>
@@ -54,7 +57,7 @@ export function KerangkaPublikBaru({ cms, versi, children }: { cms: CmsKerangka;
   return (
     <>
       {versiEtalase(versi) ? <MenuEtalase grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} /> : <MenuAtas grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />}
-      <div className="emas-publik">{versiEtalase(versi) && <TabSaudara grup={grup} />}{children}<KisahGulir /></div>
+      <div className="emas-publik">{versiEtalase(versi) && <TabSaudara grup={grup} />}{children}<KakiHakCipta /><KisahGulir /></div>
       {kaca && <DockEmas publik menu={cms.menu} />}
       <AksiEmas publik />
     </>
