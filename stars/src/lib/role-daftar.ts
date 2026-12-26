@@ -20,6 +20,7 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
   { nama: "Pengelola Barang", tingkat: "Operator", ket: "Inventaris, mutasi, dan penghapusan barang" },
   { nama: "Kepala Bidang / Kepala Seksi", tingkat: "Operator", ket: "Persetujuan & pemantauan lintas instalasi" },
   { nama: "Top Manajemen", tingkat: "Viewer", ket: "Dashboard & laporan pimpinan" },
+  { nama: "Direktur", tingkat: "Viewer", ket: "Direktur rumah sakit: dashboard & laporan pimpinan, responden kuesioner penelitian EMAS" },
   { nama: "Kalibrator", tingkat: "Operator", ket: "Lembaga/petugas pengujian & kalibrasi" },
   { nama: "PDE CMMS", tingkat: "Operator", ket: "Pengolah data elektronik CMMS" },
   { nama: "PDE ART", tingkat: "Operator", ket: "Pengolah data elektronik aset rumah tangga" },

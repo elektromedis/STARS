@@ -10,11 +10,10 @@ import { KerangkaBaru } from "@/components/imms/baru/kerangka";
 import { versiBaru } from "@/lib/emas-cms";
 import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { aksesPengguna, SEMUA_MENU } from "@/lib/role";
+import { bolehKuesioner } from "@/lib/kuesioner";
 
 export const dynamic = "force-dynamic";
 
-/** Peran yang melihat menu Kuesioner Penelitian (aplikasi di /kuesioner). */
-const PERAN_KUESIONER = new Set(["Top Manajemen", "Pimpinan", "Kepala Instalasi", "Kepala Ruangan", "Elektromedis", "Super Administrator"]);
 
 /**
  * Kerangka EMAS. Tanpa login hanya Beranda (ringkasan angka) yang terbuka, seperti dasbor publik STARS;
@@ -35,7 +34,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
   let kuesioner = false;
   if (s.user.peran !== "Tamu" && s.user.peran !== "Dosen") {
     const a = await aksesPengguna(s.user.id);
-    kuesioner = !!a?.role && PERAN_KUESIONER.has(a.role);
+    // aksesPengguna() bernilai null untuk Super Administrator (akses penuh), jadi Super Admin diperiksa dari tingkatannya.
+    kuesioner = bolehKuesioner(s.user.peran, a?.role);
     if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
   }
   const isi = { kuesioner, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };

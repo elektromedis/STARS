@@ -2,13 +2,29 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Trash2, X } from "lucide-react";
+import { Save, Trash2, UserCog, X } from "lucide-react";
 import { IsianPegawai } from "@/components/imms/profil/isian";
 import { inisial, type HasilProfil } from "@/lib/profil";
 import { bacaProfilCms, hapusFotoCms, simpanProfilCms, type ProfilCms } from "./actions";
 
-/** Profil satu pengguna untuk Super Admin: nama, nama pengguna, kontak, dan nomor kepegawaian. Unit & peran tetap di tabel. */
-export function PanelProfil({ id, tutup }: { id: number; tutup: () => void }) {
+export type AkunCms = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null; wajib: boolean; jabatan: string | null };
+
+const waktu = (iso: string | null) => (iso ? new Date(iso).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" }) + " WIB" : "Belum pernah masuk");
+
+/**
+ * Profil lengkap satu pengguna untuk Super Admin (dibuka dengan mengeklik nama di tabel):
+ * detail & pengaturan akun (peran, tingkatan, unit, aktif) serta data diri (nama, login, kontak, nomor kepegawaian).
+ */
+export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, simpanAkun, sibuk: sibukAkun }: {
+  id: number; tutup: () => void; akun: AkunCms | null; sendiri: boolean;
+  role: { nama: string; tingkat: string }[]; units: { id: number; nama: string }[]; tingkatan: string[];
+  simpanAkun: (v: AkunCms) => void; sibuk: boolean;
+}) {
+  // Hanya perubahan yang disimpan di state; setelah tersimpan, data baru dari server menimpa nilai lama.
+  const [ubah, setUbah] = useState<Partial<AkunCms>>({});
+  const a: AkunCms | null = akun ? { ...akun, ...ubah } : null;
+  const setA = (v: AkunCms) => setUbah({ role: v.role, peran: v.peran, unitKerjaId: v.unitKerjaId, aktif: v.aktif });
+  const diubah = !!a && !!akun && (a.role !== akun.role || a.peran !== akun.peran || a.unitKerjaId !== akun.unitKerjaId || a.aktif !== akun.aktif);
   const router = useRouter(), kotak = useRef<HTMLElement>(null), form = useRef<HTMLFormElement>(null);
   const [p, setP] = useState<ProfilCms | null | undefined>(undefined);
   const [st, aksi, sibuk] = useActionState<HasilProfil, FormData>(simpanProfilCms.bind(null, id), undefined);
@@ -40,6 +56,30 @@ export function PanelProfil({ id, tutup }: { id: number; tutup: () => void }) {
             {pesanFoto && <p role="status">{pesanFoto}</p>}
           </div>
         </div>
+        {a && (
+          <div className="profil-akun my-4" aria-label="Akun">
+            <h4 className="mb-2 flex items-center gap-2 text-[13px] font-semibold"><UserCog size={15} aria-hidden /> Akun</h4>
+            <p className="text-[13px]">Status: <b>{!a.aktif ? "Nonaktif (tidak dapat masuk)" : a.wajib ? "Belum aktif" : "Aktif"}</b> · Masuk terakhir: <b>{waktu(a.terakhirLogin)}</b></p>
+            {a.aktif && a.wajib && <p className="redup mt-1 text-[12px]">Belum aktif = pemilik akun belum mengganti sandi awal dari admin. Akun aktif sendiri setelah ia masuk ke EMAS dengan sandi awal (kartu akun) lalu membuat sandi baru.</p>}
+            {a.jabatan && <p className="redup mt-1 text-[12px]">Catatan pendaftaran: {a.jabatan}</p>}
+            <div className="profil-grid mt-3">
+              <div><label className="lbl" htmlFor="cms-role">Peran</label>
+                <select id="cms-role" className="isian" value={a.role ?? ""} onChange={(e) => { const r = role.find((x) => x.nama === e.target.value); setA({ ...a, role: e.target.value || null, ...(r ? { peran: r.tingkat } : {}) }); }}>
+                  <option value="">— ikuti tingkatan —</option>{role.map((r) => <option key={r.nama} value={r.nama}>{r.nama}</option>)}</select></div>
+              <div><label className="lbl" htmlFor="cms-tingkat">Tingkatan</label>
+                <select id="cms-tingkat" className="isian" value={a.peran} disabled={sendiri} onChange={(e) => setA({ ...a, peran: e.target.value })}>{tingkatan.map((t) => <option key={t}>{t}</option>)}</select></div>
+              <div><label className="lbl" htmlFor="cms-unit">Unit kerja</label>
+                <select id="cms-unit" className="isian" value={a.unitKerjaId ?? ""} onChange={(e) => setA({ ...a, unitKerjaId: e.target.value ? Number(e.target.value) : null })}>
+                  <option value="">Semua unit</option>{units.map((u) => <option key={u.id} value={u.id}>{u.nama}</option>)}</select></div>
+              <div><span className="lbl">Akun aktif</span>
+                <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={a.aktif} disabled={sendiri} onChange={(e) => setA({ ...a, aktif: e.target.checked })} /> {a.aktif ? "Aktif, boleh masuk" : "Nonaktif"}</label></div>
+            </div>
+            <div className="profil-simpan">
+              <button type="button" className="kapsul utama" disabled={!diubah || sibukAkun} onClick={() => simpanAkun(a)}><Save aria-hidden /> {sibukAkun ? "Menyimpan…" : "Simpan akun"}</button>
+            </div>
+          </div>
+        )}
+        <h4 className="mb-2 text-[13px] font-semibold">Data diri</h4>
         <form ref={form} onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => aksi(fd)); }}>
           <div className="profil-grid">
             <div><label className="lbl" htmlFor="cms-nama">Nama lengkap</label><input id="cms-nama" name="nama" className="isian" required minLength={2} maxLength={100} defaultValue={p.nama} autoComplete="off" aria-invalid={st?.kolom === "nama" || undefined} /></div>
