@@ -4,7 +4,6 @@ import { BABAK, BAGIAN, CONTOH_EM, JADWAL_CONTOH, judulTenang, LEWAT_CONTOH, TTD
 import { GAMBAR_LANGKAH, GAMBAR_PETAK } from "./gambar";
 import { KakiMenu, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
-import { GaleriEmas } from "../galeri-emas";
 import { HamiltonScroll } from "./hamilton-scroll";
 
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };

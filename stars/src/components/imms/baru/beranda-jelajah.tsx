@@ -7,7 +7,6 @@ import { GAMBAR_LANGKAH } from "./gambar";
 import { BABAK, BAGIAN, judulTenang, RINCI_BAGIAN, type NamaGambar } from "./isi";
 import { KakiMenu, PetakPintasan, PilMenu } from "./menu-konteks";
 import { PemasangGerak } from "./pemasang";
-import { GaleriEmas } from "../galeri-emas";
 import { HamiltonScroll } from "./hamilton-scroll";
 import { KalenderContoh, SimulasiEm } from "./simulasi";
 
@@ -24,6 +23,7 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
   const halamanHamilton = <HamiltonScroll id="eb-hamilton" style={{ order: posisi("hamilton") }} />;
+  const tombolLapor = atau(be.tombolUtama, B.tombolUtama).replace(/\s*›\s*$/, "");
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
   const langkah = B.lapor.langkah.map((l, i) => ({ judul: atau(c.lapor.langkah[i]?.judul, l.judul), rinci: atau(c.lapor.langkah[i]?.rinci, l.rinci).split("\n").map((x) => x.trim()).filter(Boolean), media: c.lapor.langkah[i]?.media ?? "" }));
