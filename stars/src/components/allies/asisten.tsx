@@ -7,13 +7,13 @@ import { ArrowUp, FlaskConical, Loader2, Mic, Sparkles, Square, SquarePen, X } f
 import type { BlokJawaban, Jawaban } from "@/lib/allies";
 import { useTautanEmas } from "@/lib/tautan-emas";
 import { KartuDraf } from "./kartu-draf";
+import { bacaObrolan, gudang, hapusObrolan, langkahAkun, PERISTIWA_KELUAR, simpanObrolan } from "./obrolan-simpan";
 import { bacakan, diamkan, teksLisan, useSuara } from "./suara";
 import "./asisten.css";
 
 type Pesan = { dari: "saya"; teks: string } | { dari: "allies"; jawab: Jawaban };
-type Info = { masuk: boolean; nama?: string; saran?: string[]; draf?: boolean; ai?: boolean; label?: string; uji?: boolean };
+type Info = { masuk: boolean; akun?: string; nama?: string; saran?: string[]; draf?: boolean; ai?: boolean; label?: string; uji?: boolean };
 
-const KUNCI = "allies-obrolan";
 /** Halaman tanpa tombol: masuk, ganti sandi, dan tampilan layar penuh. /allies sudah punya panel obrolannya sendiri. */
 const TANPA = /^\/(login|daftar|lupa-sandi|setel-sandi|perjalanan|allies|imms\/(login|ganti-sandi|presentasi|tamu))(\/|$)/;
 
@@ -41,7 +41,7 @@ function Blok({ b, padaBuka }: { b: BlokJawaban; padaBuka: () => void }) {
   );
 }
 
-/** Asisten ALLIES mengambang, satu komponen untuk EMAS dan STARS. Obrolan hanya disimpan di tab browser ini. */
+/** Asisten ALLIES mengambang, satu komponen untuk EMAS dan STARS. Obrolan hanya disimpan di tab browser ini, per akun. */
 export function AsistenAllies() {
   const jalur = usePathname() ?? "/", sembunyi = TANPA.test(jalur);
   const [info, setInfo] = useState<Info>({ masuk: false });
@@ -50,26 +50,46 @@ export function AsistenAllies() {
   const [pesan, setPesan] = useState<Pesan[]>([]);
   const [teks, setTeks] = useState("");
   const [sibuk, setSibuk] = useState(false);
-  const kotak = useRef<HTMLDivElement>(null), isian = useRef<HTMLTextAreaElement>(null), tombol = useRef<HTMLButtonElement>(null), giliran = useRef(0);
+  const kotak = useRef<HTMLDivElement>(null), isian = useRef<HTMLTextAreaElement>(null), tombol = useRef<HTMLButtonElement>(null), giliran = useRef(0), akun = useRef<string | null>(null), periksaKe = useRef(0), hentikanSuara = useRef(() => {});
 
-  // Dicek saat pertama tampil dan tiap pindah halaman selama belum masuk (setelah login tombol muncul sendiri).
-  useEffect(() => {
-    if (sembunyi || info.masuk) return;
-    let batal = false;
-    fetch("/api/allies").then((r) => (r.ok ? r.json() : null)).then((j: Info | null) => { if (!batal && j?.masuk) setInfo(j); }).catch(() => {});
-    return () => { batal = true; };
-  }, [jalur, sembunyi, info.masuk]);
+  const kosongkan = useCallback((p: Pesan[] = [], u = false) => { hentikanSuara.current(); diamkan(); giliran.current++; setPesan(p); setUji(u); setTeks(""); setSibuk(false); }, []);
+  const lupakan = useCallback(() => { periksaKe.current++; akun.current = null; hapusObrolan(gudang()); kosongkan(); setBuka(false); setInfo({ masuk: false }); }, [kosongkan]);
+  /** Mencocokkan panel dengan akun yang sedang masuk. Jawaban yang sudah kedaluwarsa diabaikan. */
+  const periksa = useCallback(async () => {
+    const ke = ++periksaKe.current;
+    let j: Info | null = null;
+    for (let i = 0; i < 3 && !j; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 800 * i));
+      if (ke !== periksaKe.current) return;
+      j = await fetch("/api/allies", { cache: "no-store" }).then((r) => (r.ok ? (r.json() as Promise<Info>) : null)).catch(() => null);
+    }
+    if (ke !== periksaKe.current) return;
+    const l = langkahAkun(akun.current, j);
+    if (l === "lupakan") return lupakan();
+    if (l === "sembunyi") return setInfo({ masuk: false });
+    if (l === "muat") { akun.current = j!.akun!; const o = bacaObrolan<Pesan>(gudang(), akun.current); kosongkan(o.p, o.u); }
+    setInfo(j!);
+  }, [kosongkan, lupakan]);
 
-  useEffect(() => { try { const j = JSON.parse(sessionStorage.getItem(KUNCI) ?? "null") as { p?: Pesan[]; u?: boolean } | null; if (Array.isArray(j?.p)) { setPesan(j.p); setUji(Boolean(j.u)); } } catch { /* tab baru */ } }, []);
+  // Setiap pindah halaman, saat tab dibuka lagi, dan saat halaman dipulihkan dari riwayat browser.
+  useEffect(() => { void periksa(); }, [jalur, periksa]);
   useEffect(() => {
+    const lihat = () => { if (document.visibilityState === "visible") void periksa(); };
+    const pulih = (e: PageTransitionEvent) => { if (e.persisted) { setInfo({ masuk: false }); void periksa(); } };
+    document.addEventListener("visibilitychange", lihat); window.addEventListener("pageshow", pulih); window.addEventListener(PERISTIWA_KELUAR, lupakan);
+    return () => { periksaKe.current++; document.removeEventListener("visibilitychange", lihat); window.removeEventListener("pageshow", pulih); window.removeEventListener(PERISTIWA_KELUAR, lupakan); };
+  }, [periksa, lupakan]);
+  useEffect(() => {
+    if (!akun.current) return;
     // Draf tidak ikut disimpan: setelah halaman dimuat ulang, draf lama tidak boleh tampak masih bisa disetujui.
-    try { sessionStorage.setItem(KUNCI, JSON.stringify({ u: uji, p: pesan.slice(-30).map((m) => (m.dari === "allies" ? { ...m, jawab: m.jawab.draf?.length ? { blok: [{ jenis: "teks", isi: "Draf ini sudah ditutup. Minta lagi bila masih perlu." }], saran: [] } : m.jawab } : m)) })); } catch { /* penuh atau diblokir */ }
+    simpanObrolan(gudang(), akun.current, { u: uji, p: pesan.slice(-30).map((m) => (m.dari === "allies" ? { ...m, jawab: m.jawab.draf?.length ? { blok: [{ jenis: "teks", isi: "Draf ini sudah ditutup. Minta lagi bila masih perlu." }], saran: [] } : m.jawab } : m)) });
   }, [pesan, uji]);
   useEffect(() => { const k = kotak.current; if (k && buka) k.scrollTo({ top: k.scrollHeight }); }, [pesan, sibuk, buka]);
   useEffect(() => { if (buka) isian.current?.focus(); }, [buka]);
 
   const suara = useSuara({ padaTeks: setTeks, padaSelesai: (t) => void tanya(t, true) });
   const { berhenti } = suara;
+  hentikanSuara.current = berhenti;
   const tutup = useCallback(() => { berhenti(); diamkan(); setBuka(false); tombol.current?.focus(); }, [berhenti]);
   const bukaTautan = useCallback(() => { if (window.matchMedia("(max-width: 767px)").matches) setBuka(false); }, []);
   const bersih = (u = uji) => { berhenti(); diamkan(); giliran.current++; setPesan([]); setUji(u); setSibuk(false); isian.current?.focus(); };
@@ -77,15 +97,17 @@ export function AsistenAllies() {
   /** lisan = ditanya lewat mikrofon, jadi jawabannya juga dibacakan. Aksi tetap menunggu tombol Setuju. */
   async function tanya(q: string, lisan = false) {
     const isi = q.trim();
-    if (!isi || sibuk) return;
+    if (!isi || sibuk || !akun.current) return;
     diamkan();
     const g = ++giliran.current;
     const riwayat = pesan.filter((m, i) => !(m.dari === "allies" ? m.jawab.tidakDikirim : (pesan[i + 1] as { jawab?: Jawaban } | undefined)?.jawab?.tidakDikirim)).flatMap((m) => (m.dari === "saya" ? [{ peran: "user", teks: m.teks }] : m.jawab.asli ? [{ peran: "assistant", teks: m.jawab.asli }] : []));
     setPesan((p) => [...p, { dari: "saya", teks: isi }]); setTeks(""); setSibuk(true);
     let jawab: Jawaban;
     try {
-      const r = await fetch("/api/allies", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pesan: isi, riwayat, uji }) }), j = await r.json();
-      if (r.status === 401) setInfo({ masuk: false });
+      const r = await fetch("/api/allies", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pesan: isi, riwayat, uji, akun: akun.current }) }), j = await r.json();
+      if (g !== giliran.current) return;
+      if (r.status === 401) return lupakan();
+      if (r.status === 409) { lupakan(); return void periksa(); }
       jawab = r.ok ? (j as Jawaban) : { blok: [{ jenis: "teks", isi: j.error ?? "Terjadi kesalahan." }], saran: [] };
     } catch { jawab = { blok: [{ jenis: "teks", isi: "Tidak dapat terhubung ke server. Coba lagi." }], saran: [] }; }
     if (g !== giliran.current) return; // obrolan sudah dibersihkan
