@@ -35,7 +35,7 @@ test("lembar EM: hanya Ubah berkoreksi yang dipakai; skor salah, tanpa koreksi, 
   const r = em.bacaLembarEm(lembar(
     brs("Tensimeter", "2", ["6", "3", "3"], ["", "", "2"], "Ubah"), brs("Doppler", "1", ["6", "3", "3"], ["", "", ""], "Setuju"), brs("Autoclave", "1", ["2", "4", "5"], ["8", "", ""], ""),
     brs("EKG", "1", ["6", "3", "3"], ["11", "", ""], "Ubah"), brs("USG", "1", ["6", "3", "3"], ["", "", ""], "Ubah"), brs("Pompa", "1", ["6", "3", "3"], ["7", "", ""], "Ubah"), brs("pompa", "1", ["6", "3", "3"], ["8", "", ""], "Ubah")));
-  assert.deepEqual(r.koreksi, [{ nama: "Tensimeter", unit: 2, f: 6, a: 3, m: 2 }]);
+  assert.deepEqual(r.koreksi, [{ nama: "Tensimeter", unit: 2, dasar: { f: 6, a: 3, m: 3 }, f: null, a: null, m: 2 }]);
   assert.deepEqual([r.setuju, r.kosong, r.peringatan.length], [1, 1, 4]);
   assert.throws(() => em.bacaLembarEm([["No", "Jenis alat"]]), /Baris judul/);
 });
@@ -63,6 +63,34 @@ test("sinkron EM: validasi terkunci tanpa izin; dengan izin ditimpa, riwayat lam
   assert.deepEqual(riw.map((x) => [x.pemeliharaan, x.divalidasiOleh, x.sebab]), [[3, "Kepala", "Penilaian"], [4, null, em.SEBAB_SHEET]]);
   assert.equal(await em.terapkanEm(null, null, ambil), 0); // ulang: tidak ada perubahan
   delete process.env.EM_SHEET_TIMPA_SAMPAI;
+});
+
+test("sinkron EM: skor tanpa koreksi mengikuti EMAS, bukan angka lama di sheet", { skip: lewati }, async () => {
+  const a = await prisma.alat.create({ data: { kode: "S-2", nama: "Nebulizer", unitKerjaId: unitId, emFungsi: 8, emRisiko: 4, emPemeliharaan: 3 } });
+  const b = await prisma.alat.create({ data: { kode: "S-3", nama: "Suction", unitKerjaId: unitId } });
+  const c = await prisma.alat.create({ data: { kode: "S-4", nama: "Lampu", unitKerjaId: unitId } });
+  const r = await em.rencanaEm(async () => lembar(brs("Nebulizer", "1", ["6", "3", "3"], ["", "", "2"], "Ubah"), brs("Suction", "1", ["6", "3", "3"], ["", "", "2"], "Ubah"), brs("Lampu", "1", ["", "", ""], ["", "", "2"], "Ubah")));
+  assert.deepEqual(r.ubah.map((u) => [u.kode, u.f, u.a, u.m]), [["S-2", 8, 4, 2], ["S-3", 6, 3, 2]]);
+  assert.ok(r.peringatan.some((p) => p.includes("S-4") && p.includes("belum lengkap")));
+  await prisma.alat.deleteMany({ where: { id: { in: [a.id, b.id, c.id] } } });
+});
+
+test("sinkron EM: penerapan yang terputus diulang sampai riwayat dan jadwal lengkap", { skip: lewati }, async () => {
+  const a = await prisma.alat.create({ data: { kode: "S-5", nama: "Infus", unitKerjaId: unitId, emFungsi: 6, emRisiko: 3, emPemeliharaan: 3 } });
+  const ambil = async () => lembar(brs("Infus", "1", ["6", "3", "3"], ["9", "5", "5"], "Ubah"));
+  // Gagal saat menyusun jadwal, yaitu sesudah skor dan riwayat ditulis.
+  await prisma.$executeRawUnsafe(`CREATE TRIGGER uji_gagal BEFORE INSERT ON "JadwalPreventif" BEGIN SELECT RAISE(ABORT, 'uji'); END`);
+  try { await assert.rejects(em.terapkanEm("uji", (await em.rencanaEm(ambil)).sidik, ambil)); } finally { await prisma.$executeRawUnsafe("DROP TRIGGER uji_gagal"); }
+  const skor = () => prisma.alat.findUniqueOrThrow({ where: { id: a.id }, select: { emFungsi: true, emRisiko: true, emPemeliharaan: true } });
+  assert.deepEqual(await skor(), { emFungsi: 6, emRisiko: 3, emPemeliharaan: 3 });
+  assert.equal(await em.terapkanEm("uji", (await em.rencanaEm(ambil)).sidik, ambil), 1);
+  assert.deepEqual(await skor(), { emFungsi: 9, emRisiko: 5, emPemeliharaan: 5 });
+  assert.equal(await prisma.riwayatEm.count({ where: { alatId: a.id } }), 1); assert.equal(await prisma.jadwalPreventif.count({ where: { alatId: a.id, aktif: true } }), 2);
+  assert.equal((await em.rencanaEm(ambil)).ubah.length, 0);
+  // Server mati tepat sesudah skor ditulis: skor sudah baru, riwayat belum ada.
+  await prisma.riwayatEm.deleteMany({ where: { alatId: a.id } });
+  assert.equal((await em.rencanaEm(ambil)).ubah.length, 1); assert.equal(await em.terapkanEm(null, null, ambil), 1);
+  assert.equal(await prisma.riwayatEm.count({ where: { alatId: a.id } }), 1);
 });
 
 const JUDUL_ORG = ["Nama", "Jabatan", "Unit kerja", "Peran", "Ruangan di EMAS", "Nama pengguna", "Catatan", "Sandi"];

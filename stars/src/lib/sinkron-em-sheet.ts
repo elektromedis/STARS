@@ -1,6 +1,7 @@
 /**
  * F02: koreksi skor F/A/M dari Google Sheets "Lembar Validasi Nilai EM" → EMAS (searah).
  *  • Hanya baris Keputusan "Ubah" dengan koreksi yang mengubah skor. "Setuju" tidak mengubah apa pun.
+ *  • Skor yang tidak dikoreksi mengikuti EMAS, bukan kolom F/A/M di sheet (bisa sudah usang). Kolom itu hanya dipakai bila EMAS belum punya skor.
  *  • Sinkron TIDAK memvalidasi: baris riwayat baru tetap menunggu kepala instalasi di halaman Nilai EM.
  *  • Alat yang sudah divalidasi hanya boleh ditimpa sampai tanggal EM_SHEET_TIMPA_SAMPAI (YYYY-MM-DD, WIB). Riwayat lama tidak dihapus.
  */
@@ -18,7 +19,11 @@ export const CRON_EM_BAWAAN = "0 0 * * *"; // 00.00 WIB
 
 const KOLOM = { nama: "Jenis alat", unit: "Unit", f: "F", a: "A", m: "M", kf: "Koreksi F", ka: "Koreksi A", km: "Koreksi M", putusan: "Keputusan" } as const;
 const BATAS = { f: [2, 10], a: [1, 5], m: [1, 5] } as const;
-export type KoreksiEm = { nama: string; unit: number | null; f: number; a: number; m: number };
+type Skor = "f" | "a" | "m";
+const SKOR = ["f", "a", "m"] as const;
+/** `f`/`a`/`m` null = tidak dikoreksi. `dasar` = skor di sheet, cadangan bila EMAS belum punya skor itu. */
+export type KoreksiEm = { nama: string; unit: number | null; dasar: Record<Skor, number | null> } & Record<Skor, number | null>;
+const sahSkor = (k: Skor, n: number) => Number.isInteger(n) && n >= BATAS[k][0] && n <= BATAS[k][1];
 
 export function bacaLembarEm(isi: string[][]): { koreksi: KoreksiEm[]; setuju: number; kosong: number; peringatan: string[] } {
   const { mulai, letak } = cariKolom(isi, KOLOM);
@@ -35,11 +40,13 @@ export function bacaLembarEm(isi: string[][]): { koreksi: KoreksiEm[]; setuju: n
     if (putusan !== "ubah") { peringatan.push(`Baris ${no} "${n}": Keputusan "${v("putusan")}" tidak dikenal, dilewati.`); return; }
     if (hitung.get(kunciNama(n))! > 1) { peringatan.push(`Baris ${no} "${n}": nama ganda di sheet, dilewati.`); return; }
     if (!v("kf") && !v("ka") && !v("km")) { peringatan.push(`Baris ${no} "${n}": Keputusan Ubah tanpa koreksi, dilewati.`); return; }
-    const skor = { f: Number(v("kf") || v("f") || NaN), a: Number(v("ka") || v("a") || NaN), m: Number(v("km") || v("m") || NaN) };
-    const salah = (Object.keys(BATAS) as (keyof typeof BATAS)[]).filter((k) => !Number.isInteger(skor[k]) || skor[k] < BATAS[k][0] || skor[k] > BATAS[k][1]);
+    const angka = (x: string) => (x ? Number(x) : null);
+    const skor = { f: angka(v("kf")), a: angka(v("ka")), m: angka(v("km")) };
+    const salah = SKOR.filter((k) => skor[k] !== null && !sahSkor(k, skor[k]));
     if (salah.length) { peringatan.push(`Baris ${no} "${n}": ${salah.map((k) => `${k.toUpperCase()} harus ${BATAS[k].join("–")}`).join(", ")}. Dilewati.`); return; }
     const unit = Number(v("unit"));
-    koreksi.push({ nama: n, unit: v("unit") && Number.isInteger(unit) ? unit : null, ...skor });
+    const dasar = Object.fromEntries(SKOR.map((k) => { const x = angka(v(k)); return [k, x !== null && sahSkor(k, x) ? x : null]; })) as Record<Skor, number | null>;
+    koreksi.push({ nama: n, unit: v("unit") && Number.isInteger(unit) ? unit : null, dasar, ...skor });
   });
   return { koreksi, setuju, kosong, peringatan };
 }
@@ -54,21 +61,24 @@ export async function rencanaEm(ambil: AmbilNilai = ambilNilai, kini = new Date(
   const id = idSheet((await bacaPengaturan(KUNCI_EM_SHEET)) ?? "");
   if (!id) throw new Error("Tautan Lembar Validasi Nilai EM belum diisi.");
   const { koreksi, setuju, kosong, peringatan } = bacaLembarEm(await ambil(id, "Validasi!A1:R1000"));
-  const alat = await prisma.alat.findMany({ where: { aktif: true, jenis: "Medik" }, orderBy: { id: "asc" }, select: { id: true, kode: true, nama: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, riwayatEm: { orderBy: [{ waktu: "desc" }, { id: "desc" }], take: 1, select: { id: true, divalidasiPada: true } } } });
+  const alat = await prisma.alat.findMany({ where: { aktif: true, jenis: "Medik" }, orderBy: { id: "asc" }, select: { id: true, kode: true, nama: true, emFungsi: true, emRisiko: true, emPemeliharaan: true, riwayatEm: { orderBy: [{ waktu: "desc" }, { id: "desc" }], take: 1, select: { id: true, divalidasiPada: true, fungsi: true, aplikasi: true, pemeliharaan: true } } } });
   const perNama = new Map<string, typeof alat>();
   for (const x of alat) { const k = kunciNama(x.nama); perNama.set(k, [...(perNama.get(k) ?? []), x]); }
   const izin = bolehTimpa(kini);
-  const ubah: { id: number; kode: string; nama: string; dari: string; f: number; a: number; m: number; tervalidasi: boolean; riwayat: number | null }[] = [];
+  const ubah: { id: number; kode: string; nama: string; dari: string; lama: { emFungsi: number | null; emRisiko: number | null; emPemeliharaan: number | null }; f: number; a: number; m: number; tervalidasi: boolean; riwayat: number | null }[] = [];
   let terkunci = 0;
   for (const k of koreksi) {
     const cocok = perNama.get(kunciNama(k.nama)) ?? [];
     if (!cocok.length) { peringatan.push(`"${k.nama}": tidak ada alat aktif dengan nama ini di EMAS.`); continue; }
     if (k.unit != null && k.unit !== cocok.length) peringatan.push(`"${k.nama}": sheet mencatat ${k.unit} unit, EMAS ${cocok.length} unit.`);
     for (const x of cocok) {
-      if (x.emFungsi === k.f && x.emRisiko === k.a && x.emPemeliharaan === k.m) continue;
-      const r = x.riwayatEm[0], tervalidasi = Boolean(r?.divalidasiPada);
+      const f = k.f ?? x.emFungsi ?? k.dasar.f, a = k.a ?? x.emRisiko ?? k.dasar.a, m = k.m ?? x.emPemeliharaan ?? k.dasar.m, r = x.riwayatEm[0];
+      if (f === null || a === null || m === null) { peringatan.push(`"${k.nama}" (${x.kode}): skor F, A, M belum lengkap di EMAS dan sheet, dilewati.`); continue; }
+      // Skor sama tetapi riwayat terakhir berbeda = penerapan sebelumnya terputus, jadi alat ini diulang.
+      if (x.emFungsi === f && x.emRisiko === a && x.emPemeliharaan === m && r?.fungsi === f && r.aplikasi === a && r.pemeliharaan === m) continue;
+      const tervalidasi = Boolean(r?.divalidasiPada);
       if (tervalidasi && !izin) { terkunci++; continue; }
-      ubah.push({ id: x.id, kode: x.kode, nama: x.nama, dari: `F${x.emFungsi ?? "-"} A${x.emRisiko ?? "-"} M${x.emPemeliharaan ?? "-"}`, f: k.f, a: k.a, m: k.m, tervalidasi, riwayat: r?.id ?? null });
+      ubah.push({ id: x.id, kode: x.kode, nama: x.nama, dari: `F${x.emFungsi ?? "-"} A${x.emRisiko ?? "-"} M${x.emPemeliharaan ?? "-"}`, lama: { emFungsi: x.emFungsi, emRisiko: x.emRisiko, emPemeliharaan: x.emPemeliharaan }, f, a, m, tervalidasi, riwayat: r?.id ?? null });
     }
   }
   if (terkunci) peringatan.push(`${terkunci} alat sudah divalidasi dan tidak ditimpa (izin menimpa tidak aktif atau sudah berakhir).`);
@@ -87,7 +97,11 @@ export async function terapkanEm(oleh: string | null, sidikPratinjau: string | n
     try {
       for (const u of r.ubah) {
         await prisma.alat.update({ where: { id: u.id }, data: { emFungsi: u.f, emRisiko: u.a, emPemeliharaan: u.m } });
-        await perbaruiEm(u.id, SEBAB_SHEET, oleh ?? "Sinkron Google Sheets");
+        try { await perbaruiEm(u.id, SEBAB_SHEET, oleh ?? "Sinkron Google Sheets"); } catch (e) {
+          // Skor dikembalikan agar alat ini terpilih lagi pada sinkron berikutnya; riwayat dan jadwalnya tidak tertinggal.
+          await prisma.alat.update({ where: { id: u.id }, data: u.lama }).catch(() => console.error("[em-sheet] skor tidak dapat dikembalikan:", u.kode));
+          throw e;
+        }
         n++;
       }
     } finally {
