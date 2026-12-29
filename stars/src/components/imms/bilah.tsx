@@ -40,13 +40,13 @@ export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati
       {isi.map(({ href, label }, i) => {
         const Ikon = IKON[href];
         if (href === PINDAI) return (
-          <button key={href} type="button" className="bl-item bl-pindai" onClick={() => window.dispatchEvent(new Event(BUKA_PINDAI))} aria-label="Pindai QR alat">
+          <button key={href} type="button" className="bl-item bl-pindai" onClick={() => window.dispatchEvent(new Event(BUKA_PINDAI))} aria-label="Pindai QR alat" title="Pindai QR alat">
             <span className="bl-bulat"><Ikon aria-hidden /></span><span className="bl-label">{label}</span>
           </button>
         );
         const lonceng = href === "/imms/notifikasi" && belum > 0;
         return (
-          <Link key={href} href={href} className="bl-item" aria-current={i === kini ? "page" : undefined} aria-label={lonceng ? `${label}, ${belum} belum dibaca` : label}>
+          <Link key={href} href={href} className="bl-item" aria-current={i === kini ? "page" : undefined} aria-label={lonceng ? `${label}, ${belum} belum dibaca` : label} title={label}>
             <span className="bl-ikon"><Ikon aria-hidden />{lonceng && <em aria-hidden>{belum > 9 ? "9+" : belum}</em>}</span><span className="bl-label">{label}</span>
           </Link>
         );
