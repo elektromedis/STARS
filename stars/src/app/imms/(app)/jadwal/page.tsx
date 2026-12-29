@@ -43,7 +43,7 @@ export default async function Jadwal({ searchParams }: { searchParams: Promise<{
         <Link href={v === "belum" ? tujuan({ v: "" }) : tujuan({ v: "belum", rentang: "semua" })} className={`kapsul ${v === "belum" ? "utama" : ""}`}>Belum divalidasi ({belum})</Link>
       </div>
       <p className="redup text-[13px]">Jadwal dibuat otomatis untuk alat dengan EM ≥ 12: inspeksi mengikuti nilai EM, pemeliharaan terencana mengikuti skor M. Kepala instalasi memvalidasi jadwal baru atau yang intervalnya berubah. Perintah kerja dari jadwal yang belum divalidasi tetap bisa dibuat dan diberi tanda.</p>
-      {bisa && <div className="flex flex-wrap items-center gap-2"><FormAksi id="validasi-jadwal" aksi={validasiJadwal} konfirmasi="Validasi jadwal yang dicentang?" className="flex flex-wrap items-center gap-2"><PilihSemua form="validasi-jadwal" nama="jid" /><button className="kapsul utama">Validasi yang dicentang</button></FormAksi>{validator.pengganti && <span className="redup2 text-[12px]">Belum ada akun kepala instalasi, jadi admin sistem yang memvalidasi.</span>}</div>}
+      {bisa && <div className="flex flex-wrap items-center gap-2"><FormAksi id="validasi-jadwal" aksi={validasiJadwal} sukses="Jadwal divalidasi." konfirmasi="Validasi jadwal yang dicentang?" className="flex flex-wrap items-center gap-2"><PilihSemua form="validasi-jadwal" nama="jid" /><button className="kapsul utama">Validasi yang dicentang</button></FormAksi>{validator.pengganti && <span className="redup2 text-[12px]">Belum ada akun kepala instalasi, jadi admin sistem yang memvalidasi.</span>}</div>}
       {jadwal.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada jadwal pada saringan ini. Jadwal muncul setelah nilai EM alat diisi di menu Nilai EM.</Kosong></div> : [...bulan].map(([b, isi]) => (
         <section key={b}>
           <h2 className="mb-2 text-[15px] font-semibold">{b} <span className="redup2 text-[12px] font-normal">{isi.length} jadwal</span></h2>
@@ -60,7 +60,7 @@ export default async function Jadwal({ searchParams }: { searchParams: Promise<{
                 <td className="cetak-sembunyi">
                   {j.perintah.length ? j.perintah.map((p) => <Link key={p.nomor} className="tautan mr-2" href={`/imms/perbaikan/${p.nomor}`}>{p.nomor}</Link>) : teknisi ? (
                     <div className="flex gap-1.5">{(j.jenisKegiatan ? [j.jenisKegiatan] : ["Preventif", "Inspeksi"]).map((x) => (
-                      <form key={x} action={buatPerintahJadwal}><input type="hidden" name="id" value={j.id} /><input type="hidden" name="jenis" value={x} /><button className="kapsul">{j.jenisKegiatan ? "Kerjakan" : x === "Inspeksi" ? "Inspeksi" : "Terencana"}</button></form>
+                      <FormAksi key={x} aksi={buatPerintahJadwal} sukses="Perintah kerja dibuka."><input type="hidden" name="id" value={j.id} /><input type="hidden" name="jenis" value={x} /><button className="kapsul">{j.jenisKegiatan ? "Kerjakan" : x === "Inspeksi" ? "Inspeksi" : "Terencana"}</button></FormAksi>
                     ))}</div>
                   ) : "—"}
                 </td>

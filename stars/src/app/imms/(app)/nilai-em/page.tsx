@@ -43,8 +43,8 @@ export default async function NilaiEm({ searchParams }: { searchParams: Promise<
       <p className="redup text-[13px]">Skor F, A, M, dan H awal diisi teknisi pada kartu alat, lalu divalidasi kepala instalasi. H (−2 s.d. +2) dihitung otomatis dari jumlah perbaikan 30 bulan terakhir; selama data belum 30 bulan dipakai yang lebih tinggi antara H awal dan hitungan otomatis. Inspeksi mengikuti EM: 12–14 setahun sekali, 15–18 dua kali, ≥ 19 tiga kali. Pemeliharaan terencana mengikuti M: 4–5 tiap 6 bulan, 1–3 tiap 12 bulan.</p>
       <Cari q={q} placeholder="Cari alat…"><input type="hidden" name="f" value={sp.f ?? ""} /></Cari>
       <div className="flex flex-wrap items-center gap-2">
-        {cukup(s?.user.peran, "Admin") && <form action={hitungUlangSemua}><button className="kapsul">Hitung ulang semua & perbarui jadwal</button></form>}
-        {bisa && <FormAksi id="validasi-em" aksi={validasiEm} konfirmasi="Validasi nilai EM alat yang dicentang?" className="flex flex-wrap items-center gap-2"><PilihSemua form="validasi-em" nama="rid" /><button className="kapsul utama">Validasi yang dicentang</button></FormAksi>}
+        {cukup(s?.user.peran, "Admin") && <FormAksi aksi={hitungUlangSemua} sukses="Nilai EM dan jadwal dihitung ulang."><button className="kapsul">Hitung ulang semua & perbarui jadwal</button></FormAksi>}
+        {bisa && <FormAksi id="validasi-em" aksi={validasiEm} sukses="Nilai EM divalidasi." konfirmasi="Validasi nilai EM alat yang dicentang?" className="flex flex-wrap items-center gap-2"><PilihSemua form="validasi-em" nama="rid" /><button className="kapsul utama">Validasi yang dicentang</button></FormAksi>}
         {validator.pengganti && bisa && <span className="redup2 text-[12px]">Belum ada akun kepala instalasi, jadi admin sistem yang memvalidasi.</span>}
       </div>
       {tampil.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada data.</Kosong></div> : (

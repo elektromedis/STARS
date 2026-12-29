@@ -73,6 +73,7 @@ export function judulHalaman(path: string, cms?: CmsKerangka) {
   if (path.startsWith("/imms/pindai")) return "Pindai Barcode";
   if (path === "/imms/data-alat/impor") return "Impor Data Alat";
   if (path === "/imms/notifikasi") return "Notifikasi";
+  if (path === "/imms/pedoman") return "Pedoman EMAS";
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";
   if (path === "/imms/presentasi/ubah") return "Ubah Presentasi";

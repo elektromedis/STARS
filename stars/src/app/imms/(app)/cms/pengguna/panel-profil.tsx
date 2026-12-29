@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { KeyRound, Save, Trash2, UserCog, X } from "lucide-react";
 import { IsianPegawai } from "@/components/imms/profil/isian";
 import { inisial, type HasilProfil } from "@/lib/profil";
+import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat, kabari } from "@/lib/emas-kabar";
 import { DokumenProfil, TabProfil } from "@/components/imms/profil/dokumen-profil";
 import { bacaProfilCms, hapusDokumenCms, hapusFotoCms, resetSandiCms, simpanProfilCms, unggahDokumenCms, type ProfilCms } from "./actions";
 
@@ -31,11 +33,14 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
   const diubah = !!a && !!akun && (a.role !== akun.role || a.peran !== akun.peran || a.unitKerjaId !== akun.unitKerjaId || a.aktif !== akun.aktif);
   const router = useRouter(), kotak = useRef<HTMLElement>(null), form = useRef<HTMLFormElement>(null);
   const [p, setP] = useState<ProfilCms | null | undefined>(undefined);
-  const [st, aksi, sibuk] = useActionState<HasilProfil, FormData>(simpanProfilCms.bind(null, id), undefined);
+  const [st, aksi, sibuk] = useActionState<HasilProfil, FormData>(async (lama, fd) => {
+    try { return await simpanProfilCms(id, lama, fd); } catch (e) { const k = kabarGalat(e, "Profil tersimpan."); return k?.jenis === "ok" ? { ok: k.teks } : { error: k?.teks ?? GAGAL }; }
+  }, undefined);
   const [pesanFoto, setPesanFoto] = useState("");
   const [tab, setTab] = useState<(typeof TAB)[number]>("Biodata");
   const [reset, setReset] = useState<{ pesan: string; ok: boolean; sandi?: string } | null>(null);
   const [mereset, setMereset] = useState(false);
+  useKabar(st); useKabar(reset); // sandi sementara hanya tampil di panel, tidak ikut di notifikasi
   useEffect(() => {
     let batal = false;
     bacaProfilCms(id).then((x) => { if (!batal) setP(x); }, () => { if (!batal) setP(null); });
@@ -58,7 +63,7 @@ export function PanelProfil({ id, tutup, akun, sendiri, role, units, tingkatan, 
             <p>Penanggung jawab: <b>{p.pj.length ? p.pj.join(", ") : "Belum ditetapkan"}</b></p>
             {p.foto && <div className="profil-tombol"><button type="button" className="kapsul bahaya" onClick={async () => {
               if (!confirm(`Hapus foto ${p.nama}?`)) return;
-              try { const r = await hapusFotoCms(id); setPesanFoto(r.pesan); if (r.ok) setP({ ...p, foto: null }); } catch { setPesanFoto("Foto tidak bisa dihapus."); }
+              try { const r = await hapusFotoCms(id); setPesanFoto(r.pesan); kabari(r.ok ? "ok" : "galat", r.pesan); if (r.ok) setP({ ...p, foto: null }); } catch { setPesanFoto("Foto tidak bisa dihapus."); kabari("galat", "Foto tidak bisa dihapus."); }
             }}><Trash2 aria-hidden /> Hapus foto</button></div>}
             {pesanFoto && <p role="status">{pesanFoto}</p>}
           </div>

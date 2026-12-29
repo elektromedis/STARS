@@ -10,6 +10,7 @@ import { sinkronNomenklaturSekarang } from "@/app/imms/actions";
 import { cukup } from "@/lib/peran";
 import { fmtJam } from "@/lib/imms";
 import { Cari, Hal, Kartu, Kosong, Lencana, Tabel } from "@/components/imms/ui";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 const PER = 50;
 const BELUM = "Belum dipetakan";
@@ -57,7 +58,7 @@ export default async function Nomenklatur({ searchParams }: { searchParams: Prom
           <Lencana t={st?.ok === false ? "Sinkron gagal" : `Otomatis tiap ${MENIT_SINKRON} menit`} nada={st?.ok === false ? "merah" : "hijau"} />
           <span className="redup min-w-0 flex-1">{!st ? "Belum pernah sinkron." : st.ok ? `Terakhir dari Spreadsheet ${fmtJam(st.waktu)}, ${st.baris} nama.` : st.pesan}{st?.peringatan.length ? ` ${st.peringatan.length} baris perlu diperbaiki, lihat Sinkron Data.` : ""}</span>
           <a className="kapsul" href={tautan} target="_blank" rel="noopener">Buka Spreadsheet</a>
-          {cukup(s?.user.peran, "Admin") && <form action={sinkronNomenklaturSekarang}><button className="kapsul utama">Sinkron sekarang</button></form>}
+          {cukup(s?.user.peran, "Admin") && <FormAksi aksi={sinkronNomenklaturSekarang} sukses="Sinkron selesai."><button className="kapsul utama">Sinkron sekarang</button></FormAksi>}
         </div>
       )}
       <Cari q={q} placeholder="Cari nama, kode ASPAK, kode SIMAK BMD…">

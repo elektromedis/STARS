@@ -4,10 +4,12 @@ import { useActionState } from "react";
 import { Send, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useKabar } from "@/components/imms/pakai-kabar";
 import { simpanNotifSaya, type StatusNotif } from "./actions";
 
 export function AturNotifikasi({ email, wa, emailSiap, waSiap }: { email: boolean; wa: string | null; emailSiap: boolean; waSiap: boolean }) {
   const [st, aksi, jalan] = useActionState<StatusNotif, FormData>(simpanNotifSaya, undefined);
+  useKabar(st);
   return (
     <form action={aksi} className="grid gap-3 text-sm">
       <label className="flex items-center gap-2"><input type="checkbox" name="email" defaultChecked={email} className="size-4" /> Kirim ke email akun saya</label>

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
 import { bolehTtdPj } from "@/lib/emas-ttd";
 import { ttdPenanggungJawabEmas, ttdTeknisiEmas } from "@/app/imms/actions-ttd";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 const waktu = (d: Date) => d.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).replace(/\./g, ":") + " WIB";
 
@@ -36,23 +37,23 @@ export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: {
         <li><b>1. Pelapor</b> — {wr.ttdPelapor ? <span>✓ coretan {wr.pelapor}, digores saat melapor ({waktu(wr.createdAt)})</span> : serah ? sudah(serah) : <span className="redup">belum ada coretan; bisa ditandatangani basah di PDF</span>}</li>
         <li><b>2. Teknisi pelaksana</b> — {teknisi ? sudah(teknisi) : bolehTeknisi ? null : <span className="redup">{wr.perintah?.status === "Selesai" ? "menunggu tanda tangan teknisi" : "menunggu perbaikan selesai"}</span>}
           {bolehTeknisi && (
-            <form action={ttdTeknisiEmas} className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
+            <FormAksi aksi={ttdTeknisiEmas} sukses="Tanda tangan tersimpan." className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
               <input type="hidden" name="nomor" value={nomor} />
               <div className="min-w-[180px] flex-1"><label className="lbl" htmlFor="ttd-tek-nama">Nama</label><input id="ttd-tek-nama" name="nama" className="isian" maxLength={120} defaultValue={pengguna?.nama ?? ""} required /></div>
               <div className="w-44"><label className="lbl" htmlFor="ttd-tek-nip">NIP (opsional)</label><input id="ttd-tek-nip" name="nip" className="isian" inputMode="numeric" maxLength={24} /></div>
               <button className="kapsul utama">Tandatangani (QR)</button>
-            </form>
+            </FormAksi>
           )}
         </li>
         <li><b>3. Penanggung jawab alat / ruangan</b> — {pj ? sudah(pj) : bolehPj ? null : <span className="redup">{teknisi ? "menunggu persetujuan pengguna ruangan" : "ditandatangani setelah teknisi"}</span>}
           {bolehPj && (
-            <form action={ttdPenanggungJawabEmas} className="cetak-sembunyi mt-2 grid gap-2 sm:grid-cols-[1fr_12rem_10rem_auto] sm:items-end">
+            <FormAksi aksi={ttdPenanggungJawabEmas} sukses="Tanda tangan tersimpan." className="cetak-sembunyi mt-2 grid gap-2 sm:grid-cols-[1fr_12rem_10rem_auto] sm:items-end">
               <input type="hidden" name="nomor" value={nomor} />
               <div><label className="lbl" htmlFor="ttd-pj-nama">Nama lengkap</label><input id="ttd-pj-nama" name="nama" className="isian" minLength={3} maxLength={120} defaultValue={wr.alat?.penanggungJawab ?? ""} required /></div>
               <div><label className="lbl" htmlFor="ttd-pj-jabatan">Jabatan</label><input id="ttd-pj-jabatan" name="jabatan" className="isian" maxLength={80} defaultValue="Kepala Ruangan" /></div>
               <div><label className="lbl" htmlFor="ttd-pj-nip">NIP (opsional)</label><input id="ttd-pj-nip" name="nip" className="isian" inputMode="numeric" maxLength={24} /></div>
               <button className="kapsul utama">Setujui hasil (QR)</button>
-            </form>
+            </FormAksi>
           )}
         </li>
       </ol>
