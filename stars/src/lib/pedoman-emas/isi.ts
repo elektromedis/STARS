@@ -34,6 +34,14 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["notifikasi", "audit-sinkron", "allies"],
+    ubah: [
+      "Setiap isian kini memunculkan notifikasi di atas layar: hijau bila tersimpan, merah bila gagal.",
+      "ALLIES: status akun dan obrolan di panel disegarkan saat pindah halaman.",
+    ],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["masuk"],
     ubah: ["Halaman Masuk kini memberi petunjuk bagi yang lupa sandi. Baris bawah setiap halaman berisi Kebijakan Privasi dan Syarat & Ketentuan."],
   },
@@ -540,6 +548,7 @@ export const BAB: Bab[] = [
         "Alat dari sistem lain yang belum cocok dipasangkan sendiri lewat halaman ini.",
       ] },
     ],
+    catatan: ["Notifikasi 'dimulai' berarti sinkron masih berjalan. Hasil akhirnya ada di halaman Sinkron Data."],
     sumber: ["app/imms/(app)/audit/", "app/imms/(app)/sinkron/", "app/imms/actions-trilux.ts", "lib/sinkron-trilux.ts"],
   },
   {
@@ -554,8 +563,15 @@ export const BAB: Bab[] = [
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
       "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
-    ] }],
-    sumber: ["app/imms/(app)/notifikasi/", "components/imms/lonceng.tsx", "components/imms/aksi-emas.tsx", "lib/notif-laporan.ts"],
+    ] },
+      { judul: "Notifikasi setelah mengisi", poin: true, butir: [
+        "Setiap kali isian dikirim, notifikasi muncul di atas layar. Hijau berarti tersimpan. Merah berarti gagal, beserta alasannya.",
+        "Bila gagal, isian Anda tidak hilang. Betulkan yang disebut, lalu kirim lagi.",
+        "Bila ada isian wajib yang kosong, notifikasi juga memberi tahu.",
+      ] },
+    ],
+    catatan: ["Notifikasi setelah mengisi hanya di layar, bukan email atau WhatsApp. Halaman Masuk dan Daftar menampilkan pesannya di formulir."],
+    sumber: ["app/imms/(app)/notifikasi/", "components/imms/lonceng.tsx", "components/imms/aksi-emas.tsx", "lib/notif-laporan.ts", "components/imms/notifikasi.tsx", "components/imms/pakai-kabar.ts", "lib/emas-kabar.ts"],
   },
   {
     id: "allies",
@@ -572,6 +588,7 @@ export const BAB: Bab[] = [
       "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
       "ALLIES tidak memvalidasi nilai EM atau jadwal.",
       "Jangan mengetik data pasien.",
+      "Obrolan disimpan per akun, hanya di tab browser itu. Tekan Obrolan baru untuk mengosongkannya.",
     ],
     sumber: ["components/allies/", "app/api/allies/", "lib/allies-akses.ts", "lib/allies-draf-jenis.ts"],
   },
