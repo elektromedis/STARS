@@ -1,134 +1,47 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Building2, Camera, Check, ExternalLink, Loader2, MapPin, ScanQrCode, Search, Send, Video, X, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Combobox, Sorot } from "@/components/ui/combobox";
-import { BarisSaranAlat, FotoKecilAlat, useSaranAlat, type AlatSaran } from "@/components/pemeliharaan/cari-alat";
+import { BarisSaranAlat, FotoKecilAlat } from "@/components/pemeliharaan/cari-alat";
 import { PRIORITAS } from "@/lib/pemeliharaan";
-import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR, TERIMA_FOTO_LAPOR, TERIMA_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
+import { TERIMA_FOTO_LAPOR, TERIMA_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
-import { bukaScan, tambahLaporanSaya } from "@/lib/lokal";
+import { bukaScan } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
-import { SuksesLapor, type RingkasanLapor } from "./sukses-lapor";
+import { SuksesLapor } from "./sukses-lapor";
+import { CONTOH_GEJALA, usePakaiLapor, type IsiLapor } from "./pakai-lapor";
 import { TtdCoret } from "@/components/ttd-coret";
 import { useTautanEmas } from "@/lib/tautan-emas";
 
-type Unit = { id: number; nama: string };
-export type SaranLokasi = { teks: string; unitKerjaId: number; gedung: string | null };
-/** Alat terdaftar yang dipilih (dari scan QR, tautan ?alat=, atau pencarian). */
-export type AlatQr = { id: number; kode: string; nama: string; nomorSeri: string | null; foto: string | null; unitKerjaId: number; unit: string; lokasi: string | null };
-
 const L = "grid gap-1 text-sm font-medium text-navy-800";
-const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
-
-/** Foto ponsel sering > 5 MB: perkecil di browser (sisi terpanjang 1600 px, JPEG) sebelum dikirim. */
-async function perkecilFoto(f: File): Promise<File> {
-  if (f.size <= 1.5 * 1024 * 1024) return f;
-  try {
-    const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
-    const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
-    c.getContext("2d")?.drawImage(bmp, 0, 0, c.width, c.height);
-    bmp.close();
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, "image/jpeg", 0.85));
-    return blob && blob.size < f.size ? new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : f;
-  } catch { return f; }
-}
-
 const LANGKAH = [
   { judul: "Scan atau cari", ket: "Alat apa dan di mana" },
   { judul: "Cerita masalah", ket: "Gejala, urgensi, foto/video" },
   { judul: "Nama dan kirim", ket: "Kontak dan periksa ulang" },
 ] as const;
 
-/** Contoh gejala yang sering dilaporkan: sekali ketuk menambah kalimat awal di uraian keluhan. */
-const CONTOH_GEJALA = ["Alat tidak menyala", "Alarm terus berbunyi", "Muncul pesan error di layar", "Hasil/pembacaan tidak akurat", "Baterai cepat habis", "Bagian fisik rusak/patah", "Bunyi atau bau tidak wajar"] as const;
-
-type Kirim = { tahap: "isi" | "kirim" | "selesai"; persen: number; error: string | null; nomor?: string; ringkasan?: RingkasanLapor };
-
-export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr = null, waAdmin = null }: { units: Unit[]; lokasi: SaranLokasi[]; kandidat?: AlatQr[]; pesanQr?: string | null; waAdmin?: string | null }) {
+/** Formulir STARS: bertahap, satu bagian per layar. EMAS memakai lapor-satu.tsx. */
+export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr = null, waAdmin = null }: IsiLapor) {
   const { ubah: ubahTautan } = useTautanEmas();
-  const awal = kandidat.length === 1 ? kandidat[0] : null;
-  const [alat, setAlat] = useState<AlatQr | null>(awal);
-  const [namaAlat, setNamaAlat] = useState(awal?.nama ?? kandidat[0]?.nama ?? "");
-  const [unitId, setUnitId] = useState(awal ? String(awal.unitKerjaId) : "");
-  const [unitTeks, setUnitTeks] = useState(awal?.unit ?? "");
-  const [unitSalah, setUnitSalah] = useState(false);
-  const [lokasi, setLokasi] = useState(awal?.lokasi ?? "");
-  // true = isi lokasi berasal dari alat terpilih (boleh ditimpa saat alat diganti); false = diketik/dipilih pengguna
-  const [lokasiDariAlat, setLokasiDariAlat] = useState(Boolean(awal?.lokasi));
-  const [foto, setFoto] = useState<File | null>(null);
-  const [ttd, setTtd] = useState<Blob | null>(null);
-  const [caraTtd, setCaraTtd] = useState<"goresan" | "tte">("goresan");
-  const [video, setVideo] = useState<File | null>(null);
-  const [pesanMedia, setPesanMedia] = useState<string | null>(null);
-  const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
+  const {
+    alat, setAlat, pilihAlat, namaAlat, setNamaAlat, saranAlat, memuat,
+    unitId, setUnitId, unitTeks, setUnitTeks, unitSalah, setUnitSalah, saranUnit, ketikUnit, namaUnitTerpilih, namaUnit, unitTidakDikenal, tolakUnit,
+    lokasi, setLokasi, setLokasiDariAlat, saranLokasi,
+    foto, setFoto, fotoUrl, pilihFoto, video, setVideo, videoUrl, pilihVideo, pesanMedia,
+    setTtd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, setKirim, kirimData,
+  } = usePakaiLapor({ units, lokasi: daftarLokasi, kandidat });
   const formRef = useRef<HTMLFormElement>(null);
   const [langkah, setLangkah] = useState(0);
-  const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "", kontak: "" });
   const langkahRef = useRef<(HTMLDivElement | null)[]>([]);
-
-  const fotoUrl = useMemo(() => (foto ? URL.createObjectURL(foto) : null), [foto]);
-  const videoUrl = useMemo(() => (video ? URL.createObjectURL(video) : null), [video]);
-  useEffect(() => () => { if (fotoUrl) URL.revokeObjectURL(fotoUrl); }, [fotoUrl]);
-  useEffect(() => () => { if (videoUrl) URL.revokeObjectURL(videoUrl); }, [videoUrl]);
-
-  // --- 1) alat ---
-  const { saran: saranAlat, memuat } = useSaranAlat(namaAlat, { unitId: unitId || null, lewati: alat?.nama ?? null });
-  function pilihAlat(a: AlatSaran | AlatQr) {
-    const nama = "merek" in a ? (a.merek ? `${a.nama} (${a.merek})` : a.nama) : a.nama;
-    const lok = "ruangan" in a ? a.ruangan : a.lokasi;
-    setAlat({ id: a.id, kode: a.kode, nama, nomorSeri: a.nomorSeri, foto: a.foto, unitKerjaId: a.unitKerjaId, unit: a.unit, lokasi: lok });
-    setNamaAlat(nama); setUnitId(String(a.unitKerjaId)); setUnitTeks(a.unit); setUnitSalah(false);
-    if (lok && (!lokasi.trim() || lokasiDariAlat)) { setLokasi(lok); setLokasiDariAlat(true); }
-  }
-
-  // --- 2) unit kerja ---
-  const namaUnitTerpilih = units.find((u) => String(u.id) === unitId)?.nama ?? null;
-  const saranUnit = useMemo(() => {
-    const k = norm(unitTeks);
-    return (k && unitTeks !== namaUnitTerpilih ? units.filter((u) => norm(u.nama).includes(k)) : units).slice(0, 60);
-  }, [unitTeks, units, namaUnitTerpilih]);
-  function ketikUnit(v: string) {
-    setUnitTeks(v); setUnitSalah(false);
-    const pas = units.find((u) => norm(u.nama) === norm(v));
-    setUnitId(pas ? String(pas.id) : "");
-  }
-
-  // --- 3) rincian lokasi ---
-  const saranLokasi = useMemo(() => {
-    const k = norm(lokasi);
-    const u = Number(unitId) || null;
-    if (!u && k.length < 2) return [];
-    return daftarLokasi.filter((l) => (!u || l.unitKerjaId === u) && (!k || norm(l.teks).includes(k)) && norm(l.teks) !== k).slice(0, 12);
-  }, [lokasi, unitId, daftarLokasi]);
-  const namaUnit = (id: number) => units.find((u) => u.id === id)?.nama ?? "";
-
-  // --- 4) foto & video ---
-  async function pilihFoto(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]; e.target.value = ""; setPesanMedia(null);
-    if (!f) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { setPesanMedia("Foto harus berformat JPG, PNG, atau WEBP."); return; }
-    const kecil = await perkecilFoto(f);
-    if (kecil.size > MAKS_FOTO_LAPOR) { setPesanMedia(`Foto ${ukuranMb(kecil.size)} — melebihi 5 MB.`); return; }
-    setFoto(kecil);
-  }
-  function pilihVideo(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]; e.target.value = ""; setPesanMedia(null);
-    if (!f) return;
-    if (!/^video\/(mp4|quicktime|webm)$/.test(f.type) && !/\.(mp4|mov|webm)$/i.test(f.name)) { setPesanMedia("Video harus berformat MP4, MOV, atau WEBM."); return; }
-    if (f.size > MAKS_VIDEO_LAPOR) { setPesanMedia(`Video ${ukuranMb(f.size)} — melebihi 20 MB. Rekam lebih singkat (±10–20 detik).`); return; }
-    setVideo(f);
-  }
 
   /** Periksa isian wajib pada langkah k; fokus ke isian pertama yang belum valid. */
   function cekLangkah(k: number) {
-    if (k === 0 && unitTeks.trim() && !unitId) { setUnitSalah(true); setKirim({ tahap: "isi", persen: 0, error: "Unit kerja tidak ditemukan. Pilih dari daftar, atau kosongkan isian unit." }); return false; }
+    if (k === 0 && unitTidakDikenal) { tolakUnit(); return false; }
     const el = langkahRef.current[k];
     const salah = el ? [...el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("input,textarea,select")].find((x) => !x.checkValidity()) : null;
     if (salah) { salah.reportValidity(); salah.focus(); return false; }
@@ -145,35 +58,8 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     e.preventDefault();
     if (langkah < LANGKAH.length - 1) { keLangkah(langkah + 1); return; }
     for (let j = 0; j < LANGKAH.length; j++) if (!cekLangkah(j)) { setLangkah(j); return; }
-    if (unitTeks.trim() && !unitId) { setUnitSalah(true); setKirim({ tahap: "isi", persen: 0, error: "Unit kerja tidak ditemukan. Pilih dari daftar, atau kosongkan isian unit." }); return; }
-    const fd = new FormData(e.currentTarget);
-    fd.set("alatId", alat ? String(alat.id) : "");
-    fd.set("unitKerjaId", unitId);
-    if (foto) fd.set("foto", foto);
-    if (video) fd.set("video", video);
-    if (caraTtd === "goresan" && ttd) fd.set("ttd", ttd, "ttd.png");
-    if (caraTtd === "tte") fd.set("tte", "1");
-    setKirim({ tahap: "kirim", persen: 0, error: null });
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", "/api/lapor");
-    xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) setKirim((k) => ({ ...k, persen: Math.round((ev.loaded / ev.total) * 100) })); };
-    xhr.onload = () => {
-      let data: { nomor?: string; kodeLacak?: string; error?: string } = {};
-      try { data = JSON.parse(xhr.responseText); } catch { /* bukan JSON */ }
-      if (xhr.status === 200 && data.nomor && data.kodeLacak) {
-        tambahLaporanSaya({ nomor: data.nomor, kode: data.kodeLacak, namaAlat: String(fd.get("namaAlat") ?? ""), waktu: new Date().toISOString() });
-        const t = (k: string) => String(fd.get(k) ?? "").trim() || null;
-        const ringkasan: RingkasanLapor = {
-          nomor: data.nomor, kode: data.kodeLacak, namaAlat: t("namaAlat") ?? "-", kodeAlat: alat?.kode ?? null,
-          unit: units.find((u) => String(u.id) === unitId)?.nama ?? null, lokasi: t("lokasi"),
-          pelapor: t("pelapor") ?? "-", kontak: t("kontak"), prioritas: t("prioritas") ?? "Normal", keluhan: t("keluhan") ?? "-", waktu: new Date().toISOString(),
-        };
-        setKirim({ tahap: "selesai", persen: 100, error: null, nomor: data.nomor, ringkasan });
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else setKirim({ tahap: "isi", persen: 0, error: data.error ?? `Gagal mengirim (kode ${xhr.status}).` });
-    };
-    xhr.onerror = () => setKirim({ tahap: "isi", persen: 0, error: "Koneksi terputus saat mengirim. Periksa jaringan lalu coba lagi." });
-    xhr.send(fd);
+    if (unitTidakDikenal) { tolakUnit(); return; }
+    kirimData(e.currentTarget);
   }
 
   if (kirim.tahap === "selesai" && kirim.ringkasan) return <SuksesLapor r={kirim.ringkasan} waAdmin={waAdmin} />;
@@ -181,7 +67,6 @@ export function LaporForm({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const mengirim = kirim.tahap === "kirim";
   const akhir = langkah === LANGKAH.length - 1;
   const kel = isian.keluhan.trim();
-  const tambahGejala = (g: string) => setIsian((s) => ({ ...s, keluhan: s.keluhan.trim() ? `${s.keluhan.trim()} ${g}.` : `${g}.` }));
   const panel = (k: number) => cn("grid gap-4 sm:grid-cols-2 [&>*]:min-w-0", langkah !== k && "hidden");
   return (
     <form ref={formRef} onSubmit={kirimLaporan} noValidate className="emas-lapor-form grid scroll-mt-20 overflow-hidden rounded-2xl border bg-card shadow-card md:grid-cols-[230px_1fr] [&>*]:min-w-0">

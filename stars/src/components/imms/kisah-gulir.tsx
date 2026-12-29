@@ -34,7 +34,8 @@ export function KisahGulir() {
     if (diam) return () => gulir.removeEventListener("scroll", kemajuan);
     gulir.dataset.kisahSiap = "1";
     const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { (e.target as HTMLElement).dataset.tampak = "1"; io.unobserve(e.target); } },
-      { root: gulir, rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+      // Ambang 0, bukan persentase: blok yang jauh lebih tinggi dari layar (mis. tabel ratusan baris di HP) tidak pernah memperlihatkan 8% dirinya sekaligus, sehingga tersangkut tak terlihat.
+      { root: gulir, rootMargin: "0px 0px -8% 0px", threshold: 0 });
     const pasang = () => gulir.querySelectorAll<HTMLElement>(".emas-morph-masuk > * > *, .emas-publik > * > section, [data-kisah]").forEach((el, i) => {
       if (el.dataset.tampak || el.closest(".emas-presentasi")) return;
       // Blok yang sudah dipasang oleh pengamat lama (saat pindah menu) diamati ulang di sini; dulu blok itu tersangkut tak terlihat → layar kosong.
