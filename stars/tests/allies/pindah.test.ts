@@ -1,7 +1,8 @@
 /** Gerak pindah tempat tokoh ALLIES di EMAS (tanpa browser). */
 import test from "node:test"; import assert from "node:assert/strict";
 import { bacaLetak, bingkaiLompat, geserLetak, keLetak, simpanLetak } from "../../src/components/allies/pindah";
-import { Jiwa, letakBola, ORBIT_LEPAS, ORBIT_LOGO } from "../../src/components/allies/orb";
+import { PelukisDenyut } from "../../src/components/allies/denyut";
+import { DIAM, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
 
 const angka = (s: string) => (s.match(/-?[\d.]+/g) ?? []).map(Number);
 
@@ -18,11 +19,31 @@ test("lompatan melengkung ke atas, dan aman bila tujuan belum berukuran", () => 
   assert.ok(!bingkaiLompat({ left: 0, top: 0, width: 40, height: 40 }, { left: 0, top: 0, width: 0, height: 0 }).bingkai.some((b) => /NaN|Infinity/.test(b.transform)));
 });
 
-test("bola orbit tidak pernah keluar dari lintasannya", () => {
-  for (const o of [...ORBIT_LOGO, ...ORBIT_LEPAS]) for (let e = 0; e < 40; e += 0.037) {
-    const [x, y, z] = letakBola(o, e), k = 6.5 / (6.5 - z), X = x / k, Y = y / k; // buang perspektif, lalu cek persamaan elips lintasannya
-    const u = X * Math.cos(o.az) + Y * Math.sin(o.az), v = -X * Math.sin(o.az) + Y * Math.cos(o.az);
-    assert.ok(Math.abs((u / o.r) ** 2 + (v / (o.r * Math.cos(o.m))) ** 2 - 1) < 1e-9);
+/** Kanvas tiruan: hanya mencatat gambar terakhir yang ditulis pelukis. */
+function pelukis(r: number) {
+  let isi = { data: new Uint8ClampedArray(), width: 0 };
+  const p = new PelukisDenyut(r, ((w: number, h: number) => ({ width: w, height: h, getContext: () => ({ createImageData: () => ({ data: new Uint8ClampedArray(w * h * 4), width: w }), putImageData: (g: typeof isi) => { isi = g; } }) })) as never);
+  const k = new Proxy({}, { get: (_, n) => (/Gradient/.test(String(n)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true }) as CanvasRenderingContext2D;
+  return (s: ReturnType<Jiwa["maju"]>, menyatu: boolean, terbang = false) => { p.lukis(k, 0, 0, r, s, menyatu, false, true, terbang); return isi; };
+}
+/** Banyaknya piksel mata yang menyala. */
+const mata = (d: Uint8ClampedArray) => { let n = 0; for (let a = 0; a < d.length; a += 4) if (d[a] > 235 && d[a + 1] > 250 && d[a + 2] > 250) n++; return n; };
+test("pita Si Denyut tidak pernah terpotong tepi kanvas, dan matanya selalu ada", () => {
+  for (const menyatu of [true, false]) for (const s of ["diam", "kerja", "senang", "bingung", "kaget", "kantuk"] as Suasana[]) {
+    const lukis = pelukis(26), j = new Jiwa();
+    for (let i = 0; i < 240; i++) {
+      const q = j.maju(1 / 30, s); if (i % 8) continue;
+      const { data, width: n } = lukis(q, menyatu, s === "kaget"); let tepi = 0; const putih = mata(data);
+      for (let a = 0; a < n; a++) tepi = Math.max(tepi, data[a * 4 + 3], data[((n - 1) * n + a) * 4 + 3], data[a * n * 4 + 3], data[(a * n + n - 1) * 4 + 3]);
+      assert.equal(tepi, 0, `${s} ${i}`); if (q.kelopak < 0.6 && q.sipit < 0.5) assert.ok(putih > 5, `${s} ${i}: ${putih}`);
+    }
+  }
+});
+
+test("kedua mata tetap utuh saat ALLIES menoleh sejauh apa pun ia biasa menoleh", () => {
+  for (const menyatu of [true, false]) {
+    const lukis = pelukis(66), lurus = mata(lukis({ ...DIAM, toleh: 0 }, menyatu).data);
+    for (const toleh of [-0.6, -0.4, 0.4, 0.6]) { const n = mata(lukis({ ...DIAM, toleh, tunduk: toleh / 3, miring: toleh / 3 }, menyatu).data); assert.ok(n > lurus * 0.85, `${menyatu} ${toleh}: ${n} dari ${lurus}`); }
   }
 });
 

@@ -208,7 +208,7 @@ export function AsistenAllies() {
   };
 
   if (sembunyi || !info.masuk) return null;
-  const suasana = sibuk ? "kerja" : rasa ?? "diam";
+  const suasana = sibuk ? "kerja" : seret ? "kaget" : rasa ?? "diam";
   const si = (t: Tempat, ukuran: number) => tempat === t && <span ref={tokoh} className="al-tokoh"><TokohAllies ukuran={ukuran} suasana={suasana} menyatu={t === "rumah"} /></span>;
   const sifatTombol = { type: "button", "aria-label": "ALLIES, asisten EMAS", title: "ALLIES: tekan untuk bertanya, seret atau tombol panah untuk memindahkan, Home untuk kembali ke logo", "aria-expanded": buka, "aria-controls": "al-panel", onClick: tekan, onPointerDown: mulaiSeret, onKeyDown: tekanTombol } as const;
   const diLogo = (!letak || seret) && (
