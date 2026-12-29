@@ -16,7 +16,7 @@ import { MenuKonteks } from "./menu-konteks";
 
 type Isi = { kuesioner?: boolean; nama?: string; peran?: string; tingkat?: number; menunggu?: number; publik?: boolean; cms?: CmsKerangka; versi: VersiTampilan; children: React.ReactNode };
 
-/** Kerangka versi 2.0.0 ke atas: menu atas menggantikan panel kiri. Dock bawah hanya di 3.0.0 (kaca cair); menu besar bergambar dan tab halaman di 4.0.0 dan 5.0.0 (etalase). */
+/** Kerangka versi 2.0.0 ke atas: menu atas menggantikan panel kiri. Setelah masuk akun, bilah menu kaca ada di semua versi (bilah.tsx); dock pengunjung hanya di 3.0.0 (kaca cair); menu besar bergambar dan tab halaman di 4.0.0 dan 5.0.0 (etalase). */
 export function KerangkaBaru({ kuesioner = false, nama = "Pengunjung", peran = "Tanpa akun", tingkat = -1, menunggu = 0, publik = false, cms, versi, children }: Isi) {
   const path = usePathname() ?? "/imms", kaca = versi === "3.0.0", etalase = versiEtalase(versi), beranda = path === "/imms";
   const grup = useMemo(() => terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup)
@@ -45,7 +45,7 @@ export function KerangkaBaru({ kuesioner = false, nama = "Pengunjung", peran = "
           </div>
         </div>
       </div>
-      {kaca && <DockEmas publik={publik} menu={cms?.menu} />}
+      {(kaca || !publik) && <DockEmas publik={publik} menu={cms?.menu} mati={cms?.mati} />}
       <AksiEmas publik={publik} />
     </MenuKonteks.Provider>
   );
