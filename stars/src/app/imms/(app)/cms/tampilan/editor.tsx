@@ -4,13 +4,14 @@ import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { MENU, MENU_PUBLIK } from "@/components/imms/shell";
 import { MENU_DOCK } from "@/components/imms/dock";
-import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
+import { TokohAllies } from "@/components/allies/tokoh";
+import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, MASKOT, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
 import { useKabar } from "@/components/imms/pakai-kabar";
 import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 
-const TAB = ["Versi", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
+const TAB = ["Versi", "Maskot ALLIES", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
 
 /** Semua menu yang bisa diubah: menu samping (petugas + tanpa akun) dan dock bawah, tanpa duplikat. */
@@ -130,7 +131,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     <div className="space-y-4">
       <section className="kaca panel">
         <h2>CMS Tampilan</h2>
-        <p className="redup text-[13px]">Pilih versi tampilan, ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
+        <p className="redup text-[13px]">Pilih versi tampilan dan maskot ALLIES, ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
         <div className="cms-tab mt-3" role="tablist">
           {TAB.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className="kapsul" onClick={() => setTab(t)}>{t}</button>)}
           <a href="/imms" target="_blank" rel="noopener" className="kapsul ml-auto"><ExternalLink size={14} /> Lihat dashboard</a>
@@ -152,6 +153,24 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
               </label>
             ))}
           </div>
+        </section>
+      )}
+
+      {tab === "Maskot ALLIES" && (
+        <section className="kaca panel" aria-labelledby="judul-maskot">
+          <h2 id="judul-maskot">Maskot ALLIES</h2>
+          <p className="redup mb-4 text-[13px]">Pilih satu, lalu tekan Simpan perubahan. Rupanya langsung berganti untuk semua pemilik akun EMAS. Kiri: di logo. Kanan: saat dipindah atau di panel obrolan.</p>
+          <div className="cms-versi" role="radiogroup" aria-labelledby="judul-maskot">
+            {MASKOT.map((m) => (
+              <label key={m.kode} data-pilih={c.tampilan.maskot === m.kode ? "1" : undefined}>
+                <span className="contoh-maskot" aria-hidden="true"><span><TokohAllies ukuran={30} menyatu maskot={m.kode} sendiri /><b>{c.identitas.nama || B.nama}</b></span><TokohAllies ukuran={56} maskot={m.kode} sendiri /></span>
+                <span className="flex items-center gap-2"><input type="radio" name="maskot-allies" checked={c.tampilan.maskot === m.kode} onChange={() => atur("tampilan", { maskot: m.kode })} />
+                  <b>{m.nama}</b>{awal.tampilan.maskot === m.kode && <span className="lencana hijau ml-auto">Dipakai</span>}</span>
+                <small>{m.ket}</small>
+              </label>
+            ))}
+          </div>
+          <p className="redup2 mt-3 text-[12px]">Pengunjung tanpa akun tetap melihat logo EMAS asli. Bila gerakan dihentikan di Aksesibilitas, maskotnya diam.</p>
         </section>
       )}
 

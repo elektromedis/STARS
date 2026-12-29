@@ -41,6 +41,19 @@ export const VERSI_TAMPILAN = [
 ] as const;
 export type VersiTampilan = (typeof VERSI_TAMPILAN)[number]["kode"];
 export const VERSI_BAWAAN: VersiTampilan = "2.0.0";
+/**
+ * Maskot ALLIES yang bisa dipilih di CMS Tampilan: rupa ALLIES di logo EMAS, di panel obrolan, dan saat dipindah. Tampil setelah masuk akun.
+ * Semuanya gambar buatan sendiri (allies/denyut.ts, allies/kunang.ts, imms/atom.ts). Jangan menambah tokoh atau logo milik pihak lain.
+ */
+export const MASKOT = [
+  { kode: "asli", nama: "Logo EMAS asli", ket: "Logo EMAS dengan palang medis, tanpa wajah." },
+  { kode: "bulat", nama: "Logo EMAS bulat tanpa palang", ket: "Intinya bulatan pelangi. Wajahnya muncul saat ditunjuk, bekerja, atau dipindah." },
+  { kode: "denyut", nama: "Si Denyut", ket: "Pita cahaya berbentuk garis EKG dengan dua mata, selalu tampil utuh." },
+  { kode: "kunang", nama: "Kunang-kunang", ket: "Kunang-kunang elektromedis. Ekornya menyala seirama detak jantung." },
+  { kode: "gilir", nama: "Bergantian", ket: "Logo asli dan bulatan pelangi bergantian, sesekali Si Denyut muncul utuh. Bawaan." },
+] as const;
+export type Maskot = (typeof MASKOT)[number]["kode"];
+export const MASKOT_BAWAAN: Maskot = "gilir";
 /** Kuki "Lihat dulu": versi yang sedang dicoba di satu perangkat. */
 export const KUKI_LIHAT_VERSI = "emas-lihat-versi";
 /** Nomor lama (24 Des 2026) yang mungkin masih tersimpan di CMS atau kuki. */
@@ -65,7 +78,7 @@ export type EmasCms = {
   grup: Record<string, string>;
   halaman: Record<string, HalamanCms>;
   lapor: { judul: string; deskripsi: string; judulPanduan: string; langkah: LangkahLapor[] };
-  tampilan: { versi: VersiTampilan; aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
+  tampilan: { versi: VersiTampilan; maskot: Maskot; aksen: string; logo: string; logoInstansi: string; animasi: KodeAnimasi };
   media: {
     aktif: boolean; publik: boolean; posisi: "atas" | "bawah-hero" | "bawah";
     tampilan: "galeri" | "scroll"; scrollLayar: number;
@@ -122,7 +135,7 @@ export const CMS_BAWAAN: EmasCms = {
   grup: {},
   halaman: {},
   lapor: { judul: "", deskripsi: "", judulPanduan: "", langkah: [{ judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }, { judul: "", rinci: "", media: "" }] },
-  tampilan: { versi: VERSI_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
+  tampilan: { versi: VERSI_BAWAAN, maskot: MASKOT_BAWAAN, aksen: "", logo: "", logoInstansi: "", animasi: "bawaan" },
   media: { aktif: true, publik: true, posisi: "bawah-hero", tampilan: "galeri", scrollLayar: 6, judul: "", keterangan: "", otomatis: true, durasi: 7, suara: false, item: [] },
 };
 
@@ -237,6 +250,7 @@ export function bersihkanCms(masuk: unknown): EmasCms {
     },
     tampilan: {
       versi: kenaliVersi(ta.versi) ?? VERSI_BAWAAN,
+      maskot: MASKOT.find((m) => m.kode === ta.maskot)?.kode ?? MASKOT_BAWAAN,
       aksen: /^#[0-9a-f]{6}$/i.test(tk(ta.aksen, 7)) ? tk(ta.aksen, 7) : "", logo: berkasSah(ta.logo, true), logoInstansi: berkasSah(ta.logoInstansi, true),
       animasi: (ANIMASI.find((a) => a.kode === ta.animasi)?.kode ?? "bawaan") as KodeAnimasi,
     },
