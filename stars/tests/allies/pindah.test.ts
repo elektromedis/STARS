@@ -2,7 +2,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { bacaLetak, bingkaiLompat, geserLetak, keLetak, simpanLetak } from "../../src/components/allies/pindah";
 import { BADAN, PelukisDenyut } from "../../src/components/allies/denyut";
-import { DIAM, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
+import { DIAM, GILIR, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
 import { INTI, TEPI_INTI } from "../../src/components/imms/atom";
 
 const angka = (s: string) => (s.match(/-?[\d.]+/g) ?? []).map(Number);
@@ -49,17 +49,38 @@ test("kedua mata tetap utuh saat ALLIES menoleh sejauh apa pun ia biasa menoleh"
 });
 
 test("di logo ALLIES bulat; lepas dari logo ia terbentang halus, lalu menggulung lagi", () => {
-  const lukis = pelukis(26), j = new Jiwa(); assert.equal(j.maju(0, "diam", true).gulung, 1); // langsung bulat, tanpa animasi saat halaman dibuka
+  const lukis = pelukis(26), j = new Jiwa(); assert.equal(j.maju(0, "diam", true).gulung, 1); const giliranAllies = (q: ReturnType<Jiwa["maju"]>) => ({ ...q, asli: 0 }); // langsung bulat, tanpa animasi saat halaman dibuka
   const kotak = (d: Uint8ClampedArray, n: number) => { let a = n, b = 0, c = n, e = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) { const p = (i - 3) / 4, x = p % n, y = (p - x) / n; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); e = Math.max(e, y); } return [b - a + 1, e - c + 1]; };
-  const bulat = lukis(j.maju(0, "diam", true), true), [l, t] = kotak(bulat.data, bulat.width); assert.ok(Math.abs(l - t) <= 2, `${l} x ${t}`);
+  const bulat = lukis(giliranAllies(j.maju(0, "diam", true)), true), [l, t] = kotak(bulat.data, bulat.width); assert.ok(Math.abs(l - t) <= 2, `${l} x ${t}`);
   const inti = ((2 * INTI + TEPI_INTI) / 100 / BADAN) * 26; assert.ok(l >= inti - 1 && l <= inti * 1.1 + 1, `${l}, inti logo ${inti}`); // sebesar inti logo asli, berdenyut paling banyak 10%
   for (const keLogo of [false, true]) {
     let lalu = keLogo ? 0 : 1, lebarLalu = 0;
     for (let i = 0; i < 60; i++) {
-      const q = j.maju(1 / 60, "diam", keLogo), g = lukis(q, keLogo, true), [lebar] = kotak(g.data, g.width);
+      const q = giliranAllies(j.maju(1 / 60, "diam", keLogo)), g = lukis(q, keLogo, true), [lebar] = kotak(g.data, g.width);
       assert.ok(Math.abs(q.gulung - lalu) < 0.12, `${i}: ${lalu} ke ${q.gulung}`); if (i) assert.ok(Math.abs(lebar - lebarLalu) < 12, `${i}: ${lebarLalu} ke ${lebar}`); lalu = q.gulung; lebarLalu = lebar;
     }
     assert.ok(Math.abs(lalu - +keLogo) < 0.01); assert.ok(keLogo ? lebarLalu < 28 : lebarLalu > 60);
+  }
+});
+
+test("di logo, inti asli dan ALLIES bergantian dengan lembut dan masing-masing bertahan", () => {
+  const j = new Jiwa(); assert.equal(j.maju(0, "diam", true).asli, 1); // dibuka dengan logo asli
+  let lalu = 1, tahan = 0, ganti = 0, terpendek = 99, lonjakan = 0;
+  for (let i = 0; i < 60 * 60; i++) {
+    const { asli } = j.maju(1 / 60, "diam", true); lonjakan = Math.max(lonjakan, Math.abs(asli - lalu));
+    if (asli === lalu) tahan++; else { if (tahan > 1) { if (ganti++) terpendek = Math.min(terpendek, tahan / 60); } tahan = 0; }
+    lalu = asli;
+  }
+  assert.ok(ganti >= 8 && ganti <= 13, `${ganti} pergantian semenit`); assert.ok(terpendek > 3, `${terpendek} detik`); assert.ok(lonjakan < 0.03, `lonjakan ${lonjakan}`);
+});
+
+test("saat disorot, bekerja, atau lepas dari logo ia langsung jadi ALLIES, dan sepulangnya ALLIES tampil dulu", () => {
+  for (const [s, diLogo, sorot] of [["diam", true, true], ["kerja", true, false], ["diam", false, false]] as [Suasana, boolean, boolean][]) {
+    const j = new Jiwa(); j.maju(1 / 60, "diam", true);
+    let k = j.maju(1 / 60, s, diLogo, sorot); for (let i = 0; i < 15; i++) k = j.maju(1 / 60, s, diLogo, sorot);
+    assert.equal(k.asli, 0); for (let i = 0; i < 1200; i++) assert.equal(j.maju(1 / 60, s, diLogo, sorot).asli, 0);
+    for (let i = 0; i < 60 * 3; i++) assert.equal(j.maju(1 / 60, "diam", true).asli, 0);
+    let muncul = 0; for (let i = 0; i < 60 * GILIR.detak; i++) muncul = Math.max(muncul, j.maju(1 / 60, "diam", true).asli); assert.equal(muncul, 1);
   }
 });
 

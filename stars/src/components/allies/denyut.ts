@@ -5,7 +5,7 @@
  * jadi wajahnya baru muncul saat ia disorot dan membesar (s.sorot), dengan garis EKG sebagai mulutnya.
  * Tepi atas dan bawah pita dihitung per kolom, lalu lipatan dan cahayanya per piksel. Satuan = b, jari-jari badan.
  */
-import { INTI, lukisAtom, TEPI_INTI } from "../imms/atom";
+import { INTI, intiPalang, lukisAtom, TEPI_INTI } from "../imms/atom";
 import { css, halus, jepit, PELANGI, rona, type KanvasBaru, type Sikap } from "./jiwa";
 
 type Ctx = CanvasRenderingContext2D;
@@ -95,14 +95,26 @@ export class PelukisDenyut {
     }
   }
 
-  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0) {
+  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, besarPalang = 1) {
     if (!this.gambar) return;
     const besar = 1 + 0.26 * jepit((30 - b) / 20);
-    this.gambar.data.fill(0); if (s.gulung < 0.98) this.helai(s, BELAKANG, besar, false, terbang); this.helai(s, DEPAN, besar, bermulut, terbang); this.c!.putImageData(this.gambar, 0, 0);
+    const asli = s.asli * halus(0.5, 0.98, s.gulung); // inti asli mundur bila ia mulai terbentang
+    if (asli < 1) { this.gambar.data.fill(0); if (s.gulung < 0.98) this.helai(s, BELAKANG, besar, false, terbang); this.helai(s, DEPAN, besar, bermulut, terbang); this.c!.putImageData(this.gambar, 0, 0); }
     k.save(); k.translate(x, y);
     // Menempel di logo: orbit logo yang asli, dengan ALLIES sebagai intinya. Saat disorot, orbit depan mundur supaya wajahnya tidak tercoret.
-    if (menyatu) lukisAtom(k, b / BADAN / 100, waktu, gelap, () => this.badan(k, b, s, gelap, terbang), jepit(s.sorot)); else this.badan(k, b, s, gelap, terbang);
+    const satuan = b / BADAN / 100, badan = () => this.badan(k, b, s, gelap, terbang), inti = () => this.inti(k, satuan, waktu, asli, besarPalang, badan);
+    if (menyatu) lukisAtom(k, satuan, waktu, gelap, inti, jepit(s.sorot)); else inti();
     k.restore();
+  }
+
+  /** Inti logo asli dan ALLIES bergantian di tempat yang sama: ALLIES mekar dari tengah palang sampai menutup inti; saat kembali, ia menguncup lagi. */
+  private inti(k: Ctx, satuan: number, waktu: number, asli: number, besarPalang: number, badan: () => void) {
+    if (asli <= 0) { badan(); return; }
+    if (asli >= 1) { intiPalang(k, satuan, waktu, 1, besarPalang); return; }
+    const r = (1 - asli) * (INTI + TEPI_INTI * 1.5) * satuan, luar = INTI * 2 * satuan, lingkar = () => k.arc(0, 0, r, 0, Math.PI * 2);
+    k.save(); k.beginPath(); k.rect(-luar, -luar, luar * 2, luar * 2); lingkar(); k.clip("evenodd"); intiPalang(k, satuan, waktu, halus(0, 0.25, asli), besarPalang); k.restore();
+    k.save(); k.beginPath(); lingkar(); k.clip(); badan(); k.restore();
+    k.save(); k.globalAlpha = 0.6 * halus(0, 0.3, asli) * halus(0, 0.15, 1 - asli); k.lineWidth = 1.4 * satuan; k.strokeStyle = "#fff"; k.beginPath(); lingkar(); k.stroke(); k.restore();
   }
 
   private badan(k: Ctx, b: number, s: Sikap, gelap: boolean, terbang: boolean) {

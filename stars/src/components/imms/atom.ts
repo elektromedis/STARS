@@ -20,23 +20,23 @@ const titikOrbit = (az: number, th: number): T => {
   return { x: x0 * Math.cos(az) - y0 * Math.sin(az), y: x0 * Math.sin(az) + y0 * Math.cos(az), z: z0 };
 };
 
-/** Inti asli: bola bercahaya dengan palang medis. */
-function intiPalang(c: Ctx, k: number, t: number) {
+/** Inti asli: bola bercahaya dengan palang medis. kuat 0 sampai 1 = kepekatannya saat berganti dengan ALLIES; besarPalang menyamakan palangnya bila kanvas pemakai lebih tajam. */
+export function intiPalang(c: Ctx, k: number, t: number, kuat = 1, besarPalang = 1) {
   const r = INTI * k * (1 + Math.sin(t * 2.1) * 0.05);
-  c.globalAlpha = 0.35; c.beginPath(); c.arc(0, 0, r * 1.6, 0, Math.PI * 2);
+  c.globalAlpha = 0.35 * kuat; c.beginPath(); c.arc(0, 0, r * 1.6, 0, Math.PI * 2);
   const halo = c.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.6); halo.addColorStop(0, "rgba(45,212,191,.7)"); halo.addColorStop(1, "rgba(45,212,191,0)");
   c.fillStyle = halo; c.fill();
-  c.globalAlpha = 1;
+  c.globalAlpha = kuat;
   const inti = c.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.1, 0, 0, r);
   inti.addColorStop(0, "#99f6e4"); inti.addColorStop(0.55, "#14b8a6"); inti.addColorStop(1, "#0e7490");
   c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = inti; c.fill();
   c.lineWidth = TEPI_INTI * k; c.strokeStyle = "#3b82f6"; c.stroke();
-  const p = r / 15; c.fillStyle = "#fff";
+  const p = (r / 15) * besarPalang; c.fillStyle = "#fff";
   c.fillRect(-4 * k * p, -10 * k * p, 8 * k * p, 20 * k * p); c.fillRect(-10 * k * p, -4 * k * p, 20 * k * p, 8 * k * p);
 }
 
 /** k = piksel per satuan, t = detik. inti = pengganti inti palang. terbuka 0 sampai 1 = setengah orbit depan ikut ke belakang inti. */
-export function lukisAtom(c: Ctx, k: number, t: number, gelap: boolean, inti: (c: Ctx, k: number, t: number) => void = intiPalang, terbuka = 0) {
+export function lukisAtom(c: Ctx, k: number, t: number, gelap: boolean, inti: (c: Ctx, k: number, t: number) => void = (...a) => intiPalang(...a), terbuka = 0) {
   const yaw = t * 0.55, pitch = 0.32 + Math.sin(t * 0.4) * 0.12;
   const proyek = (p: T) => { const q = putar(p, yaw, pitch), s = F / (F + q.z); return { x: q.x * s * k, y: q.y * s * k, z: q.z, s }; };
   const garis = c.createLinearGradient(-46 * k, -46 * k, 46 * k, 46 * k);

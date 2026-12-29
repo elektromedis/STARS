@@ -1,5 +1,5 @@
 /** Penggerak kanvas ALLIES: satu putaran bingkai untuk semua tempat, hemat saat diam, berhenti saat tidak terlihat. */
-import { PelukisDenyut } from "./denyut";
+import { BADAN, PelukisDenyut } from "./denyut";
 import { DIAM, Jiwa, type Sikap, type Suasana } from "./jiwa";
 import { tenang } from "./pindah";
 
@@ -11,19 +11,21 @@ const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, Pe
 const kanvasBaru = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
 let raf = 0, jeda: ReturnType<typeof setTimeout> | undefined, akhir = 0, ringan = 0, ganjil = 0, sibukSampai = 0, terpasang = false;
 
+/** Palang logo hidup membesar lebih cepat dari logonya (ketajaman paling tinggi 2), dan logo diam memakai ukuran rancangannya. Disamakan dengan keduanya; di atas 30 px, ukuran logo terbesar di menu, perbandingannya dikunci supaya palang tidak melampaui inti. */
+const palang = (jari: number, skala: number) => { const lebar = jari / BADAN; return tenang() ? 100 / (lebar * skala) : (Math.min(window.devicePixelRatio || 1, 2) / skala) * Math.min(1, 30 / lebar); };
 function gambar(b: Butir, s: Sikap, gelap: boolean) {
   const t = b.baca(), h = b.k.width / 2;
   b.c.clearRect(0, 0, b.k.width, b.k.height);
-  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu && !b.lompat, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : performance.now() / 1000); // di bawah 10 mulutnya hanya jadi bercak
+  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu && !b.lompat, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : performance.now() / 1000, palang(t.jari, b.skala)); // di bawah 10 mulutnya hanya jadi bercak
 }
 
 function putar(kini: number) {
   raf = 0;
-  if (!butir.size) return;
+  if (!butir.size || document.hidden) return;
   const gelap = document.documentElement.classList.contains("dark");
   if (tenang()) {
     // "Kurangi gerakan": satu gambar diam, digambar ulang hanya bila suasana atau temanya berganti.
-    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${t.sorot}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0, gulung: +t.menyatu, sorot: +!!t.sorot }, gelap); }
+    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${t.sorot}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0, gulung: +t.menyatu, sorot: +!!t.sorot, asli: +(t.menyatu && !t.sorot && t.suasana === "diam") }, gelap); }
     clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
   }
   // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
@@ -38,7 +40,8 @@ function putar(kini: number) {
       let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu, b.baca().sorot))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
     ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
   }
-  jalan();
+  // Semua di luar layar: berhenti, disambung lagi saat salah satunya tampak.
+  if ([...butir].some((b) => b.tampak)) jalan(); else akhir = 0;
 }
 function jalan() { if (!raf && butir.size) raf = requestAnimationFrame(putar); }
 
@@ -49,6 +52,7 @@ export function tengok(x: number, y: number, detik = 1.6) {
 }
 function pasangTatap() {
   if (terpasang) return; terpasang = true;
+  document.addEventListener("visibilitychange", () => { akhir = 0; if (!document.hidden) jalan(); }); // tab tersembunyi: berhenti, hemat baterai
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     for (const b of butir) if (b.jiwa === utama && b.tampak) { const r = b.k.getBoundingClientRect(); if (r.width) tengok((e.clientX - r.left - r.width / 2) / 320, (e.clientY - r.top - r.height / 2) / 320); return; }
@@ -63,8 +67,8 @@ export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, 
   let p = pelukis.get(kunci); if (!p) { p = new PelukisDenyut(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); }
   const b: Butir = { k, c, p, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
   butir.add(b); pasangTatap();
-  const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; }) : null; io?.observe(k);
-  gambar(b, tenang() ? { ...DIAM, gulung: +baca().menyatu } : b.jiwa.maju(0, baca().suasana, baca().menyatu), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
+  const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; if (b.tampak) jalan(); }) : null; io?.observe(k);
+  gambar(b, tenang() ? { ...DIAM, gulung: +baca().menyatu, asli: +baca().menyatu } : b.jiwa.maju(0, baca().suasana, baca().menyatu), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
   jalan();
   return () => { butir.delete(b); io?.disconnect(); };
 }
