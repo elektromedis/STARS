@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["kuesioner"],
+    ubah: ["Kuesioner penelitian: formulir berkop EMAS, teks bantu untuk isian tertulis, mode percobaan, dan tanda uji yang memisahkan percobaan dari data penelitian."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["allies", "mengenal"],
     ubah: ["Tombol ALLIES di kanan bawah diganti Si Denyut, tokoh di inti logo EMAS yang bergantian dengan palang medis dan bisa dipindah."],
   },
@@ -655,8 +660,25 @@ export const BAB: Bab[] = [
     menu: "Penelitian > Kuesioner Penelitian",
     buka: "/imms/kuesioner",
     siapa: "Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, dan Super Administrator",
-    isi: "Kuesioner penelitian tentang EMAS. Menu ini hanya muncul untuk responden yang ditentukan.",
-    langkah: [{ butir: ["Buka menunya. Anda tidak perlu masuk lagi.", "Isi sesuai petunjuk di layar, lalu kirim."] }],
+    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan.",
+    langkah: [
+      { butir: [
+        "Buka menunya. Anda tidak perlu masuk lagi.",
+        "Isi persetujuan lebih dulu. Bila memilih tidak bersedia, formulir lain tertutup.",
+        "Untuk SUS dan UAT, pilih angka 1 (sangat tidak setuju) sampai 5 (sangat setuju).",
+        "Untuk isian tertulis, tulis sendiri atau tekan teks bantu di bawah kotak. Teksnya masih bisa diubah. Kalimat yang berakhir titik-titik harus dilengkapi.",
+        "Setujui jawaban dengan coretan tanda tangan atau kode QR, lalu tekan Setujui dan simpan. Jawaban yang tersimpan terkunci.",
+        "Bila semua formulir selesai, tekan Unduh PDF untuk menyimpan bukti pengisian.",
+      ] },
+      { judul: "Untuk Super Administrator", poin: true, butir: [
+        "Responden: melihat kelengkapan pengisian dan mengunduh formulir kosong.",
+        "Coba sebagai responden: pilih peran, lalu tekan Mulai mencoba. Peran akun siapa pun tidak berubah.",
+        "Tanda uji: buka satu responden, pilih isiannya, dan tulis alasannya. Isian uji tetap tersimpan, tetapi tidak dihitung dalam rekap dan CSV. Tanda bisa dibatalkan.",
+        "Isian uji: melihat semua isian uji dan riwayat siapa yang menandai atau membatalkannya.",
+        "Rekap hasil: skor SUS, skor UAT, jawaban wawancara, dan unduhan CSV.",
+      ] },
+    ],
+    catatan: ["Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
     sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
   },
   {
