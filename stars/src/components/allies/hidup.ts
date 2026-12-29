@@ -23,11 +23,11 @@ function putar(kini: number) {
   const gelap = document.documentElement.classList.contains("dark");
   if (tenang()) {
     // "Kurangi gerakan": satu gambar diam, digambar ulang hanya bila suasana atau temanya berganti.
-    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0 }, gelap); }
+    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0, gulung: +t.menyatu }, gelap); }
     clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
   }
   // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
-  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && b.baca().suasana !== "diam"));
+  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.baca().suasana !== "diam")));
   if (kini - akhir >= (cepat ? 0 : 30)) {
     const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
     ganjil ^= 1; let ke = 0;
@@ -35,7 +35,7 @@ function putar(kini: number) {
       if (!b.tampak) continue;
       // Halaman dengan banyak contoh di perangkat lambat: contoh digambar bergantian, ALLIES utama tetap penuh.
       b.utang += dt; if (b.jiwa !== utama && ringan > 9 && (ke++ & 1) === ganjil) continue;
-      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
+      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
     ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
   }
   jalan();
@@ -64,7 +64,7 @@ export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, 
   const b: Butir = { k, c, p, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
   butir.add(b); pasangTatap();
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; }) : null; io?.observe(k);
-  gambar(b, tenang() ? DIAM : b.jiwa.maju(0, baca().suasana), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
+  gambar(b, tenang() ? { ...DIAM, gulung: +baca().menyatu } : b.jiwa.maju(0, baca().suasana, baca().menyatu), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
   jalan();
   return () => { butir.delete(b); io?.disconnect(); };
 }

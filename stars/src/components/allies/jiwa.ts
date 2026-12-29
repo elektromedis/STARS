@@ -30,20 +30,21 @@ class Pegas {
 /** Derau halus tanpa pola berulang yang kentara, sekitar -1 sampai 1. */
 const ayun = (t: number, s: number) => (Math.sin(t * 0.71 + s) + Math.sin(t * 1.13 + s * 2.3) * 0.6 + Math.sin(t * 0.37 + s * 4.1) * 0.9) / 2.5;
 
-export type Sikap = { alir: number; toleh: number; tunduk: number; miring: number; kelopak: number; senang: number; bingung: number; naik: number; pipih: number; /** kedipan sebelah mata kiri */ sipit: number; /** -1 cemberut, 1 senyum */ mulut: number; mangap: number; lebar: number; /** 0 sampai 1: satu detak jantung */ detak: number };
+export type Sikap = { alir: number; toleh: number; tunduk: number; miring: number; kelopak: number; senang: number; bingung: number; naik: number; pipih: number; /** kedipan sebelah mata kiri */ sipit: number; /** -1 cemberut, 1 senyum */ mulut: number; mangap: number; lebar: number; /** 0 sampai 1: satu detak jantung */ detak: number; /** 0 = pita terbentang, 1 = menggulung jadi bulat */ gulung: number };
 export class Jiwa {
   private t = 0; private kedip = 2.4; private lama: Suasana = "diam"; private alir = 0;
   private toleh = new Pegas(0, 5.2, 0.8); private tunduk = new Pegas(0, 5.2, 0.8); private miring = new Pegas(0, 4.4, 0.65);
   private kelopak = new Pegas(0.13, 26, 1); private senang = new Pegas(0, 13, 0.9); private bingung = new Pegas(0, 9, 0.9); private laju = new Pegas(1, 2.4, 1); private naik = new Pegas(0, 9, 0.42);
   private sipit = new Pegas(0, 24, 1); private mulut = new Pegas(0.4, 9, 0.8); private mangap = new Pegas(0, 14, 0.75); private lebar = new Pegas(0, 16, 0.6);
-  private detak = 0.4; private sepi = 0; private hitung = 0;
+  private gulung: Pegas | null = null; private detak = 0.4; private sepi = 0; private hitung = 0;
   /** Arah tatap dari luar (kursor atau arah lompat), -1 sampai 1; memudar sendiri. */
   /** mula = titik awal, agar beberapa tokoh dalam satu halaman tidak berkedip serempak. */
   constructor(mula = 0) { this.t = mula; this.kedip += mula; this.alir = mula * 0.9; this.detak = (0.4 + mula * 0.37) % 1; }
   tatap: { x: number; y: number; sampai: number } | null = null;
   sekarang = 0;
 
-  maju(dt: number, s: Suasana): Sikap {
+  /** diLogo = menempel di logo EMAS: pitanya menggulung jadi bulat; selain itu terbentang. Perubahannya berlangsung selama ia berpindah. */
+  maju(dt: number, s: Suasana, diLogo = false): Sikap {
     dt = Math.min(dt, 0.05); this.t += dt; this.sekarang += dt;
     const t = this.t, kerja = s === "kerja";
     if (s !== this.lama) { if (s === "senang") { this.naik.v -= 3.4; this.kedip = t + 1.6; } if (kerja) this.kedip = t; if (s === "kaget") { this.naik.v -= 2.4; this.kedip = t + 2; } this.lama = s; this.sepi = 0; }
@@ -63,11 +64,11 @@ export class Jiwa {
     return {
       alir: this.alir, toleh: this.toleh.ke(tx, dt), tunduk: this.tunduk.ke(ty, dt), miring: this.miring.ke(s === "bingung" ? 0.34 : lihat ? lihat.x * 0.2 : kantuk ? 0.16 : s === "senang" ? 0.16 * Math.sin(t * 9) : ayun(t * 0.6, 13) * 0.1, dt),
       kelopak: jepit(this.kelopak.ke(tutup, dt)), senang: jepit(this.senang.ke(s === "senang" ? 1 : 0, dt)), bingung: jepit(this.bingung.ke(s === "bingung" ? 1 : 0, dt)), naik: n, pipih: jepit(this.naik.v * 0.035, -0.09, 0.09),
-      sipit: jepit(this.sipit.ke(sebelah ? 1 : 0, dt)), mulut: this.mulut.ke(s === "senang" ? 1 : s === "bingung" ? -0.75 : kerja || kantuk || kaget ? 0.1 : sebelah ? 0.95 : 0.55, dt), mangap: jepit(this.mangap.ke(kaget ? 1 : s === "senang" ? 0.45 : 0, dt)), lebar: jepit(this.lebar.ke(kaget ? 1 : lihat ? 0.35 : 0, dt), -0.2, 1.3), detak: this.detak,
+      sipit: jepit(this.sipit.ke(sebelah ? 1 : 0, dt)), mulut: this.mulut.ke(s === "senang" ? 1 : s === "bingung" ? -0.75 : kerja || kantuk || kaget ? 0.1 : sebelah ? 0.95 : 0.55, dt), mangap: jepit(this.mangap.ke(kaget ? 1 : s === "senang" ? 0.45 : 0, dt)), lebar: jepit(this.lebar.ke(kaget ? 1 : lihat ? 0.35 : 0, dt), -0.2, 1.3), detak: this.detak, gulung: jepit((this.gulung ??= new Pegas(+diLogo, 8.5, 0.9)).ke(+diLogo, dt)),
     };
   }
 }
-export const DIAM: Sikap = { alir: 2.2, toleh: 0.12, tunduk: -0.02, miring: 0, kelopak: 0.13, senang: 0, bingung: 0, naik: 0, pipih: 0, sipit: 0, mulut: 0.55, mangap: 0, lebar: 0, detak: 0.3 };
+export const DIAM: Sikap = { alir: 2.2, toleh: 0.12, tunduk: -0.02, miring: 0, kelopak: 0.13, senang: 0, bingung: 0, naik: 0, pipih: 0, sipit: 0, mulut: 0.55, mangap: 0, lebar: 0, detak: 0.3, gulung: 0 };
 
 /* ---------- orbit logo EMAS ---------- */
 type Orbit = { az: number; m: number; r: number };

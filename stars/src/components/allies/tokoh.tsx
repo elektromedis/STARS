@@ -12,7 +12,7 @@ const jariBadan = (ukuran: number, menyatu: boolean) => (ukuran * (menyatu ? 13 
 
 /**
  * Tokoh ALLIES, gambar buatan sendiri: Si Denyut, pita cahaya berbentuk garis EKG dengan dua mata.
- * menyatu = duduk di dalam logo EMAS (tiga orbit atom) dengan pita terlipat; selain itu pitanya terbentang. Dilukis di kanvas oleh denyut.ts.
+ * menyatu = duduk di dalam logo EMAS (tiga orbit atom), pitanya menggulung jadi bulatan kecil; selain itu pitanya terbentang. Dilukis di kanvas oleh denyut.ts.
  */
 export function TokohAllies({ ukuran = UKURAN.diam, suasana = "diam", menyatu = false, sendiri = false, gelap }: { ukuran?: number; suasana?: Suasana; menyatu?: boolean; sendiri?: boolean; gelap?: boolean }) {
   const kanvas = useRef<HTMLCanvasElement>(null), kini = useRef(suasana);
