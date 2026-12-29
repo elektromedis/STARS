@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { Download, Eye, FileText, Trash2, Upload } from "lucide-react";
 import { JENIS_DOKUMEN, TERIMA_DOKUMEN, jenisDokumen, statusBerlakuDok, ukuranTeks, type Dokumen, type HasilDokumen } from "@/lib/dokumen-pengguna";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const tanggal = (v: string) => new Date(v.length === 10 ? `${v}T00:00:00+07:00` : v).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium" });
 
@@ -15,6 +16,7 @@ export function DokumenProfil({ awal, unggah, hapus, catatan }: {
 }) {
   const [daftar, setDaftar] = useState(awal);
   const [pesan, setPesan] = useState<HasilDokumen | null>(null);
+  useKabar(pesan);
   const [jenis, setJenis] = useState<string>(JENIS_DOKUMEN[0].kode);
   const [sibuk, mulai] = useTransition();
   const form = useRef<HTMLFormElement>(null);

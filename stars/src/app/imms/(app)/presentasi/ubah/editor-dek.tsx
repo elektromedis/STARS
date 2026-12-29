@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, Download, Eye, EyeOff, MonitorPlay, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { adalahBawaan, BATAS_DEK, dekBawaan, judulBawaan, SLIDE_BAWAAN, type Dek, type SlideDek } from "@/lib/dek-emas";
 import { simpanDek } from "./actions";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const isProfil = (id: string) => SLIDE_BAWAAN.some((s) => s.kode === id && s.profil);
 const BANTU: Record<string, string> = {
@@ -16,6 +17,7 @@ const BANTU: Record<string, string> = {
 export function EditorDek({ awal, unduh }: { awal: Dek; unduh: boolean }) {
   const [dek, setDek] = useState(awal), [simpanan, setSimpanan] = useState(() => JSON.stringify(awal));
   const [buka, setBuka] = useState<string | null>(null), [pesan, setPesan] = useState<{ ok?: string; error?: string }>({}), [sibuk, mulai] = useTransition();
+  useKabar(pesan);
   const berubah = JSON.stringify(dek) !== simpanan;
   useEffect(() => {
     if (!berubah) return;

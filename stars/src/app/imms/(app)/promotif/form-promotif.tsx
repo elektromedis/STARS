@@ -17,7 +17,7 @@ export function FormPromotif({ alat, terpilih, hariIni, maksFoto }: { alat: stri
   }
   const kirim = (fd: FormData) => { fd.delete("foto"); for (const f of foto) fd.append("foto", f); return simpanPromotif(fd); };
   return (
-    <FormAksi aksi={kirim} className="grid gap-3 md:grid-cols-2" aria-label="Formulir pemeliharaan promotif">
+    <FormAksi aksi={kirim} sukses="Kegiatan tersimpan." className="grid gap-3 md:grid-cols-2" aria-label="Formulir pemeliharaan promotif">
       <div><label className="lbl" htmlFor="tanggal">Tanggal kegiatan</label><input id="tanggal" name="tanggal" type="date" required max={hariIni} defaultValue={hariIni} className="isian" /></div>
       <div><label className="lbl" htmlFor="alat">Alat yang dilatihkan</label><input id="alat" name="alat" list="daftar-alat" required defaultValue={terpilih} className="isian" placeholder="Ketik nama atau kode, lalu pilih" autoComplete="off" />
         <datalist id="daftar-alat">{alat.map((a) => <option key={a} value={a} />)}</datalist></div>

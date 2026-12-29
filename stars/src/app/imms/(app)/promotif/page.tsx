@@ -71,7 +71,7 @@ export default async function Promotif({ searchParams }: { searchParams: Promise
                   <a key={f} href={`/api/imms/promotif/${f}`} target="_blank" rel="noopener">
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto dari API sendiri */}
                     <img src={`/api/imms/promotif/${f}`} alt={`Foto kegiatan ${i + 1}`} loading="lazy" className="h-12 w-16 rounded-md object-cover" /></a>))}{!foto.length && "—"}</div></td>
-                <td className="cetak-sembunyi">{mencatat && (cukup(s.user.peran, "Admin") || p.dicatatOleh === s.user.nama) && <FormAksi aksi={hapusPromotif} konfirmasi={`Hapus catatan pelatihan "${p.materi}"? Tindakan ini tidak bisa dibatalkan.`}><input type="hidden" name="id" value={p.id} /><button className="kapsul bahaya !h-7">Hapus</button></FormAksi>}</td>
+                <td className="cetak-sembunyi">{mencatat && (cukup(s.user.peran, "Admin") || p.dicatatOleh === s.user.nama) && <FormAksi aksi={hapusPromotif} sukses="Catatan pelatihan dihapus." konfirmasi={`Hapus catatan pelatihan "${p.materi}"? Tindakan ini tidak bisa dibatalkan.`}><input type="hidden" name="id" value={p.id} /><button className="kapsul bahaya !h-7">Hapus</button></FormAksi>}</td>
               </tr>); })}</tbody></Tabel>
         )}
         <Hal hal={hal} total={total} per={PER} dasar={dasar} />

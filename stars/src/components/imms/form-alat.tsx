@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { buatAlat, ubahAlat, type StatusAksi } from "@/app/admin/alat/actions";
 import { Medan, type Alat, type RuanganRingkas } from "@/components/pemeliharaan/alat-manager";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 /** Formulir data alat EMAS: isian & penyimpanan sama persis dengan formulir Alat di STARS (Admin → Alat). */
 export function FormAlatEmas({ a, units, ruangan }: { a?: Alat; units: { id: number; nama: string }[]; ruangan: RuanganRingkas[] }) {
   const router = useRouter();
   const [st, aksi, pend] = useActionState<StatusAksi, FormData>(a ? ubahAlat : buatAlat, undefined);
+  useKabar(st);
   const kode = useRef<string>("");
   useEffect(() => {
     if (!st?.ok) return;

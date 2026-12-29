@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useEffect } from "react";
 import { ubahSandiSendiri, type StatusSandi } from "@/app/akun/actions";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const ISIAN = [
   { name: "lama", label: "Sandi awal (di kartu)", auto: "current-password", min: 1 },
@@ -11,6 +12,7 @@ const ISIAN = [
 
 export function FormGantiSandi({ pengguna }: { pengguna: string }) {
   const [st, aksi, jalan] = useActionState<StatusSandi, FormData>(ubahSandiSendiri, undefined);
+  useKabar(st);
   useEffect(() => { if (st?.ok) window.location.assign("/imms"); }, [st]);
   return (
     <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); startTransition(() => aksi(fd)); }} className="space-y-3">

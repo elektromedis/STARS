@@ -10,6 +10,7 @@ import { potongFoto } from "./foto";
 import { IsianPegawai, type NilaiProfil } from "./isian";
 import { DokumenProfil, TabProfil } from "./dokumen-profil";
 import type { Dokumen } from "@/lib/dokumen-pengguna";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const TAB = ["Biodata", "Dokumen", "Data Akun"] as const;
 
@@ -38,6 +39,7 @@ export function ProfilSaya({ nama, login, peran, jabatan, unit, foto, status, ru
   };
 
   const [st, aksi, menyimpan] = useActionState<HasilProfil, FormData>(simpanProfilSaya, undefined);
+  useKabar(st); useKabar(hasilAtas);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => { if (st?.kolom) form.current?.querySelector<HTMLElement>(`[name="${st.kolom}"]`)?.focus(); }, [st]);
 

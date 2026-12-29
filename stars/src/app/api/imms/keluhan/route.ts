@@ -80,7 +80,8 @@ export async function POST(req: NextRequest) {
     await kabariSetelahSimpan(wr.id);
     return NextResponse.json({ nomor: wr.nomor });
   } catch (err) {
+    console.error("[emas] laporan keluhan:", err);
     await Promise.all(tertulis.map((n) => unlink(join(folderPermintaan(), n)).catch(() => {})));
-    return NextResponse.json({ error: `Gagal menyimpan laporan: ${err instanceof Error ? err.message : String(err)}` }, { status: 500 });
+    return NextResponse.json({ error: "Gagal menyimpan laporan. Coba lagi, atau hubungi petugas elektromedis." }, { status: 500 });
   }
 }
