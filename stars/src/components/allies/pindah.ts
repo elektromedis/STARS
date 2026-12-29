@@ -14,7 +14,7 @@ export function bingkaiLompat(dari: Kotak, ke: Kotak, n = 32) {
   const dx = dari.left + dari.width / 2 - (ke.left + ke.width / 2), dy = dari.top + dari.height / 2 - (ke.top + ke.height / 2);
   const jarak = Math.hypot(dx, dy), tinggi = Math.min(120, jarak * 0.24), s0 = ke.width ? dari.width / ke.width : 1, arah = Math.sign(-dx);
   const bingkai = Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n, e = luwes(t), udara = Math.sin(Math.PI * e), s = (s0 + (1 - s0) * e) * (1 + 0.2 * udara); // di puncak lengkung ia mendekat ke layar
+    const t = i / n, e = luwes(t), udara = Math.sin(Math.PI * e), s = (s0 + (1 - s0) * e) * (1 + 0.12 * udara); // di puncak lengkung ia mendekat ke layar
     return { transform: `translate(${(dx * (1 - e)).toFixed(2)}px, ${(dy * (1 - e) - tinggi * udara).toFixed(2)}px) rotate(${(arah * 7 * udara).toFixed(2)}deg) scale(${s.toFixed(4)})` };
   });
   return { bingkai, lama: Math.round(jepit(480 + jarak * 0.42, 540, 980)), jarak };

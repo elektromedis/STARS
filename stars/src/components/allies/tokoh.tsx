@@ -6,9 +6,9 @@ import type { Suasana } from "./orb";
 import "./tokoh.css";
 
 export type { Suasana };
-/** Ukuran kotak agar badannya 36 px saat diam (menyatu maupun lepas) dan 24 px saat bekerja. */
-export const UKURAN = { menyatu: 48, diam: 54, kerja: 36 } as const;
-const jariBadan = (ukuran: number, menyatu: boolean) => (ukuran * (menyatu ? 0.75 : 2 / 3)) / 2;
+/** Ukuran keseluruhan, orbit termasuk: 32 px di logo, 36 px di obrolan atau lepas, 24 px saat bekerja. Badannya 26 px, dan 17 px saat bekerja. */
+export const UKURAN = { menyatu: 32, diam: 36, kerja: 24 } as const;
+const jariBadan = (ukuran: number, menyatu: boolean) => (ukuran * (menyatu ? 13 / 16 : 13 / 18)) / 2;
 
 /**
  * Tokoh ALLIES, gambar buatan sendiri: bola kaca berisi aurora pelangi yang mengalir, dengan dua mata bercahaya.

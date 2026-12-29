@@ -60,7 +60,7 @@ export const DIAM: Sikap = { alir: 2.2, edar: 0.9, toleh: 0.12, tunduk: -0.02, m
 /** Kemiringan orbit. Lintasan dan bolanya memakai titik yang sama persis, jadi bola tidak bisa keluar dari lintasannya. */
 export type Orbit = { az: number; m: number; r: number; laju: number; mula: number };
 export const ORBIT_LOGO: Orbit[] = [{ az: Math.PI / 2, m: 1.2, r: 1.2, laju: 1, mula: 0.4 }, { az: Math.PI / 6, m: 1.2, r: 1.2, laju: 0.8, mula: 2.6 }, { az: (5 * Math.PI) / 6, m: 1.2, r: 1.2, laju: 1.2, mula: 4.4 }];
-export const ORBIT_LEPAS: Orbit[] = [{ az: -0.2, m: 1.22, r: 1.36, laju: 1.5, mula: 0.3 }];
+export const ORBIT_LEPAS: Orbit[] = [{ az: -0.2, m: 1.22, r: 1.32, laju: 1.5, mula: 0.3 }];
 const JAUH = 6.5;
 export function titikOrbit(o: Orbit, sudut: number): V {
   const c = Math.cos(sudut) * o.r, s = Math.sin(sudut) * o.r, y0 = s * Math.cos(o.m), z = s * Math.sin(o.m), k = JAUH / (JAUH - z);
@@ -128,10 +128,10 @@ export class Pelukis {
   /** Menggambar tokoh berpusat di (x, y). b = jari-jari badan di kanvas tujuan. */
   lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean) {
     if (!this.gambar) return;
-    this.badan(s, b < 14 ? 1.32 : 1);
+    this.badan(s, 1 + 0.32 * jepit((30 - b) / 20)); // makin kecil, matanya makin besar agar tetap terbaca;
     const orbit = menyatu ? ORBIT_LOGO : ORBIT_LEPAS;
     k.save(); k.translate(x, y + s.naik * b);
-    const sinar = k.createRadialGradient(0, 0, b * 0.8, 0, 0, b * 1.7), kuat = gelap ? 0.46 : 0.3, hs = 0.8 + 0.16 * Math.sin(s.alir * 0.3);
+    const sinar = k.createRadialGradient(0, 0, b * 0.8, 0, 0, b * 1.55), kuat = gelap ? 0.46 : 0.3, hs = 0.8 + 0.16 * Math.sin(s.alir * 0.3);
     sinar.addColorStop(0, css(hs, kuat)); sinar.addColorStop(0.45, css(hs - 0.05, kuat * 0.34)); sinar.addColorStop(1, css(hs - 0.1, 0));
     k.fillStyle = sinar; k.fillRect(-b * 1.8, -b * 1.8, b * 3.6, b * 3.6);
     orbit.forEach((o) => this.lintasan(k, b, o, s, menyatu, false));
@@ -150,13 +150,13 @@ export class Pelukis {
       const n = Math.max(3, Math.ceil(Math.abs(sampai - dari) * 11)); let ada = false;
       k.beginPath();
       for (let i = 0; i <= n; i++) { const p = titikOrbit(o, dari + ((sampai - dari) * i) / n); if (p[2] >= -1e-6 !== depan) { ada = false; continue; } if (ada) k.lineTo(p[0] * b, p[1] * b); else k.moveTo(p[0] * b, p[1] * b); ada = true; }
-      k.strokeStyle = warna; k.lineWidth = Math.max(0.7, tebal * b); k.lineJoin = "round"; k.stroke();
+      k.strokeStyle = warna; k.lineWidth = Math.max(0.6, tebal * b); k.lineJoin = "round"; k.stroke();
     };
-    k.lineCap = "round"; jejak(depan ? 0 : Math.PI + 1e-3, depan ? Math.PI : 2 * Math.PI - 1e-3, depan ? 0.085 : 0.06, garis);
+    k.lineCap = "round"; jejak(depan ? 0 : Math.PI + 1e-3, depan ? Math.PI : 2 * Math.PI - 1e-3, depan ? 0.066 : 0.048, garis);
     const p = titikOrbit(o, bola), h = 0.72 + 0.2 * Math.sin(s.alir * 0.25 + o.mula), redup = samar && Math.hypot(p[0], p[1]) < 0.86 ? 0.4 : 1;
-    for (let i = 1; i <= 7; i++) jejak(bola - i * 0.13, bola, 0.03 + 0.012 * (8 - i), css(h, 0.13 * redup));
+    for (let i = 1; i <= 7; i++) jejak(bola - i * 0.13, bola, 0.02 + 0.008 * (8 - i), css(h, 0.13 * redup));
     if (p[2] >= 0 !== depan) return;
-    const r = b * 0.115 * (JAUH / (JAUH - p[2])) * (1 + 0.16 * (p[2] / o.r)), X = p[0] * b, Y = p[1] * b;
+    const r = Math.max(1.1, b * 0.082) * (JAUH / (JAUH - p[2])) * (1 + 0.16 * (p[2] / o.r)), X = p[0] * b, Y = p[1] * b;
     k.globalAlpha = redup;
     const sinar = k.createRadialGradient(X, Y, r * 0.4, X, Y, r * 2.5); sinar.addColorStop(0, css(h, 0.6)); sinar.addColorStop(1, css(h, 0)); k.fillStyle = sinar; k.beginPath(); k.arc(X, Y, r * 2.5, 0, 7); k.fill();
     const isi = k.createRadialGradient(X - r * 0.35, Y - r * 0.4, r * 0.05, X, Y, r); isi.addColorStop(0, "#fff"); isi.addColorStop(0.5, "#f1ecff"); isi.addColorStop(1, css(h, 1)); k.fillStyle = isi; k.beginPath(); k.arc(X, Y, r, 0, 7); k.fill();
