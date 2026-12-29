@@ -1,0 +1,658 @@
+/**
+ * Pedoman pengguna EMAS: SATU sumber untuk halaman /imms/pedoman, unduhan PDF, dan unduhan Word.
+ *
+ * Aturan (lihat juga AGENTS.md, "Pedoman EMAS"):
+ * - Setiap PR yang mengubah EMAS memperbarui bab terkait di sini, menambah satu catatan teratas di RIWAYAT,
+ *   lalu menjalankan `npm run pedoman:kunci`. Uji tests/imms/pedoman-emas.test.ts gagal bila terlewat.
+ * - Tulis hanya yang sudah ada di kode PR ini. Fitur di PR lain yang belum digabung masuk menunggu.ts.
+ * - Repo ini publik. Jangan menulis alamat server, sandi, batas penguncian akun, rincian keamanan, atau data orang.
+ *   Pedoman Teknis tidak disimpan di sini.
+ * - Pakai huruf dan tanda baca biasa (font PDF tidak punya panah atau tanda lebih-kecil-sama-dengan).
+ *
+ * Berkas ini tidak boleh mengimpor modul lain: scripts/pedoman-emas.mjs membacanya langsung dengan Node.
+ */
+
+/** `poin`: daftar biasa, bukan langkah berurutan. */
+export type Langkah = { judul?: string; poin?: true; butir: string[] };
+export type Bab = {
+  id: string;
+  judul: string;
+  /** Terbaca tanpa akun. Tanpa tanda ini, bab hanya tampil setelah masuk. */
+  umum?: true;
+  menu: string;
+  /** Halaman yang dijelaskan bab ini, untuk tautan "Buka halaman". */
+  buka?: string;
+  siapa: string;
+  isi: string;
+  langkah: Langkah[];
+  catatan?: string[];
+  /** Berkas (relatif ke src/) yang perilakunya dijelaskan bab ini. Akhiri dengan "/" untuk seluruh folder. */
+  sumber: string[];
+};
+
+/** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
+export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
+  {
+    tanggal: "2026-12-29",
+    bab: [],
+    ubah: [
+      "Pedoman pertama yang tersimpan bersama aplikasi. Isinya disusun ulang dari EMAS yang tayang per 29 Desember 2026.",
+      "Yang berbeda dari naskah 26 Desember 2026: lapor kerusakan, lacak laporan, nilai EM, jadwal, inspeksi, kalibrasi, suku cadang, penghapusan, dan jejak audit.",
+      "Bab baru: ALLIES, presentasi, akun saya, notifikasi, kuesioner penelitian, dan pengaturan tampilan.",
+    ],
+  },
+];
+
+const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+export const tanggalPanjang = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${BULAN[m - 1]} ${y}`; };
+/** Nomor versi untuk catatan riwayat ke-i (0 = terbaru). Catatan pertama = 1.0, lalu 1.1, 1.2, dan seterusnya. */
+export const nomorVersi = (i = 0) => `1.${RIWAYAT.length - 1 - i}`;
+export const VERSI = nomorVersi();
+export const TANGGAL = tanggalPanjang(RIWAYAT[0].tanggal);
+
+/**
+ * Naskah resmi (Keputusan Direktur beserta lampirannya) adalah dokumen terpisah. Isinya tidak ikut berubah dari sini:
+ * bila perlu, dibuat naskah versi baru yang ditandatangani lagi.
+ */
+export const NASKAH_RESMI = {
+  tanggal: "26 Desember 2026",
+  pesan: "Pedoman ini mengikuti aplikasi dan bisa berubah. Naskah pedoman resmi rumah sakit adalah dokumen terpisah dan tidak berubah sendiri.",
+  beda: [
+    "Lapor kerusakan: kini satu halaman dengan tiga bagian, bukan empat langkah.",
+    "Lacak laporan: kini menampilkan laporan yang dikirim dari perangkat yang sama, bukan mengetik nomor.",
+    "Nilai EM: skor diisi di kartu alat, bukan di menu Nilai EM.",
+    "Jadwal: kini daftar per bulan dengan pilihan rentang waktu, bukan tampilan bulanan dan tahunan.",
+    "Kalibrasi dan suku cadang: di EMAS hanya dibaca. Pencatatannya di STARS.",
+    "Penghapusan: pemeriksaan dan persetujuannya di STARS, menu HTM WHO 2025.",
+    "Jejak audit: menampilkan 300 catatan terbaru tanpa saringan.",
+  ],
+};
+
+export const BAB: Bab[] = [
+  {
+    id: "mengenal",
+    judul: "Mengenal EMAS",
+    umum: true,
+    menu: "Beranda",
+    buka: "/imms",
+    siapa: "Semua orang",
+    isi: "EMAS (Elektromedik: Manajemen Alat dan Servis) mencatat alat elektromedik, menjadwalkan pemeliharaannya, dan mengurus laporan kerusakan sampai selesai.",
+    langkah: [
+      { poin: true, butir: [
+        "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
+        "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
+        "Di komputer, menu ada di bagian atas atau kiri. Di HP, tekan tombol menu atau pakai bilah menu di bawah layar.",
+      ] },
+    ],
+    catatan: [
+      "Susunan dan warna layar bisa berbeda karena pengelola dapat memilih versi tampilan. Nama menu dan langkah di pedoman ini tetap berlaku.",
+      "EMAS dan STARS memakai data yang sama. Data yang diubah di satu tempat ikut berubah di tempat lain.",
+    ],
+    sumber: [
+      "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
+    ],
+  },
+  {
+    id: "masuk",
+    judul: "Masuk, daftar, dan ganti sandi",
+    umum: true,
+    menu: "Masuk",
+    buka: "/imms/login",
+    siapa: "Pegawai yang memakai akun",
+    isi: "Pegawai yang mendapat kartu akun langsung masuk. Yang belum punya akun mendaftar lalu menunggu persetujuan.",
+    langkah: [
+      { judul: "Masuk", butir: [
+        "Buka halaman Masuk, lalu isi email atau nama pengguna dan kata sandi.",
+        "Tekan Masuk. Bila memakai sandi awal dari kartu akun, EMAS meminta sandi baru sebelum halaman lain bisa dibuka.",
+      ] },
+      { judul: "Daftar akun baru", butir: [
+        "Buka tab Daftar.",
+        "Isi nama lengkap, email, jabatan atau keperluan, dan kata sandi. Unit kerja boleh kosong.",
+        "Kata sandi minimal 8 karakter, berisi huruf dan angka.",
+        "Tekan Daftar. Akun baru bisa dipakai setelah disetujui Unit Elektromedik.",
+      ] },
+    ],
+    catatan: [
+      "Lupa sandi: hubungi Unit Elektromedik untuk mendapat sandi sementara.",
+      "Terlalu banyak sandi salah membuat akun tertahan sebentar. Tunggu beberapa menit, lalu coba lagi.",
+      "Satu akun untuk satu orang. Tindakan di EMAS tercatat atas nama pemilik akun.",
+      "Tekan Keluar setelah memakai komputer bersama.",
+    ],
+    sumber: ["app/imms/login/", "app/imms/daftar/", "app/imms/ganti-sandi/", "app/imms/syarat/", "app/imms/privasi/", "components/imms/masuk/", "lib/wajib-sandi.ts", "lib/masuk-google.ts"],
+  },
+  {
+    id: "lapor",
+    judul: "Lapor kerusakan",
+    umum: true,
+    menu: "Lapor Kerusakan",
+    buka: "/imms/lapor",
+    siapa: "Semua orang, tanpa akun",
+    isi: "Satu halaman dengan tiga bagian. Hanya nama alat, uraian kerusakan, dan nama pelapor yang wajib diisi. Isian yang sudah terisi diberi tanda Terisi berwarna hijau.",
+    langkah: [
+      { judul: "1. Scan atau cari", butir: [
+        "Scan stiker QR pada alat, atau ketik nama, merek, atau nomor seri lalu pilih dari daftar.",
+        "Alat yang tidak ada di daftar cukup diketik namanya.",
+        "Unit kerja dan rincian lokasi boleh diisi agar teknisi cepat menemukan alatnya.",
+      ] },
+      { judul: "2. Cerita masalah", butir: [
+        "Tulis gejalanya, sejak kapan, dan dampaknya ke pelayanan. Contoh gejala bisa diketuk untuk menambah tulisan.",
+        "Pilih tingkat urgensi: Rendah, Normal, Tinggi, atau Darurat.",
+        "Foto (paling besar 5 MB) atau video (paling besar 20 MB) boleh ditambahkan. Jangan sampai data atau wajah pasien terlihat.",
+      ] },
+      { judul: "3. Nama dan kirim", butir: [
+        "Isi nama Anda. Nomor WhatsApp dan tanda tangan boleh kosong.",
+        "Periksa ringkasan, lalu tekan Kirim laporan.",
+        "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
+      ] },
+    ],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS."],
+    sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
+  },
+  {
+    id: "lacak",
+    judul: "Lacak laporan dan periksa tanda tangan",
+    umum: true,
+    menu: "Lacak Laporan",
+    buka: "/imms/riwayat",
+    siapa: "Semua orang, tanpa akun",
+    isi: "Halaman ini menampilkan laporan yang dikirim dari perangkat dan browser yang sama, lengkap dengan statusnya.",
+    langkah: [
+      { judul: "Melihat status laporan", butir: [
+        "Buka Lacak Laporan di HP atau komputer yang dipakai melapor.",
+        "Pilih laporan untuk melihat perkembangannya.",
+        "Bila laporan tidak muncul, misalnya karena ganti HP, sebutkan nomor laporan ke Unit Elektromedik.",
+      ] },
+      { judul: "Memeriksa tanda tangan di PDF", butir: [
+        "Pindai kode QR di dekat tanda tangan pada PDF laporan.",
+        "Halaman yang terbuka menunjukkan siapa yang menandatangani, kapan, dan apakah isi laporan masih asli.",
+      ] },
+    ],
+    sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/"],
+  },
+  {
+    id: "peran",
+    judul: "Siapa boleh apa",
+    menu: "Semua menu",
+    siapa: "Semua pemilik akun",
+    isi: "Hak akses mengikuti peran akun. Pengelola juga bisa mematikan halaman atau tindakan tertentu untuk satu peran, jadi menu Anda bisa lebih sedikit dari daftar ini.",
+    langkah: [
+      { poin: true, butir: [
+        "Pelapor: melapor kerusakan dan melihat laporan unitnya, tanpa data alat.",
+        "Pengguna Ruangan: melapor kerusakan dan melihat alat di ruangannya.",
+        "Penanggung Jawab Ruangan: seperti Pengguna Ruangan, ditambah menandatangani hasil perbaikan.",
+        "Pemantau: hanya melihat alat, jadwal, dan laporan kerusakan semua ruangan.",
+        "Elektromedis (teknisi): mengelola data alat, menilai EM, serta mengerjakan pemeliharaan, inspeksi, dan perbaikan.",
+        "Kepala Instalasi: memvalidasi nilai EM dan jadwal.",
+        "Pimpinan: menyetujui atau menolak usulan suku cadang dan pihak ketiga.",
+        "Administrator: ditambah jejak audit, sinkron data, dan keputusan permintaan alat.",
+        "Super Administrator: ditambah seluruh pengaturan di CMS.",
+      ] },
+    ],
+    catatan: [
+      "Selama belum ada akun Kepala Instalasi atau Pimpinan, admin sistem menggantikan tugasnya. Penggantian itu ditulis di jejak audit.",
+      "Tamu dan Dosen Pembimbing hanya melihat. Mereka tidak bisa mengubah data.",
+    ],
+    sumber: ["lib/role-daftar.ts", "lib/role.ts", "lib/peran.ts", "lib/imms-sesi.ts", "lib/lingkup-alat.ts", "lib/emas.ts"],
+  },
+  {
+    id: "inventaris",
+    judul: "Mencari alat dan membaca kartu alat",
+    menu: "Inventaris > Inventaris Alat",
+    buka: "/imms/inventaris",
+    siapa: "Semua pemilik akun yang boleh melihat alat",
+    isi: "Daftar alat elektromedik aktif. Setiap alat punya kartu berisi data dan seluruh riwayatnya.",
+    langkah: [
+      { judul: "Mencari alat", butir: [
+        "Ketik nama, kode, merek, model, nomor seri, atau kode ASPAK dan SIMAK di kotak cari.",
+        "Saring menurut unit kerja atau kondisi. Daftar menampilkan 50 alat per halaman.",
+        "Cara cepat: pindai barcode atau QR alat dengan tombol kamera, atau ketik kodenya di kotak barcode. Bila tepat satu alat cocok, kartunya langsung terbuka.",
+      ] },
+      { judul: "Membaca kartu alat", poin: true, butir: [
+        "Kartu berisi identitas, nomenklatur, dokumen, nilai EM, kalibrasi, pekerjaan, laporan kerusakan, pelatihan, dan perpindahan lokasi.",
+        "Tombol di kartu: cetak label QR, laporkan kerusakan, usulkan penghapusan, dan inspeksi sekarang. Tombol yang muncul mengikuti hak akses Anda.",
+      ] },
+    ],
+    catatan: ["Alat dengan nomor seri yang sama diberi tanda. Laporkan ke Unit Elektromedik bila salah satunya keliru."],
+    sumber: ["app/imms/(app)/inventaris/", "app/imms/(app)/pindai/", "components/imms/pindai-kamera.tsx", "lib/alat-ganda.ts"],
+  },
+  {
+    id: "data-alat",
+    judul: "Menambah dan mengubah data alat",
+    menu: "Inventaris > Kelola Data Alat",
+    buka: "/imms/data-alat",
+    siapa: "Teknisi ke atas",
+    isi: "Tempat mendaftarkan alat baru, membetulkan data, dan mengimpor banyak alat sekaligus.",
+    langkah: [
+      { judul: "Satu alat", butir: [
+        "Cari alatnya untuk diubah, atau mulai isian baru.",
+        "Isi identitas, unit kerja, ruangan, dan foto alat, lalu simpan.",
+        "Dokumen seperti buku petunjuk atau sertifikat diunggah setelah data alat tersimpan.",
+      ] },
+      { judul: "Banyak alat dari Excel atau CSV", butir: [
+        "Buka Impor Data Alat, lalu pilih berkas .xlsx, .xls, atau .csv.",
+        "Periksa hasil pembacaan berkas sebelum menyimpan.",
+        "Akun tanpa izin impor hanya bisa memeriksa berkas, tidak menyimpannya.",
+      ] },
+    ],
+    sumber: ["app/imms/(app)/data-alat/", "components/imms/form-alat.tsx", "lib/dokumen-alat.ts"],
+  },
+  {
+    id: "nomenklatur",
+    judul: "Nomenklatur alat",
+    menu: "Inventaris > Nomenklatur",
+    buka: "/imms/nomenklatur",
+    siapa: "Semua pemilik akun yang boleh melihat alat",
+    isi: "Padanan nama dan kode alat menurut ASPAK, SIMAK BMD, dan SIERA. Halaman ini hanya untuk dibaca.",
+    langkah: [{ poin: true, butir: [
+      "Cari nama alat atau kodenya untuk melihat padanannya.",
+      "Untuk membetulkan padanan, ubah di Google Sheet nomenklatur. EMAS mengambil perubahannya sendiri secara berkala.",
+    ] }],
+    sumber: ["app/imms/(app)/nomenklatur/", "lib/nomenklatur-sheet.ts", "lib/padanan-nomenklatur.ts"],
+  },
+  {
+    id: "nilai-em",
+    judul: "Nilai EM",
+    menu: "Inventaris > Nilai EM",
+    buka: "/imms/nilai-em",
+    siapa: "Teknisi menilai, Kepala Instalasi memvalidasi",
+    isi: "Nilai EM menentukan alat mana yang masuk program pemeliharaan dan seberapa sering diperiksa. Nilai EM = fungsi + risiko + kebutuhan pemeliharaan + riwayat kerusakan.",
+    langkah: [
+      { judul: "Memberi nilai", butir: [
+        "Buka kartu alat dari Inventaris Alat. Skor diisi di sana, bukan di menu Nilai EM.",
+        "Pilih skor fungsi (2 sampai 10), risiko (1 sampai 5), dan kebutuhan pemeliharaan (1 sampai 5).",
+        "Riwayat awal boleh diisi dari -2 sampai +2 menurut pengetahuan teknisi, lalu simpan.",
+      ] },
+      { judul: "Memvalidasi", butir: [
+        "Buka menu Nilai EM dan saring yang belum divalidasi.",
+        "Centang alat yang nilainya sudah benar, lalu tekan tombol validasi.",
+        "Nilai yang berubah lagi harus divalidasi ulang.",
+      ] },
+      { judul: "Arti nilainya", poin: true, butir: [
+        "Kurang dari 12: tidak dijadwalkan.",
+        "12 sampai 14: inspeksi setahun sekali.",
+        "15 sampai 18: inspeksi setahun dua kali.",
+        "19 ke atas: inspeksi setahun tiga kali.",
+        "Alat yang masuk program juga mendapat pemeliharaan terencana: tiap 6 bulan bila skor pemeliharaannya 4 atau 5, selain itu tiap 12 bulan.",
+      ] },
+    ],
+    catatan: [
+      "Skor riwayat dihitung dari kerusakan 30 bulan terakhir. Selama catatan EMAS belum mencapai 30 bulan sejak penilaian pertama, dipakai yang lebih tinggi antara hitungan itu dan riwayat awal dari teknisi.",
+      "Nilai EM dan jadwal dihitung ulang setiap kali perbaikan selesai. Administrator juga bisa menekan Hitung ulang semua.",
+    ],
+    sumber: ["app/imms/(app)/nilai-em/", "app/imms/actions.ts", "lib/imms-hitung.ts", "lib/risiko-who.ts", "lib/imms.ts"],
+  },
+  {
+    id: "jadwal",
+    judul: "Jadwal",
+    menu: "Pemeliharaan > Jadwal",
+    buka: "/imms/jadwal",
+    siapa: "Semua melihat, teknisi mengerjakan, Kepala Instalasi memvalidasi",
+    isi: "Jadwal inspeksi dan pemeliharaan dibuat otomatis dari nilai EM. Tanggalnya jatuh di hari kerja dan dibagi agar pekerjaan sehari tidak menumpuk.",
+    langkah: [
+      { judul: "Mengerjakan jadwal", butir: [
+        "Pilih rentang 30 hari, 90 hari, 1 tahun, atau Semua. Daftar dikelompokkan per bulan.",
+        "Saring menurut kegiatan (inspeksi atau pemeliharaan) atau yang belum divalidasi.",
+        "Tekan Kerjakan. EMAS membuat perintah kerja dan langsung membukanya.",
+      ] },
+      { judul: "Memvalidasi jadwal", butir: ["Centang jadwal yang benar, lalu tekan tombol validasi. Jadwal yang intervalnya berubah harus divalidasi ulang."] },
+    ],
+    catatan: [
+      "Jadwal yang belum divalidasi tetap bisa dikerjakan. Perintah kerjanya diberi tanda belum divalidasi.",
+      "Setelah pekerjaan selesai, tanggal berikutnya dihitung sendiri.",
+    ],
+    sumber: ["app/imms/(app)/jadwal/", "app/imms/actions.ts", "lib/imms.ts", "lib/hari-kerja.ts"],
+  },
+  {
+    id: "terencana",
+    judul: "Pemeliharaan terencana",
+    menu: "Pemeliharaan > Pemeliharaan Terencana",
+    buka: "/imms/terencana",
+    siapa: "Teknisi ke atas",
+    isi: "Pekerjaan pemeliharaan rutin yang dibuat dari Jadwal.",
+    langkah: [{ butir: [
+      "Buka perintah kerja dari daftar, atau tekan Kerjakan di Jadwal.",
+      "Centang setiap butir yang dikerjakan. Bila ada yang dilewati, alasannya wajib ditulis di catatan.",
+      "Isi suku cadang dan biaya bila ada.",
+      "Pilih hasil uji fungsi: Laik atau Tidak laik, lalu simpan.",
+    ] }],
+    catatan: ["Bila hasilnya tidak laik, EMAS membuat laporan kerusakan sendiri."],
+    sumber: ["app/imms/(app)/terencana/", "app/imms/actions.ts", "components/imms/daftar-wo.tsx"],
+  },
+  {
+    id: "inspeksi",
+    judul: "Inspeksi",
+    menu: "Pemeliharaan > Inspeksi",
+    buka: "/imms/inspeksi",
+    siapa: "Teknisi ke atas",
+    isi: "Pemeriksaan keberadaan, fisik, keamanan listrik, dan kinerja alat. Mulai dari Jadwal, atau tekan Inspeksi sekarang di kartu alat.",
+    langkah: [{ butir: [
+      "Pilih apakah alatnya ada. Bila tidak ada, cukup tulis catatan lalu simpan.",
+      "Isi kondisi fisik dan kelengkapan aksesoris.",
+      "Tulis hasil ukur keamanan listrik. EMAS langsung membandingkannya dengan batasnya. Kosongkan yang tidak diukur.",
+      "Tambahkan hasil ukur kinerja beserta batasnya, lalu tulis alat ukur yang dipakai.",
+      "Periksa kesimpulan Laik pakai atau Tidak laik yang muncul di bawah, lalu tekan Simpan hasil inspeksi.",
+    ] }],
+    catatan: [
+      "Hasil yang tidak bisa dibandingkan otomatis meminta Anda memilih Lolos atau Gagal.",
+      "Kesimpulan boleh diubah bila tidak tepat. Alasannya wajib ditulis dan tercatat di jejak audit.",
+      "Tidak laik: laporan kerusakan dibuat sendiri. Masalah aksesoris: dicatat di data alat.",
+    ],
+    sumber: ["app/imms/(app)/inspeksi/", "app/imms/actions.ts", "components/imms/lembar-inspeksi.tsx", "lib/batas-ukur.ts"],
+  },
+  {
+    id: "promotif",
+    judul: "Pemeliharaan promotif",
+    menu: "Pemeliharaan > Pemeliharaan Promotif",
+    buka: "/imms/promotif",
+    siapa: "Semua melihat, teknisi mencatat",
+    isi: "Catatan pelatihan cara memakai dan merawat alat untuk pengguna ruangan.",
+    langkah: [{ butir: [
+      "Catat setelah pelatihan dilaksanakan. Tanggal yang belum terjadi ditolak.",
+      "Pilih alat dari daftar yang muncul, lalu isi materi, pemateri, dan nama peserta satu per baris.",
+      "Tambahkan foto bila ada (paling banyak 8), lalu simpan.",
+      "Lihat catatannya per kegiatan atau per ruangan.",
+    ] }],
+    catatan: ["Catatan yang salah bisa dihapus oleh pencatatnya atau Administrator."],
+    sumber: ["app/imms/(app)/promotif/", "app/imms/actions-promotif.ts", "lib/promotif.ts"],
+  },
+  {
+    id: "keluhan",
+    judul: "Menangani laporan kerusakan",
+    menu: "Perbaikan > Laporan Keluhan",
+    buka: "/imms/keluhan",
+    siapa: "Semua melihat laporan yang boleh dilihatnya, teknisi menerima atau menolak",
+    isi: "Semua laporan kerusakan, baik dari halaman Lapor Kerusakan maupun yang ditulis di sini. Tersedia tiga tab: Menunggu, Diproses, dan Selesai / ditolak.",
+    langkah: [
+      { judul: "Melapor dengan akun", butir: [
+        "Isi formulir Laporan keluhan baru. Pilih alat dari daftar agar laporan tertaut ke kartunya.",
+        "Tambahkan foto, video, atau dokumen bila ada, lalu tekan Kirim laporan.",
+      ] },
+      { judul: "Menerima atau menolak (teknisi)", butir: [
+        "Tetapkan prioritas, lalu tekan Terima. Perintah kerja dibuat dan alat ditandai dalam perbaikan.",
+        "Bila laporan tidak tepat, tulis alasannya lalu tekan Tolak.",
+      ] },
+      { judul: "Berkirim pesan", butir: ["Buka nomor laporan untuk membaca bukti, berkirim pesan dengan pelapor, dan melihat tanda tangan."] },
+    ],
+    catatan: ["Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari."],
+    sumber: ["app/imms/(app)/keluhan/", "app/imms/actions.ts", "app/api/imms/keluhan/", "components/imms/form-keluhan.tsx", "components/imms/bukti.tsx", "components/imms/daftar-bukti.tsx", "components/imms/hapus-konfirmasi.tsx", "lib/bukti.ts"],
+  },
+  {
+    id: "perbaikan",
+    judul: "Perbaikan, persetujuan, dan tanda tangan",
+    menu: "Perbaikan > Perintah Kerja dan Persetujuan Usulan",
+    buka: "/imms/perbaikan",
+    siapa: "Teknisi mengerjakan, Pimpinan memutuskan usulan",
+    isi: "Satu perintah kerja berjalan dari analisis, usulan bila perlu, pelaksanaan, uji fungsi, sampai selesai.",
+    langkah: [
+      { judul: "Teknisi", butir: [
+        "Buka perintah kerja, tulis analisis kerusakan, lalu pilih pelaksana: internal atau pihak ketiga.",
+        "Bila perlu suku cadang atau pihak ketiga, isi usulan dan perkiraan biayanya. Usulan dikirim ke pimpinan.",
+        "Setelah disetujui, tekan Mulai perbaikan. Tanpa usulan, pekerjaan langsung berjalan.",
+        "Tulis laporan hasil, suku cadang, dan biaya, lalu pilih uji fungsi Laik atau Tidak laik.",
+        "Unggah bukti sebelum dan sesudah bila ada. Lembar kerja bisa dicetak.",
+      ] },
+      { judul: "Pimpinan", butir: [
+        "Buka Persetujuan Usulan.",
+        "Tekan Setujui atau Tolak. Alasan wajib ditulis bila menolak.",
+      ] },
+      { judul: "Tanda tangan laporan", poin: true, butir: [
+        "Pelapor: goresan saat melapor, atau tanda tangan ber-QR.",
+        "Teknisi: menandatangani setelah perbaikan selesai.",
+        "Penanggung jawab ruangan: menyetujui hasil setelah teknisi menandatangani.",
+        "Dokumen lengkap bila ketiganya ada. PDF-nya bisa dibuka dan diunduh dari halaman laporan.",
+      ] },
+    ],
+    catatan: [
+      "Selama satu unit belum punya Penanggung Jawab Ruangan yang memakai akunnya, Pengguna Ruangan unit itu boleh mewakili.",
+      "Hanya Administrator yang bisa membatalkan atau menghapus perintah kerja.",
+    ],
+    sumber: ["app/imms/(app)/perbaikan/", "app/imms/(app)/persetujuan/", "app/imms/actions.ts", "app/imms/actions-ttd.ts", "components/imms/panel-ttd.tsx", "components/imms/daftar-wo.tsx", "components/imms/cetak.tsx", "lib/emas-ttd.ts", "lib/lembar-kerja.ts"],
+  },
+  {
+    id: "penilaian",
+    judul: "Penilaian hasil perbaikan",
+    menu: "Perbaikan > Penilaian Perbaikan",
+    buka: "/imms/penilaian",
+    siapa: "Pengguna ruangan",
+    isi: "Setelah teknisi selesai, ruangan memastikan alatnya benar-benar berfungsi.",
+    langkah: [{ butir: [
+      "Pilih Berfungsi atau Belum berfungsi.",
+      "Beri nilai layanan 1 sampai 5 dan catatan bila perlu.",
+      "Tekan Kirim konfirmasi.",
+    ] }],
+    catatan: ["Bila dipilih Belum berfungsi, EMAS membuat laporan tindak lanjut sendiri."],
+    sumber: ["app/imms/(app)/penilaian/", "app/imms/actions-trilux.ts", "lib/emas.ts"],
+  },
+  {
+    id: "permintaan-alat",
+    judul: "Permintaan alat",
+    menu: "Perbaikan > Permintaan Alat",
+    buka: "/imms/permintaan-alat",
+    siapa: "Semua pemilik akun mengajukan, Administrator memutuskan",
+    isi: "Untuk meminta alat baru atau pinjaman dari ruangan lain.",
+    langkah: [
+      { judul: "Mengajukan", butir: [
+        "Isi ruangan dan sampai lima nama alat beserta jumlahnya.",
+        "Tulis alasan dan dampaknya pada pelayanan, lalu tekan Kirim permintaan.",
+        "Selama belum diputuskan, permintaan masih bisa dibatalkan.",
+      ] },
+      { judul: "Memutuskan", butir: [
+        "Administrator menetapkan jumlah yang disetujui dan memilih Pengadaan, Mutasi, Relokasi, atau Ditolak.",
+        "Teknisi mencatat jumlah yang sudah terpenuhi.",
+      ] },
+    ],
+    sumber: ["app/imms/(app)/permintaan-alat/", "app/imms/actions-trilux.ts", "lib/emas.ts"],
+  },
+  {
+    id: "penghapusan",
+    judul: "Usulan penghapusan alat",
+    menu: "Inventaris > Usulan Penghapusan",
+    buka: "/imms/penghapusan",
+    siapa: "Teknisi ke atas",
+    isi: "Mengusulkan alat yang tidak layak dipakai lagi. Alat belum terhapus hanya karena diusulkan.",
+    langkah: [{ butir: [
+      "Pilih alat, atau tekan Usulkan penghapusan di kartu alat.",
+      "Pilih alasan dan tujuan, tambahkan keterangan, lalu ajukan.",
+      "Pemeriksaan dan persetujuannya dilakukan di STARS, menu HTM WHO 2025.",
+      "Unduh daftar usulan dalam bentuk Excel untuk pengelola aset.",
+    ] }],
+    sumber: ["app/imms/(app)/penghapusan/", "app/api/imms/penghapusan/", "app/imms/actions-trilux.ts", "lib/penghapusan.ts"],
+  },
+  {
+    id: "kalibrasi",
+    judul: "Kalibrasi",
+    menu: "Inventaris > Kalibrasi",
+    buka: "/imms/kalibrasi",
+    siapa: "Teknisi ke atas",
+    isi: "Menampilkan alat yang kalibrasinya sudah kedaluwarsa atau habis dalam 60 hari. Halaman ini hanya untuk dibaca.",
+    langkah: [{ butir: [
+      "Periksa daftar yang kedaluwarsa dan yang akan habis.",
+      "Unggah sertifikat baru di STARS, menu Kalibrasi. Status di EMAS ikut berubah.",
+    ] }],
+    sumber: ["app/imms/(app)/kalibrasi/"],
+  },
+  {
+    id: "kir",
+    judul: "Kartu inventaris ruangan dan label QR",
+    menu: "Inventaris > Kartu Inventaris Ruangan",
+    buka: "/imms/kir",
+    siapa: "Pemilik akun yang boleh melihat alat. Pengguna ruangan hanya melihat unitnya",
+    isi: "Kartu inventaris ruangan (KIR) memuat semua alat aktif di satu ruangan.",
+    langkah: [{ butir: [
+      "Cari ruangannya, atau saring menurut unit kerja.",
+      "Tekan KIR untuk membuka PDF berformat Permendagri 47/2021.",
+      "Tekan Label QR untuk mencetak label semua alat di ruangan itu.",
+    ] }],
+    sumber: ["app/imms/(app)/kir/"],
+  },
+  {
+    id: "suku-cadang",
+    judul: "Suku cadang dan bahan habis pakai",
+    menu: "Logistik > Suku Cadang & BHP",
+    buka: "/imms/suku-cadang",
+    siapa: "Teknisi ke atas",
+    isi: "Menampilkan persediaan suku cadang dan bahan habis pakai. Halaman ini hanya untuk dibaca.",
+    langkah: [{ poin: true, butir: ["Cari barang untuk melihat sisa persediaannya.", "Penambahan dan pengurangan stok dicatat di STARS, menu Stok & BHP."] }],
+    sumber: ["app/imms/(app)/suku-cadang/"],
+  },
+  {
+    id: "laporan",
+    judul: "Laporan dan indikator",
+    menu: "Laporan > Laporan & Indikator",
+    buka: "/imms/laporan",
+    siapa: "Teknisi ke atas",
+    isi: "Rekap pelayanan elektromedik per bulan atau per tahun, untuk semua unit atau satu unit.",
+    langkah: [
+      { butir: [
+        "Pilih periode dan unit kerja, lalu tekan Tampilkan.",
+        "Unduh dalam bentuk Excel atau PDF, atau cetak halamannya.",
+      ] },
+      { judul: "Arti angkanya", poin: true, butir: [
+        "Waktu tanggap: dari laporan masuk sampai analisis pertama disimpan. Targetnya paling lama 15 menit.",
+        "Downtime: dari laporan masuk sampai perbaikan selesai.",
+        "MTTR: rata-rata lama perbaikan.",
+        "Pemeliharaan tepat waktu: selesai pada atau sebelum tanggal jatuh tempo.",
+        "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya.",
+      ] },
+    ],
+    sumber: ["app/imms/(app)/laporan/", "app/api/imms/laporan/", "lib/imms-laporan.ts", "lib/imms-hitung.ts"],
+  },
+  {
+    id: "audit-sinkron",
+    judul: "Jejak audit dan sinkron data",
+    menu: "Laporan > Jejak Audit dan Sinkron Data",
+    buka: "/imms/audit",
+    siapa: "Administrator ke atas",
+    isi: "Jejak Audit mencatat siapa mengubah apa dan kapan. Sinkron Data mengambil data dari sistem lain.",
+    langkah: [
+      { judul: "Jejak audit", butir: ["Halaman menampilkan 300 catatan terbaru. Catatan tidak bisa diubah dari sini."] },
+      { judul: "Sinkron data", poin: true, butir: [
+        "Tersedia untuk SIMGPS, TRILUX CMMS PLUS, dan nomenklatur dari Google Sheet. Data TRILUX Lite tinggal arsip.",
+        "Sinkron berjalan sendiri menurut jadwalnya. Tekan tombol sinkron bila perlu data terbaru saat itu.",
+        "Alat dari sistem lain yang belum cocok dipasangkan sendiri lewat halaman ini.",
+      ] },
+    ],
+    sumber: ["app/imms/(app)/audit/", "app/imms/(app)/sinkron/", "app/imms/actions-trilux.ts", "lib/sinkron-trilux.ts"],
+  },
+  {
+    id: "notifikasi",
+    judul: "Notifikasi, bantuan, dan aksesibilitas",
+    menu: "Lonceng dan tombol bulat di tepi layar",
+    buka: "/imms/notifikasi",
+    siapa: "Semua pemilik akun. Bantuan dan Aksesibilitas juga tanpa akun",
+    isi: "Kabar terbaru ada di lonceng. Bantuan singkat dan pengaturan layar ada di tombol bulat.",
+    langkah: [{ poin: true, butir: [
+      "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
+      "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
+      "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
+      "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
+    ] }],
+    sumber: ["app/imms/(app)/notifikasi/", "components/imms/lonceng.tsx", "components/imms/aksi-emas.tsx", "lib/notif-laporan.ts"],
+  },
+  {
+    id: "allies",
+    judul: "Asisten ALLIES",
+    menu: "Tombol ALLIES",
+    siapa: "Semua pemilik akun",
+    isi: "ALLIES menjawab pertanyaan tentang data yang boleh Anda lihat, dan menyiapkan draf pekerjaan.",
+    langkah: [{ butir: [
+      "Tekan tombol ALLIES di kanan bawah, lalu ketik pertanyaan. Contoh: ringkasan hari ini.",
+      "Bila browser mendukung, tekan mikrofon untuk bertanya dengan suara. Suara diolah oleh pembuat browser.",
+      "Untuk pekerjaan seperti membuat laporan kerusakan, ALLIES menyiapkan draf. Periksa isinya, lalu tekan tombol Setuju. Tanpa itu tidak ada yang tersimpan.",
+    ] }],
+    catatan: [
+      "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
+      "ALLIES tidak memvalidasi nilai EM atau jadwal.",
+      "Jangan mengetik data pasien.",
+    ],
+    sumber: ["components/allies/", "app/api/allies/", "lib/allies-akses.ts", "lib/allies-draf-jenis.ts"],
+  },
+  {
+    id: "presentasi",
+    judul: "Presentasi",
+    menu: "Tombol Presentasi",
+    buka: "/imms/presentasi",
+    siapa: "Semua orang. Mengubah susunan perlu akun",
+    isi: "Ringkasan EMAS layar penuh. Angkanya diambil dari data saat itu dan diperbarui sendiri.",
+    langkah: [{ butir: [
+      "Tekan Presentasi. Panah kiri dan kanan untuk berpindah, F untuk layar penuh.",
+      "Tekan Ubah untuk mengatur urutan, menyembunyikan slide, mengganti teks, atau menambah slide sendiri, lalu simpan.",
+      "Unduh sebagai PowerPoint atau PDF. Angkanya mengikuti saat diunduh.",
+    ] }],
+    sumber: ["app/imms/(app)/presentasi/", "app/api/imms/presentasi/", "components/imms/dek-slide.tsx", "lib/dek-emas.ts", "lib/presentasi-server.ts", "lib/presentasi-berkas.ts"],
+  },
+  {
+    id: "akun",
+    judul: "Akun saya",
+    menu: "Nama Anda di bilah atas",
+    buka: "/imms/akun",
+    siapa: "Semua pemilik akun",
+    isi: "Foto, biodata, dokumen, status hari ini, dan kata sandi Anda.",
+    langkah: [{ poin: true, butir: [
+      "Ganti foto dan pilih status hari ini. Status kembali kosong setelah tengah malam.",
+      "Isi Biodata dan unggah Dokumen bila diminta. Data pribadi hanya terlihat oleh Anda dan Super Administrator.",
+      "Ganti kata sandi di Data Akun.",
+      "Teknisi ke atas bisa mengatur notifikasi email dan WhatsApp.",
+    ] }],
+    catatan: ["Administrator juga bisa menyalakan Mode Dosen Pembimbing atau membuat tautan pratinjau. Keduanya hanya untuk melihat dan ada batas waktunya."],
+    sumber: ["app/imms/(app)/akun/", "app/imms/tamu/", "app/api/imms/profil/", "components/imms/profil/", "components/imms/tautan-tamu.tsx", "lib/profil.ts", "lib/profil-server.ts", "lib/dokumen-pengguna.ts", "lib/tamu.ts"],
+  },
+  {
+    id: "kuesioner",
+    judul: "Kuesioner penelitian",
+    menu: "Penelitian > Kuesioner Penelitian",
+    buka: "/imms/kuesioner",
+    siapa: "Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, dan Super Administrator",
+    isi: "Kuesioner penelitian tentang EMAS. Menu ini hanya muncul untuk responden yang ditentukan.",
+    langkah: [{ butir: ["Buka menunya. Anda tidak perlu masuk lagi.", "Isi sesuai petunjuk di layar, lalu kirim."] }],
+    sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
+  },
+  {
+    id: "cms-tampilan",
+    judul: "Mengatur tampilan dan isi EMAS",
+    menu: "CMS > CMS Tampilan dan CMS per bagian",
+    buka: "/imms/cms",
+    siapa: "Super Administrator",
+    isi: "Mengubah nama, logo, warna, menu, Beranda, dan petunjuk halaman tanpa menyentuh kode.",
+    langkah: [{ poin: true, butir: [
+      "CMS Tampilan: pilih versi tampilan, lihat dulu di perangkat Anda, lalu pasang untuk semua.",
+      "Di halaman yang sama, atur identitas, logo, warna, pengumuman, urutan menu, serta foto dan video Beranda.",
+      "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman.",
+      "Tekan Simpan. Setiap perubahan tercatat di jejak audit.",
+    ] }],
+    catatan: ["Bila nama menu diganti di sini, sebutannya di pedoman ini tidak ikut berganti."],
+    sumber: ["app/imms/(app)/cms/page.tsx", "app/imms/(app)/cms/actions.ts", "app/imms/(app)/cms/unggah.ts", "app/imms/(app)/cms/tampilan/", "app/imms/(app)/cms/[modul]/", "app/api/imms/cms/", "app/api/imms/versi/", "lib/emas-cms.ts", "lib/emas-cms-server.ts"],
+  },
+  {
+    id: "cms-pengguna",
+    judul: "Mengatur pengguna dan hak akses",
+    menu: "CMS > CMS Pengguna",
+    buka: "/imms/cms/pengguna",
+    siapa: "Super Administrator",
+    isi: "Daftar akun, kartu akun, peran, dan hak akses.",
+    langkah: [
+      { judul: "Pengguna", butir: [
+        "Cari nama, atau urutkan menurut Nama, Peran, Unit, Terakhir masuk, atau Status. Tekan tombol yang sama sekali lagi untuk membalik urutan.",
+        "Buka satu pengguna untuk mengubah peran, unit, atau status aktif, dan untuk membuat sandi sementara.",
+      ] },
+      { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk."] },
+      { judul: "Peran dan hak akses", butir: ["Tambah peran baru, lalu nyalakan atau matikan halaman dan tindakan untuk tiap peran."] },
+    ],
+    catatan: ["Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],
+    sumber: ["app/imms/(app)/cms/pengguna/", "lib/urut-pengguna.ts", "lib/nama-pengguna.ts"],
+  },
+];
+
+/** Berkas EMAS yang tidak perlu dijelaskan ke pengguna: hiasan, kerangka teknis, dan halaman pedoman ini sendiri. */
+export const TANPA_BAB: string[] = [
+  "app/imms/(app)/pedoman/", "app/api/imms/pedoman/",
+  "app/imms/(app)/error.tsx", "app/imms/(app)/loading.tsx", "app/imms/(app)/template.tsx",
+  "app/api/imms/promotif/",
+  "components/imms/animasi-beranda.tsx", "components/imms/gsap-beranda.tsx", "components/imms/kisah-gulir.tsx", "components/imms/jendela-mac.tsx",
+  "components/imms/favicon-emas.tsx", "components/imms/logo.tsx", "components/imms/logo-hidup.tsx", "components/imms/kaki-hakcipta.tsx", "components/imms/form-aksi.tsx",
+];
+
+/** Bab yang boleh dibaca: tanpa akun hanya bab umum. */
+export const babUntuk = (masuk: boolean) => (masuk ? BAB : BAB.filter((b) => b.umum));

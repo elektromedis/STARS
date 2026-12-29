@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
+import { BookOpen, ChevronUp, CircleHelp, Ellipsis, MessageCircle, MonitorPlay, PersonStanding, X } from "lucide-react";
 import { Aksesibilitas } from "@/components/layout/aksesibilitas";
 import { useSitus } from "@/components/layout/use-situs";
 import { teksTerang } from "@/lib/latar";
@@ -85,6 +85,7 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
             <li><b>Presentasi:</b> tombol Presentasi menampilkan ringkasan EMAS layar penuh yang diperbarui otomatis. Panah kiri/kanan untuk berpindah, F untuk layar penuh. Setelah masuk, isinya sesuai akun Anda; tekan Ubah untuk mengatur slide atau mengunduh PowerPoint dan PDF.</li>
             <li><b>Tampilan:</b> tombol Aksesibilitas mengatur ukuran teks, kontras, dan menghentikan animasi. Tombol bulan/matahari di bilah atas mengganti mode gelap.</li>
           </ol>
+          <Link href="/imms/pedoman" className="kapsul mt-3 w-full" onClick={() => setBantuan(false)}><BookOpen aria-hidden /> Buka pedoman lengkap</Link>
           {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="kapsul utama mt-3 w-full"><MessageCircle aria-hidden /> Hubungi Unit Elektromedik</a>
             : <p className="redup2 mt-3 text-[12px]">Untuk kerusakan darurat, hubungi petugas Unit Elektromedik secara langsung.</p>}
           <p className="redup2 mt-2 text-[11px]">Pintasan: Alt+H bantuan, Alt+A aksesibilitas, Esc tutup.</p>
