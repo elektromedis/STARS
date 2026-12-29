@@ -1,18 +1,35 @@
 /** Gerak pindah tempat tokoh ALLIES di EMAS (tanpa browser). */
 import test from "node:test"; import assert from "node:assert/strict";
 import { bingkaiLompat } from "../../src/components/allies/pindah";
+import { Jiwa, letakBola, ORBIT_LEPAS, ORBIT_LOGO } from "../../src/components/allies/orb";
 
 const angka = (s: string) => (s.match(/-?[\d.]+/g) ?? []).map(Number);
 
 test("lompatan berangkat dari tempat lama dan berakhir tepat di tempat baru", () => {
   const { bingkai, lama } = bingkaiLompat({ left: 8, top: 5, width: 38, height: 38 }, { left: 140, top: 350, width: 112, height: 112 });
   const awal = angka(bingkai[0].transform), akhir = angka(bingkai[bingkai.length - 1].transform);
-  assert.deepEqual(awal.slice(0, 2), [-169, -382]); assert.equal(awal[3], 0.339);
-  assert.deepEqual(akhir.map(Math.abs), [0, 0, 0, 1, 1]); assert.ok(lama >= 420 && lama <= 820);
+  assert.deepEqual(awal.slice(0, 2), [-169, -382]); assert.equal(awal[3], 0.3393);
+  assert.deepEqual(akhir.map(Math.abs), [0, 0, 0, 1]); assert.ok(lama >= 540 && lama <= 980);
 });
 
 test("lompatan melengkung ke atas, dan aman bila tujuan belum berukuran", () => {
   const { bingkai } = bingkaiLompat({ left: 0, top: 100, width: 40, height: 40 }, { left: 400, top: 100, width: 40, height: 40 });
-  assert.ok(angka(bingkai[8].transform)[1] < -80);
+  assert.ok(angka(bingkai[16].transform)[1] < -80);
   assert.ok(!bingkaiLompat({ left: 0, top: 0, width: 40, height: 40 }, { left: 0, top: 0, width: 0, height: 0 }).bingkai.some((b) => /NaN|Infinity/.test(b.transform)));
+});
+
+test("bola orbit tidak pernah keluar dari lintasannya", () => {
+  for (const o of [...ORBIT_LOGO, ...ORBIT_LEPAS]) for (let e = 0; e < 40; e += 0.037) {
+    const [x, y, z] = letakBola(o, e), k = 6.5 / (6.5 - z), X = x / k, Y = y / k; // buang perspektif, lalu cek persamaan elips lintasannya
+    const u = X * Math.cos(o.az) + Y * Math.sin(o.az), v = -X * Math.sin(o.az) + Y * Math.cos(o.az);
+    assert.ok(Math.abs((u / o.r) ** 2 + (v / (o.r * Math.cos(o.m))) ** 2 - 1) < 1e-9);
+  }
+});
+
+test("gerak tetap wajar di setiap suasana, juga setelah jeda panjang", () => {
+  const j = new Jiwa();
+  for (const s of ["diam", "kerja", "senang", "bingung", "diam"] as const) for (let i = 0; i < 400; i++) {
+    const q = j.maju(i === 50 ? 30 : 1 / 60, s);
+    assert.ok(Object.values(q).every(Number.isFinite)); assert.ok(Math.abs(q.toleh) < 1 && Math.abs(q.tunduk) < 0.8 && Math.abs(q.miring) < 0.7 && Math.abs(q.naik) < 0.5 && Math.abs(q.pipih) <= 0.09);
+  }
 });

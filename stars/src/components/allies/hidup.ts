@@ -1,0 +1,64 @@
+/** Penggerak kanvas ALLIES: satu putaran bingkai untuk semua tempat, hemat saat diam, berhenti saat tidak terlihat. */
+import { DIAM, Jiwa, Pelukis, type Sikap, type Suasana } from "./orb";
+import { tenang } from "./pindah";
+
+/** jari = jari-jari badan (px CSS). Kanvasnya empat kali itu, memberi ruang untuk orbit dan pendar. */
+export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana };
+type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: Pelukis; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string };
+
+const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, Pelukis>();
+const kanvasBaru = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
+let raf = 0, jeda: ReturnType<typeof setTimeout> | undefined, akhir = 0, ringan = 0, sibukSampai = 0, terpasang = false;
+
+function gambar(b: Butir, s: Sikap, gelap: boolean) {
+  const t = b.baca(), h = b.k.width / 2;
+  b.c.clearRect(0, 0, b.k.width, b.k.height);
+  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu, gelap);
+}
+
+function putar(kini: number) {
+  raf = 0;
+  if (!butir.size) return;
+  const gelap = document.documentElement.classList.contains("dark");
+  if (tenang()) {
+    // "Kurangi gerakan": satu gambar diam, digambar ulang hanya bila suasana atau temanya berganti.
+    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0 }, gelap); }
+    clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
+  }
+  // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
+  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && b.baca().suasana !== "diam"));
+  if (kini - akhir >= (cepat ? 0 : 30)) {
+    const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
+    for (const b of butir) { if (!b.tampak) continue; let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(dt, b.baca().suasana))); b.cap = ""; gambar(b, s, gelap); }
+    ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
+  }
+  jalan();
+}
+function jalan() { if (!raf && butir.size) raf = requestAnimationFrame(putar); }
+
+/** Membuat ALLIES menengok ke suatu arah (-1 sampai 1) sebentar. */
+export function tengok(x: number, y: number, detik = 1.6) {
+  const j = (n: number) => Math.max(-1, Math.min(1, n));
+  utama.tatap = { x: j(x), y: j(y), sampai: utama.sekarang + detik }; sibukSampai = performance.now() + detik * 1000;
+}
+function pasangTatap() {
+  if (terpasang) return; terpasang = true;
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    for (const b of butir) if (b.jiwa === utama && b.tampak) { const r = b.k.getBoundingClientRect(); if (r.width) tengok((e.clientX - r.left - r.width / 2) / 320, (e.clientY - r.top - r.height / 2) / 320); return; }
+  }, { passive: true });
+}
+
+/** Menyalakan satu kanvas. tajam > 1 untuk tiruan yang diperbesar saat melompat. sendiri = jiwa terpisah (contoh, bukan ALLIES utama). */
+export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, sendiri = false } = {}): () => void {
+  const c = k.getContext("2d"); if (!c) return () => {};
+  const { jari } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, r = Math.round(Math.min(jari * Math.min(skala, 2.2), 84)), kunci = `${r}${sendiri ? k.id || Math.random() : ""}`;
+  k.width = k.height = Math.round(jari * 4 * skala); k.style.width = k.style.height = `${jari * 4}px`;
+  let p = pelukis.get(kunci); if (!p) { p = new Pelukis(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); }
+  const b: Butir = { k, c, p, skala, baca, jiwa: sendiri ? new Jiwa() : utama, tampak: true, cap: "" };
+  butir.add(b); pasangTatap();
+  const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; }) : null; io?.observe(k);
+  gambar(b, tenang() ? DIAM : b.jiwa.maju(0, baca().suasana), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
+  jalan();
+  return () => { butir.delete(b); io?.disconnect(); };
+}

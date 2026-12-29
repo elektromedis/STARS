@@ -11,7 +11,8 @@ import { KartuDraf } from "./kartu-draf";
 import { bacaLetak, keLetak, kotakTokoh, lompat, simpanLetak, tenang, type Kotak, type Letak } from "./pindah";
 import { useRumah } from "./rumah";
 import { bacakan, diamkan, teksLisan, useSuara } from "./suara";
-import { TokohAllies, UKURAN } from "./tokoh";
+import { tengok } from "./hidup";
+import { TokohAllies, tiruanTokoh, UKURAN } from "./tokoh";
 import "./asisten.css";
 
 type Pesan = { dari: "saya"; teks: string } | { dari: "allies"; jawab: Jawaban };
@@ -95,7 +96,12 @@ export function AsistenAllies() {
   useEffect(() => { const k = kotak.current; if (k && buka) k.scrollTo({ top: k.scrollHeight }); }, [pesan, sibuk, buka]);
   // Setelah gulir di atas, supaya tujuan lompatan diukur di posisi akhirnya.
   useLayoutEffect(() => { if (asal.current && tokoh.current && !tenang()) tokoh.current.style.visibility = "hidden"; }, [tempat]);
-  useEffect(() => { const d = asal.current; asal.current = null; if (d && tokoh.current && wadah.current && !tenang()) lompat(d, tokoh.current, wadah.current); }, [tempat]);
+  useEffect(() => {
+    const d = asal.current, el = tokoh.current; asal.current = null;
+    if (!d || !el || !wadah.current || tenang()) return;
+    const r = el.getBoundingClientRect(); tengok((r.left - d.left) / 240, (r.top - d.top) / 240, 0.9); // menoleh ke arah tujuan
+    lompat(d, el, wadah.current, (t) => tiruanTokoh(t, r.width, tempat === "rumah", tempat === "status" ? "kerja" : "diam"));
+  }, [tempat]);
   useEffect(() => { if (buka) isian.current?.focus({ preventScroll: true }); else if (fokusBalik.current) { fokusBalik.current = false; tombol.current?.focus({ preventScroll: true }); } }, [buka]);
 
   const suara = useSuara({ padaTeks: setTeks, padaSelesai: (t) => void tanya(t, true) });
@@ -136,7 +142,7 @@ export function AsistenAllies() {
     const gerak = (m: PointerEvent) => {
       if (m.pointerId !== id || (!geser && Math.hypot(m.clientX - x0, m.clientY - y0) < 8)) return;
       if (!geser) { geser = true; setSeret(true); sudahKenal(); }
-      kini = keLetak(m.clientX, m.clientY); setLetak(kini);
+      tengok(m.movementX / 9, m.movementY / 9, 0.5); kini = keLetak(m.clientX, m.clientY); setLetak(kini);
     };
     const lepas = (m: PointerEvent) => {
       if (m.pointerId !== id) return;
