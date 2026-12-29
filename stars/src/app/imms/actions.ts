@@ -378,8 +378,10 @@ export async function sinkronSekarang(): Promise<HasilAksi> { return ramah(async
   const s = await sesiImms("Admin");
   const { sinkronTrilux, sinkronAktif } = await import("@/lib/sinkron-trilux");
   if (!sinkronAktif()) throw new Error("TRILUX_DB_URL belum diisi di server.");
-  await sinkronTrilux(s.user.email ?? "admin");
+  const { pastikanEntitas, pastikanSinkron } = await import("@/lib/hasil-sinkron");
+  const hasil = await sinkronTrilux(s.user.email ?? "admin").catch((e: unknown) => { console.error("[sinkron TRILUX Lite]", e); return null; });
   segar("/imms/sinkron", "/imms/inventaris", "/imms/perbaikan", "/imms/kalibrasi", "/imms/keluhan", "/imms/suku-cadang", "/imms/jadwal");
+  if (hasil) pastikanEntitas("TRILUX Lite", hasil); else pastikanSinkron("TRILUX Lite", "FAILED");
 }); }
 
 export type StatusTamu = { token?: string; sampai?: string; error?: string; ok?: string } | undefined;
@@ -442,28 +444,27 @@ export async function hapusPerintahImms(f: FormData): Promise<HasilAksi> { retur
 }); }
 
 /** EMAS · Sinkron data: jalankan tarik SIMGPS / TRILUX CMMS PLUS sekarang (hanya-baca dari sumber), di latar belakang. */
-async function mulaiLatar(p: Promise<unknown>) {
-  const hasil = await Promise.race([p.then(() => "selesai").catch((e: Error) => `gagal: ${e.message}`), new Promise<string>((r) => setTimeout(() => r("jalan"), 1500))]);
-  segar("/imms/sinkron");
-  if (hasil.startsWith("gagal")) throw new Error(`Sinkron ${hasil}`);
+async function mulaiLatar(nama: string, p: Promise<{ status: string }>, sedangJalan: (e: unknown) => boolean) {
+  const { tungguSinkron } = await import("@/lib/hasil-sinkron");
+  try { await tungguSinkron(nama, p, sedangJalan); } finally { segar("/imms/sinkron"); }
 }
 
 export async function sinkronSimgpsSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
-  const { jalankanSinkron, sinkronAktif } = await import("@/lib/integrations/simgps/sync");
+  const { jalankanSinkron, SedangBerjalan, sinkronAktif } = await import("@/lib/integrations/simgps/sync");
   if (!sinkronAktif()) throw new Error("Sinkron SIMGPS belum diaktifkan di server (SIMGPS_SYNC_ENABLED).");
   if (await prisma.simgpsSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron SIMGPS lain sedang berjalan.");
   await audit("simgps.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
-  await mulaiLatar(jalankanSinkron({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[simgps] ${x}`) }));
+  await mulaiLatar("SIMGPS", jalankanSinkron({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[simgps] ${x}`) }), (e) => e instanceof SedangBerjalan);
 }); }
 
 export async function sinkronTriluxPlusSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
-  const { sinkronTriluxPlus, tpTerkonfigurasi } = await import("@/lib/integrations/triluxplus/sync");
+  const { sinkronTriluxPlus, TpSedangBerjalan, tpTerkonfigurasi } = await import("@/lib/integrations/triluxplus/sync");
   if (!tpTerkonfigurasi()) throw new Error("Akun TRILUX CMMS PLUS belum diisi di server.");
   if (await prisma.triluxPlusSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron TRILUX CMMS PLUS lain sedang berjalan.");
   await audit("triluxplus.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
-  await mulaiLatar(sinkronTriluxPlus({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[triluxplus] ${x}`) }));
+  await mulaiLatar("TRILUX CMMS PLUS", sinkronTriluxPlus({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[triluxplus] ${x}`) }), (e) => e instanceof TpSedangBerjalan);
 }); }
 
 /* ───────── Nomenklatur dari Google Spreadsheet ───────── */
@@ -477,13 +478,16 @@ export async function simpanSheetNomenklatur(f: FormData): Promise<HasilAksi> { 
   const { simpanPengaturan } = await import("@/lib/pengaturan");
   await simpanPengaturan(KUNCI_SHEET.tautan, kode ? `https://docs.google.com/spreadsheets/d/${kode}/edit` : null, s.user.email ?? null);
   await audit("nomenklatur.tautan", { email: s.user.email, detail: kode ? "Spreadsheet disambungkan" : "Spreadsheet dilepas" });
-  if (kode) await sinkronNomenklatur(s.user.email ?? null);
+  const st = kode ? await sinkronNomenklatur(s.user.email ?? null) : null;
   segarNomenklatur();
+  if (st) return (await import("@/lib/hasil-sinkron")).kabarSheet(st, "Tautan tersimpan");
 }); }
 
 export async function sinkronNomenklaturSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { sinkronNomenklatur } = await import("@/lib/nomenklatur-sheet");
-  if (!(await sinkronNomenklatur(s.user.email ?? "admin"))) throw new Error("Tautan Spreadsheet belum diisi.");
+  const st = await sinkronNomenklatur(s.user.email ?? "admin");
+  if (!st) throw new Error("Tautan Spreadsheet belum diisi.");
   segarNomenklatur();
+  return (await import("@/lib/hasil-sinkron")).kabarSheet(st);
 }); }

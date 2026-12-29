@@ -3,8 +3,8 @@ import { useState, useTransition } from "react";
 import { kabarGalat, kabari } from "@/lib/emas-kabar";
 
 /** Formulir EMAS: hasilnya selalu dikabarkan lewat notifikasi, galat juga tampil di tempat, dan isian TIDAK dikosongkan bila gagal.
- *  `aksi` mengembalikan {error} atau kosong. `kosongkan` mengosongkan isian sesudah berhasil (mis. kolom pesan). */
-export function FormAksi({ aksi, children, className, konfirmasi, sukses = "Tersimpan.", kosongkan, ...rest }: { aksi: (f: FormData) => Promise<{ error?: string } | undefined | void>; children: React.ReactNode; className?: string; konfirmasi?: string; sukses?: string; kosongkan?: boolean } & Pick<React.ComponentProps<"form">, "id" | "aria-label" | "style">) {
+ *  `aksi` mengembalikan {error}, {info} (berhasil dengan catatan), atau kosong. `kosongkan` mengosongkan isian sesudah berhasil (mis. kolom pesan). */
+export function FormAksi({ aksi, children, className, konfirmasi, sukses = "Tersimpan.", kosongkan, ...rest }: { aksi: (f: FormData) => Promise<{ error?: string; info?: string } | undefined | void>; children: React.ReactNode; className?: string; konfirmasi?: string; sukses?: string; kosongkan?: boolean } & Pick<React.ComponentProps<"form">, "id" | "aria-label" | "style">) {
   const [error, setError] = useState<string>();
   const [jalan, mulai] = useTransition();
   return (
@@ -19,7 +19,7 @@ export function FormAksi({ aksi, children, className, konfirmasi, sukses = "Ters
           try {
             const r = await aksi(f);
             setError(r?.error);
-            kabari(r?.error ? "galat" : "ok", r?.error ?? sukses);
+            kabari(r?.error ? "galat" : "ok", r?.error ?? r?.info ?? sukses);
             if (!r?.error && kosongkan) form.reset();
           } catch (x) {
             const k = kabarGalat(x, sukses);

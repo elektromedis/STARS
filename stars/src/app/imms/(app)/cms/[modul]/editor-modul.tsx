@@ -8,6 +8,7 @@ import { MODUL_CMS, TEKS_BAWAAN as B, urlMedia, type EmasCms, type MediaCms, typ
 import { simpanModulCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
 import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 
 /** Halaman yang dirender di luar kerangka petugas (tanpa judul/petunjuk dari CMS; teksnya diatur di bagian Lapor). */
 const LUAR_KERANGKA = new Set(["/imms/lapor", "/imms/riwayat"]);
@@ -39,7 +40,7 @@ export function EditorModul({ slug, awal }: { slug: SlugModul; awal: EmasCms }) 
 
   const simpan = () => mulai(async () => {
     try { const r = await simpanModulCms(slug, JSON.stringify(c)); setPesan({ ok: r.ok, t: r.pesan }); if (r.ok) setBerubah(false); }
-    catch (e) { setPesan({ ok: false, t: e instanceof Error ? e.message : "Gagal menyimpan." }); }
+    catch (e) { const k = kabarGalat(e, "Tersimpan."); setPesan({ ok: k?.jenis === "ok", t: k?.teks ?? GAGAL }); }
   });
 
   return (

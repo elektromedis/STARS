@@ -48,7 +48,7 @@ export function ImporAlatForm({ bolehSimpan: izin = true, keDaftar = "/admin/ala
       const res = await fetch("/api/admin/impor-alat", { method: "POST", body: fd });
       const data = (await res.json()) as Hasil;
       if (!res.ok && !data.totalBaris) { setPesan(data.error ?? `Gagal (${res.status})`); setHasil(null); } else { setHasil(data); if (data.error) setPesan(data.error); if (data.simpan) { kabari("ok", `Impor tersimpan: ${data.simpan.barisBaru} alat baru, ${data.simpan.barisDiperbarui} diperbarui.`); router.refresh(); } }
-    } catch (e) { setPesan(e instanceof Error ? e.message : String(e)); } finally { setSibuk(""); }
+    } catch (e) { console.error("[impor alat]", e); setPesan("Jawaban server tidak terbaca. Muat ulang halaman, lalu periksa sebelum mengirim lagi."); } finally { setSibuk(""); }
   }
   const tersimpan = Boolean(hasil?.simpan);
   const bolehSimpan = izin && Boolean(hasil && hasil.barisError === 0 && hasil.barisValid > 0 && !tersimpan);
