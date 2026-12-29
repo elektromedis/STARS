@@ -4,7 +4,7 @@ import { DIAM, Jiwa, type Sikap, type Suasana } from "./jiwa";
 import { tenang } from "./pindah";
 
 /** jari = jari-jari badan (px CSS). Kanvasnya empat kali itu, memberi ruang untuk orbit dan pendar. */
-export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana; /** tema yang dipaksakan, untuk contoh berdampingan */ gelap?: boolean };
+export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana; /** wajahnya diminta tampil walau ia sedang bulat di logo */ sorot?: boolean; /** tema yang dipaksakan, untuk contoh berdampingan */ gelap?: boolean };
 type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: PelukisDenyut; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean };
 
 const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, PelukisDenyut>();
@@ -14,7 +14,7 @@ let raf = 0, jeda: ReturnType<typeof setTimeout> | undefined, akhir = 0, ringan 
 function gambar(b: Butir, s: Sikap, gelap: boolean) {
   const t = b.baca(), h = b.k.width / 2;
   b.c.clearRect(0, 0, b.k.width, b.k.height);
-  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget"); // di bawah itu mulutnya hanya jadi bercak
+  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu && !b.lompat, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : performance.now() / 1000); // di bawah 10 mulutnya hanya jadi bercak
 }
 
 function putar(kini: number) {
@@ -23,11 +23,11 @@ function putar(kini: number) {
   const gelap = document.documentElement.classList.contains("dark");
   if (tenang()) {
     // "Kurangi gerakan": satu gambar diam, digambar ulang hanya bila suasana atau temanya berganti.
-    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0, gulung: +t.menyatu }, gelap); }
+    for (const b of butir) { const t = b.baca(), cap = `${t.suasana}${t.menyatu}${t.sorot}${gelap}`; if (b.cap === cap) continue; b.cap = cap; gambar(b, { ...DIAM, senang: t.suasana === "senang" ? 1 : 0, bingung: t.suasana === "bingung" ? 1 : 0, gulung: +t.menyatu, sorot: +!!t.sorot }, gelap); }
     clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
   }
   // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
-  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.baca().suasana !== "diam")));
+  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.baca().sorot || b.baca().suasana !== "diam")));
   if (kini - akhir >= (cepat ? 0 : 30)) {
     const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
     ganjil ^= 1; let ke = 0;
@@ -35,7 +35,7 @@ function putar(kini: number) {
       if (!b.tampak) continue;
       // Halaman dengan banyak contoh di perangkat lambat: contoh digambar bergantian, ALLIES utama tetap penuh.
       b.utang += dt; if (b.jiwa !== utama && ringan > 9 && (ke++ & 1) === ganjil) continue;
-      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
+      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu, b.baca().sorot))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
     ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
   }
   jalan();
@@ -58,7 +58,7 @@ function pasangTatap() {
 /** Menyalakan satu kanvas. tajam > 1 untuk tiruan yang diperbesar saat melompat. sendiri = jiwa terpisah (contoh, bukan ALLIES utama). */
 export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, sendiri = false } = {}): () => void {
   const c = k.getContext("2d"); if (!c) return () => {};
-  const { jari } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, r = Math.round(Math.min(jari * Math.min(skala, 2.2), 84)), kunci = `${r}${sendiri ? k.id || Math.random() : ""}`;
+  const { jari } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, r = Math.round(Math.min(jari * (jari < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${r}${sendiri ? k.id || Math.random() : ""}`;
   k.width = k.height = Math.round(jari * 4 * skala); k.style.width = k.style.height = `${jari * 4}px`;
   let p = pelukis.get(kunci); if (!p) { p = new PelukisDenyut(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); }
   const b: Butir = { k, c, p, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };

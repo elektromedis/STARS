@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUp, FlaskConical, Loader2, Mic, Sparkles, Square, SquarePen, Undo2, X } from "lucide-react";
 import type { BlokJawaban, Jawaban } from "@/lib/allies";
@@ -71,6 +71,9 @@ export function AsistenAllies() {
   const [rasa, setRasa] = useState<"senang" | "bingung" | null>(null);
   const [kenal, setKenal] = useState(true);
   const [tanpaRumah, setTanpaRumah] = useState(false);
+  // Di logo, ALLIES menjadi intinya: kotaknya sebesar logo asli di kepala itu (--al-l). Di samping logo gambar dari CMS ia membawa atomnya sendiri.
+  const lebarLogo = useMemo(() => (!rumah ? 30 : rumah.nextElementSibling?.querySelector("img") ? 22 : parseFloat(getComputedStyle(rumah).getPropertyValue("--al-l")) || 22), [rumah]);
+  const [sorot, setSorot] = useState(false);
   const wadah = useRef<HTMLDivElement>(null), tokoh = useRef<HTMLSpanElement>(null), asal = useRef<Kotak | null>(null), abaikanKlik = useRef(false), panel = useRef<HTMLElement>(null), fokusPindah = useRef<".al-bebas" | ".al-rumah-tombol" | null>(null);
   const tempat: Tempat | null = !diEmas ? null : !buka ? (letak ? "bebas" : "rumah") : sibuk ? "status" : pesan.length ? "kepala" : "sambut";
   /** Dipanggil tepat sebelum tokoh pindah tempat, agar lompatannya berangkat dari posisi yang terlihat. */
@@ -115,6 +118,7 @@ export function AsistenAllies() {
     simpanObrolan(gudang(), akun.current, { u: uji, p: pesan.slice(-30).map((m) => (m.dari === "allies" ? { ...m, jawab: m.jawab.draf?.length ? { blok: [{ jenis: "teks", isi: "Draf ini sudah ditutup. Minta lagi bila masih perlu." }], saran: [] } : m.jawab } : m)) });
   }, [pesan, uji]);
   useEffect(() => { const k = kotak.current; if (k && buka) k.scrollTo({ top: k.scrollHeight }); }, [pesan, sibuk, buka]);
+  useEffect(() => setSorot(false), [tempat]);
   // Setelah gulir di atas, supaya tujuan lompatan diukur di posisi akhirnya.
   useLayoutEffect(() => { if (asal.current && tokoh.current && !tenang()) tokoh.current.style.visibility = "hidden"; }, [tempat]);
   useEffect(() => {
@@ -209,11 +213,13 @@ export function AsistenAllies() {
 
   if (sembunyi || !info.masuk) return null;
   const suasana = sibuk ? "kerja" : seret ? "kaget" : rasa ?? "diam";
-  const si = (t: Tempat, ukuran: number) => tempat === t && <span ref={tokoh} className="al-tokoh"><TokohAllies ukuran={ukuran} suasana={suasana} menyatu={t === "rumah"} /></span>;
+  const si = (t: Tempat, ukuran: number) => tempat === t && <span ref={tokoh} className="al-tokoh"><TokohAllies ukuran={ukuran} suasana={suasana} menyatu={t === "rumah"} sorot={t === "rumah" && (sorot || suasana !== "diam")} /></span>;
   const sifatTombol = { type: "button", "aria-label": "ALLIES, asisten EMAS", title: "ALLIES: tekan untuk bertanya, seret atau tombol panah untuk memindahkan, Home untuk kembali ke logo", "aria-expanded": buka, "aria-controls": "al-panel", onClick: tekan, onPointerDown: mulaiSeret, onKeyDown: tekanTombol } as const;
+  // Disorot tetikus atau papan ketik: bulatannya membesar dan wajahnya muncul.
+  const sifatSorot = { onPointerEnter: (e: React.PointerEvent) => { if (e.pointerType === "mouse") setSorot(true); }, onPointerLeave: () => setSorot(false), onFocus: (e: React.FocusEvent) => { if (e.currentTarget.matches(":focus-visible")) setSorot(true); }, onBlur: () => setSorot(false) };
   const diLogo = (!letak || seret) && (
     <span className="al al-rumah" data-cadangan={!rumah || undefined}>
-      <button {...sifatTombol} className="al-rumah-tombol">{si("rumah", UKURAN.menyatu)}</button>
+      <button {...sifatTombol} {...sifatSorot} className="al-rumah-tombol">{si("rumah", lebarLogo)}</button>
       {!kenal && tempat === "rumah" && <span className="al-balon"><span><b>Halo, saya ALLIES.</b> Tekan saya untuk bertanya, seret untuk memindahkan.</span><button type="button" aria-label="Tutup salam" onClick={sudahKenal}><X aria-hidden /></button></span>}
     </span>
   );

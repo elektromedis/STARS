@@ -1,8 +1,9 @@
 /** Gerak pindah tempat tokoh ALLIES di EMAS (tanpa browser). */
 import test from "node:test"; import assert from "node:assert/strict";
 import { bacaLetak, bingkaiLompat, geserLetak, keLetak, simpanLetak } from "../../src/components/allies/pindah";
-import { PelukisDenyut } from "../../src/components/allies/denyut";
+import { BADAN, PelukisDenyut } from "../../src/components/allies/denyut";
 import { DIAM, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
+import { INTI, TEPI_INTI } from "../../src/components/imms/atom";
 
 const angka = (s: string) => (s.match(/-?[\d.]+/g) ?? []).map(Number);
 
@@ -32,7 +33,7 @@ test("pita Si Denyut tidak pernah terpotong tepi kanvas, dan matanya selalu ada"
   for (const menyatu of [true, false]) for (const s of ["diam", "kerja", "senang", "bingung", "kaget", "kantuk"] as Suasana[]) {
     const lukis = pelukis(26), j = new Jiwa();
     for (let i = 0; i < 240; i++) {
-      const q = j.maju(1 / 30, s, menyatu); if (i % 8) continue;
+      const q = j.maju(1 / 30, s, menyatu, true); if (i % 8) continue;
       const { data, width: n } = lukis(q, menyatu, s === "kaget"); let tepi = 0; const putih = mata(data);
       for (let a = 0; a < n; a++) tepi = Math.max(tepi, data[a * 4 + 3], data[((n - 1) * n + a) * 4 + 3], data[a * n * 4 + 3], data[(a * n + n - 1) * 4 + 3]);
       assert.equal(tepi, 0, `${s} ${i}`); if (q.kelopak < 0.6 && q.sipit < 0.5) assert.ok(putih > 5, `${s} ${i}: ${putih}`);
@@ -42,22 +43,23 @@ test("pita Si Denyut tidak pernah terpotong tepi kanvas, dan matanya selalu ada"
 
 test("kedua mata tetap utuh saat ALLIES menoleh sejauh apa pun ia biasa menoleh", () => {
   for (const menyatu of [true, false]) {
-    const lukis = pelukis(66), lurus = mata(lukis({ ...DIAM, toleh: 0, gulung: +menyatu }, menyatu).data);
-    for (const toleh of [-0.6, -0.4, 0.4, 0.6]) { const n = mata(lukis({ ...DIAM, toleh, tunduk: toleh / 3, miring: toleh / 3, gulung: +menyatu }, menyatu).data); assert.ok(n > lurus * 0.85, `${menyatu} ${toleh}: ${n} dari ${lurus}`); }
+    const lukis = pelukis(66), lurus = mata(lukis({ ...DIAM, toleh: 0, gulung: +menyatu, sorot: +menyatu }, menyatu).data);
+    for (const toleh of [-0.6, -0.4, 0.4, 0.6]) { const n = mata(lukis({ ...DIAM, toleh, tunduk: toleh / 3, miring: toleh / 3, gulung: +menyatu, sorot: +menyatu }, menyatu).data); assert.ok(n > lurus * 0.85, `${menyatu} ${toleh}: ${n} dari ${lurus}`); }
   }
 });
 
 test("di logo ALLIES bulat; lepas dari logo ia terbentang halus, lalu menggulung lagi", () => {
   const lukis = pelukis(26), j = new Jiwa(); assert.equal(j.maju(0, "diam", true).gulung, 1); // langsung bulat, tanpa animasi saat halaman dibuka
   const kotak = (d: Uint8ClampedArray, n: number) => { let a = n, b = 0, c = n, e = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) { const p = (i - 3) / 4, x = p % n, y = (p - x) / n; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); e = Math.max(e, y); } return [b - a + 1, e - c + 1]; };
-  const bulat = lukis(j.maju(0, "diam", true), true), [l, t] = kotak(bulat.data, bulat.width); assert.ok(Math.abs(l - t) <= 2 && l > 34 && l < 48, `${l} x ${t}`);
+  const bulat = lukis(j.maju(0, "diam", true), true), [l, t] = kotak(bulat.data, bulat.width); assert.ok(Math.abs(l - t) <= 2, `${l} x ${t}`);
+  const inti = ((2 * INTI + TEPI_INTI) / 100 / BADAN) * 26; assert.ok(l >= inti - 1 && l <= inti * 1.1 + 1, `${l}, inti logo ${inti}`); // sebesar inti logo asli, berdenyut paling banyak 10%
   for (const keLogo of [false, true]) {
     let lalu = keLogo ? 0 : 1, lebarLalu = 0;
     for (let i = 0; i < 60; i++) {
       const q = j.maju(1 / 60, "diam", keLogo), g = lukis(q, keLogo, true), [lebar] = kotak(g.data, g.width);
       assert.ok(Math.abs(q.gulung - lalu) < 0.12, `${i}: ${lalu} ke ${q.gulung}`); if (i) assert.ok(Math.abs(lebar - lebarLalu) < 12, `${i}: ${lebarLalu} ke ${lebar}`); lalu = q.gulung; lebarLalu = lebar;
     }
-    assert.ok(Math.abs(lalu - +keLogo) < 0.01); assert.ok(keLogo ? lebarLalu < 48 : lebarLalu > 60);
+    assert.ok(Math.abs(lalu - +keLogo) < 0.01); assert.ok(keLogo ? lebarLalu < 28 : lebarLalu > 60);
   }
 });
 
