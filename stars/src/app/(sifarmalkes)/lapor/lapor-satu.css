@@ -15,11 +15,30 @@ html.dark :is(.ls, .ls-hero, .ls-selesai) {
 .imms[data-baru] :is(.ls, .ls-selesai) { --ls-kartu: var(--muka2); --ls-bantal: clamp(20px, 3vw, 40px); }
 .imms[data-versi="3.0.0"] :is(.ls, .ls-selesai) { --ls-atas: 58px; --ls-bantal: 78px; }
 
-/* judul halaman */
-.ls-hero { padding: 14px 4px 26px; text-align: center; }
-.ls-hero p:first-child { font-size: 15px; font-weight: 600; color: var(--teks2); }
-.ls-hero h1 { margin-top: 4px; font-size: clamp(32px, 6vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
-.ls-hero p:last-child { max-width: 56ch; margin: 12px auto 0; font-size: 17px; line-height: 1.45; color: var(--teks2); text-wrap: pretty; }
+/* judul halaman: kartu berwarna gaya wallpaper macOS 27 (gradasi buatan sendiri), logo RSUD di tengah pada lempeng kaca putih agar biru tuanya terbaca di mode gelap */
+.ls-hero {
+  position: relative; display: grid; justify-items: center; margin-bottom: 18px; padding: 34px 28px 36px; border-radius: 30px; text-align: center; overflow: hidden; isolation: isolate; color: #10182b;
+  background:
+    radial-gradient(70% 120% at 0% 0%, #7fc4ff 0, transparent 62%), radial-gradient(60% 110% at 100% 4%, #b9a2ff 0, transparent 62%),
+    radial-gradient(64% 100% at 88% 108%, #ffb3cf 0, transparent 62%), radial-gradient(70% 100% at 10% 112%, #86ebd6 0, transparent 60%), #d5e4ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 0 0 1px rgba(255, 255, 255, .38), 0 22px 46px -30px rgba(40, 60, 140, .6);
+}
+.ls-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(168deg, rgba(255, 255, 255, .5), transparent 38%), radial-gradient(56% 70% at 50% 62%, rgba(255, 255, 255, .5), transparent 74%); }
+.ls-logo { display: block; padding: 13px 24px; border-radius: 22px; background: rgba(255, 255, 255, .74); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, .6), 0 12px 26px -16px rgba(20, 40, 110, .55); }
+.ls-logo img { display: block; width: clamp(190px, 27vw, 236px); height: auto; }
+.ls-hero h1 { margin-top: 20px; font-size: clamp(31px, 6vw, 48px); line-height: 1.08; font-weight: 700; letter-spacing: -.025em; text-wrap: balance; }
+.ls-hero p { max-width: 54ch; margin-top: 12px; font-size: 17px; line-height: 1.45; color: #27324b; text-wrap: pretty; }
+html.dark .ls-hero {
+  color: #fff;
+  background:
+    radial-gradient(70% 120% at 0% 0%, #1459b8 0, transparent 64%), radial-gradient(60% 110% at 100% 4%, #5a35b8 0, transparent 64%),
+    radial-gradient(64% 100% at 88% 108%, #8c2f63 0, transparent 62%), radial-gradient(70% 100% at 10% 112%, #0d6b62 0, transparent 60%), #141c3a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 22px 46px -30px #000;
+}
+html.dark .ls-hero::before { background: linear-gradient(168deg, rgba(255, 255, 255, .13), transparent 36%), radial-gradient(60% 74% at 50% 64%, rgba(8, 12, 34, .4), transparent 76%); }
+html.dark .ls-hero p { color: #dfe6fb; }
+html.dark .ls-logo { background: rgba(255, 255, 255, .93); } .imms.imms .ls-hero .ls-logo img { filter: none !important; } /* globals.css memutihkan logo RSUD di mode gelap; di sini alasnya sudah putih */
+html.a11y-kontras-gelap .ls-logo { background: #fff !important; }
 
 /* kerangka */
 .ls { display: grid; gap: 18px; margin-bottom: 28px; font-size: 15px; }
@@ -107,7 +126,7 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 
 @media (max-width: 767px) { .imms:not([data-baru]) .ls { --ls-bantal: 4px; } }
 @media (max-width: 640px) {
-  .ls-hero { padding: 4px 4px 20px; } .ls-hero p:last-child { font-size: 16px; }
+  .ls-hero { padding: 24px 18px 26px; border-radius: 26px; } .ls-hero h1 { margin-top: 16px; } .ls-hero p { font-size: 16px; }
   .ls-bagian { padding: 20px 16px; border-radius: 22px; } .ls-isi { grid-template-columns: 1fr; }
   .ls-kemajuan button { flex-direction: column; gap: 3px; min-height: 52px; padding: 5px 4px; font-size: 12px; } .ls-kemajuan { border-radius: 22px; } .ls-kemajuan button { border-radius: 17px; }
   .ls-kirim dl { grid-template-columns: 1fr 1fr; } .ls-ttd { padding-inline: 14px; }
@@ -118,4 +137,5 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 @media (max-width: 359px) { .ls-kemajuan button { font-size: 11px; padding: 5px 0; letter-spacing: -.01em; } }
 @media (prefers-reduced-transparency: reduce) { .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 html.a11y-kontras-tinggi .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media print { .ls-hero { background: none; box-shadow: none; color: #000; } }
 @media (prefers-reduced-motion: reduce) { .ls *, .ls-tombol { transition: none !important; } }

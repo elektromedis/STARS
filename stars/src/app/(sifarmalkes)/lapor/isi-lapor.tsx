@@ -71,7 +71,11 @@ export async function IsiHalamanLapor({ searchParams, emas = false }: { searchPa
   return (
     <div className="mx-auto max-w-3xl">
       {emas ? (
-        <section className="ls-hero"><p>RSUD Cipayung</p><h1>{judul}</h1><p>{deskripsi}</p></section>
+        <section className="ls-hero">
+          {/* eslint-disable-next-line @next/next/no-img-element -- berkas statis kecil */}
+          <span className="ls-logo"><img src="/logo-rsud.png" alt="RSUD Cipayung, Rumah Sehat untuk Jakarta" width={896} height={232} /></span>
+          <h1>{judul}</h1><p>{deskripsi}</p>
+        </section>
       ) : (
         <section className="mb-6 flex items-start gap-4 rounded-2xl bg-gradient-to-br from-navy-800 to-teal-800 p-6 text-white shadow-card">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/15"><Wrench className="size-6" aria-hidden /></div>
