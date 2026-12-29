@@ -150,5 +150,11 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 @media (max-width: 359px) { .ls-kemajuan button { font-size: 11px; padding: 5px 0; letter-spacing: -.01em; } }
 @media (prefers-reduced-transparency: reduce) { .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 html.a11y-kontras-tinggi .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* Kontras tinggi memakai filter contrast(1.6): abu-abu muda dan hijau muda ikut menjadi putih, sehingga garis kotak dan warna "terisi" hilang.
+   Warna di bawah dihitung dari hasil setelah filter: garis minimal 4,5:1 terhadap latar, isi hijau tetap terlihat hijau. */
+html.a11y-kontras-tinggi :is(.ls, .ls-selesai) { --ls-garis: #555; --ls-hijau-tepi: #1c7a37; --ls-hijau-isi: #bac9bf; }
+html.dark.a11y-kontras-tinggi :is(.ls, .ls-selesai) { --ls-garis: #c7c7cc; --ls-hijau-tepi: #30b158; --ls-hijau-isi: #395643; }
+html.a11y-kontras-tinggi :is(.ls-kemajuan, .ls-contoh button, .ls-segmen) { box-shadow: inset 0 0 0 1px var(--ls-garis); }
+html.a11y-kontras-tinggi .ls-segmen input:checked + span { box-shadow: inset 0 0 0 2px var(--ls-garis); }
 @media print { .ls-hero, .ls-kepala { background: none !important; box-shadow: none; color: #000 !important; } .ls-cahaya, .ls-tepi { display: none; } .imms.imms .ls-hero .ls-logo { filter: none !important; } }
 @media (prefers-reduced-motion: reduce) { .ls *, .ls-tombol { transition: none !important; } }
