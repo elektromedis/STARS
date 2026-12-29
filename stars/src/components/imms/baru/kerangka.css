@@ -23,7 +23,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 .eb-menu { position: absolute; inset: 0 0 auto; z-index: 50; transition: transform .4s var(--halus), visibility .4s; }
 .imms[data-geser="1"] .eb-menu:not([data-buka="1"]) { transform: translateY(-101%); visibility: hidden; }
 .eb-menu::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; background: var(--bar); z-index: 1; }
-.eb-bar { max-width: 1240px; margin: auto; height: 52px; padding-inline: 18px; display: flex; align-items: center; gap: 4px; position: relative; z-index: 2; }
+.eb-bar { max-width: 1240px; margin: auto; height: 52px; padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 4px; position: relative; z-index: 2; }
 .eb-merek { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; font-size: 17px; letter-spacing: .06em; }
 .eb-merek img { width: 26px; height: 26px; }
 .eb-utama { display: flex; }

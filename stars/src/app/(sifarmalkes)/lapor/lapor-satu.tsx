@@ -15,6 +15,7 @@ import { bukaScan } from "@/lib/lokal";
 import { useTautanEmas } from "@/lib/tautan-emas";
 import { SuksesLapor } from "./sukses-lapor";
 import { CONTOH_GEJALA, usePakaiLapor, type IsiLapor } from "./pakai-lapor";
+import { pasangPapanKetik } from "./papan-ketik";
 import "./lapor-satu.css";
 
 const BAGIAN = [
@@ -65,6 +66,8 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const [urgensiDipilih, setUrgensiDipilih] = useState(false);
   const bagian = useRef<(HTMLElement | null)[]>([]);
   const selesai = useRef<HTMLDivElement>(null);
+  const formulir = useRef<HTMLFormElement>(null);
+  useEffect(() => (formulir.current ? pasangPapanKetik(formulir.current) : undefined), []);
   const ada = (s: string) => Boolean(s.trim());
 
   const sukses = kirim.tahap === "selesai" && kirim.ringkasan ? kirim.ringkasan : null;
@@ -107,7 +110,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const adaTtd = caraTtd === "tte" || Boolean(ttd);
 
   return (
-    <form onSubmit={kirimLaporan} noValidate className="ls" aria-label="Lapor kerusakan alat">
+    <form ref={formulir} onSubmit={kirimLaporan} noValidate className="ls" aria-label="Lapor kerusakan alat">
       <nav className="ls-kemajuan" aria-label="Bagian formulir">
         <ol>
           {BAGIAN.map((b, k) => (
