@@ -7,6 +7,7 @@ import { MENU, MENU_PUBLIK } from "@/components/imms/shell";
 import { MODUL_CMS, TEKS_BAWAAN as B, urlMedia, type EmasCms, type MediaCms, type SlugModul } from "@/lib/emas-cms";
 import { simpanModulCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 /** Halaman yang dirender di luar kerangka petugas (tanpa judul/petunjuk dari CMS; teksnya diatur di bagian Lapor). */
 const LUAR_KERANGKA = new Set(["/imms/lapor", "/imms/riwayat"]);
@@ -25,6 +26,7 @@ export function EditorModul({ slug, awal }: { slug: SlugModul; awal: EmasCms }) 
   const modul = MODUL_CMS.find((m) => m.slug === slug)!;
   const [c, setC] = useState(awal);
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
+  useKabar(pesan);
   const [berubah, setBerubah] = useState(false);
   const [sibuk, mulai] = useTransition();
   const ubah = (f: (x: EmasCms) => EmasCms) => { setC(f); setBerubah(true); };

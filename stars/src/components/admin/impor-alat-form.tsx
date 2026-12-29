@@ -1,7 +1,8 @@
 "use client";
 
 import { AmbilGsheet } from "@/components/admin/ambil-gsheet";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { kabari } from "@/lib/emas-kabar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Save, SearchCheck, XCircle } from "lucide-react";
@@ -27,6 +28,7 @@ export function ImporAlatForm({ bolehSimpan: izin = true, keDaftar = "/admin/ala
   const [hasil, setHasil] = useState<Hasil | null>(null);
   const [sibuk, setSibuk] = useState<"" | "validasi" | "simpan">("");
   const [pesan, setPesan] = useState<string | null>(null);
+  useEffect(() => { if (pesan) kabari("galat", pesan); }, [pesan]);
   const [ganti, setGanti] = useState(false);
   const router = useRouter();
 
@@ -45,7 +47,7 @@ export function ImporAlatForm({ bolehSimpan: izin = true, keDaftar = "/admin/ala
       if (ganti) fd.append("ganti", "1");
       const res = await fetch("/api/admin/impor-alat", { method: "POST", body: fd });
       const data = (await res.json()) as Hasil;
-      if (!res.ok && !data.totalBaris) { setPesan(data.error ?? `Gagal (${res.status})`); setHasil(null); } else { setHasil(data); if (data.error) setPesan(data.error); if (data.simpan) router.refresh(); }
+      if (!res.ok && !data.totalBaris) { setPesan(data.error ?? `Gagal (${res.status})`); setHasil(null); } else { setHasil(data); if (data.error) setPesan(data.error); if (data.simpan) { kabari("ok", `Impor tersimpan: ${data.simpan.barisBaru} alat baru, ${data.simpan.barisDiperbarui} diperbarui.`); router.refresh(); } }
     } catch (e) { setPesan(e instanceof Error ? e.message : String(e)); } finally { setSibuk(""); }
   }
   const tersimpan = Boolean(hasil?.simpan);

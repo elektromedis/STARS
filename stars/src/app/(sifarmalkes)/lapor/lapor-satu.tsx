@@ -16,6 +16,7 @@ import { useTautanEmas } from "@/lib/tautan-emas";
 import { SuksesLapor } from "./sukses-lapor";
 import { CONTOH_GEJALA, usePakaiLapor, type IsiLapor } from "./pakai-lapor";
 import { pasangPapanKetik } from "./papan-ketik";
+import { BELUM_LENGKAP, kabari } from "@/lib/emas-kabar";
 import "./lapor-satu.css";
 
 const BAGIAN = [
@@ -62,6 +63,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     foto, setFoto, fotoUrl, pilihFoto, video, setVideo, videoUrl, pilihVideo, pesanMedia,
     setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, kirimData,
   } = usePakaiLapor({ units, lokasi: daftarLokasi, kandidat });
+  useEffect(() => { if (kirim.tahap === "selesai") kabari("ok", "Laporan terkirim."); else if (kirim.error) kabari("galat", kirim.error); }, [kirim]);
   const [dicoba, setDicoba] = useState(false); // tombol Kirim pernah ditekan: isian wajib yang kosong ditandai
   const [urgensiDipilih, setUrgensiDipilih] = useState(false);
   const bagian = useRef<(HTMLElement | null)[]>([]);
@@ -94,7 +96,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     e.preventDefault();
     if (mengirim) return;
     setDicoba(true);
-    if (kurang.length) { if (unitTidakDikenal) setUnitSalah(true); keIsian(kurang[0].id); return; }
+    if (kurang.length) { kabari("galat", BELUM_LENGKAP); if (unitTidakDikenal) setUnitSalah(true); keIsian(kurang[0].id); return; }
     kirimData(e.currentTarget);
   }
 

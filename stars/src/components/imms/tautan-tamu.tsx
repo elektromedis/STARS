@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { buatTautanTamu, cabutTautanTamu, type StatusTamu } from "@/app/imms/actions";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" });
 
@@ -8,6 +9,7 @@ const tgl = (iso: string) => new Date(iso).toLocaleString("id-ID", { dateStyle: 
 export function TautanTamu({ aktif }: { aktif: { sampai: string; ket: string | null } | null }) {
   const [st, buat, jalan] = useActionState<StatusTamu, FormData>(buatTautanTamu, undefined);
   const [cabut, setCabut] = useState<StatusTamu>();
+  useKabar(st); useKabar(cabut);
   const [salin, setSalin] = useState(false);
   const url = st?.token ? `${location.origin}/imms/tamu?t=${st.token}` : null;
   const berlaku = cabut?.ok ? null : st?.sampai ? { sampai: st.sampai, ket: null } : aktif;

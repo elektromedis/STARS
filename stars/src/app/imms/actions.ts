@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect, unstable_rethrow } from "next/navigation";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { audit } from "@/lib/audit";
 import { sesiAksiImms as sesiImms, tolakTamu } from "@/lib/imms-sesi";
@@ -10,19 +10,10 @@ import { perbaruiEm, tempoBerikut, type JenisKegiatan } from "@/lib/imms";
 import { bolehAksi, wewenang, type KodeAksi } from "@/lib/role";
 import { kesimpulanInspeksi, putuskanBaris, type BarisUkur } from "@/lib/batas-ukur";
 import { kabariSetelahSimpan } from "@/lib/notif-laporan";
+import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
 
 /** Sakelar izin peran (Admin → User System); melempar galat yang ditampilkan halaman "Perubahan tidak tersimpan". */
 async function wajib(s: { user: { id?: string | null } }, a: KodeAksi) { if (!(await bolehAksi(s.user.id, a))) throw new Error("Peran Anda tidak diizinkan untuk aksi ini (atur di Admin → User System)."); }
-
-export type HasilAksi = { error?: string } | undefined;
-/** Untuk formulir FormAksi: pesan galat dikembalikan agar tampil di formulir (di produksi Next menyembunyikan pesan yang dilempar). */
-async function ramah(kerja: () => Promise<void>): Promise<HasilAksi> {
-  try { await kerja(); } catch (e) {
-    unstable_rethrow(e);
-    if (!(e instanceof Error) || e.name !== "Error") { console.error("[emas]", e); return { error: "Gagal menyimpan. Coba lagi, atau hubungi admin sistem." }; }
-    return { error: e.message };
-  }
-}
 
 /** Wewenang jabatan: validasi (kepala instalasi) / usulan (pimpinan). Mengembalikan keterangan untuk jejak audit. */
 async function wajibJabatan(s: { user: { id?: string | null } }, a: "validasi" | "usulan") {
@@ -51,13 +42,13 @@ export async function simpanEm(f: FormData): Promise<HasilAksi> { return ramah(a
   segar("/imms/nilai-em", "/imms/jadwal", `/imms/inventaris/${alat.kode}`);
 }); }
 
-export async function hitungUlangSemua() {
+export async function hitungUlangSemua(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const alat = await prisma.alat.findMany({ where: { aktif: true, emFungsi: { not: null }, emRisiko: { not: null }, emPemeliharaan: { not: null } }, select: { id: true } });
   for (const a of alat) await perbaruiEm(a.id, "Hitung ulang", s.user.email);
   await audit("IMMS: hitung ulang EM", { email: s.user.email, detail: `${alat.length} alat` });
   segar("/imms/nilai-em", "/imms/jadwal");
-}
+}); }
 
 /* ───────── Validasi kepala instalasi (naskah F02, F03) ───────── */
 /** Nilai "rid" = id baris RiwayatEm yang tampil di layar; hanya disahkan bila masih penilaian terbaru alat itu. */
@@ -91,7 +82,7 @@ export async function validasiJadwal(f: FormData): Promise<HasilAksi> { return r
 }); }
 
 /* ───────── Pemeliharaan terencana (F04) ───────── */
-export async function buatPerintahJadwal(f: FormData) {
+export async function buatPerintahJadwal(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   const j = await prisma.jadwalPreventif.findUnique({ where: { id: id(f) }, include: { alat: { select: { nama: true, kode: true } } } });
   if (!j) throw new Error("Jadwal tidak ditemukan");
@@ -107,9 +98,9 @@ export async function buatPerintahJadwal(f: FormData) {
   await audit("IMMS: buat perintah kerja", { email: s.user.email, objek: wo.nomor, detail: jenis });
   segar("/imms/jadwal", "/imms/terencana", "/imms/inspeksi");
   redirect(`/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
-export async function buatInspeksiAlat(f: FormData) {
+export async function buatInspeksiAlat(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   const alat = await prisma.alat.findUnique({ where: { id: id(f, "alatId") }, select: { id: true, nama: true, kode: true } });
   if (!alat) throw new Error("Alat tidak ditemukan");
@@ -121,7 +112,7 @@ export async function buatInspeksiAlat(f: FormData) {
   const wo = await prisma.perintahKerja.create({ data: { nomor: await nomorBerikut("WO"), alatId: alat.id, jenis: "Inspeksi", ...(j ? { jadwalId: j.id, jatuhTempo: j.berikutnya, jadwalBelumValid: !j.divalidasiPada } : {}), teknisiId: Number(s.user.id) || null, deskripsi: `Inspeksi ${alat.nama} (${alat.kode})` } });
   await audit("IMMS: buat perintah kerja", { email: s.user.email, objek: wo.nomor, detail: "Inspeksi" });
   redirect(`/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
 async function tutupJadwal(jadwalId: number | null) {
   if (!jadwalId) return;
@@ -214,7 +205,7 @@ async function laporKerusakan(alatId: number, keluhan: string, u: { id?: string 
   return wr;
 }
 
-export async function buatKeluhan(f: FormData) {
+export async function buatKeluhan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Viewer");
   tolakTamu(s);
   const alat = await prisma.alat.findUnique({ where: { id: id(f, "alatId") }, select: { id: true, nama: true, unitKerjaId: true, lokasi: true } });
@@ -228,9 +219,9 @@ export async function buatKeluhan(f: FormData) {
   await audit("IMMS: laporan keluhan", { email: s.user.email, objek: wr.nomor, detail: prioritas });
   segar("/imms/keluhan");
   redirect("/imms/keluhan?dibuat=" + wr.nomor);
-}
+}); }
 
-export async function terimaKeluhan(f: FormData) {
+export async function terimaKeluhan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const wr = await prisma.permintaanKerja.findUnique({ where: { id: id(f) }, include: { perintah: true } });
@@ -242,17 +233,17 @@ export async function terimaKeluhan(f: FormData) {
   if (wr.alatId) await prisma.alat.update({ where: { id: wr.alatId }, data: { statusOperasi: "Tidak beroperasi", alasanTidakOperasi: "Dalam perbaikan" } });
   await audit("IMMS: keluhan diterima", { email: s.user.email, objek: wo.nomor, detail: wr.nomor });
   redirect(`/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
-export async function tolakKeluhan(f: FormData) {
+export async function tolakKeluhan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const wr = await prisma.permintaanKerja.update({ where: { id: id(f) }, data: { status: "Ditolak", catatanPetugas: teks(f, "alasan") || "Ditolak" } });
   await audit("IMMS: keluhan ditolak", { email: s.user.email, objek: wr.nomor });
   segar("/imms/keluhan");
-}
+}); }
 
-export async function simpanAnalisis(f: FormData) {
+export async function simpanAnalisis(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
@@ -276,10 +267,14 @@ export async function simpanAnalisis(f: FormData) {
   if (perluSukuCadang && wo.alatId) await prisma.alat.update({ where: { id: wo.alatId }, data: { alasanTidakOperasi: "Menunggu suku cadang" } });
   await audit("IMMS: analisis kerusakan", { email: s.user.email, objek: wo.nomor, detail: `${pelaksana}${perluUsulan ? "; usulan diajukan" : ""}` });
   segar("/imms/perbaikan", "/imms/persetujuan", `/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
-export async function setujuiUsulan(f: FormData) { await putuskanUsulan(f, true); }
-export async function tolakUsulan(f: FormData) { await putuskanUsulan(f, false); }
+/** Satu formulir, dua tombol. Tombolnya wajib terkirim: tanpa itu tidak ada yang disetujui diam-diam. */
+export async function putusUsulan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
+  const p = teks(f, "putusan", 10);
+  if (p !== "setuju" && p !== "tolak") throw new Error("Pilih Setujui atau Tolak.");
+  await putuskanUsulan(f, p === "setuju");
+}); }
 
 async function putuskanUsulan(f: FormData, setuju: boolean) {
   const s = await sesiImms("Operator");
@@ -293,7 +288,7 @@ async function putuskanUsulan(f: FormData, setuju: boolean) {
   segar("/imms/persetujuan", "/imms/perbaikan", `/imms/perbaikan/${wo.nomor}`);
 }
 
-export async function mulaiPerbaikan(f: FormData) {
+export async function mulaiPerbaikan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
@@ -302,9 +297,9 @@ export async function mulaiPerbaikan(f: FormData) {
   await prisma.perintahKerja.update({ where: { id: wo.id }, data: { status: "Dikerjakan", tanggalMulai: wo.tanggalMulai ?? new Date(), tanggapanPada: wo.tanggapanPada ?? new Date() } });
   await audit("IMMS: perbaikan dimulai", { email: s.user.email, objek: wo.nomor });
   segar(`/imms/perbaikan/${wo.nomor}`, "/imms/perbaikan");
-}
+}); }
 
-export async function selesaikanPerbaikan(f: FormData) {
+export async function selesaikanPerbaikan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
@@ -321,14 +316,14 @@ export async function selesaikanPerbaikan(f: FormData) {
   }
   await audit("IMMS: perbaikan selesai", { email: s.user.email, objek: wo.nomor, detail: `Uji fungsi: ${uji}` });
   segar("/imms/perbaikan", "/imms/keluhan", "/imms/nilai-em", `/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
-export async function batalkanPerintah(f: FormData) {
+export async function batalkanPerintah(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const wo = await prisma.perintahKerja.update({ where: { id: id(f) }, data: { status: "Batal", tindakan: teks(f, "alasan") || "Dibatalkan" } });
   await audit("IMMS: perintah kerja dibatalkan", { email: s.user.email, objek: wo.nomor });
   segar("/imms/perbaikan", `/imms/perbaikan/${wo.nomor}`);
-}
+}); }
 
 /* ───────── Usulan penghapusan alat (naskah F01, pengelola aset) ───────── */
 export async function usulkanPenghapusan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
@@ -347,7 +342,7 @@ export async function usulkanPenghapusan(f: FormData): Promise<HasilAksi> { retu
 
 /* ───────── Kelola data alat (CMS) — tabel Alat yang sama dengan STARS ───────── */
 const KONDISI = ["Baik", "Rusak Ringan", "Rusak Berat", "Afkir"];
-export async function simpanAlat(f: FormData) {
+export async function simpanAlat(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, f.get("id") ? "ubah" : "buat");
   if (process.env.STARS_MODE === "internet") throw new Error("Server mode internet bersifat baca saja.");
@@ -376,16 +371,16 @@ export async function simpanAlat(f: FormData) {
   await audit(idLama ? "IMMS: ubah alat" : "IMMS: tambah alat", { email: s.user.email, objek: a.kode, detail: a.nama });
   segar("/imms/inventaris", "/imms/data-alat", `/imms/inventaris/${a.kode}`, "/admin/alat");
   redirect(`/imms/inventaris/${encodeURIComponent(a.kode)}`);
-}
+}); }
 
 /* ───────── Sinkron TRILUX (arsip) ───────── */
-export async function sinkronSekarang() {
+export async function sinkronSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { sinkronTrilux, sinkronAktif } = await import("@/lib/sinkron-trilux");
   if (!sinkronAktif()) throw new Error("TRILUX_DB_URL belum diisi di server.");
   await sinkronTrilux(s.user.email ?? "admin");
   segar("/imms/sinkron", "/imms/inventaris", "/imms/perbaikan", "/imms/kalibrasi", "/imms/keluhan", "/imms/suku-cadang", "/imms/jadwal");
-}
+}); }
 
 export type StatusTamu = { token?: string; sampai?: string; error?: string; ok?: string } | undefined;
 
@@ -396,7 +391,7 @@ export async function buatTautanTamu(_p: StatusTamu, f: FormData): Promise<Statu
   const { buatTamu } = await import("@/lib/tamu");
   const r = await buatTamu(hari, s.user.email ?? null, teks(f, "ket", 120) || null);
   await audit("IMMS: tautan tamu dibuat", { email: s.user.email, detail: `${hari} hari${teks(f, "ket") ? ` · ${teks(f, "ket", 120)}` : ""}` });
-  return r;
+  return { ...r, ok: "Tautan dibuat." };
 }
 
 export async function cabutTautanTamu(): Promise<StatusTamu> {
@@ -408,14 +403,14 @@ export async function cabutTautanTamu(): Promise<StatusTamu> {
 }
 
 /** Admin: nyalakan / matikan Mode Dosen Pembimbing (alamat EMAS langsung terbuka, baca saja). */
-export async function aturModeDosen(f: FormData) {
+export async function aturModeDosen(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const hari = Number(f.get("hari")) || 0;
   const { aturDosen } = await import("@/lib/tamu");
   await aturDosen([1, 3, 7, 14, 30].includes(hari) ? hari : null, s.user.email ?? null);
   await audit(hari ? "IMMS: mode dosen aktif" : "IMMS: mode dosen mati", { email: s.user.email, detail: hari ? `${hari} hari` : null });
   revalidatePath("/imms/akun");
-}
+}); }
 
 /** Keluar dari EMAS ke halaman masuk EMAS (bukan Beranda, agar Mode Dosen tidak langsung masuk lagi). */
 export async function keluarImms() {
@@ -425,7 +420,7 @@ export async function keluarImms() {
 }
 
 /** Hapus laporan keluhan / perintah kerja yang salah input atau tidak jadi (Admin). WO "Selesai" tidak dapat dihapus. */
-export async function hapusKeluhan(f: FormData) {
+export async function hapusKeluhan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   await wajib(s, "hapus");
   const { hapusPermintaan } = await import("@/lib/pemeliharaan-hapus");
@@ -433,9 +428,9 @@ export async function hapusKeluhan(f: FormData) {
   if ("error" in h) throw new Error(h.error);
   await audit("IMMS: laporan dihapus", { email: s.user.email, detail: h.ok });
   segar("/imms/keluhan", "/imms/perbaikan");
-}
+}); }
 
-export async function hapusPerintahImms(f: FormData) {
+export async function hapusPerintahImms(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   await wajib(s, "hapus");
   const { hapusPerintah } = await import("@/lib/pemeliharaan-hapus");
@@ -444,7 +439,7 @@ export async function hapusPerintahImms(f: FormData) {
   await audit("IMMS: perintah kerja dihapus", { email: s.user.email, objek: h.nomor, detail: h.ok });
   segar("/imms/keluhan", "/imms/perbaikan");
   redirect("/imms/perbaikan");
-}
+}); }
 
 /** EMAS · Sinkron data: jalankan tarik SIMGPS / TRILUX CMMS PLUS sekarang (hanya-baca dari sumber), di latar belakang. */
 async function mulaiLatar(p: Promise<unknown>) {
@@ -453,28 +448,28 @@ async function mulaiLatar(p: Promise<unknown>) {
   if (hasil.startsWith("gagal")) throw new Error(`Sinkron ${hasil}`);
 }
 
-export async function sinkronSimgpsSekarang() {
+export async function sinkronSimgpsSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { jalankanSinkron, sinkronAktif } = await import("@/lib/integrations/simgps/sync");
   if (!sinkronAktif()) throw new Error("Sinkron SIMGPS belum diaktifkan di server (SIMGPS_SYNC_ENABLED).");
   if (await prisma.simgpsSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron SIMGPS lain sedang berjalan.");
   await audit("simgps.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
   await mulaiLatar(jalankanSinkron({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[simgps] ${x}`) }));
-}
+}); }
 
-export async function sinkronTriluxPlusSekarang() {
+export async function sinkronTriluxPlusSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { sinkronTriluxPlus, tpTerkonfigurasi } = await import("@/lib/integrations/triluxplus/sync");
   if (!tpTerkonfigurasi()) throw new Error("Akun TRILUX CMMS PLUS belum diisi di server.");
   if (await prisma.triluxPlusSyncRun.count({ where: { status: "RUNNING", dryRun: false, startedAt: { gt: new Date(Date.now() - 2 * 3_600_000) } } })) throw new Error("Sinkron TRILUX CMMS PLUS lain sedang berjalan.");
   await audit("triluxplus.sinkron.manual", { email: s.user.email, objek: "EMAS · Sinkron sekarang" });
   await mulaiLatar(sinkronTriluxPlus({ trigger: "MANUAL", oleh: s.user.email, log: (x) => console.log(`[triluxplus] ${x}`) }));
-}
+}); }
 
 /* ───────── Nomenklatur dari Google Spreadsheet ───────── */
 const segarNomenklatur = () => segar("/imms/sinkron", "/imms/nomenklatur", "/imms/inventaris");
 
-export async function simpanSheetNomenklatur(f: FormData) {
+export async function simpanSheetNomenklatur(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { idSheet, KUNCI_SHEET, sinkronNomenklatur } = await import("@/lib/nomenklatur-sheet");
   const url = teks(f, "url", 300), kode = idSheet(url);
@@ -484,11 +479,11 @@ export async function simpanSheetNomenklatur(f: FormData) {
   await audit("nomenklatur.tautan", { email: s.user.email, detail: kode ? "Spreadsheet disambungkan" : "Spreadsheet dilepas" });
   if (kode) await sinkronNomenklatur(s.user.email ?? null);
   segarNomenklatur();
-}
+}); }
 
-export async function sinkronNomenklaturSekarang() {
+export async function sinkronNomenklaturSekarang(): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   const { sinkronNomenklatur } = await import("@/lib/nomenklatur-sheet");
   if (!(await sinkronNomenklatur(s.user.email ?? "admin"))) throw new Error("Tautan Spreadsheet belum diisi.");
   segarNomenklatur();
-}
+}); }

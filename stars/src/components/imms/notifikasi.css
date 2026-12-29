@@ -1,0 +1,19 @@
+/* Notifikasi EMAS (hasil simpan). Di bawah menu atas, di atas semua lapisan, dan tidak menghalangi ketukan di sekitarnya. */
+.emas-kabar-tempat {
+  position: fixed; z-index: 95; top: calc(60px + env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+  display: grid; justify-items: center; gap: 8px; pointer-events: none;
+}
+.emas-kabar {
+  pointer-events: auto; display: flex; align-items: center; gap: 10px; width: fit-content; max-width: min(100%, 460px); padding: 4px 4px 4px 14px; border-radius: 16px;
+  background: #146b41; color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .28);
+}
+.emas-kabar[data-jenis="galat"] { background: #a8271a; }
+.emas-kabar > svg { flex: none; }
+.emas-kabar > span { min-width: 0; overflow-wrap: anywhere; padding-block: 8px; }
+.emas-kabar > button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: inherit; }
+.emas-kabar > button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-diam) .emas-kabar { animation: emas-kabar-masuk .28s cubic-bezier(.32, .08, .24, 1); }
+  @keyframes emas-kabar-masuk { from { opacity: 0; transform: translateY(-12px); } }
+}
+@media print { .emas-kabar-tempat { display: none; } }

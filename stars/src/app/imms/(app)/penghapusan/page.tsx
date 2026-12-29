@@ -27,7 +27,7 @@ export default async function Penghapusan({ searchParams }: { searchParams: Prom
         {!baca && <a className="kapsul" href="/api/imms/penghapusan">Unduh daftar usulan (XLSX)</a>}</div>
       {sp.ok && /^HPS-\d{4}-\d{4}$/.test(sp.ok) && <div className="kaca panel text-[13px]" role="status">Usulan <b>{sp.ok}</b> diajukan.</div>}
       {bisa && <section className="kaca panel" aria-label="Usulan baru"><h2>Usulan baru</h2>
-        <FormAksi key={dipilih?.kode ?? sp.ok ?? "baru"} aksi={usulkanPenghapusan} className="grid gap-3 md:grid-cols-3">
+        <FormAksi key={dipilih?.kode ?? sp.ok ?? "baru"} aksi={usulkanPenghapusan} sukses="Usulan penghapusan diajukan." className="grid gap-3 md:grid-cols-3">
           <div className="md:col-span-3"><label className="lbl" htmlFor="alat">Alat</label><input id="alat" name="alat" list="alat-hapus" required className="isian" defaultValue={dipilih ? teks(dipilih) : ""} placeholder="Ketik nama atau kode, lalu pilih" autoComplete="off" /><datalist id="alat-hapus">{alat.map((a) => <option key={a.id} value={teks(a)} />)}</datalist></div>
           <div><label className="lbl" htmlFor="alasan">Alasan</label><select id="alasan" name="alasan" required>{ALASAN_HAPUS.map((x) => <option key={x}>{x}</option>)}</select></div>
           <div><label className="lbl" htmlFor="tujuan">Tujuan</label><select id="tujuan" name="tujuan" required>{TUJUAN_HAPUS.map((x) => <option key={x}>{x}</option>)}</select></div>

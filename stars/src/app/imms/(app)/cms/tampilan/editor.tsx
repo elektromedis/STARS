@@ -7,6 +7,7 @@ import { MENU_DOCK } from "@/components/imms/dock";
 import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 const TAB = ["Versi", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
@@ -63,6 +64,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const [c, setC] = useState<EmasCms>(awal);
   const [tab, setTab] = useState<Tab>("Versi");
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
+  useKabar(pesan);
   const [berubah, setBerubah] = useState(false);
   const [sibuk, mulai] = useTransition();
   const [unggah, setUnggah] = useState<{ nama: string; persen: number }[]>([]);

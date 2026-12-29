@@ -9,6 +9,7 @@ import { bolehAksi } from "@/lib/role";
 import type { KodeAksi } from "@/lib/role-daftar";
 import { sesiAksiImms as sesiImms } from "@/lib/imms-sesi";
 import { nomorBerikut } from "@/lib/pemeliharaan";
+import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
 import { HASIL_RUANGAN, KEPUTUSAN_PERMINTAAN_ALAT, MAKS_ITEM, nomorPermintaanAlat, unitBatas } from "@/lib/emas";
 
 const teks = (f: FormData, k: string, maks = 2000) => String(f.get(k) ?? "").trim().slice(0, maks);
@@ -19,7 +20,7 @@ const segar = (...p: string[]) => { for (const x of ["/imms", ...p]) revalidateP
 
 /* ───────── Percakapan per laporan keluhan ───────── */
 
-export async function kirimPesanKeluhan(f: FormData) {
+export async function kirimPesanKeluhan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Viewer");
   const wr = await prisma.permintaanKerja.findUnique({ where: { id: id(f, "permintaanId") }, select: { id: true, nomor: true, unitKerjaId: true } });
   if (!wr) throw new Error("Laporan tidak ditemukan");
@@ -30,11 +31,11 @@ export async function kirimPesanKeluhan(f: FormData) {
   await prisma.pesanKeluhan.create({ data: { permintaanId: wr.id, email: s.user.email ?? null, nama: s.user.nama, peran: s.user.peran, isi } });
   await audit("EMAS: pesan keluhan", { email: s.user.email, objek: wr.nomor });
   segar(`/imms/keluhan/${wr.nomor}`);
-}
+}); }
 
 /* ───────── Konfirmasi & penilaian ruangan atas perbaikan selesai ───────── */
 
-export async function nilaiPerbaikan(f: FormData) {
+export async function nilaiPerbaikan(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Viewer");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f, "woId") }, include: { alat: { select: { id: true, unitKerjaId: true, nama: true, lokasi: true } }, permintaan: { select: { pelapor: true, kontak: true } } } });
   if (!wo || wo.jenis !== "Korektif" || wo.status !== "Selesai") throw new Error("Hanya perbaikan yang sudah selesai yang dapat dinilai.");
@@ -56,11 +57,11 @@ export async function nilaiPerbaikan(f: FormData) {
   await audit("EMAS: penilaian perbaikan", { email: s.user.email, objek: wo.nomor, detail: `${rating}/5 · ${hasil}${lanjut ? ` · ${lanjut}` : ""}` });
   segar("/imms/penilaian", "/imms/keluhan");
   redirect(`/imms/penilaian?ok=${encodeURIComponent(lanjut ? `Terima kasih. Laporan tindak lanjut ${lanjut} dibuat.` : "Terima kasih atas penilaian Anda.")}`);
-}
+}); }
 
 /* ───────── Permintaan alat dari ruangan ───────── */
 
-export async function ajukanPermintaanAlat(f: FormData) {
+export async function ajukanPermintaanAlat(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Viewer");
   const uraian = teks(f, "uraian", 1000);
   if (uraian.length < 5) throw new Error("Tuliskan alasan/keperluan permintaan.");
@@ -77,9 +78,9 @@ export async function ajukanPermintaanAlat(f: FormData) {
   await audit("EMAS: permintaan alat", { email: s.user.email, objek: pa.nomor, detail: `${item.length} item` });
   segar("/imms/permintaan-alat");
   redirect(`/imms/permintaan-alat?ok=${encodeURIComponent(`Permintaan ${pa.nomor} terkirim.`)}`);
-}
+}); }
 
-export async function batalkanPermintaanAlat(f: FormData) {
+export async function batalkanPermintaanAlat(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Viewer");
   const pa = await prisma.permintaanAlat.findUnique({ where: { id: id(f) } });
   if (!pa || pa.status !== "Baru") throw new Error("Hanya permintaan berstatus Baru yang dapat dibatalkan.");
@@ -88,10 +89,10 @@ export async function batalkanPermintaanAlat(f: FormData) {
   await prisma.permintaanAlat.update({ where: { id: pa.id }, data: { status: "Dibatalkan" } });
   await audit("EMAS: permintaan alat batal", { email: s.user.email, objek: pa.nomor });
   segar("/imms/permintaan-alat");
-}
+}); }
 
 /** Kepala instalasi / Pimpinan (Admin) memutuskan: pengadaan, mutasi, relokasi, atau tolak; jumlah disetujui per item. */
-export async function putuskanPermintaanAlat(f: FormData) {
+export async function putuskanPermintaanAlat(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
   await wajib(s, "setujui");
   const pa = await prisma.permintaanAlat.findUnique({ where: { id: id(f) }, include: { item: true } });
@@ -106,10 +107,10 @@ export async function putuskanPermintaanAlat(f: FormData) {
   ]);
   await audit("EMAS: keputusan permintaan alat", { email: s.user.email, objek: pa.nomor, detail: keputusan });
   segar("/imms/permintaan-alat");
-}
+}); }
 
 /** Teknisi mencatat jumlah yang sudah terpenuhi; bila semua item terpenuhi, status menjadi Selesai. */
-export async function catatTerpenuhi(f: FormData) {
+export async function catatTerpenuhi(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Operator");
   await wajib(s, "proses");
   const pa = await prisma.permintaanAlat.findUnique({ where: { id: id(f) }, include: { item: true } });
@@ -122,4 +123,4 @@ export async function catatTerpenuhi(f: FormData) {
   ]);
   await audit("EMAS: permintaan alat terpenuhi", { email: s.user.email, objek: pa.nomor, detail: tuntas ? "selesai" : "sebagian" });
   segar("/imms/permintaan-alat");
-}
+}); }
