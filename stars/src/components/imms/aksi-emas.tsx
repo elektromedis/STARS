@@ -16,11 +16,11 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
   const { info } = useSitus();
   const [bantuan, setBantuan] = useState(false);
   const [keAtas, setKeAtas] = useState(false);
-  // HP: tombol bulat disatukan di menu "Lainnya" (dock) agar tidak menutupi isi halaman.
+  // HP: tombol bulat disatukan di menu "Lainnya" (dock, atau bilah atas setelah masuk akun) agar tidak menutupi isi halaman.
   const [bukaHp, setBukaHp] = useState(false);
   const [adaDock, setAdaDock] = useState(true);
   useEffect(() => {
-    setAdaDock(Boolean(document.querySelector(".emas-dock")));
+    setAdaDock(Boolean(document.querySelector(".emas-dock, .emas-bilah")));
     const t = () => setBukaHp((b) => !b);
     const tutup = () => setBukaHp(false);
     window.addEventListener("emas:aksi", t);

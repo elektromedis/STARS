@@ -34,6 +34,21 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["kuesioner"],
+    ubah: ["Kuesioner penelitian: formulir berkop EMAS, teks bantu untuk isian tertulis, mode percobaan, dan tanda uji yang memisahkan percobaan dari data penelitian."],
+  },
+  {
+    tanggal: "2026-12-30",
+    bab: ["allies", "mengenal"],
+    ubah: ["Tombol ALLIES di kanan bawah diganti Si Denyut, tokoh di inti logo EMAS yang bergantian dengan palang medis dan bisa dipindah."],
+  },
+  {
+    tanggal: "2026-12-30",
+    bab: ["mengenal", "inventaris", "notifikasi"],
+    ubah: ["Setelah masuk akun, bilah menu ada di semua versi tampilan: di bawah pada HP, di sisi kanan pada komputer."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["notifikasi", "audit-sinkron", "allies"],
     ubah: [
       "Setiap isian kini memunculkan notifikasi di atas layar: hijau bila tersimpan, merah bila gagal.",
@@ -94,16 +109,25 @@ export const BAB: Bab[] = [
       { poin: true, butir: [
         "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
-        "Di komputer, menu ada di bagian atas atau kiri. Di HP, tekan tombol menu atau pakai bilah menu di bawah layar.",
+        "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
+        "Setelah masuk, lambang di kiri atas membuka asisten ALLIES. Tulisan EMAS di sampingnya membuka Beranda.",
+      ] },
+      { judul: "Bilah menu setelah masuk akun", poin: true, butir: [
+        "Isinya Beranda, Inventaris, Pindai QR, Notifikasi, dan Akun Saya.",
+        "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan.",
+        "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
+        "Angka merah di Notifikasi adalah jumlah kabar yang belum dibaca.",
+        "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
       ] },
     ],
     catatan: [
+      "Nama tombol bilah menu bisa berbeda dan sebagian bisa tidak tampil, mengikuti pengaturan pengelola dan hak akses akun Anda.",
       "Susunan dan warna layar bisa berbeda karena pengelola dapat memilih versi tampilan. Nama menu dan langkah di pedoman ini tetap berlaku.",
       "EMAS dan STARS memakai data yang sama. Data yang diubah di satu tempat ikut berubah di tempat lain.",
     ],
     sumber: [
       "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
-      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
       "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
     ],
   },
@@ -221,7 +245,7 @@ export const BAB: Bab[] = [
       { judul: "Mencari alat", butir: [
         "Ketik nama, kode, merek, model, nomor seri, atau kode ASPAK dan SIMAK di kotak cari.",
         "Saring menurut unit kerja atau kondisi. Daftar menampilkan 50 alat per halaman.",
-        "Cara cepat: pindai barcode atau QR alat dengan tombol kamera, atau ketik kodenya di kotak barcode. Bila tepat satu alat cocok, kartunya langsung terbuka.",
+        "Cara cepat: tekan Pindai QR di bilah menu, atau ketik kodenya di kotak barcode. Bila tepat satu alat cocok, kartunya langsung terbuka.",
       ] },
       { judul: "Membaca kartu alat", poin: true, butir: [
         "Kartu berisi identitas, nomenklatur, dokumen, nilai EM, kalibrasi, pekerjaan, laporan kerusakan, pelatihan, dan perpindahan lokasi.",
@@ -570,21 +594,29 @@ export const BAB: Bab[] = [
         "Bila ada isian wajib yang kosong, notifikasi juga memberi tahu.",
       ] },
     ],
-    catatan: ["Notifikasi setelah mengisi hanya di layar, bukan email atau WhatsApp. Halaman Masuk dan Daftar menampilkan pesannya di formulir."],
+    catatan: [
+      "Notifikasi setelah mengisi hanya di layar, bukan email atau WhatsApp. Halaman Masuk dan Daftar menampilkan pesannya di formulir.",
+      "Pada tampilan 1.0.0 di HP, Bantuan, Aksesibilitas, dan Presentasi ada di titik tiga pada bilah atas.",
+    ],
     sumber: ["app/imms/(app)/notifikasi/", "components/imms/lonceng.tsx", "components/imms/aksi-emas.tsx", "lib/notif-laporan.ts", "components/imms/notifikasi.tsx", "components/imms/pakai-kabar.ts", "lib/emas-kabar.ts"],
   },
   {
     id: "allies",
     judul: "Asisten ALLIES",
-    menu: "Tombol ALLIES",
+    menu: "Si Denyut di logo EMAS",
     siapa: "Semua pemilik akun",
     isi: "ALLIES menjawab pertanyaan tentang data yang boleh Anda lihat, dan menyiapkan draf pekerjaan.",
     langkah: [{ butir: [
-      "Tekan tombol ALLIES di kanan bawah, lalu ketik pertanyaan. Contoh: ringkasan hari ini.",
+      "Tekan logo EMAS di kiri atas. Intinya bergantian antara palang medis dan Si Denyut, bulatan pelangi kecil. Lalu ketik pertanyaan, contoh: ringkasan hari ini.",
       "Bila browser mendukung, tekan mikrofon untuk bertanya dengan suara. Suara diolah oleh pembuat browser.",
       "Untuk pekerjaan seperti membuat laporan kerusakan, ALLIES menyiapkan draf. Periksa isinya, lalu tekan tombol Setuju. Tanpa itu tidak ada yang tersimpan.",
+    ] }, { judul: "Memindahkan Si Denyut", poin: true, butir: [
+      "Seret dari logo ke tempat yang Anda mau, atau pakai tombol panah di papan ketik. Saat lepas dari logo, wajahnya muncul dan bentuknya terbentang menjadi pita EKG.",
+      "Untuk memulangkan: lepaskan di dekat logo, tekan tombol Home, atau tekan Kembalikan ALLIES ke logo di panel obrolan.",
+      "Letaknya diingat di perangkat itu saja.",
     ] }],
     catatan: [
+      "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Logo lalu diam dengan palang medisnya.",
       "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
       "ALLIES tidak memvalidasi nilai EM atau jadwal.",
       "Jangan mengetik data pasien.",
@@ -628,8 +660,25 @@ export const BAB: Bab[] = [
     menu: "Penelitian > Kuesioner Penelitian",
     buka: "/imms/kuesioner",
     siapa: "Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, dan Super Administrator",
-    isi: "Kuesioner penelitian tentang EMAS. Menu ini hanya muncul untuk responden yang ditentukan.",
-    langkah: [{ butir: ["Buka menunya. Anda tidak perlu masuk lagi.", "Isi sesuai petunjuk di layar, lalu kirim."] }],
+    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan.",
+    langkah: [
+      { butir: [
+        "Buka menunya. Anda tidak perlu masuk lagi.",
+        "Isi persetujuan lebih dulu. Bila memilih tidak bersedia, formulir lain tertutup.",
+        "Untuk SUS dan UAT, pilih angka 1 (sangat tidak setuju) sampai 5 (sangat setuju).",
+        "Untuk isian tertulis, tulis sendiri atau tekan teks bantu di bawah kotak. Teksnya masih bisa diubah. Kalimat yang berakhir titik-titik harus dilengkapi.",
+        "Setujui jawaban dengan coretan tanda tangan atau kode QR, lalu tekan Setujui dan simpan. Jawaban yang tersimpan terkunci.",
+        "Bila semua formulir selesai, tekan Unduh PDF untuk menyimpan bukti pengisian.",
+      ] },
+      { judul: "Untuk Super Administrator", poin: true, butir: [
+        "Responden: melihat kelengkapan pengisian dan mengunduh formulir kosong.",
+        "Coba sebagai responden: pilih peran, lalu tekan Mulai mencoba. Peran akun siapa pun tidak berubah.",
+        "Tanda uji: buka satu responden, pilih isiannya, dan tulis alasannya. Isian uji tetap tersimpan, tetapi tidak dihitung dalam rekap dan CSV. Tanda bisa dibatalkan.",
+        "Isian uji: melihat semua isian uji dan riwayat siapa yang menandai atau membatalkannya.",
+        "Rekap hasil: skor SUS, skor UAT, jawaban wawancara, dan unduhan CSV.",
+      ] },
+    ],
+    catatan: ["Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
     sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
   },
   {
@@ -674,7 +723,7 @@ export const TANPA_BAB: string[] = [
   "app/imms/(app)/error.tsx", "app/imms/(app)/loading.tsx", "app/imms/(app)/template.tsx",
   "app/api/imms/promotif/",
   "components/imms/animasi-beranda.tsx", "components/imms/gsap-beranda.tsx", "components/imms/kisah-gulir.tsx", "components/imms/jendela-mac.tsx",
-  "components/imms/favicon-emas.tsx", "components/imms/logo.tsx", "components/imms/logo-hidup.tsx", "components/imms/kaki-hakcipta.tsx", "components/imms/form-aksi.tsx",
+  "components/imms/favicon-emas.tsx", "components/imms/logo.tsx", "components/imms/logo-hidup.tsx", "components/imms/atom.ts", "components/imms/kaki-hakcipta.tsx", "components/imms/form-aksi.tsx",
 ];
 
 /** Bab yang boleh dibaca: tanpa akun hanya bab umum. */

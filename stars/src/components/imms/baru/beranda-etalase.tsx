@@ -5,6 +5,7 @@ import { GambarAlat } from "./gambar-alat";
 import { GAMBAR_LANGKAH } from "./gambar";
 import { CONTOH_EM, judulTenang, type NamaGambar } from "./isi";
 import { KakiMenu, PetakPintasan, PilMenu, TautMenu } from "./menu-konteks";
+import { RumahAllies } from "@/components/allies/rumah";
 import { PemasangGerak } from "./pemasang";
 
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -59,7 +60,7 @@ export function BerandaEtalase({ c, masuk, dosen, nilai, kartu, indikator, perba
     <div><div className="eb et" data-tampak="1">
       <div className="eb-lokal">
         <div className="eb-bar">
-          <a href="#eb-atas" className="eb-nama">{nama}</a>
+          <RumahAllies lokal /><a href="#eb-atas" className="eb-nama">{nama}</a>
           <nav aria-label="Bagian halaman">
             {ringkasan && <a href="#eb-angka">Angka</a>}<a href="#eb-nilai">Nilai EM</a><a href="#eb-stiker">Stiker QR</a><a href="#eb-banding">Kertas dan {nama}</a>{be.tampilKisah && <a href="#eb-cerita">Cerita</a>}<a href="#eb-lapor">Cara lapor</a>
             <i className="eb-garis" aria-hidden="true" />

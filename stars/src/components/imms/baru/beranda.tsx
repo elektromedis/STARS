@@ -3,6 +3,7 @@ import { atau, isiTempat, TEKS_BAWAAN as B, urlMedia, type EmasCms } from "@/lib
 import { BABAK, BAGIAN, CONTOH_EM, JADWAL_CONTOH, judulTenang, LEWAT_CONTOH, TTD } from "./isi";
 import { GAMBAR_LANGKAH, GAMBAR_PETAK } from "./gambar";
 import { KakiMenu, PilMenu } from "./menu-konteks";
+import { RumahAllies } from "@/components/allies/rumah";
 import { PemasangGerak } from "./pemasang";
 
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };
@@ -45,7 +46,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
     <div><div className="eb" data-tampak="1">
       <div className="eb-lokal">
         <div className="eb-bar">
-          <a href="#eb-atas" className="eb-nama">{nama}</a>
+          <RumahAllies lokal /><a href="#eb-atas" className="eb-nama">{nama}</a>
           <nav aria-label="Bagian halaman">
             {adaRingkas && <a href="#eb-angka">Angka</a>}<a href="#eb-sorotan">Sorotan</a><a href="#eb-dekat">Lihat dekat</a>{be.tampilKisah && <a href="#eb-isi">Isi alat</a>}<a href="#eb-fitur">Fitur</a><a href="#eb-lapor">Cara lapor</a>
             <i className="eb-garis" aria-hidden="true" />

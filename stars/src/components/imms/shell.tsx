@@ -1,4 +1,5 @@
 "use client";
+import { RumahAllies } from "@/components/allies/rumah";
 import { LogoEmas } from "./logo";
 import { LogoEmasHidup } from "./logo-hidup";
 import { Lonceng } from "./lonceng";
@@ -12,7 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, FileClock, GraduationCap, PackageX, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, FileClock, GraduationCap, PackageX, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck, Ellipsis,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -124,11 +125,13 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
   return (
     <>
       <div className="imms-menubar">
+        <RumahAllies />
         <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label={`${namaApp} — ke Dashboard`}>{logoKecil(20)}
         <span className="emas-teks font-bold tracking-[.08em]">{namaApp}</span></Link>
         <span className="sembunyi-hp redup">{kepanjangan}</span>
         <span className="imms-menubar-kanan ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}
+          {!publik && <button type="button" className="emas-lain-hp" onClick={() => window.dispatchEvent(new Event("emas:aksi"))} aria-label="Lainnya: bantuan, aksesibilitas, presentasi"><Ellipsis size={18} aria-hidden /></button>}
           <button type="button" onClick={ganti} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun size={14} /> : <Moon size={14} />}</button>
           <span className="sembunyi-hp tabular-nums" suppressHydrationWarning>{jam}</span>
         </span>
@@ -196,7 +199,7 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
           <div className="imms-gulir">{children}<KakiHakCipta /><KisahGulir /></div>
         </div>
       </div>
-      <DockEmas publik={publik} menu={cms?.menu} />
+      <DockEmas publik={publik} menu={cms?.menu} mati={cms?.mati} />
       <AksiEmas publik={publik} />
     </>
   );
