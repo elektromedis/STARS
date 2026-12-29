@@ -1,4 +1,5 @@
 "use client";
+import { RumahAllies } from "@/components/allies/rumah";
 import { LogoEmas } from "./logo";
 import { LogoEmasHidup } from "./logo-hidup";
 import { Lonceng } from "./lonceng";
@@ -123,6 +124,7 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
   return (
     <>
       <div className="imms-menubar">
+        <RumahAllies />
         <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label={`${namaApp} — ke Dashboard`}>{logoKecil(20)}
         <span className="emas-teks font-bold tracking-[.08em]">{namaApp}</span></Link>
         <span className="sembunyi-hp redup">{kepanjangan}</span>

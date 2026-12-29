@@ -1,0 +1,35 @@
+/* Tokoh ALLIES: gerak kecil saat diam, berpikir, dan senang. Semua berhenti bila "kurangi gerakan" aktif. */
+.tk { display: block; overflow: visible; flex-shrink: 0; }
+.tk-badan, .tk-mata, .tk-lirik, .tk-tangan, .tk-antena { transform-box: fill-box; transform-origin: 50% 50%; }
+.tk-badan { transform-origin: 50% 100%; }
+.tk-elektron { offset-rotate: 0deg; offset-distance: 0%; }
+@supports not (offset-path: path("M0,0")) { .tk-elektron { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-diam) .tk-elektron { animation: tk-orbit 6s linear infinite; }
+  html:not(.a11y-diam) .tk-cincin { animation-duration: 4s; }
+  html:not(.a11y-diam) .tk-badan { animation: tk-napas 3.2s ease-in-out infinite; }
+  html:not(.a11y-diam) .tk[data-menyatu] .tk-badan { transform-origin: 50% 50%; }
+  html:not(.a11y-diam) .tk-mata { animation: tk-kedip 4.6s linear infinite; }
+  html:not(.a11y-diam) .tk-lirik { animation: tk-lirik 9s ease-in-out infinite; }
+  html:not(.a11y-diam) .tk-antena { animation: tk-antena 2.4s ease-in-out infinite; }
+
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-badan { animation: tk-goyang .9s ease-in-out infinite; }
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-lirik { animation: tk-baca 1.6s ease-in-out infinite; }
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-cincin { animation-duration: 1.1s; }
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-antena { animation-duration: .7s; }
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-tangan { animation: tk-ketik .36s ease-in-out infinite alternate; }
+  html:not(.a11y-diam) .tk[data-suasana="kerja"] .tk-kanan { animation-delay: -.36s; }
+  html:not(.a11y-diam) .tk[data-suasana="senang"] .tk-badan { animation: tk-lompat .5s cubic-bezier(.3, 0, .4, 1) 2; }
+  html:not(.a11y-diam) .tk[data-suasana="senang"] .tk-tangan { animation: tk-sorak .25s ease-in-out 4 alternate; }
+}
+@keyframes tk-orbit { to { offset-distance: 100%; } }
+@keyframes tk-napas { 50% { transform: scale(1.03, .97); } }
+@keyframes tk-kedip { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(.08); } }
+@keyframes tk-lirik { 0%, 38%, 62%, 100% { transform: none; } 42%, 48% { transform: translateX(-4px); } 52%, 58% { transform: translateX(4px); } }
+@keyframes tk-baca { 0%, 100% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, 2px); } }
+@keyframes tk-antena { 50% { transform: scale(1.3); } }
+@keyframes tk-goyang { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes tk-ketik { to { transform: translateY(-7px); } }
+@keyframes tk-lompat { 0%, 100% { transform: scale(1.08, .92); } 45% { transform: translateY(-12px) scale(.95, 1.06); } }
+@keyframes tk-sorak { to { transform: translateY(-14px); } }
