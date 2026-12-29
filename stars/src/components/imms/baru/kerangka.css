@@ -73,7 +73,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 .imms.imms[data-baru] .angka { font-size: 34px; letter-spacing: -.03em; }
 .imms.imms[data-baru] .emas-teks { background: none; color: var(--ink); }
 .imms.imms[data-baru] .kapsul { background: var(--garis); border-color: transparent; box-shadow: none; height: 34px; color: var(--ink); }
-.imms.imms[data-baru] .kapsul.utama, .imms.imms[data-baru] .cms-tab button[aria-selected="true"] { background: var(--aksen); color: #fff; }
+.imms.imms[data-baru] .kapsul.utama, .imms.imms[data-baru] :is(.cms-tab button[aria-selected="true"], .cms-urut button[aria-pressed="true"]) { background: var(--aksen); color: #fff; }
 .imms.imms[data-baru] .kapsul.bahaya { color: var(--merah); }
 .imms.imms[data-baru] :is(.isian, select, textarea) { background: var(--muka); border: 1px solid var(--garis); box-shadow: none; }
 .imms.imms[data-baru] .isian.cari { border-radius: 99px; }
@@ -136,7 +136,7 @@ html.dark .imms.imms[data-versi="3.0.0"] :is(.kaca, .emas-publik .bg-card, .imms
 .imms.imms[data-versi="3.0.0"] .kaca .kaca { box-shadow: none; }
 .imms.imms[data-versi="3.0.0"] .kapsul { background: linear-gradient(180deg, rgba(var(--putih), .55), rgba(var(--putih), .12)), var(--kaca-isi); box-shadow: var(--tepi); }
 html.dark .imms.imms[data-versi="3.0.0"] .kapsul { background: linear-gradient(180deg, rgba(var(--putih), .2), transparent), var(--kaca-isi); }
-.imms.imms[data-versi="3.0.0"] :is(.kapsul.utama, .cms-tab button[aria-selected="true"]) { background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 55%), var(--aksen); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 0 0 .75px rgba(8, 30, 90, .4), 0 8px 18px -10px var(--aksen); }
+.imms.imms[data-versi="3.0.0"] :is(.kapsul.utama, :is(.cms-tab button[aria-selected="true"], .cms-urut button[aria-pressed="true"])) { background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 55%), var(--aksen); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 0 0 .75px rgba(8, 30, 90, .4), 0 8px 18px -10px var(--aksen); }
 .imms.imms[data-versi="3.0.0"] :is(.isian, select, textarea) { background: color-mix(in srgb, var(--muka) 78%, transparent); }
 
 /* lapisan mengambang dengan blur asli */

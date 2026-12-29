@@ -3,7 +3,8 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, Plus, Save, Search, Trash2, UserRound } from "lucide-react";
+import { ArrowDown, ArrowUp, KeyRound, Plus, Save, Search, Trash2, UserRound } from "lucide-react";
+import { PILIHAN_URUT, tekanUrut, URUTAN_AWAL, urutkanPengguna, type Urutan } from "@/lib/urut-pengguna";
 import { TabKartuAkun } from "./kartu-akun";
 import { PanelProfil } from "./panel-profil";
 import { hapusRoleCms, setelSandiCms, simpanAksesCms, simpanPenggunaCms, simpanRoleCms, type HasilPengguna } from "./actions";
@@ -34,7 +35,12 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
   const [cari, setCari] = useState("");
   const [ubahan, setUbahan] = useState<Record<number, Pengguna>>({});
   const [baru, setBaru] = useState({ nama: "", email: "", sandi: "", peran: "Operator", role: "", unitKerjaId: null as number | null });
-  const daftar = useMemo(() => pengguna.filter((p) => !cari || `${p.nama} ${p.email} ${p.role ?? ""}`.toLowerCase().includes(cari.toLowerCase())), [pengguna, cari]);
+  const [urutan, setUrutan] = useState<Urutan>(URUTAN_AWAL);
+  // Diurutkan dari data tersimpan, bukan dari ubahan yang belum disimpan, supaya baris tidak berpindah saat sedang diedit.
+  const daftar = useMemo(() => {
+    const namaUnit = new Map(units.map((u) => [u.id, u.nama]));
+    return urutkanPengguna(pengguna.filter((p) => !cari || `${p.nama} ${p.email} ${p.role ?? ""}`.toLowerCase().includes(cari.toLowerCase())), urutan, (id) => namaUnit.get(id));
+  }, [pengguna, units, cari, urutan]);
   const baris = (p: Pengguna) => ubahan[p.id] ?? p;
   const ubahBaris = (p: Pengguna, v: Partial<Pengguna>) => setUbahan((u) => ({ ...u, [p.id]: { ...baris(p), ...v } }));
   const [profil, setProfil] = useState<number | null>(null);
@@ -102,8 +108,17 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
         <section className="kaca panel space-y-3">
           <div className="relative max-w-sm"><Search size={15} className="redup2 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden />
             <input className="isian cari" placeholder="Cari nama, email, peran…" value={cari} onChange={(e) => setCari(e.target.value)} aria-label="Cari pengguna" /></div>
+          <div className="cms-urut" role="group" aria-label="Urutkan pengguna">
+            <span className="redup text-[13px]">Urutkan</span>
+            {PILIHAN_URUT.map(({ kunci, label, arah }) => {
+              const pilih = urutan.kunci === kunci, Panah = urutan.turun ? ArrowDown : ArrowUp;
+              return <button key={kunci} type="button" className="kapsul" aria-pressed={pilih} title={pilih ? `${arah[urutan.turun ? 1 : 0]}. Tekan lagi untuk membalik.` : `Urutkan menurut ${label.toLowerCase()}`}
+                onClick={() => setUrutan((u) => tekanUrut(u, kunci))}>{label}{pilih && <><Panah aria-hidden /><span className="sr-only">, {arah[urutan.turun ? 1 : 0]}</span></>}</button>;
+            })}
+          </div>
+          <p className="redup2 text-[12px]" role="status">{daftar.length ? `${daftar.length} pengguna` : "Tidak ada pengguna yang cocok."}</p>
           <div className="overflow-x-auto">
-            <table className="cms-tabel-menu">
+            <table className="cms-tabel-menu cms-tabel-pengguna">
               <thead><tr><th>Nama / email</th><th>Peran</th><th>Tingkatan</th><th>Unit</th><th>Aktif</th><th /></tr></thead>
               <tbody>
                 {daftar.map((p0) => {
