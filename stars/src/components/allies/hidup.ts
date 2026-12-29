@@ -3,20 +3,22 @@ import { BADAN, PelukisDenyut } from "./denyut";
 import { DIAM, Jiwa, type Sikap, type Suasana } from "./jiwa";
 import { tenang } from "./pindah";
 
-/** jari = jari-jari badan (px CSS). Kanvasnya empat kali itu, memberi ruang untuk orbit dan pendar. */
+/** jari = jari-jari badan (px CSS). Kanvasnya empat kali itu (di logo: empat kali pita yang mekar), memberi ruang untuk orbit dan pendar. */
 export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana; /** wajahnya diminta tampil walau ia sedang bulat di logo */ sorot?: boolean; /** tema yang dipaksakan, untuk contoh berdampingan */ gelap?: boolean };
-type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: PelukisDenyut; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean };
+type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: PelukisDenyut; /** pelukis yang lebih tajam untuk pita yang mekar di logo */ m: PelukisDenyut | null; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean };
 
 const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, PelukisDenyut>();
 const kanvasBaru = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
 let raf = 0, jeda: ReturnType<typeof setTimeout> | undefined, akhir = 0, ringan = 0, ganjil = 0, sibukSampai = 0, terpasang = false;
 
+/** Pita yang mekar di logo: 9 px lebih lebar dari logonya, paling besar 36 px, jadi tidak menyentuh tulisan di sampingnya. */
+const jariMekar = (jari: number) => Math.max(jari, Math.min(36, jari / BADAN + 9) * BADAN);
 /** Palang logo hidup membesar lebih cepat dari logonya (ketajaman paling tinggi 2), dan logo diam memakai ukuran rancangannya. Disamakan dengan keduanya; di atas 30 px, ukuran logo terbesar di menu, perbandingannya dikunci supaya palang tidak melampaui inti. */
 const palang = (jari: number, skala: number) => { const lebar = jari / BADAN; return tenang() ? 100 / (lebar * skala) : (Math.min(window.devicePixelRatio || 1, 2) / skala) * Math.min(1, 30 / lebar); };
 function gambar(b: Butir, s: Sikap, gelap: boolean) {
   const t = b.baca(), h = b.k.width / 2;
   b.c.clearRect(0, 0, b.k.width, b.k.height);
-  b.p.lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu && !b.lompat, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : performance.now() / 1000, palang(t.jari, b.skala)); // di bawah 10 mulutnya hanya jadi bercak
+  (b.m && s.gulung < 0.97 ? b.m : b.p).lukis(b.c, h, h, t.jari * b.skala, s, t.menyatu && !b.lompat, t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : performance.now() / 1000, palang(t.jari, b.skala), jariMekar(t.jari) / t.jari); // di bawah 10 mulutnya hanya jadi bercak
 }
 
 function putar(kini: number) {
@@ -62,10 +64,13 @@ function pasangTatap() {
 /** Menyalakan satu kanvas. tajam > 1 untuk tiruan yang diperbesar saat melompat. sendiri = jiwa terpisah (contoh, bukan ALLIES utama). */
 export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, sendiri = false } = {}): () => void {
   const c = k.getContext("2d"); if (!c) return () => {};
-  const { jari } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, r = Math.round(Math.min(jari * (jari < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${r}${sendiri ? k.id || Math.random() : ""}`;
-  k.width = k.height = Math.round(jari * 4 * skala); k.style.width = k.style.height = `${jari * 4}px`;
-  let p = pelukis.get(kunci); if (!p) { p = new PelukisDenyut(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); }
-  const b: Butir = { k, c, p, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
+  const { jari, menyatu } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, besar = menyatu ? jariMekar(jari) : jari;
+  k.width = k.height = Math.round(besar * 4 * skala); k.style.width = k.style.height = `${besar * 4}px`;
+  const ambil = (j: number) => {
+    const r = Math.round(Math.min(j * (j < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${r}${sendiri ? k.id || Math.random() : ""}`;
+    let p = pelukis.get(kunci); if (!p) { p = new PelukisDenyut(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); } return p;
+  };
+  const b: Butir = { k, c, p: ambil(jari), m: besar > jari ? ambil(besar) : null, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
   butir.add(b); pasangTatap();
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; if (b.tampak) jalan(); }) : null; io?.observe(k);
   gambar(b, tenang() ? { ...DIAM, gulung: +baca().menyatu, asli: +baca().menyatu } : b.jiwa.maju(0, baca().suasana, baca().menyatu), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong

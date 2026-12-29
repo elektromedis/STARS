@@ -2,7 +2,7 @@
  * Pelukis Si Denyut, tokoh buatan sendiri: sehelai pita cahaya yang berbentuk garis EKG. Pitanya setipis garis di kedua ujung (P dan T),
  * lalu mengembang di puncak R, tempat dua matanya. Di belakangnya ada helai kedua yang tembus pandang dan bergerak sedikit terlambat.
  * Di logo EMAS pitanya menggulung jadi bulatan sebesar inti logo dan berdetak di tengah orbitnya (s.gulung: 0 pita, 1 bulat). Sekecil itu wajah tidak terbaca,
- * jadi wajahnya baru muncul saat ia disorot dan membesar (s.sorot), dengan garis EKG sebagai mulutnya.
+ * jadi wajahnya baru muncul saat ia disorot dan membesar (s.sorot), dengan garis EKG sebagai mulutnya, atau sesekali saat pitanya mekar di logo.
  * Tepi atas dan bawah pita dihitung per kolom, lalu lipatan dan cahayanya per piksel. Satuan = b, jari-jari badan.
  */
 import { INTI, intiPalang, lukisAtom, TEPI_INTI } from "../imms/atom";
@@ -95,15 +95,15 @@ export class PelukisDenyut {
     }
   }
 
-  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, besarPalang = 1) {
+  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, besarPalang = 1, /** di logo, pitanya terbentang sebesar sekian kali b supaya wajahnya terbaca */ mekar = 1) {
     if (!this.gambar) return;
-    const besar = 1 + 0.26 * jepit((30 - b) / 20);
+    const lepas = menyatu ? 1 - s.gulung : 0, B = b * campur(1, mekar, lepas), besar = 1 + 0.26 * jepit((30 - B) / 20);
     const asli = s.asli * halus(0.5, 0.98, s.gulung); // inti asli mundur bila ia mulai terbentang
     if (asli < 1) { this.gambar.data.fill(0); if (s.gulung < 0.98) this.helai(s, BELAKANG, besar, false, terbang); this.helai(s, DEPAN, besar, bermulut, terbang); this.c!.putImageData(this.gambar, 0, 0); }
     k.save(); k.translate(x, y);
-    // Menempel di logo: orbit logo yang asli, dengan ALLIES sebagai intinya. Saat disorot, orbit depan mundur supaya wajahnya tidak tercoret.
-    const satuan = b / BADAN / 100, badan = () => this.badan(k, b, s, gelap, terbang), inti = () => this.inti(k, satuan, waktu, asli, besarPalang, badan);
-    if (menyatu) lukisAtom(k, satuan, waktu, gelap, inti, jepit(s.sorot)); else inti();
+    // Menempel di logo: orbit logo yang asli, dengan ALLIES sebagai intinya. Saat disorot atau mekar, orbit depan mundur supaya wajahnya tidak tercoret.
+    const satuan = b / BADAN / 100, badan = () => this.badan(k, B, s, gelap, terbang), inti = () => this.inti(k, satuan, waktu, asli, besarPalang, badan);
+    if (menyatu) lukisAtom(k, satuan, waktu, gelap, inti, jepit(Math.max(s.sorot, lepas * 1.6))); else inti();
     k.restore();
   }
 

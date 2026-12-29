@@ -30,14 +30,17 @@ class Pegas {
 const ayun = (t: number, s: number) => (Math.sin(t * 0.71 + s) + Math.sin(t * 1.13 + s * 2.3) * 0.6 + Math.sin(t * 0.37 + s * 4.1) * 0.9) / 2.5;
 
 export type Sikap = { alir: number; toleh: number; tunduk: number; miring: number; kelopak: number; senang: number; bingung: number; naik: number; pipih: number; /** kedipan sebelah mata kiri */ sipit: number; /** -1 cemberut, 1 senyum */ mulut: number; mangap: number; lebar: number; /** 0 sampai 1: satu detak jantung */ detak: number; /** 0 = pita terbentang, 1 = menggulung jadi bulat */ gulung: number; /** saat bulat: 0 = sekecil inti logo tanpa wajah, 1 = membesar dan wajahnya muncul */ sorot: number; /** saat bulat di logo: 1 = inti logo asli dengan palangnya, 0 = ALLIES */ asli: number };
-/** Di logo, inti asli dan ALLIES bergantian: masing-masing sekian detak, dan sekian detik untuk berganti. */
-export const GILIR = { detak: 5, ganti: 1.2 } as const;
+/** Di logo, inti asli dan ALLIES bergantian: masing-masing sekian detak, dan sekian detik untuk berganti. Pada satu dari tiga giliran ALLIES, bulatannya mekar menjadi pita bermata selama `muncul` detak. */
+export const GILIR = { detak: 5, ganti: 1.2, muncul: 5 } as const;
+const G = GILIR.detak, PUTARAN = G * 6 + GILIR.muncul, MEKAR = G + 2;
+/** Isi giliran pada detak ke-n: inti asli, bulatan ALLIES, atau ALLIES yang mekar. */
+const giliran = (n: number) => { const p = n % PUTARAN; return p >= MEKAR && p < MEKAR + GILIR.muncul ? "mekar" : Math.floor((p >= MEKAR ? p - GILIR.muncul : p) / G) % 2 ? "bulat" : "asli"; };
 export class Jiwa {
   private t = 0; private kedip = 2.4; private lama: Suasana = "diam"; private alir = 0;
   private toleh = new Pegas(0, 5.2, 0.8); private tunduk = new Pegas(0, 5.2, 0.8); private miring = new Pegas(0, 4.4, 0.65);
   private kelopak = new Pegas(0.13, 26, 1); private senang = new Pegas(0, 13, 0.9); private bingung = new Pegas(0, 9, 0.9); private laju = new Pegas(1, 2.4, 1); private naik = new Pegas(0, 9, 0.42);
   private sipit = new Pegas(0, 24, 1); private mulut = new Pegas(0.4, 9, 0.8); private mangap = new Pegas(0, 14, 0.75); private lebar = new Pegas(0, 16, 0.6);
-  private gulung: Pegas | null = null; private sorot = new Pegas(0, 13, 0.75); private detak = 0.4; private sepi = 0; private hitung = 0; private ketuk = 0; private asli = -1;
+  private gulung: Pegas | null = null; private sorot = new Pegas(0, 13, 0.75); private detak = 0.4; private sepi = 0; private hitung = 0; private ketuk = 0; private asli = -1; private mekar = false;
   /** Arah tatap dari luar (kursor atau arah lompat), -1 sampai 1; memudar sendiri. */
   /** mula = titik awal, agar beberapa tokoh dalam satu halaman tidak berkedip serempak. */
   constructor(mula = 0) { this.t = mula; this.kedip += mula; this.alir = mula * 0.9; this.detak = (0.4 + mula * 0.37) % 1; }
@@ -50,6 +53,9 @@ export class Jiwa {
     const t = this.t, kerja = s === "kerja";
     if (s !== this.lama) { if (s === "senang") { this.naik.v -= 3.4; this.kedip = t + 1.6; } if (kerja) this.kedip = t; if (s === "kaget") { this.naik.v -= 2.4; this.kedip = t + 2; } this.lama = s; this.sepi = 0; }
     const lihat = this.tatap && this.tatap.sampai > this.sekarang ? this.tatap : null;
+    // Sesekali muncul utuh di logo: melonjak sedikit, lalu mengedipkan sebelah mata.
+    const bergilir = diLogo && !disorot && s === "diam", mekar = bergilir && giliran(this.ketuk) === "mekar";
+    if (mekar && !this.mekar) { this.sepi = 0; this.naik.v -= 2.2; this.hitung += 4 - (this.hitung % 5); this.kedip = t + 2.2; } this.mekar = mekar;
     // Lama tidak disapa: mengantuk. Begitu ditatap atau dipanggil, ia bangun lagi.
     this.sepi = s === "diam" && !lihat ? this.sepi + dt : 0;
     const kantuk = s === "kantuk" || this.sepi > 22, kaget = s === "kaget";
@@ -61,16 +67,15 @@ export class Jiwa {
     const laju = this.laju.ke(kerja ? 2.9 : s === "senang" ? 1.9 : kantuk ? 0.5 : 1, dt);
     const detakLama = this.detak; this.detak = (this.detak + dt * (kerja ? 1.6 : s === "senang" || kaget ? 1.5 : kantuk ? 0.7 : 1)) % 1;
     // Menempel di logo dan tidak sedang apa-apa: mulai dari logo asli, lalu bergantian. Selain itu selalu ALLIES, dan sepulangnya ia tampil dulu.
-    const bergilir = diLogo && !disorot && s === "diam";
     if (this.asli < 0) this.asli = +bergilir;
-    if (this.detak < detakLama) this.ketuk++; if (!bergilir) this.ketuk = GILIR.detak;
-    const arah = bergilir && this.ketuk % (GILIR.detak * 2) < GILIR.detak ? 1 : -1; this.asli = jepit(this.asli + (arah * dt) / (bergilir ? GILIR.ganti : 0.2));
+    if (this.detak < detakLama) this.ketuk++; if (!bergilir) this.ketuk = G * 3 + GILIR.muncul; // giliran bulat, supaya tidak langsung mekar lagi
+    const arah = bergilir && giliran(this.ketuk) === "asli" ? 1 : -1; this.asli = jepit(this.asli + (arah * dt) / (bergilir ? GILIR.ganti : 0.2));
     this.alir += dt * laju;
     const n = this.naik.ke(ayun(t * 1.5, 9) * 0.035, dt);
     return {
       alir: this.alir, toleh: this.toleh.ke(tx, dt), tunduk: this.tunduk.ke(ty, dt), miring: this.miring.ke(s === "bingung" ? 0.34 : lihat ? lihat.x * 0.2 : kantuk ? 0.16 : s === "senang" ? 0.16 * Math.sin(t * 9) : ayun(t * 0.6, 13) * 0.1, dt),
       kelopak: jepit(this.kelopak.ke(tutup, dt)), senang: jepit(this.senang.ke(s === "senang" ? 1 : 0, dt)), bingung: jepit(this.bingung.ke(s === "bingung" ? 1 : 0, dt)), naik: n, pipih: jepit(this.naik.v * 0.035, -0.09, 0.09),
-      sipit: jepit(this.sipit.ke(sebelah ? 1 : 0, dt)), mulut: this.mulut.ke(s === "senang" ? 1 : s === "bingung" ? -0.75 : kerja || kantuk || kaget ? 0.1 : sebelah ? 0.95 : 0.55, dt), mangap: jepit(this.mangap.ke(kaget ? 1 : s === "senang" ? 0.45 : 0, dt)), lebar: jepit(this.lebar.ke(kaget ? 1 : lihat ? 0.35 : 0, dt), -0.2, 1.3), detak: this.detak, gulung: jepit((this.gulung ??= new Pegas(+diLogo, 8.5, 0.9)).ke(+diLogo, dt)), sorot: jepit(this.sorot.ke(+disorot, dt), 0, 1.08), asli: halus(0, 1, this.asli),
+      sipit: jepit(this.sipit.ke(sebelah ? 1 : 0, dt)), mulut: this.mulut.ke(s === "senang" ? 1 : s === "bingung" ? -0.75 : kerja || kantuk || kaget ? 0.1 : sebelah ? 0.95 : 0.55, dt), mangap: jepit(this.mangap.ke(kaget ? 1 : s === "senang" ? 0.45 : 0, dt)), lebar: jepit(this.lebar.ke(kaget ? 1 : lihat ? 0.35 : 0, dt), -0.2, 1.3), detak: this.detak, gulung: jepit((this.gulung ??= new Pegas(+diLogo, 8.5, 0.9)).ke(+(diLogo && !mekar), dt)), sorot: jepit(this.sorot.ke(+disorot, dt), 0, 1.08), asli: halus(0, 1, this.asli),
     };
   }
 }

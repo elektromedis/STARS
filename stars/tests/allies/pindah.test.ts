@@ -74,6 +74,16 @@ test("di logo, inti asli dan ALLIES bergantian dengan lembut dan masing-masing b
   assert.ok(ganti >= 8 && ganti <= 13, `${ganti} pergantian semenit`); assert.ok(terpendek > 3, `${terpendek} detik`); assert.ok(lonjakan < 0.03, `lonjakan ${lonjakan}`);
 });
 
+test("di logo ia sesekali mekar jadi pita bermata, sebentar, lalu bulat lagi sebelum logo asli kembali", () => {
+  const j = new Jiwa(); let lalu = 1, mulai = -1, lama = 0, tampil = 0, terpejam = 0; const mekar: number[] = [];
+  for (let i = 0; i < 60 * 180; i++) {
+    const q = j.maju(1 / 60, "diam", true); assert.ok(Math.abs(q.gulung - lalu) < 0.12); lalu = q.gulung;
+    if (q.gulung < 0.97) assert.equal(q.asli, 0, `detik ${i / 60}`); // tidak pernah bertumpuk dengan inti asli
+    if (q.gulung < 0.5) { if (mulai < 0) { mulai = i; mekar.push(i / 60); } lama = Math.max(lama, (i - mulai) / 60); tampil++; if (q.kelopak > 0.35) terpejam++; } else mulai = -1;
+  }
+  assert.ok(mekar.length >= 4 && mekar.length <= 6 && mekar[0] > 5 && mekar[0] < 9, mekar.join()); for (let i = 1; i < mekar.length; i++) assert.ok(mekar[i] - mekar[i - 1] > 30, mekar.join()); assert.ok(lama > 3.5 && lama < 7, `${lama} detik`); assert.ok(terpejam / tampil < 0.25, `terpejam ${terpejam} dari ${tampil}`); // bangun, bukan mengantuk
+});
+
 test("saat disorot, bekerja, atau lepas dari logo ia langsung jadi ALLIES, dan sepulangnya ALLIES tampil dulu", () => {
   for (const [s, diLogo, sorot] of [["diam", true, true], ["kerja", true, false], ["diam", false, false]] as [Suasana, boolean, boolean][]) {
     const j = new Jiwa(); j.maju(1 / 60, "diam", true);

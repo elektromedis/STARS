@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["allies"],
+    ubah: ["Di logo EMAS, Si Denyut sesekali muncul utuh dengan wajahnya, lalu menggulung lagi menjadi bulatan."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["kuesioner"],
     ubah: ["Kuesioner penelitian: formulir berkop EMAS, teks bantu untuk isian tertulis, mode percobaan, dan tanda uji yang memisahkan percobaan dari data penelitian."],
   },
@@ -607,7 +612,7 @@ export const BAB: Bab[] = [
     siapa: "Semua pemilik akun",
     isi: "ALLIES menjawab pertanyaan tentang data yang boleh Anda lihat, dan menyiapkan draf pekerjaan.",
     langkah: [{ butir: [
-      "Tekan logo EMAS di kiri atas. Intinya bergantian antara palang medis dan Si Denyut, bulatan pelangi kecil. Lalu ketik pertanyaan, contoh: ringkasan hari ini.",
+      "Tekan logo EMAS di kiri atas. Intinya bergantian antara palang medis dan bulatan pelangi kecil, dan sesekali Si Denyut muncul utuh sekitar 5 detik. Lalu ketik pertanyaan, contoh: ringkasan hari ini.",
       "Bila browser mendukung, tekan mikrofon untuk bertanya dengan suara. Suara diolah oleh pembuat browser.",
       "Untuk pekerjaan seperti membuat laporan kerusakan, ALLIES menyiapkan draf. Periksa isinya, lalu tekan tombol Setuju. Tanpa itu tidak ada yang tersimpan.",
     ] }, { judul: "Memindahkan Si Denyut", poin: true, butir: [
