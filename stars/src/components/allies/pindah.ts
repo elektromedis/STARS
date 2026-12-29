@@ -44,10 +44,12 @@ export function lompat(dari: Kotak, ke: HTMLElement, wadah: HTMLElement, isi: (t
 }
 
 /* ---------- letak pilihan pengguna (diseret), disimpan di perangkat ini ---------- */
-const KUNCI = "allies-letak";
+const KUNCI = "allies-letak", TEPI = 28; // TEPI = jarak pusat tokoh ke tepi layar, sama dengan .al-bebas
 export function bacaLetak(): Letak | null {
   try { const j = JSON.parse(localStorage.getItem(KUNCI) ?? "null") as Letak | null; return j && Number.isFinite(j.x) && Number.isFinite(j.y) ? { x: jepit(j.x, 0, 1), y: jepit(j.y, 0, 1) } : null; } catch { return null; }
 }
 export function simpanLetak(l: Letak | null) { try { if (l) localStorage.setItem(KUNCI, JSON.stringify(l)); else localStorage.removeItem(KUNCI); } catch { /* diblokir */ } }
+/** Satu langkah tombol panah dari kotak tokoh sekarang, tidak keluar layar. */
+export const geserLetak = (k: Kotak, [ax, ay]: [number, number], langkah: number): Letak => keLetak(jepit(k.left + k.width / 2 + ax * langkah, TEPI, window.innerWidth - TEPI), jepit(k.top + k.height / 2 + ay * langkah, TEPI, window.innerHeight - TEPI));
 /** Titik layar (px) menjadi pecahan layar, agar tetap di dalam layar saat ukuran atau arah HP berubah. */
 export const keLetak = (x: number, y: number): Letak => ({ x: jepit(x / window.innerWidth, 0, 1), y: jepit(y / window.innerHeight, 0, 1) });

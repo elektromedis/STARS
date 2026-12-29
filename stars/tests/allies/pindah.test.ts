@@ -1,6 +1,6 @@
 /** Gerak pindah tempat tokoh ALLIES di EMAS (tanpa browser). */
 import test from "node:test"; import assert from "node:assert/strict";
-import { bingkaiLompat } from "../../src/components/allies/pindah";
+import { bacaLetak, bingkaiLompat, geserLetak, keLetak, simpanLetak } from "../../src/components/allies/pindah";
 import { Jiwa, letakBola, ORBIT_LEPAS, ORBIT_LOGO } from "../../src/components/allies/orb";
 
 const angka = (s: string) => (s.match(/-?[\d.]+/g) ?? []).map(Number);
@@ -32,4 +32,29 @@ test("gerak tetap wajar di setiap suasana, juga setelah jeda panjang", () => {
     const q = j.maju(i === 50 ? 30 : 1 / 60, s);
     assert.ok(Object.values(q).every(Number.isFinite)); assert.ok(Math.abs(q.toleh) < 1 && Math.abs(q.tunduk) < 0.8 && Math.abs(q.miring) < 0.7 && Math.abs(q.naik) < 0.5 && Math.abs(q.pipih) <= 0.09);
   }
+});
+
+const layar = (w: number, h: number, isi: Record<string, string> = {}) => {
+  const m = new Map(Object.entries(isi));
+  Object.assign(globalThis, { window: { innerWidth: w, innerHeight: h }, localStorage: { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } });
+  return m;
+};
+
+test("letak tersimpan kembali sama, juga di layar yang ukurannya lain", () => {
+  const m = layar(390, 800); simpanLetak(keLetak(195, 600));
+  assert.deepEqual(bacaLetak(), { x: 0.5, y: 0.75 }); Object.assign(globalThis, { window: { innerWidth: 800, innerHeight: 390 } }); assert.deepEqual(bacaLetak(), { x: 0.5, y: 0.75 });
+  simpanLetak(null); assert.equal(m.size, 0); assert.equal(bacaLetak(), null);
+});
+
+test("letak rusak atau di luar layar tidak dipakai mentah", () => {
+  for (const isi of ["{", "null", "3", '{"x":"a","y":1}', '{"x":0.5}']) { layar(390, 800, { "allies-letak": isi }); assert.equal(bacaLetak(), null); }
+  layar(390, 800, { "allies-letak": '{"x":9,"y":-4}' }); assert.deepEqual(bacaLetak(), { x: 1, y: 0 }); assert.deepEqual(keLetak(-50, 9000), { x: 0, y: 1 });
+  Object.assign(globalThis, { localStorage: { getItem() { throw new Error(); }, setItem() { throw new Error(); }, removeItem() { throw new Error(); } } });
+  assert.equal(bacaLetak(), null); simpanLetak({ x: 0, y: 0 }); simpanLetak(null);
+});
+
+test("tombol panah menggeser satu langkah dan berhenti di tepi layar", () => {
+  layar(400, 800); const k = { left: 182, top: 382, width: 36, height: 36 };
+  assert.deepEqual(geserLetak(k, [1, 0], 24), { x: 224 / 400, y: 0.5 }); assert.deepEqual(geserLetak(k, [0, -1], 24), { x: 0.5, y: 376 / 800 });
+  assert.deepEqual(geserLetak({ ...k, left: 4 }, [-1, 0], 64), { x: 28 / 400, y: 0.5 });
 });
