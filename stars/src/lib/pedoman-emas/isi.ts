@@ -33,6 +33,11 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
+    tanggal: "2026-12-30",
+    bab: ["masuk"],
+    ubah: ["Halaman Masuk kini memberi petunjuk bagi yang lupa sandi. Baris bawah setiap halaman berisi Kebijakan Privasi dan Syarat & Ketentuan."],
+  },
+  {
     tanggal: "2026-12-29",
     bab: [],
     ubah: [
@@ -115,7 +120,8 @@ export const BAB: Bab[] = [
       ] },
     ],
     catatan: [
-      "Lupa sandi: hubungi Unit Elektromedik untuk mendapat sandi sementara.",
+      "Lupa sandi: hubungi Unit Elektromedik untuk menyetel ulang. Petunjuk ini juga ada di bawah kolom kata sandi.",
+      "Kebijakan Privasi dan Syarat & Ketentuan ada di baris paling bawah setiap halaman.",
       "Terlalu banyak sandi salah membuat akun tertahan sebentar. Tunggu beberapa menit, lalu coba lagi.",
       "Satu akun untuk satu orang. Tindakan di EMAS tercatat atas nama pemilik akun.",
       "Tekan Keluar setelah memakai komputer bersama.",

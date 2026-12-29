@@ -1,5 +1,5 @@
 {
- "riwayat": 1,
+ "riwayat": 2,
  "bab": {
   "akun": "a352cdf6b8ed9589",
   "allies": "2242f0fb11954994",
@@ -17,7 +17,7 @@
   "lacak": "f456f9aa1b727b6f",
   "lapor": "ce1947edb0266928",
   "laporan": "0a4a6ac28d6132ce",
-  "masuk": "c90ce0d60d27886c",
+  "masuk": "4cb8c71d821dd52b",
   "mengenal": "1346491304484062",
   "nilai-em": "facafd9951359516",
   "nomenklatur": "2a4445902de1e445",
@@ -160,7 +160,7 @@
   "components/imms/masuk/bingkai.tsx": "d5eccd1c948802c4",
   "components/imms/masuk/dokumen.tsx": "e0955acef36e9c49",
   "components/imms/masuk/form-daftar.tsx": "c980ddc7ca68658c",
-  "components/imms/masuk/form-masuk.tsx": "f7edcde970fb8ef8",
+  "components/imms/masuk/form-masuk.tsx": "a29cc7c6504928c3",
   "components/imms/masuk/kolom.tsx": "b8867bc1632b5e8d",
   "components/imms/nav-publik-hp.tsx": "d723861d2ab9eccf",
   "components/imms/panel-ttd.tsx": "1ef46731b5aa95cf",
