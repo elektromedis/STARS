@@ -39,6 +39,11 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   },
   {
     tanggal: "2026-12-30",
+    bab: ["mengenal", "inventaris", "notifikasi"],
+    ubah: ["Setelah masuk akun, bilah menu ada di semua versi tampilan: di bawah pada HP, di sisi kanan pada komputer."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["notifikasi", "audit-sinkron", "allies"],
     ubah: [
       "Setiap isian kini memunculkan notifikasi di atas layar: hijau bila tersimpan, merah bila gagal.",
@@ -99,17 +104,25 @@ export const BAB: Bab[] = [
       { poin: true, butir: [
         "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
-        "Di komputer, menu ada di bagian atas atau kiri. Di HP, tekan tombol menu atau pakai bilah menu di bawah layar.",
+        "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
         "Setelah masuk, lambang di kiri atas membuka asisten ALLIES. Tulisan EMAS di sampingnya membuka Beranda.",
+      ] },
+      { judul: "Bilah menu setelah masuk akun", poin: true, butir: [
+        "Isinya Beranda, Inventaris, Pindai QR, Notifikasi, dan Akun Saya.",
+        "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan.",
+        "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
+        "Angka merah di Notifikasi adalah jumlah kabar yang belum dibaca.",
+        "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
       ] },
     ],
     catatan: [
+      "Nama tombol bilah menu bisa berbeda dan sebagian bisa tidak tampil, mengikuti pengaturan pengelola dan hak akses akun Anda.",
       "Susunan dan warna layar bisa berbeda karena pengelola dapat memilih versi tampilan. Nama menu dan langkah di pedoman ini tetap berlaku.",
       "EMAS dan STARS memakai data yang sama. Data yang diubah di satu tempat ikut berubah di tempat lain.",
     ],
     sumber: [
       "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
-      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
       "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
     ],
   },
@@ -227,7 +240,7 @@ export const BAB: Bab[] = [
       { judul: "Mencari alat", butir: [
         "Ketik nama, kode, merek, model, nomor seri, atau kode ASPAK dan SIMAK di kotak cari.",
         "Saring menurut unit kerja atau kondisi. Daftar menampilkan 50 alat per halaman.",
-        "Cara cepat: pindai barcode atau QR alat dengan tombol kamera, atau ketik kodenya di kotak barcode. Bila tepat satu alat cocok, kartunya langsung terbuka.",
+        "Cara cepat: tekan Pindai QR di bilah menu, atau ketik kodenya di kotak barcode. Bila tepat satu alat cocok, kartunya langsung terbuka.",
       ] },
       { judul: "Membaca kartu alat", poin: true, butir: [
         "Kartu berisi identitas, nomenklatur, dokumen, nilai EM, kalibrasi, pekerjaan, laporan kerusakan, pelatihan, dan perpindahan lokasi.",
@@ -576,7 +589,10 @@ export const BAB: Bab[] = [
         "Bila ada isian wajib yang kosong, notifikasi juga memberi tahu.",
       ] },
     ],
-    catatan: ["Notifikasi setelah mengisi hanya di layar, bukan email atau WhatsApp. Halaman Masuk dan Daftar menampilkan pesannya di formulir."],
+    catatan: [
+      "Notifikasi setelah mengisi hanya di layar, bukan email atau WhatsApp. Halaman Masuk dan Daftar menampilkan pesannya di formulir.",
+      "Pada tampilan 1.0.0 di HP, Bantuan, Aksesibilitas, dan Presentasi ada di titik tiga pada bilah atas.",
+    ],
     sumber: ["app/imms/(app)/notifikasi/", "components/imms/lonceng.tsx", "components/imms/aksi-emas.tsx", "lib/notif-laporan.ts", "components/imms/notifikasi.tsx", "components/imms/pakai-kabar.ts", "lib/emas-kabar.ts"],
   },
   {
