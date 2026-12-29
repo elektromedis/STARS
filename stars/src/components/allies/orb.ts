@@ -22,7 +22,12 @@ const css = (h: number, a: number) => { const i = rona(h); return `rgba(${Math.r
 class Pegas {
   v = 0;
   constructor(public x: number, private kaku: number, private redam = 1) {}
-  ke(tujuan: number, dt: number) { const w = this.kaku; this.v += (w * w * (tujuan - this.x) - 2 * this.redam * w * this.v) * dt; this.x += this.v * dt; return this.x; }
+  /** Dihitung dalam langkah kecil: di perangkat lambat (sekitar 20 bingkai per detik) satu langkah besar membuat pegas kaku bergetar. */
+  ke(tujuan: number, dt: number) {
+    const w = this.kaku, n = Math.max(1, Math.ceil(dt * w * 4)), h = dt / n;
+    for (let i = 0; i < n; i++) { this.v += (w * w * (tujuan - this.x) - 2 * this.redam * w * this.v) * h; this.x += this.v * h; }
+    return this.x;
+  }
 }
 /** Derau halus tanpa pola berulang yang kentara, sekitar -1 sampai 1. */
 const ayun = (t: number, s: number) => (Math.sin(t * 0.71 + s) + Math.sin(t * 1.13 + s * 2.3) * 0.6 + Math.sin(t * 0.37 + s * 4.1) * 0.9) / 2.5;

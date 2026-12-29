@@ -58,3 +58,16 @@ test("tombol panah menggeser satu langkah dan berhenti di tepi layar", () => {
   assert.deepEqual(geserLetak(k, [1, 0], 24), { x: 224 / 400, y: 0.5 }); assert.deepEqual(geserLetak(k, [0, -1], 24), { x: 0.5, y: 376 / 800 });
   assert.deepEqual(geserLetak({ ...k, left: 4 }, [-1, 0], 64), { x: 28 / 400, y: 0.5 });
 });
+
+test("kelopak mata tenang juga di perangkat lambat", () => {
+  for (const dt of [1 / 60, 1 / 30, 1 / 20]) {
+    const j = new Jiwa(); const x: number[] = [];
+    for (let t = 0; t < 2.2; t += dt) x.push(j.maju(dt, "diam").kelopak); // kedipan pertama baru di detik 2,4
+    assert.ok(x.every((v) => Math.abs(v - 0.13) < 0.02), `${dt}: ${Math.max(...x)}`);
+  }
+});
+test("lonjakan kelopak mengikuti kedipan, bukan getaran", () => {
+  const j = new Jiwa(); let balik = 0, lalu = 0, arah = 0;
+  for (let i = 0; i < 200; i++) { const k = j.maju(0.05, "kerja").kelopak, a = Math.sign(+(k - lalu).toFixed(3)); if (a && arah && a !== arah) balik++; if (a) arah = a; lalu = k; }
+  assert.ok(balik < 16, String(balik));
+});
