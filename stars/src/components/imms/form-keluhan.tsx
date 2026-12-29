@@ -5,6 +5,7 @@ import { TtdCoret } from "@/components/ttd-coret";
 import { useRouter } from "next/navigation";
 import { Search, Send, X } from "lucide-react";
 import { PRIORITAS_WHO } from "@/lib/imms";
+import { kabari } from "@/lib/emas-kabar";
 import { PilihBukti, kirimDenganProgres } from "./bukti";
 
 export type AlatPilihan = { id: number; nama: string; kode: string; merek: string | null; nomorSeri: string | null; unitKerjaId: number; unit: string; lokasi: string | null };
@@ -52,8 +53,8 @@ export function FormKeluhan({ alat, units, lokasi: daftarLokasi, unitTetap, nama
     setGalat(null); setPersen(0);
     const r = await kirimDenganProgres("/api/imms/keluhan", fd, setPersen);
     setPersen(null);
-    if (r.status === 200 && r.data.nomor) { router.push(`/imms/keluhan?dibuat=${encodeURIComponent(String(r.data.nomor))}`); router.refresh(); }
-    else setGalat(String(r.data.error ?? `Gagal mengirim (kode ${r.status}).`));
+    if (r.status === 200 && r.data.nomor) { kabari("ok", `Laporan ${r.data.nomor} terkirim.`); router.push(`/imms/keluhan?dibuat=${encodeURIComponent(String(r.data.nomor))}`); router.refresh(); }
+    else { const t = String(r.data.error ?? `Gagal mengirim (kode ${r.status}).`); setGalat(t); kabari("galat", t); }
   }
 
   const mengirim = persen !== null;

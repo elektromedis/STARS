@@ -7,6 +7,8 @@ import { MENU_DOCK } from "@/components/imms/dock";
 import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
+import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 
 const TAB = ["Versi", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
@@ -63,6 +65,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const [c, setC] = useState<EmasCms>(awal);
   const [tab, setTab] = useState<Tab>("Versi");
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
+  useKabar(pesan);
   const [berubah, setBerubah] = useState(false);
   const [sibuk, mulai] = useTransition();
   const [unggah, setUnggah] = useState<{ nama: string; persen: number }[]>([]);
@@ -75,7 +78,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     setBerubah(true);
   };
   const terima = (r: { ok: boolean; pesan: string; cms?: EmasCms }) => { setPesan({ ok: r.ok, t: r.pesan }); if (r.cms) setC(r.cms); if (r.ok) setBerubah(false); };
-  const simpan = () => mulai(async () => { try { terima(await simpanIsiCms(JSON.stringify(c))); } catch (e) { setPesan({ ok: false, t: e instanceof Error ? e.message : "Gagal menyimpan." }); } });
+  const simpan = () => mulai(async () => { try { terima(await simpanIsiCms(JSON.stringify(c))); } catch (e) { const k = kabarGalat(e, "Tersimpan."); setPesan({ ok: k?.jenis === "ok", t: k?.teks ?? GAGAL }); } });
   const bawaan = () => { if (confirm("Kembalikan SEMUA isian CMS (termasuk sub menu modul) ke bawaan? Foto/video yang sudah diunggah tetap disimpan.")) mulai(async () => terima(await kembalikanBawaanCms())); };
 
   const menu = (href: string) => c.menu[href] ?? {};

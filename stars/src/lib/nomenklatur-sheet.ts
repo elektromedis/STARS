@@ -13,6 +13,10 @@ export const MENIT_SINKRON = 15;
 const TAB = "Perbandingan";
 const MAKS_BYTE = 5 * 1024 * 1024, MAKS_BARIS = 5000, MIN_BARIS = 20;
 
+/** Galat yang pesannya ditulis untuk pengguna. Galat lain (pustaka, basis data) hanya masuk catatan server. */
+class GalatSheet extends Error {}
+const GALAT_UMUM = "Spreadsheet tidak bisa diproses. Data lama dipertahankan. Coba lagi, atau hubungi admin sistem.";
+
 export type StatusSheet = { waktu: string; ok: boolean; pesan: string; baris: number; berubah: number; peringatan: string[] };
 
 /** ID Spreadsheet dari tautan docs.google.com, atau null. */
@@ -28,12 +32,12 @@ const KOLOM = {
 export function bacaPerbandingan(buf: ArrayBuffer | Buffer, lama: readonly Padanan[]): { daftar: Padanan[]; peringatan: string[] } {
   const wb = XLSX.read(buf, { type: "buffer", sheetRows: MAKS_BARIS + 1 });
   const ws = wb.Sheets[TAB];
-  if (!ws) throw new Error(`Tab "${TAB}" tidak ditemukan di Spreadsheet.`);
+  if (!ws) throw new GalatSheet(`Tab "${TAB}" tidak ditemukan di Spreadsheet.`);
   const isi = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: false, defval: "", blankrows: false });
   const kepala = (isi[0] ?? []).map((x) => kunciNama(String(x)));
   const letak = Object.fromEntries(Object.entries(KOLOM).map(([k, judul]) => [k, kepala.indexOf(kunciNama(judul))])) as Record<keyof typeof KOLOM, number>;
   const hilang = Object.entries(KOLOM).filter(([k]) => letak[k as keyof typeof KOLOM] < 0).map(([, j]) => j);
-  if (hilang.length) throw new Error(`Kolom tidak ditemukan: ${hilang.join(", ")}.`);
+  if (hilang.length) throw new GalatSheet(`Kolom tidak ditemukan: ${hilang.join(", ")}.`);
   const petaLama = petaPadanan(lama);
   const daftar: Padanan[] = [], peringatan: string[] = [], sudah = new Set<string>();
   isi.slice(1).forEach((b, i) => {
@@ -89,10 +93,10 @@ export const statusSheet = async () => urai<StatusSheet>(await bacaPengaturan(KU
 
 async function unduh(id: string): Promise<ArrayBuffer> {
   const r = await fetch(`https://docs.google.com/spreadsheets/d/${id}/export?format=xlsx`, { redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(30_000) }).catch(() => null);
-  if (!r) throw new Error("Google tidak dapat dihubungi. Dicoba lagi pada sinkron berikutnya.");
-  if (!r.ok || !(r.headers.get("content-type") ?? "").includes("spreadsheetml")) throw new Error("Spreadsheet belum bisa dibaca. Bagikan: Siapa saja yang memiliki link, sebagai Pelihat.");
+  if (!r) throw new GalatSheet("Google tidak dapat dihubungi. Dicoba lagi pada sinkron berikutnya.");
+  if (!r.ok || !(r.headers.get("content-type") ?? "").includes("spreadsheetml")) throw new GalatSheet("Spreadsheet belum bisa dibaca. Bagikan: Siapa saja yang memiliki link, sebagai Pelihat.");
   const buf = await r.arrayBuffer();
-  if (buf.byteLength > MAKS_BYTE) throw new Error("Spreadsheet melebihi 5 MB.");
+  if (buf.byteLength > MAKS_BYTE) throw new GalatSheet("Spreadsheet melebihi 5 MB.");
   return buf;
 }
 
@@ -110,7 +114,7 @@ async function jalan(oleh: string | null, ambil: (id: string) => Promise<ArrayBu
   try {
     const lama = await muatPadanan();
     const { daftar, peringatan } = bacaPerbandingan(await ambil(id), lama);
-    if (daftar.length < Math.max(MIN_BARIS, lama.length / 2)) throw new Error(`Hanya ${daftar.length} baris terbaca, sebelumnya ${lama.length}. Data lama dipertahankan.`);
+    if (daftar.length < Math.max(MIN_BARIS, lama.length / 2)) throw new GalatSheet(`Hanya ${daftar.length} baris terbaca, sebelumnya ${lama.length}. Data lama dipertahankan.`);
     const beda = bedaPadanan(lama, daftar);
     if (beda.length) {
       await simpanPengaturan(KUNCI_SHEET.data, JSON.stringify(daftar), oleh ?? "sinkron");
@@ -118,7 +122,8 @@ async function jalan(oleh: string | null, ambil: (id: string) => Promise<ArrayBu
     }
     st = { waktu: new Date().toISOString(), ok: true, pesan: "", baris: daftar.length, berubah: beda.length, peringatan: peringatan.slice(0, 20) };
   } catch (e) {
-    st = { waktu: new Date().toISOString(), ok: false, pesan: (e as Error).message.slice(0, 300), baris: 0, berubah: 0, peringatan: [] };
+    if (!(e instanceof GalatSheet)) console.error("[nomenklatur]", e);
+    st = { waktu: new Date().toISOString(), ok: false, pesan: e instanceof GalatSheet ? e.message.slice(0, 300) : GALAT_UMUM, baris: 0, berubah: 0, peringatan: [] };
     if (sebelum?.ok !== false || sebelum.pesan !== st.pesan) await audit("nomenklatur.gagal", { email: oleh, detail: st.pesan });
   }
   await simpanPengaturan(KUNCI_SHEET.status, JSON.stringify(st), oleh ?? "sinkron");

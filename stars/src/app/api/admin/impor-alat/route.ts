@@ -6,6 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { bacaExcelAlat, rencanaGantiAlat, simpanAlat, tandaiStatus, peringatanSeriGanda, validasiAlat } from "@/lib/impor-alat";
 import { sesiApi } from "@/lib/sesi";
+import { pesanSendiri } from "@/lib/pesan-galat";
 import { cukup } from "@/lib/peran";
 import { audit, ipDari } from "@/lib/audit";
 
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
   const daftarUnit = (await prisma.unitKerja.findMany({ orderBy: { urut: "asc" } })).map((u) => u.nama);
   let dibaca; let hasil;
   try { dibaca = bacaExcelAlat(buffer); hasil = validasiAlat(dibaca.baris, daftarUnit); }
-  catch (err) { return NextResponse.json({ error: `Berkas tidak dapat dibaca: ${err instanceof Error ? err.message : String(err)}` }, { status: 422 }); }
+  catch (err) { return NextResponse.json({ error: `Berkas tidak dapat dibaca${pesanSendiri(err) ? `: ${err.message}` : ". Periksa formatnya, lalu unggah ulang."}` }, { status: 422 }); }
 
   if (sesi.user.unitKerja && !cukup(sesi.user.peran, "Admin")) {
     const saya = sesi.user.unitKerja;
@@ -73,7 +74,8 @@ export async function POST(req: NextRequest) {
     await audit("alat.impor", { email: sesi.user.email, ip, objek: file.name, detail: `${simpan.barisBaru} baru, ${simpan.barisDiperbarui} diperbarui, ${simpan.ruanganBaru} ruangan, ${simpan.kalibrasiBaru} kalibrasi${ganti ? `, mode ganti: ${simpan.barisDihapus} dihapus, ${simpan.barisDinonaktifkan} dinonaktifkan` : ""}` });
     return NextResponse.json({ mode, ...ringkas, simpan });
   } catch (err) {
+    console.error("[impor alat]", err);
     await audit("alat.impor.gagal", { email: sesi.user.email, ip, objek: file.name, detail: err instanceof Error ? err.message : String(err) });
-    return NextResponse.json({ mode, ...ringkas, error: `Penyimpanan gagal, tidak ada data yang berubah: ${err instanceof Error ? err.message : String(err)}` }, { status: 500 });
+    return NextResponse.json({ mode, ...ringkas, error: `Penyimpanan gagal, tidak ada data yang berubah${pesanSendiri(err) ? `: ${err.message}` : ". Coba lagi, atau hubungi admin sistem."}` }, { status: 500 });
   }
 }

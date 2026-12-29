@@ -9,6 +9,8 @@ import { ALASAN_HAPUS, TUJUAN_HAPUS } from "./penghapusan";
 import { PRIORITAS } from "./pemeliharaan";
 import { cariAlat, labelAlat, subAlat, whereAlat, type AlatRingkas } from "./allies-data";
 import { JENIS_DRAF, periksaIsian, type DrafTampil, type IsianDraf, type KodeDraf, type Pilihan } from "./allies-draf-jenis";
+import type { HasilAksi } from "./aksi-ramah";
+import { alihDitolak, tujuanAlih } from "./emas-kabar";
 import type { BahanDraf } from "./allies-niat";
 import type { AksesAllies } from "./allies-akses";
 
@@ -74,34 +76,28 @@ export async function siapkanDraf(akses: AksesAllies, aksi: KodeDraf, bahan: Bah
   return { draf: tampil(d.id, aksi, isian) };
 }
 
-/** Tujuan dari redirect() server action (NEXT_REDIRECT;jenis;alamat;kode;), atau null bila bukan pengalihan. */
-export function tujuanAlih(e: unknown): string | null {
-  const d = (e as { digest?: unknown } | null)?.digest;
-  return typeof d === "string" && d.startsWith("NEXT_REDIRECT;") ? d.split(";").slice(2, -2).join(";") : null;
-}
-
 async function jalankan(akses: AksesAllies, aksi: KodeDraf, v: Record<string, string>): Promise<string> {
   const f = new FormData(), isi = (o: Record<string, string>) => { for (const [k, x] of Object.entries(o)) f.set(k, x); };
   const emas = await import("@/app/imms/actions");
-  let r: { error?: string } | void = undefined, akhir = "/imms";
-  if (aksi === "lapor") { isi({ alatId: v.alatId, keluhan: v.keluhan, prioritas: v.prioritas }); await emas.buatKeluhan(f); }
-  else if (aksi === "terima") { isi({ id: v.laporanId, prioritas: v.prioritas }); await emas.terimaKeluhan(f); }
-  else if (aksi === "jadwal") { isi({ id: v.jadwalId }); await emas.buatPerintahJadwal(f); }
-  else if (aksi === "inspeksi") { isi({ alatId: v.alatId }); await emas.buatInspeksiAlat(f); }
+  let r: HasilAksi = undefined, akhir = "/imms";
+  if (aksi === "lapor") { isi({ alatId: v.alatId, keluhan: v.keluhan, prioritas: v.prioritas }); r = await emas.buatKeluhan(f); }
+  else if (aksi === "terima") { isi({ id: v.laporanId, prioritas: v.prioritas }); r = await emas.terimaKeluhan(f); }
+  else if (aksi === "jadwal") { isi({ id: v.jadwalId }); r = await emas.buatPerintahJadwal(f); }
+  else if (aksi === "inspeksi") { isi({ alatId: v.alatId }); r = await emas.buatInspeksiAlat(f); }
   else if (aksi === "penghapusan") {
     const a = await prisma.alat.findFirst({ where: { AND: [await whereAlat(akses), { id: Number(v.alatId) }] }, select: { kode: true } });
     if (!a) throw new Error("Alat tidak ditemukan.");
     isi({ alat: a.kode, alasan: v.alasan, tujuan: v.tujuan, keterangan: v.keterangan }); r = await emas.usulkanPenghapusan(f);
   } else {
     const trilux = await import("@/app/imms/actions-trilux");
-    if (aksi === "permintaan") { isi({ nama_0: v.namaAlat, jumlah_0: v.jumlah, ruangan: v.ruangan, uraian: v.uraian }); await trilux.ajukanPermintaanAlat(f); }
+    if (aksi === "permintaan") { isi({ nama_0: v.namaAlat, jumlah_0: v.jumlah, ruangan: v.ruangan, uraian: v.uraian }); r = await trilux.ajukanPermintaanAlat(f); }
     else {
-      isi({ permintaanId: v.laporanId, isi: v.isi }); await trilux.kirimPesanKeluhan(f);
+      isi({ permintaanId: v.laporanId, isi: v.isi }); r = await trilux.kirimPesanKeluhan(f);
       const wr = await prisma.permintaanKerja.findUnique({ where: { id: Number(v.laporanId) }, select: { nomor: true } });
       if (wr) akhir = `/imms/keluhan/${wr.nomor}`;
     }
   }
-  if (r?.error) throw new Error(r.error);
+  if (r?.error) throw Object.assign(new Error(r.error), r.sistem ? { name: "GalatSistem" } : {}); // galat sistem: jangan ditawari ulang
   return akhir;
 }
 
@@ -122,7 +118,7 @@ export async function setujuiDraf(akses: AksesAllies, id: number, kiriman: Recor
   let href: string;
   try { href = await kerjakan(akses, aksi, cek.nilai); } catch (e) {
     const t = tujuanAlih(e);
-    if (t && !/^\/imms(\/login|\/ganti-sandi|\/?\?(ditolak|tertutup)=)/.test(t)) href = t;
+    if (t && !alihDitolak(t)) href = t;
     else if (t) { await tutup("Menunggu", "Sesi atau hak akses ditolak"); return { ok: false, error: "Sesi habis atau hak akses berubah. Masuk lagi, lalu coba sekali lagi.", ulang: true }; }
     else if (e instanceof Error && e.name === "Error") { await tutup("Menunggu", e.message); return { ok: false, error: e.message, ulang: true }; } // ditolak pemeriksaan EMAS sebelum menyimpan
     else { console.error("[allies] draf gagal:", aksi, e instanceof Error ? e.name : "galat"); await tutup("Gagal", "Kesalahan sistem"); return { ok: false, error: "Gagal di tengah proses. Periksa dulu di EMAS apakah datanya sudah tersimpan sebelum mencoba lagi.", ulang: false }; }

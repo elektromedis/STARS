@@ -9,6 +9,7 @@ import { bolehTtdPj } from "@/lib/emas-ttd";
 import { sesiAksiImms } from "@/lib/imms-sesi";
 import { unitBatas } from "@/lib/emas";
 import { buatTte } from "@/lib/tte";
+import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
 
 /*
  * Tanda tangan laporan kerusakan di EMAS (alur disetujui Aly, 21 Des 2026):
@@ -27,7 +28,7 @@ async function ambilWr(f: FormData) {
 }
 
 /** Teknisi pelaksana menandatangani penyelesaian perbaikan (QR). Syarat: perintah kerja Selesai & tindakan terisi. */
-export async function ttdTeknisiEmas(f: FormData) {
+export async function ttdTeknisiEmas(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiAksiImms("Operator");
   const wr = await ambilWr(f);
   if (!wr.perintah) throw new Error("Laporan ini belum punya perintah kerja.");
@@ -38,10 +39,10 @@ export async function ttdTeknisiEmas(f: FormData) {
   const t = await buatTte({ nomor: wr.nomor, peran: "Teknisi", nama, identitas: `Teknisi Elektromedis${n ? ` · NIP ${n}` : ""}`, ip: ipDari(await headers()) });
   await audit("tte.teknisi", { email: s.user.email, objek: wr.nomor, detail: `EMAS ${wr.perintah.nomor}; token …${t.token.slice(-6)}` });
   segar(wr.nomor, wr.perintah.nomor);
-}
+}); }
 
 /** Penanggung jawab alat / ruangan menerima & menyetujui hasil perbaikan (QR). Pengguna ruangan unit itu, atau pimpinan. */
-export async function ttdPenanggungJawabEmas(f: FormData) {
+export async function ttdPenanggungJawabEmas(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiAksiImms("Viewer");
   const wr = await ambilWr(f);
   if (!cukup(s.user.peran, "Admin") && s.user.peran !== "Viewer") throw new Error("Persetujuan ruangan dilakukan oleh pengguna ruangan (penanggung jawab alat) atau pimpinan, bukan teknisi.");
@@ -58,4 +59,4 @@ export async function ttdPenanggungJawabEmas(f: FormData) {
   const t = await buatTte({ nomor: wr.nomor, peran: "KepalaRuangan", nama, identitas: `${jabatan}${n ? ` · NIP ${n}` : ""}`, ip: ipDari(await headers()) });
   await audit("tte.penanggung-jawab", { email: s.user.email, objek: wr.nomor, detail: `${nama} (${jabatan}); token …${t.token.slice(-6)}` });
   segar(wr.nomor, wr.perintah?.nomor);
-}
+}); }

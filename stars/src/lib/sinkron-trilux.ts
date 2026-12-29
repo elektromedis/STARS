@@ -42,7 +42,7 @@ type Adaptor = {
   tulisStars(u: Umum, s: Baris | null, lama: Umum | null, k: Konteks): Promise<number | null>;
 };
 
-export type HasilEntitas = { entitas: string; keTrilux: number; keStars: number; konflik: number; dilewati: number };
+export type HasilEntitas = { entitas: string; keTrilux: number; keStars: number; konflik: number; dilewati: number; gagal?: true };
 
 /** Kunci berawalan "_" (kode identitas) hanya untuk memasangkan/membuat baris: tidak ikut sidik dan tidak ditimpa saat pembaruan. */
 const sidik = (u: Umum) => createHash("sha1").update(JSON.stringify(Object.keys(u).filter((x) => !x.startsWith("_")).sort().map((x) => [x, u[x] ?? null]))).digest("hex");
@@ -378,7 +378,7 @@ export function sinkronTrilux(oleh = "otomatis"): Promise<HasilEntitas[]> {
       for (const a of ADAPTOR) {
         if (a.tabel.some((t) => !ada.has(t))) { hasil.push({ entitas: a.entitas, keTrilux: 0, keStars: 0, konflik: 0, dilewati: -1 }); continue; } // tabel belum ada di TRILUX ini
         try { hasil.push(await jalankan(a, k)); }
-        catch (e) { gagal.push(`${a.entitas}: ${(e as Error).message.slice(0, 200)}`); hasil.push({ entitas: a.entitas, keTrilux: 0, keStars: 0, konflik: 0, dilewati: 0 }); }
+        catch (e) { gagal.push(`${a.entitas}: ${(e as Error).message.slice(0, 200)}`); hasil.push({ entitas: a.entitas, keTrilux: 0, keStars: 0, konflik: 0, dilewati: 0, gagal: true }); }
       }
       if (gagal.length) await audit("TRILUX: sinkron gagal", { email: oleh, detail: gagal.join(" | ") });
       const ringkas = hasil.filter((x) => x.keTrilux + x.keStars + x.konflik || x.dilewati).map((x) => `${NAMA[x.entitas] ?? x.entitas}: ${x.keStars} masuk dari TRILUX, ${x.keTrilux} dikirim ke TRILUX${x.konflik ? `, ${x.konflik} konflik` : ""}${x.dilewati > 0 ? `, dilewati ${x.dilewati}` : x.dilewati < 0 ? " (tabel TRILUX belum ada)" : ""}`).join("; ");

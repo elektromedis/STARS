@@ -57,9 +57,11 @@ export async function simpanNotifSaya(_prev: StatusNotif, fd: FormData): Promise
   await audit("akun.notifikasi", { email: u.email, ip: ipDari(await headers()), detail: `email ${email ? "aktif" : "mati"}, WA ${wa ? "diisi" : "kosong"}` });
   if (fd.get("uji") !== "1") return { ok: "Tersimpan." };
   const { emailSiap, kirimEmail } = await import("@/lib/email");
-  const hasil: string[] = [];
+  const hasil: string[] = []; let gagal = false;
+  const tolak = (nama: string) => (e: unknown) => { gagal = true; console.error(`[uji notifikasi] ${nama}:`, e); return `${nama} gagal dikirim, hubungi Admin`; };
   const teks = `Halo ${u.nama}, ini pesan uji notifikasi STARS. Pengiriman sudah berfungsi.`;
-  if (email) hasil.push(!emailSiap() ? "email: SMTP belum diatur Admin" : await kirimEmail(u.email, "Uji notifikasi STARS", teks).then(() => "email terkirim", (e) => `email gagal (${(e as Error).message})`));
-  if (wa) hasil.push(!waSiap() ? "WA: gateway belum diatur Admin" : await kirimWa(wa, teks).then(() => "WA terkirim", (e) => `WA gagal (${(e as Error).message})`));
+  if (email) hasil.push(!emailSiap() ? ((gagal = true), "email belum diatur Admin") : await kirimEmail(u.email, "Uji notifikasi STARS", teks).then(() => "email terkirim", tolak("email")));
+  if (wa) hasil.push(!waSiap() ? ((gagal = true), "WA belum diatur Admin") : await kirimWa(wa, teks).then(() => "WA terkirim", tolak("WA")));
+  if (gagal) return { error: `Pilihan tersimpan, tetapi uji belum berhasil: ${hasil.join("; ")}.` };
   return hasil.length ? { ok: `Tersimpan. Uji: ${hasil.join("; ")}.` } : { ok: "Tersimpan. Aktifkan email atau isi nomor WA untuk menguji." };
 }
