@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, KeyRound, Plus, Save, Search, Trash2, UserRound } from "lucide-react";
 import { PILIHAN_URUT, tekanUrut, URUTAN_AWAL, urutkanPengguna, type Urutan } from "@/lib/urut-pengguna";
+import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 import { TabKartuAkun } from "./kartu-akun";
 import { PanelProfil } from "./panel-profil";
 import { hapusRoleCms, setelSandiCms, simpanAksesCms, simpanPenggunaCms, simpanRoleCms, type HasilPengguna } from "./actions";
@@ -26,9 +28,10 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
   const router = useRouter();
   const [tab, setTab] = useState<(typeof TAB)[number]>("Pengguna");
   const [pesan, setPesan] = useState<HasilPengguna | null>(null);
+  useKabar(pesan);
   const [sibuk, mulai] = useTransition();
   const jalankan = (f: () => Promise<HasilPengguna>) => mulai(async () => {
-    try { const r = await f(); setPesan(r); if (r.ok) router.refresh(); } catch (e) { setPesan({ ok: false, pesan: e instanceof Error ? e.message : "Gagal." }); }
+    try { const r = await f(); setPesan(r); if (r.ok) router.refresh(); } catch (e) { const k = kabarGalat(e, "Tersimpan."); setPesan({ ok: k?.jenis === "ok", pesan: k?.teks ?? GAGAL }); }
   });
 
   // ---------- Pengguna ----------
