@@ -5,6 +5,12 @@ export type Letak = { x: number; y: number };
 
 export const tenang = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-diam");
 
+/** Warna pelangi semua gambar tokoh memakai jam yang sama, jadi tidak meloncat saat tokoh pindah atau ditiru. */
+export function selaraskan(el: Element) {
+  if (typeof el.getAnimations !== "function") return;
+  for (const a of el.getAnimations({ subtree: true })) if ((a as CSSAnimation).animationName === "tk-pelangi") a.startTime = 0;
+}
+
 const jepit = (n: number, a: number, b: number) => Math.min(b, Math.max(a, n));
 const luwes = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -35,6 +41,7 @@ export function lompat(dari: Kotak, ke: HTMLElement, wadah: HTMLElement) {
   Object.assign(tiruan.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
   if (ke.firstElementChild) tiruan.append(ke.firstElementChild.cloneNode(true));
   wadah.append(tiruan);
+  selaraskan(tiruan);
   ke.style.visibility = "hidden";
   const gerak = tiruan.animate(bingkai, { duration: lama, easing: "linear", fill: "both" });
   const beres = () => { batalkan = null; gerak.onfinish = null; gerak.cancel(); tiruan.remove(); ke.style.visibility = ""; };

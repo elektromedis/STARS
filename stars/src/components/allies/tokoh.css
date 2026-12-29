@@ -5,7 +5,15 @@
 .tk-elektron { offset-rotate: 0deg; offset-distance: 0%; }
 @supports not (offset-path: path("M0,0")) { .tk-elektron { display: none; } }
 
+/* Badan pelangi: enam titik gradasi memakai urutan warna yang sama dengan fase berbeda, jadi warnanya mengalir. Tanpa gerak, pelanginya tetap tampil diam. */
+.tk-w0 { stop-color: #ff7eb6; } .tk-w1 { stop-color: #ff9a6b; } .tk-w2 { stop-color: #ffd54f; } .tk-w3 { stop-color: #6fe58f; } .tk-w4 { stop-color: #4fd9e6; } .tk-w5 { stop-color: #6fa8ff; }
+@keyframes tk-pelangi {
+  0%, 100% { stop-color: #ff7eb6; } 14.29% { stop-color: #ff9a6b; } 28.57% { stop-color: #ffd54f; } 42.86% { stop-color: #6fe58f; } 57.14% { stop-color: #4fd9e6; } 71.43% { stop-color: #6fa8ff; } 85.71% { stop-color: #b48cff; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-diam) .tk-w { animation: tk-pelangi 9s linear infinite; }
+  html:not(.a11y-diam) .tk-w1 { animation-delay: -1.29s; } html:not(.a11y-diam) .tk-w2 { animation-delay: -2.57s; } html:not(.a11y-diam) .tk-w3 { animation-delay: -3.86s; } html:not(.a11y-diam) .tk-w4 { animation-delay: -5.14s; } html:not(.a11y-diam) .tk-w5 { animation-delay: -6.43s; }
   html:not(.a11y-diam) .tk-elektron { animation: tk-orbit 6s linear infinite; }
   html:not(.a11y-diam) .tk-cincin { animation-duration: 4s; }
   html:not(.a11y-diam) .tk-badan { animation: tk-napas 3.2s ease-in-out infinite; }

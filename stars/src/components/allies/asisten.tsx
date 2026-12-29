@@ -11,7 +11,7 @@ import { KartuDraf } from "./kartu-draf";
 import { bacaLetak, keLetak, kotakTokoh, lompat, simpanLetak, tenang, type Kotak, type Letak } from "./pindah";
 import { useRumah } from "./rumah";
 import { bacakan, diamkan, teksLisan, useSuara } from "./suara";
-import { TokohAllies } from "./tokoh";
+import { TokohAllies, UKURAN } from "./tokoh";
 import "./asisten.css";
 
 type Pesan = { dari: "saya"; teks: string } | { dari: "allies"; jawab: Jawaban };
@@ -155,7 +155,7 @@ export function AsistenAllies() {
   const sifatTombol = { type: "button", "aria-label": "ALLIES, asisten EMAS", title: "ALLIES: tekan untuk bertanya, seret untuk memindahkan", "aria-expanded": buka, "aria-controls": "al-panel", onClick: tekan, onPointerDown: mulaiSeret } as const;
   const diLogo = (!letak || seret) && (
     <span className="al al-rumah" data-cadangan={!rumah || undefined}>
-      <button {...sifatTombol} ref={letak ? undefined : tombol} className="al-rumah-tombol">{si("rumah", 38)}</button>
+      <button {...sifatTombol} ref={letak ? undefined : tombol} className="al-rumah-tombol">{si("rumah", UKURAN.menyatu)}</button>
       {!kenal && tempat === "rumah" && <span className="al-balon"><span><b>Halo, saya ALLIES.</b> Tekan saya untuk bertanya, seret untuk memindahkan.</span><button type="button" aria-label="Tutup salam" onClick={sudahKenal}><X aria-hidden /></button></span>}
     </span>
   );
@@ -165,11 +165,11 @@ export function AsistenAllies() {
     <div ref={wadah} className="al" data-emas={diEmas || undefined}>
       {!diEmas ? <button ref={tombol} type="button" className="al-buka" data-buka={buka || undefined} aria-expanded={buka} aria-controls="al-panel" onClick={() => setBuka((b) => !b)}><Sparkles aria-hidden /><span>ALLIES</span></button>
         : rumah ? createPortal(diLogo, rumah) : tanpaRumah && diLogo}
-      {tempat === "bebas" && letak && <button {...sifatTombol} ref={tombol} className="al-bebas" data-seret={seret || undefined} style={{ "--x": letak.x, "--y": letak.y } as React.CSSProperties}>{si("bebas", 60)}</button>}
+      {tempat === "bebas" && letak && <button {...sifatTombol} ref={tombol} className="al-bebas" data-seret={seret || undefined} style={{ "--x": letak.x, "--y": letak.y } as React.CSSProperties}>{si("bebas", UKURAN.diam)}</button>}
       {buka && (
         <section id="al-panel" className="al-panel" role="dialog" aria-label="Asisten ALLIES" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); tutup(); } }}>
           <header className="al-kepala">
-            <span className="al-logo" data-tokoh={diEmas || undefined} aria-hidden>{diEmas ? si("kepala", 36) : <Sparkles />}</span>
+            <span className="al-logo" data-tokoh={diEmas || undefined} aria-hidden>{diEmas ? si("kepala", UKURAN.diam) : <Sparkles />}</span>
             <div><b>ALLIES</b><small>{uji ? "Mode uji · data contoh" : info.label}</small></div>
             {info.uji && <button type="button" aria-pressed={uji} title="Mode uji AI dengan data contoh" aria-label="Mode uji AI dengan data contoh" onClick={() => bersih(!uji)}><FlaskConical aria-hidden /></button>}
             {diEmas && letak && <button type="button" title="Kembalikan ALLIES ke logo" aria-label="Kembalikan ALLIES ke logo" onClick={pulang}><Undo2 aria-hidden /></button>}
@@ -178,7 +178,7 @@ export function AsistenAllies() {
           </header>
           {uji && <p className="al-uji">Isi obrolan dikirim ke layanan AI di luar rumah sakit. Pakai data contoh saja, jangan ketik data asli.</p>}
           <div ref={kotak} className="al-isi" aria-live="polite">
-            {!pesan.length && <div className="al-sambut">{diEmas && <div className="al-sambut-tokoh">{si("sambut", 112)}</div>}<h2>Halo {info.nama}, ada yang bisa dibantu?</h2><p>{info.draf ? "Tanya data, atau minta saya menyiapkan laporan dan perintah kerja. Anda yang menyetujui." : "Tanya data yang boleh Anda lihat."}</p></div>}
+            {!pesan.length && <div className="al-sambut">{diEmas && <div className="al-sambut-tokoh">{si("sambut", UKURAN.diam)}</div>}<h2>Halo {info.nama}, ada yang bisa dibantu?</h2><p>{info.draf ? "Tanya data, atau minta saya menyiapkan laporan dan perintah kerja. Anda yang menyetujui." : "Tanya data yang boleh Anda lihat."}</p></div>}
             {pesan.map((m, i) => m.dari === "saya" ? <p key={i} className="al-saya">{m.teks}</p> : (
               <div key={i} className="al-jawab">
                 {m.jawab.blok.map((b, k) => <Blok key={k} b={b} padaBuka={bukaTautan} />)}
@@ -186,7 +186,7 @@ export function AsistenAllies() {
                 {m.jawab.sumber && <small className="al-sumber">{m.jawab.sumber}{m.jawab.ai ? " · bisa keliru, periksa lagi" : ""}</small>}
               </div>
             ))}
-            {sibuk && <p className="al-tunggu" role="status">{diEmas ? <span className="al-status-tokoh">{si("status", 36)}</span> : <Loader2 className="al-putar" aria-hidden />}Membaca data…</p>}
+            {sibuk && <p className="al-tunggu" role="status">{diEmas ? <span className="al-status-tokoh">{si("status", UKURAN.kerja)}</span> : <Loader2 className="al-putar" aria-hidden />}Membaca data…</p>}
           </div>
           {saran.length > 0 && <div className="al-saran">{saran.map((s) => <button key={s} type="button" className="al-cip" onClick={() => void tanya(s)}>{s}</button>)}</div>}
           {suara.catatan && <div className="al-uji al-suara" role="status"><p>{suara.catatan}</p>{suara.perluSetuju && <button type="button" className="al-cip" onClick={suara.setujuMulai}>Mulai bicara</button>}</div>}
