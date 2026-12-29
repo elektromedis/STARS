@@ -76,7 +76,7 @@ html.dark .bl-kaca { background: radial-gradient(120% 90% at 18% 0%, rgba(170, 2
 
 /* ---------- ruang yang disisakan halaman (bilah di bawah) ---------- */
 .imms:has(> .emas-bilah) { --bl-ruang-bawah: calc(104px + env(safe-area-inset-bottom, 0px)); }
-.imms:has(> .emas-bilah) .imms-gulir { padding-bottom: var(--bl-ruang-bawah) !important; }
+@media screen { .imms:has(> .emas-bilah) .imms-gulir { padding-bottom: var(--bl-ruang-bawah) !important; } }
 .imms:has(> .emas-bilah) .emas-hakcipta { padding-bottom: 12px; }
 .imms[data-versi="3.0.0"]:has(> .emas-bilah) .eb-kaki { padding-bottom: 44px; }
 .imms.imms:has(> .emas-bilah) .cms-simpan { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); }
@@ -98,7 +98,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
 @media (max-width: 767px) { .emas-lain-hp { position: relative; display: grid; place-items: center; width: 28px; height: 28px; } .emas-lain-hp::after { content: ""; position: absolute; inset: -8px -6px; } }
 
 /* ---------- laptop, dan HP mendatar: berdiri di sisi kanan ---------- */
-@media (min-width: 900px), (min-width: 640px) and (max-height: 500px) {
+@media screen and (min-width: 900px), screen and (min-width: 640px) and (max-height: 500px) {
   .emas-bilah {
     --bl-t: 64px; --bl-l: 70px; --bl-naik: 22px; --bl-r: 26px; --bl-pad: 8px; --bl-kanan: max(22px, env(safe-area-inset-right, 0px)); --bl-atas: 62px; --bl-dasar-kolom: 24px;
     --bl-c: calc(var(--bl-pad) + (var(--k) + .5) * var(--bl-t) - 13px);
