@@ -23,14 +23,15 @@ const BAGIAN = [
   { judul: "Nama dan kirim", ket: "Agar teknisi bisa menghubungi Anda." },
 ] as const;
 
-/** Gulir hanya area isi EMAS (.emas-publik). scrollIntoView ikut menggeser kerangka .imms, sehingga bilah menu v.1.0.0 hilang. */
+/** Gulir hanya area isi EMAS (.emas-publik). scrollIntoView ikut menggeser kerangka .imms, sehingga bilah menu v.1.0.0 hilang.
+    "tengah" = sepertiga atas, karena papan ketik HP menutup separuh bawah layar. */
 function gulirKe(el: Element | null | undefined, letak: "atas" | "tengah") {
   const area = el?.closest<HTMLElement>(".emas-publik");
   if (!el || !area) return;
   const bilah = area.querySelector<HTMLElement>(".ls-kemajuan"), jarak = parseFloat(getComputedStyle(el).getPropertyValue("--ls-atas")) || 8;
   const r = el.getBoundingClientRect(), y = r.top - area.getBoundingClientRect().top + area.scrollTop;
   const diam = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("a11y-diam");
-  area.scrollTo({ top: letak === "atas" ? y - jarak - (bilah ? bilah.offsetHeight + 12 : 12) : y - (area.clientHeight - r.height) / 2, behavior: diam ? "auto" : "smooth" });
+  area.scrollTo({ top: letak === "atas" ? y - jarak - (bilah ? bilah.offsetHeight + 12 : 12) : y - (area.clientHeight - r.height) * .3, behavior: diam ? "auto" : "smooth" });
 }
 
 /** Satu isian: nama, tanda "Terisi", isian, lalu satu baris bantuan atau pesan salah. Warna "terisi" diatur lewat data-isi. */

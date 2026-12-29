@@ -28,9 +28,18 @@ html.dark :is(.ls, .ls-hero, .ls-selesai) {
 .ls-cahaya i:nth-child(1) { left: -20%; bottom: -95%; width: 95%; height: 150%; background: radial-gradient(closest-side, var(--c1), transparent); opacity: .62; animation: ls-alir-a 9s cubic-bezier(.4, 0, .2, 1) infinite alternate; }
 .ls-cahaya i:nth-child(2) { right: -22%; bottom: -90%; width: 85%; height: 145%; background: radial-gradient(closest-side, var(--c3), transparent); opacity: .7; animation: ls-alir-b 11s cubic-bezier(.4, 0, .2, 1) infinite alternate; }
 .ls-cahaya i:nth-child(3) { left: 18%; top: -75%; width: 64%; height: 150%; background: radial-gradient(closest-side, var(--c2), transparent); opacity: .85; animation: ls-denyut 6s cubic-bezier(.4, 0, .6, 1) infinite alternate; }
-/* tepi: garis cahaya tajam di depan, memudar ke belakang, berputar mengelilingi kartu */
-.ls-tepi { position: absolute; inset: 0; z-index: 1; padding: 2.5px; border-radius: inherit; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.ls-tepi::before { content: ""; position: absolute; left: 50%; top: 50%; width: 240%; aspect-ratio: 1; margin: -120% 0 0 -120%; background: conic-gradient(transparent 0 48%, var(--c3) 66%, var(--c1) 84%, var(--tepi) 99.6%, transparent 100%); animation: ls-putar 7s linear infinite; }
+/* tepi: garis cahaya tajam di depan, memudar ke belakang, berputar mengelilingi kartu.
+   Hanya tampil bila browser bisa melubangi tengahnya; tanpa itu (Safari di bawah 15.4, Chrome dan Samsung Internet lama) garis ini akan menutupi judul dan logo. */
+.ls-tepi { display: none; }
+@supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .ls-tepi {
+    display: block; position: absolute; inset: 0; z-index: 1; padding: 2.5px; border-radius: inherit; overflow: hidden; isolation: isolate; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000); -webkit-mask-clip: content-box, border-box; -webkit-mask-origin: content-box, border-box; -webkit-mask-composite: xor;
+    mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000); mask-clip: content-box, border-box; mask-origin: content-box, border-box; mask-composite: exclude;
+  }
+}
+/* lapisan putar seperlunya saja: 150% menutup sudut kartu yang melebar (HP lipat terbuka, tablet), 200% untuk kartu yang meninggi di HP sempit */
+.ls-tepi::before { content: ""; position: absolute; left: 50%; top: 50%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%; background: conic-gradient(transparent 0 48%, var(--c3) 66%, var(--c1) 84%, var(--tepi) 99.6%, transparent 100%); animation: ls-putar 7s linear infinite; }
 @keyframes ls-alir-a { from { transform: translate3d(-6%, 6%, 0) scale(.92); } to { transform: translate3d(48%, -16%, 0) scale(1.14); } }
 @keyframes ls-alir-b { from { transform: translate3d(8%, -14%, 0) scale(1.1); } to { transform: translate3d(-46%, 8%, 0) scale(.94); } }
 @keyframes ls-denyut { from { transform: scale(.86); opacity: .45; } to { transform: translate3d(5%, 7%, 0) scale(1.16); opacity: .95; } }
@@ -134,6 +143,7 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 
 @media (max-width: 767px) { .imms:not([data-baru]) .ls { --ls-bantal: 4px; } }
 @media (max-width: 640px) {
+  .ls-tepi::before { width: 200%; margin: -100% 0 0 -100%; }
   .ls-hero { padding: 30px 18px 30px; border-radius: 26px; } .ls-hero h1 { margin-top: 16px; } .ls-hero p { font-size: 16px; }
   .ls-bagian { padding: 20px 16px; border-radius: 22px; } .ls-isi { grid-template-columns: 1fr; }
   .ls-kemajuan button { flex-direction: column; gap: 3px; min-height: 52px; padding: 5px 4px; font-size: 12px; } .ls-kemajuan { border-radius: 22px; } .ls-kemajuan button { border-radius: 17px; }
@@ -142,6 +152,9 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
   .ls-kepala { gap: 10px; margin: -20px -16px 18px; padding: 14px 16px; border-radius: 22px 22px 0 0; } .ls-kepala > .ls-nomor { width: 32px; height: 32px; } .ls-kepala h2 { font-size: 20px; } .ls-pil { padding: 0 14px; font-size: 14px; }
   .ls-contoh { gap: 6px; } .ls-contoh button { padding: 0 11px 0 8px; font-size: 13px; gap: 3px; }
 }
+/* isian tidak tersembunyi di balik bilah lengket saat papan ketik menggulirkan halaman; layar pendek (HP mendatar): bilah ikut bergulir agar isian tetap lega */
+.ls :is(input, textarea, select) { scroll-margin-block: 84px 20px; }
+@media (max-height: 480px) { .ls-kemajuan { position: relative; top: auto; } }
 @media (max-width: 359px) { .ls-kemajuan button { font-size: 11px; padding: 5px 0; letter-spacing: -.01em; } }
 @media (prefers-reduced-transparency: reduce) { .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 html.a11y-kontras-tinggi .ls-kemajuan { background: var(--ls-daftar); backdrop-filter: none; -webkit-backdrop-filter: none; }
