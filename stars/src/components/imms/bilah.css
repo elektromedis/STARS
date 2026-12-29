@@ -151,7 +151,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   .imms:has(> .emas-bilah) :is(.eb-galeri, .eb-kabar) { padding-inline: var(--bl-ruang); }
   .imms.imms.imms:has(> .emas-bilah) .eb .eb-babak > div { bottom: auto; }
   .imms.imms:has(> .emas-bilah) .cms-simpan { bottom: 12px; }
-  .imms:has(> .emas-bilah) .imms-samping { bottom: auto !important; }
+  .imms:has(> .emas-bilah) .imms-samping { bottom: 10px !important; }
 
   .imms.imms.imms:has(> .emas-bilah) > .emas-aksi { bottom: 24px; }
   .imms.imms.imms:has(> .emas-bilah) > .emas-bantuan { bottom: 24px; right: 126px; }
