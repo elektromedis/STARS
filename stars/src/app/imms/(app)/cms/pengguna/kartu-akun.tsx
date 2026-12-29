@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Printer } from "lucide-react";
+import { kabari } from "@/lib/emas-kabar";
 import { buatKartuAkun, type KartuAkun } from "./actions";
 
 type Orang = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; wajib: boolean; jabatan: string | null };
@@ -49,8 +50,8 @@ export function TabKartuAkun({ saya, pengguna, units }: { saya: number; pengguna
         setGalat("");
         try {
           const r = await buatKartuAkun(dipilih.map((p) => p.id));
-          if (r.kartu) setKartu(r.kartu); else setGalat(r.pesan);
-        } catch { setGalat("Gagal membuat kartu. Coba lagi."); }
+          if (r.kartu) { setKartu(r.kartu); kabari("ok", `${r.kartu.length} kartu dibuat. Cetak sekarang, sandinya tampil sekali.`); } else { setGalat(r.pesan); kabari("galat", r.pesan); }
+        } catch { setGalat("Gagal membuat kartu. Coba lagi."); kabari("galat", "Gagal membuat kartu. Coba lagi."); }
       })}><Printer size={15} /> {sibuk ? "Membuat sandi…" : `Buat sandi & cetak ${dipilih.length} kartu`}</button>
       {kartu && createPortal(
         <div className="kartu-cetak" role="dialog" aria-modal="true" aria-label="Kartu akun">

@@ -9,7 +9,7 @@ import { cukup } from "@/lib/peran";
 import { sesiAksiImms as sesiImms } from "@/lib/imms-sesi";
 import { bacaBukti } from "@/lib/bukti-simpan";
 import { bacaDaftarFoto, bacaPeserta, hapusFotoPromotif, MAKS_FOTO_PROMOTIF, simpanFotoPromotif } from "@/lib/promotif";
-import type { HasilAksi } from "./actions";
+import type { HasilAksi } from "@/lib/aksi-ramah";
 
 const teks = (f: FormData, k: string, maks: number) => String(f.get(k) ?? "").trim().slice(0, maks);
 

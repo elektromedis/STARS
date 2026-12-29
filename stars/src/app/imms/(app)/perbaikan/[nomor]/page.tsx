@@ -12,7 +12,7 @@ import { cocokkanTemplate, kuantBaris } from "@/lib/lembar-kerja";
 import { FormAksi } from "@/components/imms/form-aksi";
 import { LembarInspeksi } from "@/components/imms/lembar-inspeksi";
 import { HapusKonfirmasi } from "@/components/imms/hapus-konfirmasi";
-import { hapusPerintahImms, batalkanPerintah, mulaiPerbaikan, setujuiUsulan, tolakUsulan, selesaikanPerbaikan, selesaikanTerencana, simpanAnalisis, simpanInspeksi } from "@/app/imms/actions";
+import { hapusPerintahImms, batalkanPerintah, mulaiPerbaikan, putusUsulan, selesaikanPerbaikan, selesaikanTerencana, simpanAnalisis, simpanInspeksi } from "@/app/imms/actions";
 import { Lencana } from "@/components/imms/ui";
 import { TombolCetak } from "@/components/imms/cetak";
 import { DaftarBukti } from "@/components/imms/daftar-bukti";
@@ -82,12 +82,12 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                   <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold">Usulan kepada pimpinan <Lencana t={w.usulanStatus} /></div>
                   <dl>{baris("Isi usulan", w.usulan)}{baris("Perkiraan biaya", fmtRp(w.perkiraanBiaya))}{baris("Diajukan", `${w.usulanOleh ?? "—"}, ${fmtTgl(w.usulanPada)}`)}{w.usulanCatatan && baris("Keputusan", w.usulanCatatan)}</dl>
                   {w.usulanStatus === "Diajukan" && pimpinan.boleh && (
-                    <form action={setujuiUsulan} className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
+                    <FormAksi aksi={putusUsulan} sukses="Keputusan tersimpan." className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={w.id} />
                       <div className="min-w-[220px] flex-1"><label className="lbl" htmlFor="catatan">Catatan pimpinan</label><input id="catatan" name="catatan" className="isian" placeholder="Wajib bila menolak" /></div>
-                      <button className="kapsul utama" data-aksi="setuju">Setujui</button>
-                      <button formAction={tolakUsulan} className="kapsul bahaya" data-aksi="tolak">Tolak</button>
-                    </form>
+                      <button name="putusan" value="setuju" className="kapsul utama" data-aksi="setuju">Setujui</button>
+                      <button name="putusan" value="tolak" className="kapsul bahaya" data-aksi="tolak">Tolak</button>
+                    </FormAksi>
                   )}
                   {w.usulanStatus === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan.</p>}
                   {w.usulanStatus === "Diajukan" && pimpinan.pengganti && <p className="redup2 mt-1 text-[12px]">Belum ada akun pimpinan, jadi admin sistem yang memutuskan.</p>}
@@ -98,7 +98,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
           {teknisi && !tutup && w.status === "Terbuka" && w.usulanStatus !== "Diajukan" && w.usulanStatus !== "Disetujui" && (
             <section className="kaca panel cetak-sembunyi" aria-label="Form analisis">
               <h2>{w.usulanStatus === "Ditolak" ? "Analisis ulang / usulan baru" : "Pengecekan kondisi & analisis kerusakan"}</h2>
-              <form action={simpanAnalisis} className="grid gap-3 md:grid-cols-2">
+              <FormAksi aksi={simpanAnalisis} sukses="Analisis tersimpan." className="grid gap-3 md:grid-cols-2">
                 <input type="hidden" name="id" value={w.id} />
                 <div className="md:col-span-2"><label className="lbl" htmlFor="analisis">Analisis kerusakan</label><textarea id="analisis" name="analisis" rows={3} required defaultValue={w.analisis ?? ""} placeholder="Hasil pengecekan kondisi alat dan penyebab kerusakan" /></div>
                 <div><span className="lbl">Dapat diperbaiki internal?</span>{pil("pelaksana", ["Internal", "Pihak Ketiga"], w.pelaksana ?? undefined)}</div>
@@ -107,16 +107,16 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                 <div><label className="lbl" htmlFor="perkiraanBiaya">Perkiraan harga / jasa (Rp)</label><input id="perkiraanBiaya" name="perkiraanBiaya" type="number" min={0} step={1000} className="isian" defaultValue={w.perkiraanBiaya ?? ""} /></div>
                 <div className="flex items-end"><button className="kapsul utama w-full">Simpan analisis</button></div>
                 <p className="redup2 text-[11px] md:col-span-2">Bila perlu suku cadang atau pihak ketiga, usulan otomatis diajukan ke pimpinan. Bila tidak, perbaikan internal langsung dimulai.</p>
-              </form>
+              </FormAksi>
             </section>
           )}
           {teknisi && w.status === "Terbuka" && w.usulanStatus === "Disetujui" && (
-            <form action={mulaiPerbaikan} className="cetak-sembunyi"><input type="hidden" name="id" value={w.id} /><button className="kapsul utama">Mulai perbaikan {w.pelaksana === "Pihak Ketiga" ? "(pihak ketiga, diawasi)" : ""}</button></form>
+            <FormAksi aksi={mulaiPerbaikan} sukses="Perbaikan dimulai." className="cetak-sembunyi"><input type="hidden" name="id" value={w.id} /><button className="kapsul utama">Mulai perbaikan {w.pelaksana === "Pihak Ketiga" ? "(pihak ketiga, diawasi)" : ""}</button></FormAksi>
           )}
           {teknisi && w.status === "Dikerjakan" && (
             <section className="kaca panel cetak-sembunyi" aria-label="Laporan hasil perbaikan">
               <h2>Laporan hasil perbaikan & uji fungsi</h2>
-              <form action={selesaikanPerbaikan} className="grid gap-3 md:grid-cols-2">
+              <FormAksi aksi={selesaikanPerbaikan} sukses="Hasil perbaikan tersimpan." className="grid gap-3 md:grid-cols-2">
                 <input type="hidden" name="id" value={w.id} />
                 <div className="md:col-span-2"><label className="lbl" htmlFor="tindakan">Hasil perbaikan</label><textarea id="tindakan" name="tindakan" rows={3} required minLength={5} placeholder="Tindakan yang dilakukan, komponen yang diganti, hasil" /></div>
                 <div><label className="lbl" htmlFor="sukuCadang">Suku cadang terpakai</label><input id="sukuCadang" name="sukuCadang" className="isian" defaultValue={w.sukuCadang ?? ""} /></div>
@@ -124,7 +124,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                 <div><span className="lbl">Hasil uji fungsi</span>{pil("ujiFungsi", ["Laik", "Tidak laik"])}</div>
                 <div className="flex items-end"><button className="kapsul utama w-full">Selesai & kembalikan ke ruangan</button></div>
                 <p className="redup2 text-[11px] md:col-span-2">Setelah disimpan, riwayat kerusakan diperbarui dan nilai EM alat dihitung ulang sehingga jadwal menyesuaikan.</p>
-              </form>
+              </FormAksi>
             </section>
           )}
           {w.status === "Selesai" && <section className="kaca panel" aria-label="Hasil"><h2>Laporan hasil perbaikan</h2><dl>{baris("Hasil", w.tindakan)}{baris("Suku cadang", w.sukuCadang)}{baris("Biaya", fmtRp(w.biaya))}{baris("Uji fungsi", w.ujiFungsi)}</dl></section>}
@@ -140,7 +140,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
               <dl>{baris("Catatan", w.tindakan)}{baris("Bahan / suku cadang", w.sukuCadang)}{baris("Biaya", fmtRp(w.biaya))}{baris("Uji fungsi", w.ujiFungsi)}</dl>
             </>
           ) : teknisi ? (
-            <FormAksi aksi={selesaikanTerencana} className="space-y-3">
+            <FormAksi aksi={selesaikanTerencana} sukses="Pemeliharaan tersimpan. Jadwal berikutnya dibuat." className="grid gap-3">
               <input type="hidden" name="id" value={w.id} />
               <fieldset className="space-y-1.5 text-[13px]"><legend className="lbl">Butir pekerjaan</legend>
                 {urai(w.checklist).map((b) => <label key={b.tugas} className="flex items-start gap-2"><input type="checkbox" name="butir" value={b.tugas} defaultChecked={b.selesai} className="mt-0.5" /> {b.tugas}</label>)}</fieldset>
@@ -186,7 +186,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
       </section>
 
       {admin && !tutup && (
-        <form action={batalkanPerintah} className="cetak-sembunyi flex flex-wrap gap-2"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan pembatalan" className="isian max-w-xs" aria-label="Alasan pembatalan" /><button className="kapsul bahaya">Batalkan perintah kerja</button></form>
+        <FormAksi aksi={batalkanPerintah} sukses="Perintah kerja dibatalkan." className="cetak-sembunyi flex flex-wrap gap-2"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan pembatalan" className="isian max-w-xs" aria-label="Alasan pembatalan" /><button className="kapsul bahaya">Batalkan perintah kerja</button></FormAksi>
       )}
       {admin && w.status !== "Selesai" && (
         <div className="cetak-sembunyi"><HapusKonfirmasi aksi={hapusPerintahImms} id={w.id} label="Hapus perintah kerja (salah input / tidak jadi)" pesan={`Hapus ${w.nomor}?${w.permintaan ? ` Laporan ${w.permintaan.nomor} tetap ada dan kembali berstatus Baru.` : ""}\n\nTindakan ini tidak bisa dibatalkan.`} /></div>
