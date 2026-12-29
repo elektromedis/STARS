@@ -44,7 +44,7 @@ export const MENUNGGU: Menunggu[] = [
           "Untuk pekerjaan seperti membuat laporan kerusakan, ALLIES menyiapkan draf. Periksa isinya, lalu tekan tombol Setuju. Tanpa itu tidak ada yang tersimpan.",
         ] },
         { judul: "Memindahkan Si Denyut", butir: [
-          "Seret ke tempat yang Anda mau, atau pakai tombol panah di papan ketik. Saat lepas dari logo, bentuknya terbentang menjadi pita EKG.",
+          "Seret ke tempat yang Anda mau, atau pakai tombol panah di papan ketik. Saat lepas dari logo, wajahnya muncul dan bentuknya terbentang menjadi pita EKG.",
           "Untuk memulangkan: lepaskan di dekat logo, tekan tombol Home, atau tekan Kembalikan ALLIES ke logo di panel obrolan.",
           "Letaknya diingat di perangkat itu saja.",
         ] },

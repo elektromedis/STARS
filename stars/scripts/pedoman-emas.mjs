@@ -42,7 +42,7 @@ export function bacaKeadaan(isi, menunggu, akar = AKAR) {
   }
   for (const s of [...new Set([...BAB.flatMap((b) => b.sumber), ...TANPA_BAB])]) if (!existsSync(join(akar, "src", s))) galat.push(`${s}: disebut di pedoman tetapi berkasnya tidak ada lagi.`);
   // "sumber" tidak ikut disidik: menambah berkas ke daftar bukan berarti kalimatnya sudah diperbarui.
-  const bab = Object.fromEntries(BAB.map(({ sumber: _s, ...b }) => [b.id, hash(JSON.stringify(b))]));
+  const bab = Object.fromEntries(BAB.map((b) => [b.id, hash(JSON.stringify({ ...b, sumber: undefined }))]));
   if (Object.keys(bab).length !== BAB.length) galat.push("Ada id bab yang sama.");
   for (const r of RIWAYAT) for (const id of r.bab) if (!bab[id]) galat.push(`RIWAYAT menyebut bab "${id}" yang tidak ada.`);
   for (const m of menunggu) if (existsSync(join(akar, "src", m.penanda))) galat.push(`PR ${m.pr} sudah masuk, tetapi teks pedomannya masih di menunggu.ts. Pindahkan ke isi.ts.`);
@@ -115,4 +115,4 @@ async function jalankan(argumen) {
   selesai(galat, `Pedoman EMAS versi ${isi.VERSI} dicatat.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await jalankan(process.argv.slice(2));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) void jalankan(process.argv.slice(2)); // bukan await: tsx memuat berkas ini sebagai CommonJS

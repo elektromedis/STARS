@@ -31,7 +31,7 @@ test("isi pedoman rapi: id, tanggal, tautan, dan huruf yang ada di font PDF", ()
   assert.deepEqual(tanggal, [...tanggal].sort().reverse(), "RIWAYAT: terbaru di atas");
   for (const t of tanggal) assert.match(t, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(isi.nomorVersi(isi.RIWAYAT.length - 1), "1.0");
-  const semua = JSON.stringify([isi.BAB.map(({ sumber: _s, ...b }) => b), isi.RIWAYAT, isi.NASKAH_RESMI, MENUNGGU]);
+  const semua = JSON.stringify([isi.BAB.map((b) => ({ ...b, sumber: undefined })), isi.RIWAYAT, isi.NASKAH_RESMI, MENUNGGU]);
   assert.deepEqual([...new Set(semua.match(/[^\x20-\x7e]/g) ?? [])], [], "pakai huruf dan tanda baca biasa");
 });
 

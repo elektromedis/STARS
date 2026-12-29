@@ -23,7 +23,7 @@ export function pdfPedoman(masuk: boolean): ArrayBuffer {
   const GAYA: Record<Blok["jenis"], (b: Blok) => void> = {
     sampul: (b) => tulis(b.teks, { besar: 22, tebal: true, warna: [16, 42, 84], bawah: 3 }),
     keterangan: (b) => tulis(b.teks, { besar: 10, warna: [90, 98, 110] }),
-    bab: (b) => tulis(b.teks, { besar: 14, tebal: true, warna: [16, 72, 168], atas: 7, bawah: 2, sisa: 18 }),
+    bab: (b) => tulis(b.teks, { besar: 14, tebal: true, warna: [16, 72, 168], atas: 7, bawah: 2, sisa: 32 }),
     sub: (b) => tulis(b.teks, { besar: 10.5, tebal: true, atas: 2, sisa: 8 }),
     teks: (b) => tulis(b.teks, { besar: 10 }),
     nomor: (b) => tulis(b.teks, { besar: 10, masukKe: 7, tanda: `${b.no}.` }),
