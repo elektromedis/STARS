@@ -23,7 +23,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 .eb-menu { position: absolute; inset: 0 0 auto; z-index: 50; transition: transform .4s var(--halus), visibility .4s; }
 .imms[data-geser="1"] .eb-menu:not([data-buka="1"]) { transform: translateY(-101%); visibility: hidden; }
 .eb-menu::before { content: ""; position: absolute; inset: 0 0 auto; height: 52px; background: var(--bar); z-index: 1; }
-.eb-bar { max-width: 1240px; margin: auto; height: 52px; padding-inline: 18px; display: flex; align-items: center; gap: 4px; position: relative; z-index: 2; }
+.eb-bar { max-width: 1240px; margin: auto; height: 52px; padding-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right)); display: flex; align-items: center; gap: 4px; position: relative; z-index: 2; }
 .eb-merek { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-right: auto; font-size: 17px; letter-spacing: .06em; }
 .eb-merek img { width: 26px; height: 26px; }
 .eb-utama { display: flex; }
@@ -79,7 +79,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 .imms.imms[data-baru] .isian.cari { border-radius: 99px; }
 .imms.imms[data-baru] :is(.emas-petunjuk, .emas-bilah-info) { background: var(--biru2); border: 0; margin-block: 0 14px; } .imms.imms[data-baru] .emas-tamu { margin: 14px auto 4px; }
 .imms.imms[data-baru] .imms-gulir:has(.eb) :is(.emas-bilah-info, .emas-tamu) { margin: 10px 18px; max-width: none; }
-.imms.imms[data-baru] .emas-publik { inset: 52px 0 0; padding: clamp(20px, 3vw, 40px) 18px 56px; }
+.imms.imms[data-baru] .emas-publik { inset: 52px 0 0; padding: clamp(20px, 3vw, 40px) max(18px, env(safe-area-inset-right)) 56px max(18px, env(safe-area-inset-left)); }
 .imms.imms[data-baru] .emas-publik .bg-card { background: var(--muka2); border-color: transparent; box-shadow: none; } .imms.imms[data-baru] .emas-publik .bg-background\/60 { background: var(--muka); }
 .imms.imms[data-baru] .imms-masuk { background: var(--teal); } .imms.imms[data-baru] .imms-masuk .kaca { background: var(--bg); }
 .imms.imms[data-baru] .emas-bantuan { background: var(--muka); border: 1px solid var(--garis); box-shadow: 0 24px 60px -24px rgba(4, 24, 28, .5); }

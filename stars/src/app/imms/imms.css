@@ -33,7 +33,7 @@ html.dark .imms {
 html.dark .kaca { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), var(--bayang); }
 
 /* Jendela & bilah menu */
-.imms-menubar { height: 30px; display: flex; align-items: center; gap: 18px; padding: 0 16px; font-size: 13px; font-weight: 500;
+.imms-menubar { height: 30px; display: flex; align-items: center; gap: 18px; padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); font-size: 13px; font-weight: 500;
   background: rgba(255, 255, 255, 0.35); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); }
 html.dark .imms-menubar { background: rgba(20, 20, 26, 0.35); }
 .imms-jendela { position: absolute; inset: 42px 14px 14px; border-radius: 26px; display: flex; overflow: hidden; }
@@ -147,7 +147,7 @@ html.dark .imms .emas-panel-notif { background: rgba(36, 36, 44, .97); }
 @media print { .emas-dock { display: none; } }
 
 /* Halaman publik EMAS (lapor tanpa akun) */
-.emas-publik { position: absolute; inset: 30px 0 0; overflow-y: auto; padding: 24px 16px 48px; }
+.emas-publik { position: absolute; inset: 30px 0 0; overflow-y: auto; padding: 24px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); } /* env: poni iPhone saat mendatar */
 .emas-publik > * { max-width: 860px; margin-inline: auto; }
 .emas-tamu { margin: 0 20px 8px; padding: 8px 12px; border-radius: 12px; font-size: 12px; background: rgba(250, 204, 21, .18); border: 1px solid rgba(202, 138, 4, .35); }
 
@@ -641,25 +641,8 @@ html.dark .imms-nav.emas-nav-stars, html.dark .kapsul.emas-kapsul-stars { color:
 html.a11y-diam .imms-nav:not(button)::after, html.a11y-diam .kapsul.emas-kapsul-stars::after { animation: none !important; display: none; }
 html.a11y-diam .imms-nav.emas-nav-stars, html.a11y-diam .kapsul.emas-kapsul-stars { animation: none; }
 
-/* Formulir laporan EMAS: kaca bening, isian lega dan stabil di Safari iPhone. */
-.imms .emas-lapor-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 100%;
-  min-height: 46px;
-  border: 1px solid rgba(255,255,255,.78);
-  border-radius: 14px;
-  background: linear-gradient(145deg, rgba(255,255,255,.72), rgba(255,255,255,.42));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 5px 18px rgba(28,55,88,.08);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
-  font-size: 16px;
-}
-.imms .emas-lapor-form textarea { min-height: 120px; }
-.imms .emas-lapor-bantuan { display:block; color:var(--teks2); font-size:12px; font-weight:400; line-height:1.45; }
+/* Formulir laporan EMAS: gayanya di (sifarmalkes)/lapor/lapor-satu.css. */
 @media (max-width: 767px) {
   .imms { height: 100vh; height: 100dvh; }
   .imms .emas-publik { inset: 46px 0 0; padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
-  .imms .emas-lapor-form { width:100%; max-width:100%; border-radius:18px; }
-  .imms .emas-lapor-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) { font-size:16px !important; }
 }
