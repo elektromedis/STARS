@@ -111,7 +111,7 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 .imms.imms.imms .ls-kepala .ls-pil.ls-emas { position: relative; isolation: isolate; background: #f3b62b; color: #2b1a00; box-shadow: 0 0 0 1px rgba(150, 92, 0, .35), 0 6px 20px -4px rgba(226, 150, 10, .75); }
 .imms.imms.imms .ls-kepala .ls-pil.ls-emas:hover { filter: brightness(1.05); }
 .imms.imms.imms .ls-kepala .ls-pil.ls-emas:focus-visible { outline: 3px solid #071a3d; outline-offset: 5px; } html.dark .imms.imms.imms .ls-kepala .ls-pil.ls-emas:focus-visible { outline-color: #fff; }
-.ls-emas::before { content: ""; position: absolute; inset: -5px -6px; z-index: -2; border-radius: 30px 24px 32px 22px / 26px 30px 22px 32px; background: linear-gradient(100deg, #ffe48a, #f0a818 45%, #ffd65c); opacity: .6; pointer-events: none; animation: ls-emas-bentuk 6s ease-in-out infinite; }
+.ls-emas::before { content: ""; position: absolute; inset: -5px -6px; z-index: -2; border-radius: 30px 24px 32px 22px / 26px 30px 22px 32px; background: linear-gradient(100deg, #ffe07a, #ffb91f 45%, #ffd65c); filter: blur(3px); opacity: .9; pointer-events: none; animation: ls-emas-bentuk 6s ease-in-out infinite; }
 .ls-emas-cair { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; isolation: isolate; pointer-events: none; background: linear-gradient(180deg, #ffdf7a, #f3b62b 55%, #e09c14); }
 .ls-emas-cair i { position: absolute; border-radius: 58% 42% 38% 62% / 46% 58% 42% 54%; }
 .ls-emas-cair i:nth-child(1) { left: -12%; top: -60%; width: 62%; height: 190%; background: radial-gradient(closest-side, #fff3c2, rgba(255, 226, 130, 0)); animation: ls-emas-a 7s ease-in-out infinite alternate; }
@@ -119,9 +119,9 @@ html.dark :is([data-lengkap="1"] > .ls-nomor, [data-lengkap="1"] > .ls-kepala > 
 .ls-emas-cair i:nth-child(3) { left: 30%; top: -10%; width: 48%; height: 170%; background: radial-gradient(closest-side, #ffd23f, rgba(255, 210, 63, 0)); animation: ls-emas-a 5.5s ease-in-out infinite alternate-reverse; }
 .ls-emas-cair i:nth-child(4) { left: 0; top: -20%; width: 34%; height: 140%; border-radius: 0; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .75), rgba(255, 255, 255, 0)); transform: translateX(-130%) skewX(-18deg); animation: ls-emas-kilau 5.5s ease-in-out infinite; }
 @keyframes ls-emas-bentuk {
-  0%, 100% { border-radius: 30px 24px 32px 22px / 26px 30px 22px 32px; transform: scale(1); opacity: .55; }
-  33% { border-radius: 20px 34px 22px 32px / 34px 20px 32px 24px; transform: scale(1.03, 1.08); opacity: .8; }
-  66% { border-radius: 34px 20px 28px 26px / 22px 34px 24px 30px; transform: scale(1.05, .98); opacity: .6; }
+  0%, 100% { border-radius: 30px 24px 32px 22px / 26px 30px 22px 32px; transform: scale(1); opacity: .85; }
+  33% { border-radius: 20px 34px 22px 32px / 34px 20px 32px 24px; transform: scale(1.03, 1.08); opacity: 1; }
+  66% { border-radius: 34px 20px 28px 26px / 22px 34px 24px 30px; transform: scale(1.05, .98); opacity: .9; }
 }
 @keyframes ls-emas-a { from { transform: translate(-10%, 8%) rotate(0) scale(.9, 1.1); } to { transform: translate(58%, -14%) rotate(50deg) scale(1.2, .85); } }
 @keyframes ls-emas-b { from { transform: translate(8%, -10%) rotate(0) scale(1.1, .9); } to { transform: translate(-54%, 12%) rotate(-46deg) scale(.85, 1.15); } }
