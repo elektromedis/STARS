@@ -7,6 +7,7 @@ import { KakiHakCipta } from "../kaki-hakcipta";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { terapkanMenu, versiEtalase, type VersiTampilan } from "@/lib/emas-cms";
 import { AksiEmas } from "../aksi-emas";
+import { BilahHalamanPublik } from "../bilah-publik";
 import { DockEmas } from "../dock";
 import { KisahGulir } from "../kisah-gulir";
 import { judulHalaman, MENU, MENU_PUBLIK, type CmsKerangka } from "../shell";
@@ -51,15 +52,15 @@ export function KerangkaBaru({ kuesioner = false, nama = "Pengunjung", peran = "
   );
 }
 
-/** Halaman tanpa akun (Lapor, Lacak) pada versi 2.0.0 ke atas. */
-export function KerangkaPublikBaru({ cms, versi, children }: { cms: CmsKerangka; versi: VersiTampilan; children: React.ReactNode }) {
+/** Halaman tanpa akun (Lapor, Lacak) pada versi 2.0.0 ke atas. masuk = pembukanya sudah masuk akun: bilah menunya tetap ada, dan "Masuk petugas" menjadi "Akun Saya". */
+export function KerangkaPublikBaru({ masuk = false, cms, versi, children }: { masuk?: boolean; cms: CmsKerangka; versi: VersiTampilan; children: React.ReactNode }) {
   const kaca = versi === "3.0.0", grup = useMemo(() => terapkanMenu(MENU_PUBLIK, cms.menu, cms.grup), [cms]);
   return (
     <>
-      {versiEtalase(versi) ? <MenuEtalase grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} /> : <MenuAtas grup={grup} publik nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />}
+      {versiEtalase(versi) ? <MenuEtalase grup={grup} publik masuk={masuk} nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} /> : <MenuAtas grup={grup} publik masuk={masuk} nama="Pengunjung" peran="Tanpa akun" menunggu={0} cms={cms} kaca={kaca} />}
       <div className="emas-publik">{versiEtalase(versi) && <TabSaudara grup={grup} />}{children}<KakiHakCipta /><KisahGulir /></div>
-      {kaca && <DockEmas publik menu={cms.menu} />}
-      <AksiEmas publik />
+      {masuk ? <BilahHalamanPublik menu={cms.menu} mati={cms.mati} /> : kaca && <DockEmas publik menu={cms.menu} />}
+      <AksiEmas publik={!masuk} />
     </>
   );
 }
