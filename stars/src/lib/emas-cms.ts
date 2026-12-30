@@ -46,12 +46,12 @@ export const VERSI_BAWAAN: VersiTampilan = "2.0.0";
  * Semuanya gambar buatan sendiri (allies/denyut.ts, allies/kunang.ts, allies/orb.ts, imms/atom.ts). Jangan menambah tokoh atau logo milik pihak lain.
  */
 export const MASKOT = [
-  { kode: "asli", nama: "Logo EMAS asli", ket: "Logo EMAS dengan palang medis, tanpa wajah." },
-  { kode: "bulat", nama: "Logo EMAS bulat tanpa palang", ket: "Intinya bulatan pelangi. Wajahnya muncul saat ditunjuk, bekerja, atau dipindah." },
-  { kode: "denyut", nama: "Si Denyut", ket: "Pita cahaya berbentuk garis EKG dengan dua mata, selalu tampil utuh." },
-  { kode: "kunang", nama: "Kunang-kunang", ket: "Kunang-kunang elektromedis. Ekornya menyala seirama detak jantung." },
+  { kode: "asli", nama: "Logo EMAS asli", ket: "Logo EMAS dengan palang medis, tanpa wajah. Intinya berdenyut dan orbitnya sesekali melaju." },
+  { kode: "bulat", nama: "Logo EMAS bulat tanpa palang", ket: "Intinya bulatan pelangi yang suka menggelinding. Wajahnya muncul saat ditunjuk, bekerja, atau dipindah." },
+  { kode: "denyut", nama: "Si Denyut", ket: "Pita cahaya berbentuk garis EKG dengan dua mata, selalu tampil utuh. Paling lincah." },
+  { kode: "kunang", nama: "Kunang-kunang", ket: "Kunang-kunang elektromedis. Ekornya menyala seirama detak jantung, dan ia tidak betah diam." },
   { kode: "gilir", nama: "Bergantian", ket: "Logo asli dan bulatan pelangi bergantian, sesekali Si Denyut muncul utuh. Bawaan." },
-  { kode: "orb", nama: "Si Orb", ket: "Bola kaca berwajah di dudukan berlayar EKG. Aurora pelangi mengalir di dalamnya." },
+  { kode: "orb", nama: "Si Orb", ket: "Bola kaca berwajah di dudukan berlayar EKG. Ia kenyal, suka melompat, dan auroranya ikut suasana." },
 ] as const;
 export type Maskot = (typeof MASKOT)[number]["kode"];
 export const MASKOT_BAWAAN: Maskot = "gilir";

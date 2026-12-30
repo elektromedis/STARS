@@ -98,7 +98,7 @@ test("gerak tetap wajar di setiap suasana, juga setelah jeda panjang", () => {
   const j = new Jiwa();
   for (const s of ["diam", "kerja", "senang", "bingung", "diam"] as const) for (let i = 0; i < 400; i++) {
     const q = j.maju(i === 50 ? 30 : 1 / 60, s);
-    assert.ok(Object.values(q).every(Number.isFinite)); assert.ok(Math.abs(q.toleh) < 1 && Math.abs(q.tunduk) < 0.8 && Math.abs(q.miring) < 0.7 && Math.abs(q.naik) < 0.5 && Math.abs(q.pipih) <= 0.09);
+    assert.ok(Object.values(q).every(Number.isFinite)); assert.ok(Math.abs(q.toleh) < 1 && Math.abs(q.tunduk) < 0.8 && Math.abs(q.miring) < 0.7 && Math.abs(q.naik) < 0.75 && Math.abs(q.pipih) < 0.3);
   }
 });
 

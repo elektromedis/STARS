@@ -35,7 +35,7 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
     bab: ["allies", "cms-tampilan", "mengenal"],
-    ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian seperti sebelumnya, atau Si Orb."],
+    ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian seperti sebelumnya, atau Si Orb.", "Keenam maskot lebih hidup: tiap maskot punya gerak sendiri saat menunggu, dan menengok ke arah sentuhan."],
   },
   {
     tanggal: "2026-12-30",
@@ -628,7 +628,8 @@ export const BAB: Bab[] = [
     catatan: [
       "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
       "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
-      "Pada Si Orb, warna aurora di dalam kacanya mengalir lebih cepat saat ALLIES membaca data.",
+      "Saat menunggu, tiap maskot sesekali bergerak dengan caranya sendiri: logo asli berdenyut, bulatan menggelinding, Si Denyut beriak, kunang-kunang terbang berputar, Si Orb melompat. Itu hiasan, bukan pemberitahuan.",
+      "Aurora Si Orb ikut suasana: hijau dan cepat saat ALLIES membaca data, terang saat selesai, jingga saat gagal.",
       "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
       "ALLIES tidak memvalidasi nilai EM atau jadwal.",
       "Jangan mengetik data pasien.",

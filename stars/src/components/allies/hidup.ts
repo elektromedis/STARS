@@ -11,7 +11,7 @@ export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana; maskot:
 type Pelukis = PelukisDenyut | PelukisKunang | PelukisOrb;
 /** Maskot dengan pelukisnya sendiri; selain ini memakai PelukisDenyut. */
 const KHUSUS: Partial<Record<Maskot, typeof PelukisKunang | typeof PelukisOrb>> = { kunang: PelukisKunang, orb: PelukisOrb };
-type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: Pelukis; /** pelukis yang lebih tajam untuk pita yang mekar di logo */ m: Pelukis | null; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean };
+type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: Pelukis; /** pelukis yang lebih tajam untuk pita yang mekar di logo */ m: Pelukis | null; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean; mulai: number };
 
 const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, Pelukis>();
 const kanvasBaru = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
@@ -24,9 +24,13 @@ const palang = (jari: number, skala: number) => { const lebar = jari / BADAN; re
 function gambar(b: Butir, s: Sikap, gelap: boolean) {
   const t = b.baca(), h = b.k.width / 2;
   b.c.clearRect(0, 0, b.k.width, b.k.height);
+  // Bersiap sebelum melompat antartempat: memipih sebentar, lalu melar di udara.
+  if (b.lompat && t.maskot !== "asli") { const d = (performance.now() - b.mulai) / 1000; s = { ...s, pipih: d < 0.15 ? -0.16 * Math.sin((Math.PI * d) / 0.15) : 0.11 * Math.min(1, (d - 0.15) * 8) }; }
   // Maskot berupa logo tetap utuh dengan orbitnya di mana pun ia berada; geraknya ikut suasana: orbitnya lebih cepat saat bekerja, dan ia melonjak saat selesai.
   const logo = t.maskot === "asli" || t.maskot === "bulat", loncat = t.maskot === "asli" ? s.naik * t.jari * b.skala * 0.6 : 0;
-  (b.m && s.gulung < 0.97 ? b.m : b.p).lukis(b.c, h, h + loncat, t.jari * b.skala, s, logo || (t.menyatu && !b.lompat), t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : logo ? s.alir : performance.now() / 1000, logo && !t.menyatu ? 100 / ((t.jari / BADAN) * b.skala) : palang(t.jari, b.skala), jariMekar(t.jari) / t.jari); // di bawah 10 mulutnya hanya jadi bercak
+  // Logonya sendiri hanya digerakkan utuh: condong sedikit dan membesar sama ke semua arah, jadi bentuknya tetap.
+  b.c.save(); if (logo) { b.c.translate(h, h); b.c.rotate(s.miring * 0.4); b.c.scale(1 + s.besar, 1 + s.besar); b.c.translate(-h, -h); }
+  (b.m && s.gulung < 0.97 ? b.m : b.p).lukis(b.c, h, h + loncat, t.jari * b.skala, s, logo || (t.menyatu && !b.lompat), t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : logo ? s.alir : performance.now() / 1000, logo && !t.menyatu ? 100 / ((t.jari / BADAN) * b.skala) : palang(t.jari, b.skala), jariMekar(t.jari) / t.jari); b.c.restore(); // di bawah 10 mulutnya hanya jadi bercak
 }
 
 function putar(kini: number) {
@@ -39,7 +43,7 @@ function putar(kini: number) {
     clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
   }
   // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
-  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.baca().sorot || b.baca().suasana !== "diam")));
+  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.jiwa.bertingkah || b.baca().sorot || b.baca().suasana !== "diam")));
   if (kini - akhir >= (cepat ? 0 : 30)) {
     const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
     ganjil ^= 1; let ke = 0;
@@ -62,6 +66,11 @@ export function tengok(x: number, y: number, detik = 1.6) {
 }
 function pasangTatap() {
   if (terpasang) return; terpasang = true;
+  // Jari menyentuh layar: ia menengok ke arahnya.
+  window.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    for (const b of butir) if (b.jiwa === utama && b.tampak) { const r = b.k.getBoundingClientRect(); if (r.width) tengok((e.clientX - r.left - r.width / 2) / 200, (e.clientY - r.top - r.height / 2) / 200, 1.3); return; }
+  }, { passive: true });
   document.addEventListener("visibilitychange", () => { akhir = 0; if (!document.hidden) jalan(); }); // tab tersembunyi: berhenti, hemat baterai
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
@@ -78,10 +87,10 @@ export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, 
     const r = Math.round(Math.min(j * (j < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${KHUSUS[maskot] ? maskot : ""}${r}${sendiri ? k.id || Math.random() : ""}`;
     let p = pelukis.get(kunci); if (!p) { p = new (KHUSUS[maskot] ?? PelukisDenyut)(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); } return p;
   };
-  const b: Butir = { k, c, p: ambil(KHUSUS[maskot] ? besar : jari), m: besar > jari && maskot !== "asli" && maskot !== "bulat" ? ambil(besar) : null, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
+  const b: Butir = { k, c, p: ambil(KHUSUS[maskot] ? besar : jari), m: besar > jari && maskot !== "asli" && maskot !== "bulat" ? ambil(besar) : null, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1, mulai: performance.now() };
   butir.add(b); pasangTatap();
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; if (b.tampak) jalan(); }) : null; io?.observe(k);
   gambar(b, tenang() ? { ...DIAM, ...bentukMaskot(maskot, menyatu, false) } : b.jiwa.maju(0, baca().suasana, menyatu, baca().sorot, maskot), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong
   jalan();
-  return () => { butir.delete(b); io?.disconnect(); };
+  return () => { butir.delete(b); io?.disconnect(); if (b.lompat) utama.mendarat(); };
 }

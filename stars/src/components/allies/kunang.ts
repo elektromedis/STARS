@@ -23,11 +23,11 @@ export class PelukisKunang {
   lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, _terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, _besarPalang = 1, /** di logo, badannya sebesar sekian kali b supaya wajahnya terbaca */ mekar = 1) {
     const satuan = b / BADAN / 100; if (menyatu) b *= mekar;
     const muka = this.kepala.bola(s, 1.12 + 0.3 * jepit((30 - b) / 20), bermulut); if (!muka) return;
-    const nyala = lampu(s.detak), h = 0.13 + s.alir * 0.045, ayun = s.toleh * 0.55 + 0.12 * Math.sin(s.alir * 1.7);
+    const nyala = lampu(s.detak), h = 0.13 + s.alir * 0.045, ayun = s.toleh * 0.55 + 0.12 * Math.sin(s.alir * 1.7) + 0.9 * s.geser;
     k.save(); k.translate(x, y); k.lineCap = "round"; k.lineJoin = "round";
     // Orbit logo seluruhnya di belakang, agar wajah dan sayapnya tetap terbaca.
     if (menyatu) lukisAtom(k, satuan, waktu, gelap, () => {}, 1);
-    k.translate(0, s.naik * b);
+    k.translate(s.geser * b, s.naik * b); k.rotate(s.geser * 0.35);
     // Ekor bergantung dari bawah kepala dan berayun seperti bandul.
     const sx = 0, sy = 0.2 * b, ex = sx + Math.sin(-ayun) * 0.62 * b, ey = sy + Math.cos(ayun) * 0.62 * b;
     const sinar = k.createRadialGradient(ex, ey, b * 0.1, ex, ey, b * 0.95), kuat = (gelap ? 0.75 : 0.6) * nyala; sinar.addColorStop(0, css(h, kuat)); sinar.addColorStop(0.45, css(h + 0.04, kuat * 0.36)); sinar.addColorStop(1, css(h + 0.08, 0));
