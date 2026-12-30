@@ -53,7 +53,7 @@ export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati
   if (!n) return null;
   return (
     <nav ref={ref} className="emas-bilah" aria-label="Menu cepat EMAS" data-polos={tengah < 0 ? "1" : undefined} style={{ "--n": n, "--k": tengah, "--di": Math.max(kini, 0), ...(lensa && { "--bl-bias": "url(#bl-bias) blur(1.5px)" }) } as CSSProperties}>
-      {lensa && <svg className="bl-lensa-svg" width="0" height="0" aria-hidden><filter id="bl-bias" x="0" y="0" width={lensa.w} height={lensa.h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB"><feImage href={petaLensa(lensa.w, lensa.h, 20)} x="0" y="0" width={lensa.w} height={lensa.h} preserveAspectRatio="none" result="peta" /><feDisplacementMap in="SourceGraphic" in2="peta" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter></svg>}
+      {lensa && <svg className="bl-lensa-svg" width="0" height="0" aria-hidden>{([["bl-bias", lensa.h], ["bl-bias-bulat", lensa.w]] as const).map(([id, h]) => <filter key={id} id={id} x="0" y="0" width={lensa.w} height={h} filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB"><feImage href={petaLensa(lensa.w, h, id === "bl-bias" ? 20 : (h - 20) / 2)} x="0" y="0" width={lensa.w} height={h} preserveAspectRatio="none" result="peta" /><feDisplacementMap in="SourceGraphic" in2="peta" scale="34" xChannelSelector="R" yChannelSelector="G" /></filter>)}</svg>}
       <span className="bl-bayang" aria-hidden><i /></span><span className="bl-kabur" aria-hidden /><span className="bl-kabur bl-tonjol" aria-hidden /><span className="bl-kaca" aria-hidden /><span className="bl-tepi" aria-hidden />
       <span className="bl-lensa" data-ada={kini < 0 ? undefined : "1"} aria-hidden><i /></span>
       {isi.map(({ href, label }, i) => {
