@@ -46,12 +46,12 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
     // Ikon mengikuti latar di belakangnya: teks terang berarti latarnya gelap, jadi ikonnya putih.
     const latar = () => {
       if (!document.elementsFromPoint) return;
-      document.querySelectorAll<HTMLElement>(".emas-aksi-tombol, .al-buka").forEach((b) => {
+      document.querySelectorAll<HTMLElement>(".emas-aksi-tombol, .al-buka, .emas-bilah .bl-item").forEach((b) => {
         const r = b.getBoundingClientRect(); if (!r.width) return;
         for (const x of document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2)) {
           let pekat = 1; for (let i: Element | null = x; i; i = i.parentElement) pekat *= Number(getComputedStyle(i).opacity || 1);
           // Unsur yang sedang memudar tidak dipakai: warna yang terlihat adalah latar di bawahnya.
-          const terang = pekat < 0.7 || x.closest(".emas-aksi, .al") ? null : teksTerang(getComputedStyle(x).color);
+          const terang = pekat < 0.7 || x.closest(".emas-aksi, .al, .emas-bilah") ? null : teksTerang(getComputedStyle(x).color);
           if (terang !== null) { b.dataset.latar = terang ? "gelap" : "terang"; break; }
         }
       });

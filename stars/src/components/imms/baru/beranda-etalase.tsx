@@ -84,7 +84,7 @@ export function BerandaEtalase({ c, masuk, dosen, nilai, kartu, indikator, perba
             {masuk ? <><PilMenu href="/imms/jadwal" teks="Lihat jadwal" kelas="teksan" /><PilMenu href="/imms/inventaris" teks="Inventaris alat" kelas="garisan" /></>
               : <><Link className="eb-pil teksan" href="/imms/riwayat">Lacak laporan</Link><Link className="eb-pil garisan" href="/imms/lapor">{tombolLapor}</Link></>}
           </p>
-          {(c.tampilan.logoInstansi || c.identitas.instansi) && <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}{c.identitas.instansi && <span>{c.identitas.instansi}</span>}</p>}
+          {(c.tampilan.logoInstansi || c.identitas.instansi) && <p className="eb-siapa" data-di-kepala={(masuk && !c.identitas.instansi) || undefined}>{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} data-di-kepala={masuk || undefined} />}{c.identitas.instansi && <span>{c.identitas.instansi}</span>}</p>}
         </div>
         <button type="button" className="et-jeda" aria-label="Jeda gerak gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="jeda" d="M9 7v10M15 7v10" /><path className="main" d="M9 6.5v11l8.5-5.5z" /></svg></button>
       </section>

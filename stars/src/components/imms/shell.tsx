@@ -1,8 +1,8 @@
 "use client";
-import { RumahAllies } from "@/components/allies/rumah";
 import { LogoEmas } from "./logo";
 import { LogoEmasHidup } from "./logo-hidup";
 import { Lonceng } from "./lonceng";
+import { MerekEmas } from "./merek";
 import { DockEmas } from "./dock";
 import { PindaiKamera } from "./pindai-kamera";
 import { AksiEmas } from "./aksi-emas";
@@ -20,7 +20,7 @@ import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
 import { atau, terapkanMenu, TEKS_BAWAAN, urlMedia, type EmasCms } from "@/lib/emas-cms";
 
 /** Bagian CMS yang dipakai kerangka (dikirim dari layout server). */
-export type CmsKerangka = Pick<EmasCms, "identitas" | "menu" | "grup" | "halaman"> & { logo: string; bilahInfo: string; mati?: string[] };
+export type CmsKerangka = Pick<EmasCms, "identitas" | "menu" | "grup" | "halaman"> & { logo: string; /** logo rumah sakit di kepala, hanya diisi setelah masuk */ logoInstansi?: string; bilahInfo: string; mati?: string[] };
 
 export const MENU: { judul: string; item: { href: string; label: string; ikon: typeof Home; min?: number }[] }[] = [
   { judul: "Ringkasan", item: [{ href: "/imms", label: "Beranda", ikon: Home }] },
@@ -125,9 +125,8 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
   return (
     <>
       <div className="imms-menubar">
-        <RumahAllies />
-        <Link href="/imms" className="imms-menubar-logo flex items-center gap-2" aria-label={`${namaApp} — ke Dashboard`}>{logoKecil(20)}
-        <span className="emas-teks font-bold tracking-[.08em]">{namaApp}</span></Link>
+        <MerekEmas cms={cms} kelas="imms-menubar-logo flex items-center gap-2">{logoKecil(20)}
+        <span className="emas-teks font-bold tracking-[.08em]">{namaApp}</span></MerekEmas>
         <span className="sembunyi-hp redup">{kepanjangan}</span>
         <span className="imms-menubar-kanan ml-auto flex items-center gap-3">
           {!publik && <Lonceng />}

@@ -38,6 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     kuesioner = bolehKuesioner(s.user.peran, a?.role);
     if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
   }
+  cms.logoInstansi = c.tampilan.logoInstansi; // bergantian dengan logo EMAS di kepala (merek.tsx)
   const isi = { kuesioner, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
   return baru ? <KerangkaBaru {...isi} versi={versi}>{children}</KerangkaBaru> : <ImmsShell {...isi}>{children}</ImmsShell>;
 }

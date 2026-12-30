@@ -193,7 +193,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
             </label>
             <PilihLogo label="Logo aplikasi" bantuan="Menggantikan logo EMAS hidup di bilah atas, menu, dan Beranda. PNG transparan disarankan." nilai={c.tampilan.logo} bawaanLabel="Logo EMAS hidup (bawaan)"
               foto={c.media.item.filter((m) => m.jenis === "foto")} ubah={(v) => atur("tampilan", { logo: v })} tambah={tambahAset} />
-            <PilihLogo label="Logo instansi" bantuan="Tampil di Beranda di samping nama instansi, dan di bilah atas halaman tanpa akun." nilai={c.tampilan.logoInstansi} bawaanLabel="Tanpa logo instansi"
+            <PilihLogo label="Logo instansi" bantuan="Tampil di Beranda dan di bilah atas untuk pengunjung. Setelah petugas masuk, logonya pindah ke kiri atas dan bergantian dengan logo EMAS." nilai={c.tampilan.logoInstansi} bawaanLabel="Tanpa logo instansi"
               foto={c.media.item.filter((m) => m.jenis === "foto")} ubah={(v) => atur("tampilan", { logoInstansi: v })} tambah={tambahAset} />
             <label className="cms-baris"><span>Animasi dashboard (Beranda)</span>
               <select className="isian" value={c.tampilan.animasi} onChange={(e) => atur("tampilan", { animasi: e.target.value as EmasCms["tampilan"]["animasi"] })}>
