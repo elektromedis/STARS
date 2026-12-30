@@ -9,7 +9,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { BarisSaranAlat, cariAlat, FotoKecilAlat, useSaranAlat, type AlatSaran } from "@/components/pemeliharaan/cari-alat";
 import { badgeKondisi } from "@/lib/pemeliharaan";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
-import { bolehTinggalkan } from "@/lib/lapor-jaga";
+import { bolehKe } from "@/lib/lapor-jaga";
 import { catatScan, PERISTIWA_SCAN } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
 import { useTautanEmas } from "@/lib/tautan-emas";
@@ -115,7 +115,7 @@ export function QrScan() {
   const { ubah } = useTautanEmas();
   const keHalaman = useCallback((href: string) => {
     const ke = ubah(href);
-    if (ke) { if (bolehTinggalkan()) router.push(ke); } else window.open(href, "_blank", "noopener");
+    if (ke) { if (bolehKe(ke)) router.push(ke); } else window.open(href, "_blank", "noopener");
   }, [ubah, router]);
 
   const tangani = useCallback(async (isi: string) => {

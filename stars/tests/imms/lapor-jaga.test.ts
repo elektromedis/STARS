@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bolehTinggalkan, jagaLaporan, pindahHalaman } from "../../src/lib/lapor-jaga";
+import { bolehKe, bolehTinggalkan, jagaLaporan, pindahHalaman } from "../../src/lib/lapor-jaga";
 
 const KINI = "https://contoh.test/imms/lapor?alat=7";
 
@@ -24,6 +24,15 @@ function peramban() {
     muat: () => kirim(w, "beforeunload", {}).dicegah,
   };
 }
+
+test("setuju membuka pemindai tidak mematikan pertanyaan berikutnya, dan tujuan di halaman yang sama tidak ditanya", () => {
+  const p = peramban(), lepas = jagaLaporan(); p.k.jawab = true;
+  assert.deepEqual(p.klik(p.pindai), { tanya: 1, dicegah: false });
+  assert.equal(p.muat(), true);
+  const n = p.k.tanya; assert.equal(bolehKe("/imms/lapor?alat=7"), true); assert.equal(p.k.tanya, n);
+  p.k.jawab = false; assert.equal(bolehKe("/imms/lapor?alat=8"), false); assert.equal(p.k.tanya, n + 1);
+  lepas();
+});
 
 test("semua jalan keluar bertanya sekali, dan jawaban tidak menahan halaman", () => {
   const p = peramban(), lepas = jagaLaporan(), tahan = { tanya: 1, dicegah: true }, lewat = { tanya: 0, dicegah: false };

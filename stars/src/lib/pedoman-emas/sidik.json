@@ -1,5 +1,5 @@
 {
- "riwayat": 18,
+ "riwayat": 19,
  "bab": {
   "akun": "a352cdf6b8ed9589",
   "allies": "d2c22aa94ae45140",
@@ -15,7 +15,7 @@
   "kir": "dd3ccf32547b993d",
   "kuesioner": "38a2d4bd9f2eb34e",
   "lacak": "f6c48c199f4df2f1",
-  "lapor": "23fded78277b2e86",
+  "lapor": "847c3323c016cd5b",
   "laporan": "0a4a6ac28d6132ce",
   "masuk": "4cb8c71d821dd52b",
   "mengenal": "574ae6840c9d2a86",
@@ -214,7 +214,7 @@
   "lib/imms.ts": "47f82788188ea3aa",
   "lib/kuesioner.ts": "e368149d9645c80c",
   "lib/lapor-isian.ts": "d0df38e11a2fc6a6",
-  "lib/lapor-jaga.ts": "39b82e935e4fc0c9",
+  "lib/lapor-jaga.ts": "6506b4ab9b19a5ea",
   "lib/lapor-simpan.ts": "970fb0912cba1a09",
   "lib/lembar-kerja.ts": "f771c8216c5e9c4c",
   "lib/lingkup-alat.ts": "b1fd7a0bae7d038b",

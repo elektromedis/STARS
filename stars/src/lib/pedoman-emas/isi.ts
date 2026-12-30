@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["lapor"],
+    ubah: ["Tombol Lapor manual di hasil Scan QR tidak lagi bertanya bila Anda sudah di halaman Lapor kerusakan. Memuat ulang halaman tepat sesudah membuka pemindai kini ikut ditanya."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "lapor"],
     ubah: ["Pertanyaan sebelum isian Lapor kerusakan hilang kini juga muncul dari menu atas, logo, menu HP, kotak cari, hasil Scan QR, dan tombol Kembali di browser yang mendukung. Menutup tab atau memuat ulang halaman juga ditanya."],
   },
@@ -251,7 +256,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, EMAS tidak bertanya lagi.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts", "lib/lapor-jaga.ts"],
   },
   {
