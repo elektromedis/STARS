@@ -39,6 +39,16 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   },
   {
     tanggal: "2026-12-30",
+    bab: ["allies", "cms-tampilan", "mengenal"],
+    ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian seperti sebelumnya, atau Si Orb.", "Keenam maskot lebih hidup: tiap maskot punya gerak sendiri saat menunggu, dan menengok ke arah sentuhan."],
+  },
+  {
+    tanggal: "2026-12-30",
+    bab: ["allies"],
+    ubah: ["Di logo EMAS, Si Denyut sesekali muncul utuh dengan wajahnya, lalu menggulung lagi menjadi bulatan."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi"],
     ubah: ["Setelah masuk akun, Bantuan dan Aksesibilitas menjadi satu tombol di bilah menu. Lembar Bantuan punya tanda silang yang selalu terlihat dan bisa ditutup dengan mengetuk di luarnya.", "Di komputer, isi Beranda dan tombol Kembali ke atas tidak lagi bertumpuk dengan bilah di sisi kanan."],
   },
@@ -133,7 +143,7 @@ export const BAB: Bab[] = [
     ],
     catatan: [
       "Nama tombol bilah menu bisa berbeda dan sebagian bisa tidak tampil, mengikuti pengaturan pengelola dan hak akses akun Anda.",
-      "Susunan dan warna layar bisa berbeda karena pengelola dapat memilih versi tampilan. Nama menu dan langkah di pedoman ini tetap berlaku.",
+      "Susunan dan warna layar bisa berbeda karena pengelola dapat memilih versi tampilan dan maskot ALLIES. Nama menu dan langkah di pedoman ini tetap berlaku.",
       "EMAS dan STARS memakai data yang sama. Data yang diubah di satu tempat ikut berubah di tempat lain.",
     ],
     sumber: [
@@ -615,20 +625,23 @@ export const BAB: Bab[] = [
   {
     id: "allies",
     judul: "Asisten ALLIES",
-    menu: "Si Denyut di logo EMAS",
+    menu: "Logo EMAS di kiri atas",
     siapa: "Semua pemilik akun",
     isi: "ALLIES menjawab pertanyaan tentang data yang boleh Anda lihat, dan menyiapkan draf pekerjaan.",
     langkah: [{ butir: [
-      "Tekan logo EMAS di kiri atas. Intinya bergantian antara palang medis dan Si Denyut, bulatan pelangi kecil. Lalu ketik pertanyaan, contoh: ringkasan hari ini.",
+      "Tekan logo EMAS di kiri atas, lalu ketik pertanyaan, contoh: ringkasan hari ini.",
       "Bila browser mendukung, tekan mikrofon untuk bertanya dengan suara. Suara diolah oleh pembuat browser.",
       "Untuk pekerjaan seperti membuat laporan kerusakan, ALLIES menyiapkan draf. Periksa isinya, lalu tekan tombol Setuju. Tanpa itu tidak ada yang tersimpan.",
-    ] }, { judul: "Memindahkan Si Denyut", poin: true, butir: [
-      "Seret dari logo ke tempat yang Anda mau, atau pakai tombol panah di papan ketik. Saat lepas dari logo, wajahnya muncul dan bentuknya terbentang menjadi pita EKG.",
+    ] }, { judul: "Memindahkan ALLIES", poin: true, butir: [
+      "Seret dari logo ke tempat yang Anda mau, atau pakai tombol panah di papan ketik.",
       "Untuk memulangkan: lepaskan di dekat logo, tekan tombol Home, atau tekan Kembalikan ALLIES ke logo di panel obrolan.",
       "Letaknya diingat di perangkat itu saja.",
     ] }],
     catatan: [
-      "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Logo lalu diam dengan palang medisnya.",
+      "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
+      "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
+      "Saat menunggu, tiap maskot sesekali bergerak dengan caranya sendiri: logo asli berdenyut, bulatan menggelinding, Si Denyut beriak, kunang-kunang terbang berputar, Si Orb melompat. Itu hiasan, bukan pemberitahuan.",
+      "Aurora Si Orb ikut suasana: hijau dan cepat saat ALLIES membaca data, terang saat selesai, jingga saat gagal.",
       "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
       "ALLIES tidak memvalidasi nilai EM atau jadwal.",
       "Jangan mengetik data pasien.",
@@ -702,6 +715,7 @@ export const BAB: Bab[] = [
     isi: "Mengubah nama, logo, warna, menu, Beranda, dan petunjuk halaman tanpa menyentuh kode.",
     langkah: [{ poin: true, butir: [
       "CMS Tampilan: pilih versi tampilan, lihat dulu di perangkat Anda, lalu pasang untuk semua.",
+      "CMS Tampilan, tab Maskot ALLIES: pilih logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian, atau Si Orb. Contohnya bergerak di setiap kartu.",
       "Di halaman yang sama, atur identitas, logo, warna, pengumuman, urutan menu, serta foto dan video Beranda.",
       "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman.",
       "Tekan Simpan. Setiap perubahan tercatat di jejak audit.",

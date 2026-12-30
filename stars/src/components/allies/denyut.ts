@@ -2,7 +2,7 @@
  * Pelukis Si Denyut, tokoh buatan sendiri: sehelai pita cahaya yang berbentuk garis EKG. Pitanya setipis garis di kedua ujung (P dan T),
  * lalu mengembang di puncak R, tempat dua matanya. Di belakangnya ada helai kedua yang tembus pandang dan bergerak sedikit terlambat.
  * Di logo EMAS pitanya menggulung jadi bulatan sebesar inti logo dan berdetak di tengah orbitnya (s.gulung: 0 pita, 1 bulat). Sekecil itu wajah tidak terbaca,
- * jadi wajahnya baru muncul saat ia disorot dan membesar (s.sorot), dengan garis EKG sebagai mulutnya.
+ * jadi wajahnya baru muncul saat ia disorot dan membesar (s.sorot), dengan garis EKG sebagai mulutnya, atau sesekali saat pitanya mekar di logo.
  * Tepi atas dan bawah pita dihitung per kolom, lalu lipatan dan cahayanya per piksel. Satuan = b, jari-jari badan.
  */
 import { INTI, intiPalang, lukisAtom, TEPI_INTI } from "../imms/atom";
@@ -35,7 +35,7 @@ export class PelukisDenyut {
     const t = s.alir - o.lambat * 0.5, X = x - o.geser - s.toleh * 0.16, tepi = halus(0.45, 1.3, Math.abs(X)), lesu = Math.max(0, -s.mulut) * 0.7 + halus(0.42, 0.56, s.kelopak) * (1 - s.senang) * 0.55;
     const R = Math.exp(-(Math.abs(X / o.lebar) ** 2.5)) * o.tinggi, rambat = punuk(((s.detak - o.lambat * 0.12 + 1) % 1) * 3.8 - 1.9, x, 0.22) * tepi;
     const y = GARIS - 0.88 * R * (1 + 0.05 * s.lebar) - 0.2 * punuk(X, -1.02, 0.1) + 0.2 * punuk(X, -0.7, 0.085) + 0.46 * punuk(X, 0.68, 0.095) - 0.3 * punuk(X, 1.03, 0.13)
-      + Math.sin(t * 1.7 - x * 2.6) * 0.07 * tepi - 0.2 * rambat - tepi * (0.72 * s.senang + 0.26 * s.lebar - 0.2 * lesu) + s.miring * x * 0.4 + (terbang ? tepi * 0.25 * Math.sin(t * 3 - x * 3) : 0);
+      + Math.sin(t * 1.7 - x * 2.6) * 0.07 * tepi - 0.2 * rambat - (s.ombak > 0 ? 0.52 * punuk(x, s.ombak * 4.4 - 2.2 - o.lambat * 0.18, 0.3) * (0.42 + 0.58 * tepi) : 0) - tepi * (0.72 * s.senang + 0.26 * s.lebar - 0.2 * lesu) + s.miring * x * 0.4 + (terbang ? tepi * 0.25 * Math.sin(t * 3 - x * 3) : 0);
     return [y, (0.055 + 0.05 * (1 - tepi) + 0.045 * rambat) * Math.min(1, (UJUNG + 0.06 - Math.abs(x)) * 7) + 0.7 * R];
   }
 
@@ -46,7 +46,7 @@ export class PelukisDenyut {
     for (let i = 0; i < n + 2; i++) {
       const u = (i - 0.5 - h) / r / lebarnya, [y, t] = penuh ? [0, 0] : this.pita(jepit(u, -1.2, 1.2) * (UJUNG + 0.05), s, o, terbang), T = campur(t, jari * Math.sqrt(Math.max(0, 1 - u * u)), G), Y = y * (1 - G); atas[i] = Y - T; bawah[i] = Y + T;
     }
-    const ky = campur(this.pita(s.toleh * 0.16, s, o, false)[0] + 0.05, -0.16 * ukur, G), kx = s.toleh * 0.16 * (1 - G), putar = s.toleh * campur(0.3, 0.7, G), cy = Math.cos(putar), sy = Math.sin(putar), cp = Math.cos(s.tunduk * 0.6), sp = Math.sin(s.tunduk * 0.6), co = Math.cos(s.miring), so = Math.sin(s.miring);
+    const ky = campur(this.pita(s.toleh * 0.16, s, o, false)[0] + 0.05, -0.16 * ukur, G), kx = s.toleh * 0.16 * (1 - G), putar = s.toleh * campur(0.3, 0.7, G) + s.putar * G, guling = s.putar / 6.283 + f * 0.11, lx = 0.055 * s.lirikX, ly = 0.035 * s.lirikY, cy = Math.cos(putar), sy = Math.sin(putar), cp = Math.cos(s.tunduk * 0.6), sp = Math.sin(s.tunduk * 0.6), co = Math.cos(s.miring), so = Math.sin(s.miring);
     // Badannya condong ke arah tatapan dan wajahnya hanya berputar sedikit, supaya kedua mata tidak pernah terpotong tepi pita.
     const lebar = (1 + 0.16 * s.lebar) * campur(1, 1.1, G), rx = 0.2 * besar * lebar, ry = 0.235 * besar * lebar, aa = 1 / Math.max(5, r * K), ax = aa / rx, kanan = -1 + 2 * Math.min(s.kelopak, 0.93), kiri = -1 + 2 * Math.min(Math.max(s.kelopak, s.sipit), 0.93);
     const mb = 0.17 * besar, mt = 0.036 * besar, ryM = 0.12 * besar * s.mangap + 1e-3, paket = s.detak * 3.6 - 1.8, sinyal = s.detak * 2.4 - 1.2, tinggiE = 0.19 * Math.sin(Math.PI * s.detak) ** 0.8, mE = Math.max(0.042 * besar, 0.55 * aa);
@@ -60,15 +60,15 @@ export class PelukisDenyut {
         // Lipatan kain: gelombang yang turun dari puncak ke kedua ujung.
         const lipat = Math.cos(4.6 * Math.sqrt((x - kx * 0.5) ** 2 + 0.03) - 3.1 * y - f * 1.25 + Math.sin(2.3 * y + f * 0.5)), nx0 = (dA / pA) * wA * 0.96 - (dB / pB) * wB * 0.96 + 0.42 * lipat * dalam * Math.tanh(x * 5), ny0 = -wA * 0.96 / pA + wB * 0.96 / pB - 0.2 * lipat * dalam;
         // Gulungan: normal bola, dengan alur pita yang melingkar pelan.
-        const bx0 = x / jari, by0 = y / jari, bz0 = Math.sqrt(Math.max(0.05, 1 - bx0 * bx0 - by0 * by0)), ulir = (by0 * 0.94 - bx0 * 0.34) * 1.25 + Math.atan2(bx0, bz0) / 6.283 + f * 0.11, alur = G * punuk((((ulir % 1) + 1.5) % 1) - 0.5, 0, 0.09);
+        const bx0 = x / jari, by0 = y / jari, bz0 = Math.sqrt(Math.max(0.05, 1 - bx0 * bx0 - by0 * by0)), ulir = (by0 * 0.94 - bx0 * 0.34) * 1.25 + Math.atan2(bx0, bz0) / 6.283 + guling, alur = G * punuk((((ulir % 1) + 1.5) % 1) - 0.5, 0, 0.09);
         const nx = campur(nx0, bx0, G), ny = campur(ny0, by0, G) - 0.25 * alur, nz = Math.sqrt(Math.max(0.02, 1 - nx * nx - ny * ny));
-        const w = campur(x * 0.4 + 0.2 * v + 0.05 * lipat, ulir * 0.42 - f * 0.046 + 0.12 * bx0, G) - f * 0.075, serat = (0.5 + 0.5 * Math.sin(v * 15 + 1.6 * Math.sin(x * 2.4 - f * 0.9))) ** 2, tepi = (1 - nz) ** 2 * 0.8, terang = 0.62 + 0.62 * Math.max(0, -0.46 * nx - 0.6 * ny + 0.65 * nz), kilau = Math.exp(-((nx + 0.42) ** 2 * 26 + (ny + 0.5) ** 2 * 40)) * 0.75;
+        const w = campur(x * 0.4 + 0.2 * v + 0.05 * lipat, (ulir - guling) * 0.42 + 0.12 * bx0, G) - f * 0.075, serat = (0.5 + 0.5 * Math.sin(v * 15 + 1.6 * Math.sin(x * 2.4 - f * 0.9))) ** 2, tepi = (1 - nz) ** 2 * 0.8, terang = 0.62 + 0.62 * Math.max(0, -0.46 * nx - 0.6 * ny + 0.65 * nz), kilau = Math.exp(-((nx + 0.42) ** 2 * 26 + (ny + 0.5) ** 2 * 40)) * 0.75;
         let mata = 0, pijar = 0, kolam = 0;
         const hx = (x - kx) / K, hy = (y - ky) / K, hh = hx * hx + hy * hy;
         if (!o.belakang && W > 0 && hh < 0.98) {
           const hz = Math.sqrt(1 - hh), bx = hx * co + hy * so, by = -hx * so + hy * co, py = by * cp - hz * sp, qz = by * sp + hz * cp, px = bx * cy - qz * sy, pz = bx * sy + qz * cy;
           if (pz > 0) {
-            const ki = px < 0, e = (px + (ki ? 0.3 : -0.3)) / rx, u = (py + 0.02) / (ki ? ry : ry * (1 - 0.3 * s.bingung)), d = Math.hypot(e, u), lid = (ki ? kiri : kanan) + (ki ? 0.24 : -0.24) * s.bingung * e * 0.6;
+            const ki = px < lx, e = (px - lx + (ki ? 0.3 : -0.3)) / rx, u = (py - ly + 0.02) / (ki ? ry : ry * (1 - 0.3 * s.bingung)), d = Math.hypot(e, u), lid = (ki ? kiri : kanan) + (ki ? 0.24 : -0.24) * s.bingung * e * 0.6;
             const bulat = (1 - halus(1 - ax, 1 + ax, d)) * halus(lid - ax, lid + ax, u - 0.16 * e * e), busur = (1 - halus(0.27 - ax, 0.27 + ax, Math.abs(Math.hypot(e * 0.86, u - 0.62) - 1))) * (1 - halus(0.3 - ax, 0.3 + ax, u));
             mata = bulat + (busur - bulat) * s.senang; pijar = Math.exp(-d * d * 0.75) * 0.3 * (1 - 0.6 * halus(0.5, 0.95, s.kelopak)); kolam = campur(0.86 * Math.exp(-(px * px * 2.8 + py * py * 5.5)), 0.88 * Math.exp(-(px * px * 2.3 + (py - 0.02) ** 2 * 5)), G);
             if (G > 0.02) {
@@ -95,22 +95,22 @@ export class PelukisDenyut {
     }
   }
 
-  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, besarPalang = 1) {
+  lukis(k: Ctx, x: number, y: number, b: number, s: Sikap, menyatu: boolean, gelap: boolean, bermulut = true, /** melompat atau diseret: ujung pitanya berkibar */ terbang = false, /** detik, sama dengan jam logo EMAS */ waktu = 0, besarPalang = 1, /** di logo, pitanya terbentang sebesar sekian kali b supaya wajahnya terbaca */ mekar = 1) {
     if (!this.gambar) return;
-    const besar = 1 + 0.26 * jepit((30 - b) / 20);
+    const lepas = menyatu ? 1 - s.gulung : 0, B = b * campur(1, mekar, lepas), besar = 1 + 0.26 * jepit((30 - B) / 20);
     const asli = s.asli * halus(0.5, 0.98, s.gulung); // inti asli mundur bila ia mulai terbentang
     if (asli < 1) { this.gambar.data.fill(0); if (s.gulung < 0.98) this.helai(s, BELAKANG, besar, false, terbang); this.helai(s, DEPAN, besar, bermulut, terbang); this.c!.putImageData(this.gambar, 0, 0); }
     k.save(); k.translate(x, y);
-    // Menempel di logo: orbit logo yang asli, dengan ALLIES sebagai intinya. Saat disorot, orbit depan mundur supaya wajahnya tidak tercoret.
-    const satuan = b / BADAN / 100, badan = () => this.badan(k, b, s, gelap, terbang), inti = () => this.inti(k, satuan, waktu, asli, besarPalang, badan);
-    if (menyatu) lukisAtom(k, satuan, waktu, gelap, inti, jepit(s.sorot)); else inti();
+    // Menempel di logo: orbit logo yang asli, dengan ALLIES sebagai intinya. Saat disorot atau mekar, orbit depan mundur supaya wajahnya tidak tercoret.
+    const satuan = b / BADAN / 100, badan = () => this.badan(k, B, s, gelap, terbang), inti = () => this.inti(k, satuan, waktu, asli, besarPalang, badan, s.ketuk);
+    if (menyatu) lukisAtom(k, satuan, waktu, gelap, inti, jepit(Math.max(s.sorot, lepas * 1.6))); else inti();
     k.restore();
   }
 
   /** Inti logo asli dan ALLIES bergantian di tempat yang sama: ALLIES mekar dari tengah palang sampai menutup inti; saat kembali, ia menguncup lagi. */
-  private inti(k: Ctx, satuan: number, waktu: number, asli: number, besarPalang: number, badan: () => void) {
+  private inti(k: Ctx, satuan: number, waktu: number, asli: number, besarPalang: number, badan: () => void, ketuk: number) {
     if (asli <= 0) { badan(); return; }
-    if (asli >= 1) { intiPalang(k, satuan, waktu, 1, besarPalang); return; }
+    if (asli >= 1) { const u = 1 + 0.12 * ketuk; k.save(); k.scale(u, u); intiPalang(k, satuan, waktu, 1, besarPalang); k.restore(); return; }
     const r = (1 - asli) * (INTI + TEPI_INTI * 1.5) * satuan, luar = INTI * 2 * satuan, lingkar = () => k.arc(0, 0, r, 0, Math.PI * 2);
     k.save(); k.beginPath(); k.rect(-luar, -luar, luar * 2, luar * 2); lingkar(); k.clip("evenodd"); intiPalang(k, satuan, waktu, halus(0, 0.25, asli), besarPalang); k.restore();
     k.save(); k.beginPath(); lingkar(); k.clip(); badan(); k.restore();
@@ -119,7 +119,7 @@ export class PelukisDenyut {
 
   private badan(k: Ctx, b: number, s: Sikap, gelap: boolean, terbang: boolean) {
     const buka = 1 - s.gulung;
-    k.save(); k.translate(0, s.naik * b * campur(1, 0.25 + 0.5 * s.sorot, s.gulung));
+    k.save(); k.translate(s.geser * b, s.naik * b * campur(1, 0.25 + 0.5 * s.sorot, s.gulung));
     const kuat = (gelap ? 0.32 : 0.2) * buka;
     if (buka > 0.02) for (const [X, Y, R] of [[-0.95, 0.4, 0.6], [0.05, -0.3, 1.25], [0.95, 0.3, 0.7]]) {
       const h = X * 0.4 - s.alir * 0.075 + 0.1, sinar = k.createRadialGradient(X * b, Y * b, 0, X * b, Y * b, R * b); sinar.addColorStop(0, css(h, kuat)); sinar.addColorStop(0.5, css(h, kuat * 0.42)); sinar.addColorStop(1, css(h, 0));
