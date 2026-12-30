@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["mengenal", "lapor", "lacak"],
+    ubah: ["Setelah masuk akun, bilah menu juga tampil di Lapor Kerusakan dan Lacak Laporan, di HP dan komputer. Tulisan Masuk petugas di sana menjadi Akun Saya.", "Bila laporan sudah mulai diisi lalu tombol bilah ditekan, EMAS bertanya dulu sebelum meninggalkan halaman."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "allies", "notifikasi"],
     ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat.", "Di komputer, tombol Kembali ke atas kini selebar bilah menu, segaris di bawahnya, dan memakai kaca yang sama."],
   },
@@ -152,6 +157,7 @@ export const BAB: Bab[] = [
         "Saat halaman digulir ke bawah di komputer, tombol Kembali ke atas muncul segaris di bawah bilah, dengan lebar yang sama.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
+        "Bilah yang sama tampil di Lapor Kerusakan dan Lacak Laporan selama Anda masuk akun. Tanpa akun, kedua halaman itu tidak memakai bilah.",
       ] },
     ],
     catatan: [
@@ -161,7 +167,7 @@ export const BAB: Bab[] = [
     ],
     sumber: [
       "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
-      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "components/imms/merek.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "components/imms/bilah-publik.tsx", "components/imms/merek.tsx", "lib/emas-bilah.ts", "lib/emas-bilah-server.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
       "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
     ],
   },
@@ -219,7 +225,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS."],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya saat laporan sudah mulai diisi memunculkan pertanyaan dulu, supaya isian tidak hilang tanpa sengaja."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
   },
   {
@@ -241,6 +247,7 @@ export const BAB: Bab[] = [
         "Halaman yang terbuka menunjukkan siapa yang menandatangani, kapan, dan apakah isi laporan masih asli.",
       ] },
     ],
+    catatan: ["Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini."],
     sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/"],
   },
   {

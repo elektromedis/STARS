@@ -9,7 +9,8 @@ import { ImmsShell, type CmsKerangka } from "@/components/imms/shell";
 import { KerangkaBaru } from "@/components/imms/baru/kerangka";
 import { versiBaru } from "@/lib/emas-cms";
 import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
-import { aksesPengguna, SEMUA_MENU } from "@/lib/role";
+import { menuMati } from "@/lib/emas-bilah-server";
+import { aksesPengguna } from "@/lib/role";
 import { bolehKuesioner } from "@/lib/kuesioner";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     const a = await aksesPengguna(s.user.id);
     // aksesPengguna() bernilai null untuk Super Administrator (akses penuh), jadi Super Admin diperiksa dari tingkatannya.
     kuesioner = bolehKuesioner(s.user.peran, a?.role);
-    if (a) cms.mati = SEMUA_MENU.filter((h) => h.startsWith("/imms") && a.menu[h] === false).flatMap((h) => (h === "/imms" ? [] : [h]));
+    cms.mati = menuMati(a);
   }
   cms.logoInstansi = c.tampilan.logoInstansi; // bergantian dengan logo EMAS di kepala (merek.tsx)
   const isi = { kuesioner, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
