@@ -186,7 +186,7 @@ function Langkah({ tahap }: { tahap: Tahap[] }) {
     <div className="grid gap-2">
       <ol className="grid grid-flow-col gap-1 [grid-auto-columns:minmax(0,1fr)]" aria-label={`Tahap laporan: ${kini?.nama ?? tahap[0].nama}`}>
         {tahap.map((t) => (
-          <li key={t.nama} aria-current={t === kini ? "step" : undefined} className="grid content-start gap-1 text-center text-xs">
+          <li key={t.nama} aria-current={t === kini ? "step" : undefined} className="grid content-start gap-1 text-center text-xs [overflow-wrap:anywhere]">
             <span aria-hidden className={cn("h-1.5 rounded-full", t.keadaan === "gagal" ? "bg-red-500" : t.keadaan === "nanti" ? "bg-muted" : tuntas ? "bg-emerald-500" : "bg-teal-500")} />
             <span className={cn(t === kini ? "font-semibold" : "font-medium", t.keadaan === "gagal" ? "text-red-700" : t.keadaan === "nanti" ? "text-muted-foreground" : "text-navy-800")}>{t.nama}</span>
             {t.waktu ? <time dateTime={t.waktu} className="tabular-nums text-muted-foreground"><span className="block sm:inline">{hari(t.waktu)}</span> <span className="block sm:inline">{jam(t.waktu)}</span></time>

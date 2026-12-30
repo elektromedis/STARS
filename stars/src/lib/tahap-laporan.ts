@@ -41,5 +41,5 @@ export function tahapLaporan(l: Laporan, audit: CatatanAudit[]): Tahap[] {
   }
 
   const kini = Math.max(0, URUTAN.indexOf(l.status), wo?.status === "Dikerjakan" ? 2 : 0);
-  return NAMA.map((nama, i) => tahap(nama, [l.createdAt, ditinjau, diproses, selesai][i], i < kini ? "lewat" : i === kini ? "kini" : "nanti", i === 2 && kini === 2 && wo ? "menunggu dikerjakan" : undefined));
+  return NAMA.map((nama, i) => tahap(nama, [l.createdAt, ditinjau, diproses, selesai][i], i < kini ? "lewat" : i === kini ? "kini" : "nanti", i === 2 && kini === 2 && wo ? "belum dimulai" : undefined));
 }
