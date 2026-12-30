@@ -3,6 +3,7 @@ import test from "node:test"; import assert from "node:assert/strict";
 import { bersihkanCms, CMS_BAWAAN, MASKOT, MASKOT_BAWAAN } from "../../src/lib/emas-cms";
 import { bentukMaskot, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
 import { PelukisKunang } from "../../src/components/allies/kunang";
+import { PelukisOrb } from "../../src/components/allies/orb";
 
 test("CMS lama tanpa pilihan maskot tetap bergantian, dan kode asing ditolak", () => {
   assert.equal(CMS_BAWAAN.tampilan.maskot, "gilir");
@@ -34,14 +35,14 @@ test("berganti maskot saat EMAS terbuka berlangsung halus", () => {
   for (const m of ["denyut", "bulat", "asli", "gilir"] as const) for (let i = 0; i < 120; i++) { const q = j.maju(1 / 60, "diam", true, false, m); assert.ok(Math.abs(q.gulung - lalu.gulung) < 0.13 && Math.abs(q.asli - lalu.asli) < 0.13, `${m} ${i}`); lalu = q; }
 });
 
-test("kunang-kunang bermata di setiap suasana", () => {
+for (const [kode, Pelukis] of [["kunang", PelukisKunang], ["orb", PelukisOrb]] as const) test(`${kode}: bermata di setiap suasana`, () => {
   let isi = new Uint8ClampedArray();
-  const p = new PelukisKunang(26, ((w: number, h: number) => ({ width: w, height: h, getContext: () => ({ createImageData: () => ({ data: new Uint8ClampedArray(w * h * 4), width: w }), putImageData: (g: { data: Uint8ClampedArray<ArrayBuffer> }) => { isi = g.data; } }) })) as never);
+  const p = new Pelukis(26, ((w: number, h: number) => ({ width: w, height: h, getContext: () => ({ createImageData: () => ({ data: new Uint8ClampedArray(w * h * 4), width: w }), putImageData: (g: { data: Uint8ClampedArray<ArrayBuffer> }) => { isi = g.data; } }) })) as never);
   const k = new Proxy({}, { get: (_, n) => (/Gradient/.test(String(n)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true }) as CanvasRenderingContext2D;
   for (const menyatu of [true, false]) for (const s of ["diam", "kerja", "senang", "bingung", "kaget", "kantuk"] as Suasana[]) {
     const j = new Jiwa();
     for (let i = 0; i < 240; i++) {
-      const q = j.maju(1 / 30, s, menyatu, false, "kunang"); if (i % 8 || q.kelopak > 0.6 || q.sipit > 0.5) continue;
+      const q = j.maju(1 / 30, s, menyatu, false, kode); if (i % 8 || q.kelopak > 0.6 || q.sipit > 0.5) continue;
       p.lukis(k, 0, 0, 26, q, menyatu, false); let n = 0; for (let a = 0; a < isi.length; a += 4) if (isi[a] > 235 && isi[a + 1] > 245 && isi[a + 2] > 235) n++;
       assert.ok(n > 5, `${s} ${i}: ${n}`);
     }

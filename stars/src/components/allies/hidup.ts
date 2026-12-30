@@ -2,12 +2,15 @@
 import { BADAN, PelukisDenyut } from "./denyut";
 import type { Maskot } from "@/lib/emas-cms";
 import { PelukisKunang } from "./kunang";
+import { PelukisOrb } from "./orb";
 import { bentukMaskot, DIAM, Jiwa, type Sikap, type Suasana } from "./jiwa";
 import { tenang } from "./pindah";
 
 /** jari = jari-jari badan (px CSS). Kanvasnya empat kali itu (di logo: empat kali pita yang mekar), memberi ruang untuk orbit dan pendar. */
 export type Tampil = { jari: number; menyatu: boolean; suasana: Suasana; maskot: Maskot; /** wajahnya diminta tampil walau ia sedang bulat di logo */ sorot?: boolean; /** tema yang dipaksakan, untuk contoh berdampingan */ gelap?: boolean };
-type Pelukis = PelukisDenyut | PelukisKunang;
+type Pelukis = PelukisDenyut | PelukisKunang | PelukisOrb;
+/** Maskot dengan pelukisnya sendiri; selain ini memakai PelukisDenyut. */
+const KHUSUS: Partial<Record<Maskot, typeof PelukisKunang | typeof PelukisOrb>> = { kunang: PelukisKunang, orb: PelukisOrb };
 type Butir = { k: HTMLCanvasElement; c: CanvasRenderingContext2D; p: Pelukis; /** pelukis yang lebih tajam untuk pita yang mekar di logo */ m: Pelukis | null; skala: number; baca: () => Tampil; jiwa: Jiwa; tampak: boolean; cap: string; utang: number; /** tiruan yang sedang melompat */ lompat: boolean };
 
 const utama = new Jiwa(), butir = new Set<Butir>(), pelukis = new Map<string, Pelukis>();
@@ -72,10 +75,10 @@ export function hidupkan(k: HTMLCanvasElement, baca: () => Tampil, { tajam = 1, 
   const { jari, menyatu, maskot } = baca(), skala = Math.min(window.devicePixelRatio || 1, 2.5) * tajam, besar = menyatu ? jariMekar(jari) : jari;
   k.width = k.height = Math.round(besar * 4 * skala); k.style.width = k.style.height = `${besar * 4}px`;
   const ambil = (j: number) => {
-    const r = Math.round(Math.min(j * (j < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${maskot === "kunang" ? "k" : ""}${r}${sendiri ? k.id || Math.random() : ""}`;
-    let p = pelukis.get(kunci); if (!p) { p = new (maskot === "kunang" ? PelukisKunang : PelukisDenyut)(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); } return p;
+    const r = Math.round(Math.min(j * (j < 12 ? skala : Math.min(skala, 2.2)), 84)), kunci = `${KHUSUS[maskot] ? maskot : ""}${r}${sendiri ? k.id || Math.random() : ""}`;
+    let p = pelukis.get(kunci); if (!p) { p = new (KHUSUS[maskot] ?? PelukisDenyut)(r, kanvasBaru); if (!sendiri) pelukis.set(kunci, p); } return p;
   };
-  const b: Butir = { k, c, p: ambil(maskot === "kunang" ? besar : jari), m: besar > jari && maskot !== "asli" && maskot !== "bulat" ? ambil(besar) : null, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
+  const b: Butir = { k, c, p: ambil(KHUSUS[maskot] ? besar : jari), m: besar > jari && maskot !== "asli" && maskot !== "bulat" ? ambil(besar) : null, skala, baca, jiwa: sendiri ? new Jiwa(Math.random() * 40) : utama, tampak: true, cap: "", utang: 0, lompat: tajam > 1 };
   butir.add(b); pasangTatap();
   const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => { b.tampak = e.isIntersecting; if (b.tampak) jalan(); }) : null; io?.observe(k);
   gambar(b, tenang() ? { ...DIAM, ...bentukMaskot(maskot, menyatu, false) } : b.jiwa.maju(0, baca().suasana, menyatu, baca().sorot, maskot), document.documentElement.classList.contains("dark")); // bingkai pertama langsung, tidak pernah kosong

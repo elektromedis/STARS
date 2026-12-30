@@ -16,7 +16,7 @@ export const UKURAN = { diam: 36, kerja: 24 } as const;
  * Tokoh ALLIES, semuanya gambar buatan sendiri. Rupanya dipilih di CMS Tampilan (MASKOT di emas-cms.ts); maskot = rupa yang dipaksakan, untuk contoh.
  * Bawaannya Si Denyut, pita cahaya berbentuk garis EKG dengan dua mata.
  * menyatu = menjadi inti logo EMAS: pitanya menggulung jadi bulatan sebesar inti aslinya (ukuran = lebar logo); selain itu pitanya terbentang.
- * sorot = saat menyatu, ia membesar dan wajahnya muncul. Dilukis di kanvas oleh denyut.ts dan kunang.ts.
+ * sorot = saat menyatu, ia membesar dan wajahnya muncul. Dilukis di kanvas oleh denyut.ts, kunang.ts, dan orb.ts.
  */
 export function TokohAllies({ ukuran = UKURAN.diam, suasana = "diam", menyatu = false, sendiri = false, sorot = false, gelap, maskot }: { maskot?: Maskot; ukuran?: number; suasana?: Suasana; menyatu?: boolean; sendiri?: boolean; sorot?: boolean; gelap?: boolean }) {
   const kanvas = useRef<HTMLCanvasElement>(null), kini = useRef({ suasana, sorot }), dipilih = useMaskot(), rupa = maskot ?? dipilih;

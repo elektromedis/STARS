@@ -35,7 +35,7 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
     bab: ["allies", "cms-tampilan", "mengenal"],
-    ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, atau bergantian seperti sebelumnya."],
+    ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian seperti sebelumnya, atau Si Orb."],
   },
   {
     tanggal: "2026-12-30",
@@ -701,7 +701,7 @@ export const BAB: Bab[] = [
     isi: "Mengubah nama, logo, warna, menu, Beranda, dan petunjuk halaman tanpa menyentuh kode.",
     langkah: [{ poin: true, butir: [
       "CMS Tampilan: pilih versi tampilan, lihat dulu di perangkat Anda, lalu pasang untuk semua.",
-      "CMS Tampilan, tab Maskot ALLIES: pilih logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, atau bergantian. Contohnya bergerak di setiap kartu.",
+      "CMS Tampilan, tab Maskot ALLIES: pilih logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian, atau Si Orb. Contohnya bergerak di setiap kartu.",
       "Di halaman yang sama, atur identitas, logo, warna, pengumuman, urutan menu, serta foto dan video Beranda.",
       "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman.",
       "Tekan Simpan. Setiap perubahan tercatat di jejak audit.",

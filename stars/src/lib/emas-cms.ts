@@ -43,7 +43,7 @@ export type VersiTampilan = (typeof VERSI_TAMPILAN)[number]["kode"];
 export const VERSI_BAWAAN: VersiTampilan = "2.0.0";
 /**
  * Maskot ALLIES yang bisa dipilih di CMS Tampilan: rupa ALLIES di logo EMAS, di panel obrolan, dan saat dipindah. Tampil setelah masuk akun.
- * Semuanya gambar buatan sendiri (allies/denyut.ts, allies/kunang.ts, imms/atom.ts). Jangan menambah tokoh atau logo milik pihak lain.
+ * Semuanya gambar buatan sendiri (allies/denyut.ts, allies/kunang.ts, allies/orb.ts, imms/atom.ts). Jangan menambah tokoh atau logo milik pihak lain.
  */
 export const MASKOT = [
   { kode: "asli", nama: "Logo EMAS asli", ket: "Logo EMAS dengan palang medis, tanpa wajah." },
@@ -51,6 +51,7 @@ export const MASKOT = [
   { kode: "denyut", nama: "Si Denyut", ket: "Pita cahaya berbentuk garis EKG dengan dua mata, selalu tampil utuh." },
   { kode: "kunang", nama: "Kunang-kunang", ket: "Kunang-kunang elektromedis. Ekornya menyala seirama detak jantung." },
   { kode: "gilir", nama: "Bergantian", ket: "Logo asli dan bulatan pelangi bergantian, sesekali Si Denyut muncul utuh. Bawaan." },
+  { kode: "orb", nama: "Si Orb", ket: "Bola kaca pelangi berwajah, duduk di dudukan berlayar EKG." },
 ] as const;
 export type Maskot = (typeof MASKOT)[number]["kode"];
 export const MASKOT_BAWAAN: Maskot = "gilir";
