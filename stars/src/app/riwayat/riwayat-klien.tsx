@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { lacakLaporanSaya, type StatusLaporanSaya } from "@/components/layout/use-notifikasi";
-import { badgeStatusPermintaan } from "@/lib/pemeliharaan";
+import type { Tahap } from "@/lib/tahap-laporan";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
 import { bukaScan, hapusLokal, laporanSaya, PERISTIWA_LOKAL, riwayatScan, type LaporanSaya, type ScanSaya } from "@/lib/lokal";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils";
 export type Aktivitas = { id: number; waktu: string; aksi: string; objek: string | null; detail: string | null };
 
 const waktu = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+/** Tanggal pendek; tahun ditulis hanya bila bukan tahun ini. */
+const hari = (iso: string) => { const d = new Date(iso); return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", ...(d.getFullYear() !== new Date().getFullYear() && { year: "numeric" }) }); };
+const jam = (iso: string) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 const LABEL_AKSI: Record<string, string> = {
   "login.berhasil": "Masuk", "login.gagal": "Percobaan masuk gagal", "akun.dikunci": "Akun dikunci sementara", "permintaan.buat": "Laporan kerusakan dibuat",
   "kalibrasi.simpan": "Catatan kalibrasi disimpan", "kalibrasi.ubah": "Catatan kalibrasi diubah", "kalibrasi.hapus": "Catatan kalibrasi dihapus",
@@ -72,19 +75,16 @@ export function RiwayatKlien({ aktivitas, masuk }: { aktivitas: Aktivitas[]; mas
                 const st = status?.get(l.nomor);
                 return (
                   <li key={l.nomor}>
-                    <Card><CardContent className="grid gap-2 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-sm font-semibold text-navy-800">{l.nomor}</span>
-                        {st ? <Badge variant={badgeStatusPermintaan[st.status] ?? "default"}>{st.status}</Badge> : status ? <Badge variant="outline">Tidak ditemukan</Badge> : <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                    <Card><CardContent className="grid gap-3 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-navy-800">{st?.namaAlat ?? l.namaAlat}</p>
+                          <p className="text-xs text-muted-foreground"><span className="font-mono">{l.nomor}</span>{st?.unit ? ` · ${st.unit}` : ""}{st?.tahap ? "" : ` · dikirim ${waktu(l.waktu)}`}</p>
+                        </div>
+                        {!st && (status ? <Badge variant="outline">Tidak ditemukan</Badge> : <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Memuat status" />)}
                       </div>
-                      <p className="font-medium text-navy-800">{st?.namaAlat ?? l.namaAlat}</p>
-                      <p className="text-xs text-muted-foreground">
-                        Dikirim {waktu(l.waktu)}{st?.unit ? ` · ${st.unit}` : ""}{st && st.diperbarui !== st.dibuat ? ` · diperbarui ${waktu(st.diperbarui)}` : ""}
-                      </p>
-                      {st?.perintah && <p className="text-xs">Perintah kerja <span className="font-mono font-medium">{st.perintah.nomor}</span>: <strong>{st.perintah.status}</strong></p>}
-                      <Langkah status={st?.status} wo={st?.perintah?.status} />
+                      {st?.tahap && <Langkah tahap={st.tahap} />}
                       <SerahTerima nomor={l.nomor} kode={l.kode} st={st} onSelesai={() => lacakLaporanSaya().then((d) => setStatus(new Map(d.map((x) => [x.nomor, x]))))} />
-                      {st?.kodeAlat && <Link href={urlDetailAlat(st.kodeAlat)} className="text-xs font-medium text-teal-700 hover:underline">Lihat detail alat →</Link>}
                     </CardContent></Card>
                   </li>
                 );
@@ -154,11 +154,12 @@ function SerahTerima({ nomor, kode, st, onSelesai }: { nomor: string; kode: stri
     if (r.ok) { setBuka(false); onSelesai(); }
   };
   return (
-    <div className="grid gap-2 border-t pt-2 text-xs">
+    <div className="grid gap-2 border-t pt-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="outline" asChild><a href={`${pdf}&unduh=1`}><FileDown /> Unduh PDF</a></Button>
         {t?.teknisi && !t.pelapor && !buka && <Button size="sm" variant="teal" onClick={() => setBuka(true)}><PenLine /> Setujui hasil perbaikan (TTE)</Button>}
-        {t?.pelapor && <span className="font-medium text-emerald-700">✓ Disetujui {t.pelapor.nama} · TTE lengkap</span>}
+        {st?.kodeAlat && <Button size="sm" variant="ghost" asChild><Link href={urlDetailAlat(st.kodeAlat)}><FileSearch /> Detail alat</Link></Button>}
+        {t?.pelapor && <span className="font-medium text-emerald-700 sm:ml-auto">✓ Disetujui {t.pelapor.nama}, {hari(t.pelapor.waktu)} {jam(t.pelapor.waktu)}</span>}
         {t?.teknisi && !t.pelapor && <span className="text-muted-foreground">Teknisi {t.teknisi.nama} telah menandatangani penyelesaian.</span>}
       </div>
       {buka && (
@@ -178,22 +179,23 @@ function SerahTerima({ nomor, kode, st, onSelesai }: { nomor: string; kode: stri
   );
 }
 
-/** Tahapan laporan: Terkirim → Ditinjau → Diproses → Selesai (Ditolak ditandai merah). */
-function Langkah({ status, wo }: { status?: string; wo?: string }) {
-  if (!status) return null;
-  const tahap = ["Baru", "Ditinjau", "Diproses", "Selesai"];
-  const label = ["Terkirim", "Ditinjau", "Diproses", "Selesai"];
-  const i = status === "Ditolak" ? -1 : Math.max(tahap.indexOf(status), wo === "Dikerjakan" ? 2 : 0);
-  if (i < 0) return <p className="text-xs text-red-700">Laporan ditutup/ditolak petugas. Hubungi Unit Elektromedik bila masih bermasalah.</p>;
+/** Bilah progres laporan: tiap tahap dengan waktunya sendiri. Tahap yang tidak punya catatan waktu ditulis apa adanya. */
+function Langkah({ tahap }: { tahap: Tahap[] }) {
+  const akhir = tahap.at(-1)!, tuntas = akhir.keadaan === "kini", gagal = akhir.keadaan === "gagal", kini = tahap.find((t) => t.keadaan === "kini" || t.keadaan === "gagal");
   return (
-    <ol className="mt-1 grid grid-cols-4 gap-1" aria-label={`Tahap laporan: ${label[i]}`}>
-      {label.map((l, n) => (
-        <li key={l} className="grid gap-1 text-center text-[11px]">
-          <span className={cn("h-1.5 rounded-full", n <= i ? (i === 3 ? "bg-emerald-500" : "bg-teal-500") : "bg-muted")} />
-          <span className={n <= i ? "font-medium text-navy-800" : "text-muted-foreground"}>{l}</span>
-        </li>
-      ))}
-    </ol>
+    <div className="grid gap-2">
+      <ol className="grid grid-flow-col gap-1 [grid-auto-columns:minmax(0,1fr)]" aria-label={`Tahap laporan: ${kini?.nama ?? tahap[0].nama}`}>
+        {tahap.map((t) => (
+          <li key={t.nama} aria-current={t === kini ? "step" : undefined} className="grid content-start gap-1 text-center text-xs">
+            <span aria-hidden className={cn("h-1.5 rounded-full", t.keadaan === "gagal" ? "bg-red-500" : t.keadaan === "nanti" ? "bg-muted" : tuntas ? "bg-emerald-500" : "bg-teal-500")} />
+            <span className={cn(t === kini ? "font-semibold" : "font-medium", t.keadaan === "gagal" ? "text-red-700" : t.keadaan === "nanti" ? "text-muted-foreground" : "text-navy-800")}>{t.nama}</span>
+            {t.waktu ? <time dateTime={t.waktu} className="tabular-nums text-muted-foreground"><span className="block sm:inline">{hari(t.waktu)}</span> <span className="block sm:inline">{jam(t.waktu)}</span></time>
+              : t.ket && <span className="text-muted-foreground">{t.ket}</span>}
+          </li>
+        ))}
+      </ol>
+      {gagal && <p className="text-xs text-red-700">{akhir.nama === "Dibatalkan" ? "Perbaikan dibatalkan petugas." : "Laporan ditutup petugas."} Hubungi Unit Elektromedik bila masih bermasalah.</p>}
+    </div>
   );
 }
 

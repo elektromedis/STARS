@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { laporanSaya, PERISTIWA_DIBACA, PERISTIWA_LOKAL, waktuDibaca, tandaiDibaca } from "@/lib/lokal";
 import type { ItemNotif } from "@/lib/notifikasi-jenis";
+import type { Tahap } from "@/lib/tahap-laporan";
 
 /** Status laporan milik pelapor (dari /api/lapor/lacak). */
 export type StatusLaporanSaya = {
   nomor: string; namaAlat: string; status: string; prioritas: string; unit: string | null; kodeAlat: string | null;
   dibuat: string; diperbarui: string; perintah: { nomor: string; status: string } | null;
+  tahap?: Tahap[];
   tte?: { teknisi: { nama: string; waktu: string } | null; pelapor: { nama: string; waktu: string } | null };
 };
 

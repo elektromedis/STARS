@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
+import { AKSI_TAHAP, tahapLaporan } from "@/lib/tahap-laporan";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -21,27 +22,32 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 });
   const { daftar } = parsed.data;
   if (daftar.length === 0) return NextResponse.json({ laporan: [] });
-  const rows = await prisma.permintaanKerja.findMany({
+  const semua = await prisma.permintaanKerja.findMany({
     where: { nomor: { in: daftar.map((d) => d.nomor) } },
     select: {
       nomor: true, kodeLacak: true, namaAlat: true, status: true, prioritas: true, createdAt: true, updatedAt: true,
       unitKerja: { select: { nama: true } }, alat: { select: { kode: true } },
-      perintah: { select: { nomor: true, status: true, updatedAt: true, tanggalSelesai: true } },
+      perintah: { select: { nomor: true, status: true, createdAt: true, updatedAt: true, tanggapanPada: true, tanggalMulai: true, tanggalSelesai: true } },
     },
   });
   const kodeDari = new Map(daftar.map((d) => [d.nomor, d.kode]));
+  const rows = semua.filter((r) => r.kodeLacak && r.kodeLacak === kodeDari.get(r.nomor));
+  const berjalan = rows.filter((r) => r.status !== "Baru" || r.perintah);
+  const audit = berjalan.length === 0 ? [] : await prisma.auditLog.findMany({
+    where: { waktu: { gte: new Date(Math.min(...berjalan.map((r) => r.createdAt.getTime()))) }, aksi: { in: AKSI_TAHAP }, objek: { in: berjalan.flatMap((r) => (r.perintah ? [r.nomor, r.perintah.nomor] : [r.nomor])) } },
+    select: { waktu: true, aksi: true, objek: true, detail: true },
+  });
   const ttd = await prisma.tandaTangan.findMany({ where: { nomor: { in: rows.map((r) => r.nomor) } }, select: { nomor: true, peran: true, nama: true, waktu: true } });
   const tteDari = (n: string, p: string) => { const t = ttd.find((x) => x.nomor === n && x.peran === p); return t ? { nama: t.nama, waktu: t.waktu.toISOString() } : null; };
-  const laporan = rows
-    .filter((r) => r.kodeLacak && r.kodeLacak === kodeDari.get(r.nomor))
-    .map((r) => {
-      const terakhir = r.perintah && r.perintah.updatedAt > r.updatedAt ? r.perintah.updatedAt : r.updatedAt;
-      return {
-        nomor: r.nomor, namaAlat: r.namaAlat, status: r.status, prioritas: r.prioritas, unit: r.unitKerja?.nama ?? null, kodeAlat: r.alat?.kode ?? null,
-        dibuat: r.createdAt.toISOString(), diperbarui: terakhir.toISOString(),
-        perintah: r.perintah ? { nomor: r.perintah.nomor, status: r.perintah.status } : null,
-        tte: { teknisi: tteDari(r.nomor, "Teknisi"), pelapor: tteDari(r.nomor, "Pelapor") },
-      };
-    });
+  const laporan = rows.map((r) => {
+    const terakhir = r.perintah && r.perintah.updatedAt > r.updatedAt ? r.perintah.updatedAt : r.updatedAt;
+    return {
+      nomor: r.nomor, namaAlat: r.namaAlat, status: r.status, prioritas: r.prioritas, unit: r.unitKerja?.nama ?? null, kodeAlat: r.alat?.kode ?? null,
+      dibuat: r.createdAt.toISOString(), diperbarui: terakhir.toISOString(),
+      perintah: r.perintah ? { nomor: r.perintah.nomor, status: r.perintah.status } : null,
+      tahap: tahapLaporan(r, audit),
+      tte: { teknisi: tteDari(r.nomor, "Teknisi"), pelapor: tteDari(r.nomor, "Pelapor") },
+    };
+  });
   return NextResponse.json({ laporan }, { headers: { "Cache-Control": "no-store" } });
 }
