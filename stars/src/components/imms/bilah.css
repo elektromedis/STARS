@@ -196,7 +196,8 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   .imms[data-versi="1.0.0"]:has(> .emas-bilah) > .emas-aksi:not(#_) { --bl-kanan: 38px; }
   .bl-atas:not(#_) { position: relative; display: grid; place-items: center; width: var(--bl-l); height: var(--bl-l); min-height: 0; margin: 0 !important; padding: 0; border: 0; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--bl-ink) !important; opacity: 1; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
   .bl-atas:not(#_) > i { display: block; border-radius: 50%; }
-  .bl-atas:not(#_) > svg { position: relative; width: 23px; height: 23px; color: inherit; stroke-width: 1.9; filter: drop-shadow(0 0 1px var(--bl-lingkar)) drop-shadow(0 0 2.5px var(--bl-lingkar)); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+  /* gambar panahnya hanya setengah kotak ikon: dibesarkan supaya terlihat selebar ikon bilah, tebal garisnya tetap sama */
+  .bl-atas:not(#_) > svg { position: relative; width: 34px; height: 34px; color: inherit; stroke-width: 1.3; filter: drop-shadow(0 0 1px var(--bl-lingkar)) drop-shadow(0 0 2.5px var(--bl-lingkar)); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
   html:not(.dark, .a11y-kontras-tinggi, .a11y-kontras-gelap) .bl-atas:not(#_)[data-latar="gelap"] { color: #fff !important; } html.dark:not(.a11y-kontras-tinggi, .a11y-kontras-gelap) .bl-atas:not(#_)[data-latar="terang"] { color: #0b1614 !important; }
   html.a11y-kontras-gelap .bl-atas:not(#_):not(#__) { color: #ff0 !important; }
   .imms:has(> .emas-bilah #bl-bias-bulat) .bl-atas { --bl-bias: url(#bl-bias-bulat) blur(1.5px); }
