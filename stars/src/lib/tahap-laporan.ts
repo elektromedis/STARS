@@ -25,7 +25,7 @@ export function tahapLaporan(l: Laporan, audit: CatatanAudit[]): Tahap[] {
   const ditinjau = awal(status("Ditinjau")[0], wo?.tanggapanPada, wo?.createdAt); // petugas menerima laporan = perintah kerja dibuka
   const diproses = wo?.tanggalMulai ?? status("Diproses")[0];
   const selesai = wo?.tanggalSelesai ?? status("Selesai").at(-1);
-  const tahap = (nama: string, d: Date | null | undefined, keadaan: Tahap["keadaan"], kosong = "tidak tercatat"): Tahap => ({ nama, keadaan, waktu: keadaan === "nanti" ? null : iso(d), ket: d || keadaan === "nanti" ? null : kosong });
+  const tahap = (nama: string, d: Date | null | undefined, keadaan: Tahap["keadaan"]): Tahap => ({ nama, keadaan, waktu: keadaan === "nanti" ? null : iso(d), ket: d || keadaan === "nanti" ? null : "tidak tercatat" });
 
   const batal = l.status !== "Selesai" && l.status !== "Ditolak" && wo?.status === "Batal";
   if (l.status === "Ditolak" || batal) {
@@ -40,6 +40,11 @@ export function tahapLaporan(l: Laporan, audit: CatatanAudit[]): Tahap[] {
     ];
   }
 
-  const kini = Math.max(0, URUTAN.indexOf(l.status), wo?.status === "Dikerjakan" ? 2 : 0);
-  return NAMA.map((nama, i) => tahap(nama, [l.createdAt, ditinjau, diproses, selesai][i], i < kini ? "lewat" : i === kini ? "kini" : "nanti", i === 2 && kini === 2 && wo ? "belum dimulai" : undefined));
+  // Perintah kerja sudah dibuka tetapi belum dikerjakan: laporan baru sampai Ditinjau, bilah Diproses belum terisi.
+  const belumMulai = l.status === "Diproses" && !diproses && wo?.status === "Terbuka";
+  const kini = belumMulai ? 1 : Math.max(0, URUTAN.indexOf(l.status), wo?.status === "Dikerjakan" ? 2 : 0);
+  return NAMA.map((nama, i) => {
+    const t = tahap(nama, [l.createdAt, ditinjau, diproses, selesai][i], i < kini ? "lewat" : i === kini ? "kini" : "nanti");
+    return belumMulai && i === 2 ? { ...t, ket: "belum dimulai" } : t;
+  });
 }

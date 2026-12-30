@@ -246,7 +246,7 @@ export const BAB: Bab[] = [
         "Buka Lacak Laporan di HP atau komputer yang dipakai melapor.",
         "Baca bilah progresnya: Terkirim, Ditinjau, Diproses, Selesai. Tanggal dan jam tiap tahap ada di bawah namanya.",
         "Ditinjau berarti petugas sudah menerima laporan. Diproses berarti alat mulai dikerjakan. Laporan yang ditolak atau dibatalkan ditandai merah.",
-        "Belum dimulai berarti laporan sudah diterima tetapi alat belum dikerjakan. Tidak tercatat berarti waktu tahap itu memang tidak tersimpan.",
+        "Garis tahap yang sudah lewat berwarna. Belum dimulai berarti laporan sudah diterima tetapi alat belum dikerjakan, jadi garisnya masih abu-abu. Tidak tercatat berarti waktu tahap itu memang tidak tersimpan.",
         "Bila laporan tidak muncul, misalnya karena ganti HP, sebutkan nomor laporan ke Unit Elektromedik.",
       ] },
       { judul: "Memeriksa tanda tangan di PDF", butir: [

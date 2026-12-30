@@ -159,7 +159,7 @@ function SerahTerima({ nomor, kode, st, onSelesai }: { nomor: string; kode: stri
         <Button size="sm" variant="outline" asChild><a href={`${pdf}&unduh=1`}><FileDown /> Unduh PDF</a></Button>
         {t?.teknisi && !t.pelapor && !buka && <Button size="sm" variant="teal" onClick={() => setBuka(true)}><PenLine /> Setujui hasil perbaikan (TTE)</Button>}
         {st?.kodeAlat && <Button size="sm" variant="ghost" asChild><Link href={urlDetailAlat(st.kodeAlat)}><FileSearch /> Detail alat</Link></Button>}
-        {t?.pelapor && <span className="font-medium text-emerald-700 sm:ml-auto">✓ Disetujui {t.pelapor.nama}, {hari(t.pelapor.waktu)} {jam(t.pelapor.waktu)}</span>}
+        {t?.pelapor && <span className="font-medium text-emerald-700 dark:text-emerald-400 sm:ml-auto">✓ Disetujui {t.pelapor.nama}, {hari(t.pelapor.waktu)} {jam(t.pelapor.waktu)}</span>}
         {t?.teknisi && !t.pelapor && <span className="text-muted-foreground">Teknisi {t.teknisi.nama} telah menandatangani penyelesaian.</span>}
       </div>
       {buka && (
@@ -173,8 +173,8 @@ function SerahTerima({ nomor, kode, st, onSelesai }: { nomor: string; kode: stri
           </div>
         </div>
       )}
-      {pesan?.ok && <p className="text-emerald-700" role="status">{pesan.ok}</p>}
-      {pesan?.error && <p className="text-red-700" role="alert">{pesan.error}</p>}
+      {pesan?.ok && <p className="text-emerald-700 dark:text-emerald-400" role="status">{pesan.ok}</p>}
+      {pesan?.error && <p className="text-red-700 dark:text-red-400" role="alert">{pesan.error}</p>}
     </div>
   );
 }
@@ -187,14 +187,14 @@ function Langkah({ tahap }: { tahap: Tahap[] }) {
       <ol className="grid grid-flow-col gap-1 [grid-auto-columns:minmax(0,1fr)]" aria-label={`Tahap laporan: ${kini?.nama ?? tahap[0].nama}`}>
         {tahap.map((t) => (
           <li key={t.nama} aria-current={t === kini ? "step" : undefined} className="grid content-start gap-1 text-center text-xs [overflow-wrap:anywhere]">
-            <span aria-hidden className={cn("h-1.5 rounded-full", t.keadaan === "gagal" ? "bg-red-500" : t.keadaan === "nanti" ? "bg-muted" : tuntas ? "bg-emerald-500" : "bg-teal-500")} />
-            <span className={cn(t === kini ? "font-semibold" : "font-medium", t.keadaan === "gagal" ? "text-red-700" : t.keadaan === "nanti" ? "text-muted-foreground" : "text-navy-800")}>{t.nama}</span>
+            <span aria-hidden className={cn("h-1.5 rounded-full", t.keadaan === "gagal" ? "bg-red-500" : t.keadaan === "nanti" ? "bg-slate-300 dark:bg-slate-600" : tuntas ? "bg-emerald-500" : "bg-teal-500")} />
+            <span className={cn(t === kini ? "font-semibold" : "font-medium", t.keadaan === "gagal" ? "text-red-700 dark:text-red-400" : t.keadaan === "nanti" ? "text-muted-foreground" : "text-navy-800")}>{t.nama}</span>
             {t.waktu ? <time dateTime={t.waktu} className="tabular-nums text-muted-foreground"><span className="block sm:inline">{hari(t.waktu)}</span> <span className="block sm:inline">{jam(t.waktu)}</span></time>
               : t.ket && <span className="text-muted-foreground">{t.ket}</span>}
           </li>
         ))}
       </ol>
-      {gagal && <p className="text-xs text-red-700">{akhir.nama === "Dibatalkan" ? "Perbaikan dibatalkan petugas." : "Laporan ditutup petugas."} Hubungi Unit Elektromedik bila masih bermasalah.</p>}
+      {gagal && <p className="text-xs text-red-700 dark:text-red-400">{akhir.nama === "Dibatalkan" ? "Perbaikan dibatalkan petugas." : "Laporan ditutup petugas."} Hubungi Unit Elektromedik bila masih bermasalah.</p>}
     </div>
   );
 }

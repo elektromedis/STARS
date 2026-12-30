@@ -14,7 +14,8 @@ test("alur EMAS sampai selesai: tiap tahap memakai catatannya sendiri", () => {
 });
 test("baru dikirim, dan perintah kerja yang belum dimulai", () => {
   assert.deepEqual(ringkas(tahapLaporan(lap("Baru"), [])), ["Terkirim:kini:0", "Ditinjau:nanti:-", "Diproses:nanti:-", "Selesai:nanti:-"]);
-  assert.deepEqual(ringkas(tahapLaporan(lap("Diproses", wo()), [])), ["Terkirim:lewat:0", "Ditinjau:lewat:2", "Diproses:kini:belum dimulai", "Selesai:nanti:-"]);
+  assert.deepEqual(ringkas(tahapLaporan(lap("Diproses", wo()), [])), ["Terkirim:lewat:0", "Ditinjau:kini:2", "Diproses:nanti:belum dimulai", "Selesai:nanti:-"]);
+  assert.deepEqual(ringkas(tahapLaporan(lap("Diproses", wo({ status: "Dikerjakan" })), [])).slice(1), ["Ditinjau:lewat:2", "Diproses:kini:tidak tercatat", "Selesai:nanti:-"]);
 });
 test("status yang diubah lewat Admin memakai jejak audit; yang tidak tercatat tidak diperkirakan", () => {
   assert.deepEqual(ringkas(tahapLaporan(lap("Selesai"), [cat(9, "permintaan.status", "WR-1", "status Selesai")])), ["Terkirim:lewat:0", "Ditinjau:lewat:tidak tercatat", "Diproses:lewat:tidak tercatat", "Selesai:kini:9"]);
