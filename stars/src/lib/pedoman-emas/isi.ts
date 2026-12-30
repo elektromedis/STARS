@@ -35,7 +35,7 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi"],
-    ubah: ["Setelah masuk akun, Bantuan dan Aksesibilitas menjadi satu tombol di bilah menu. Lembar Bantuan punya tanda silang yang selalu terlihat dan bisa ditutup dengan mengetuk di luarnya."],
+    ubah: ["Setelah masuk akun, Bantuan dan Aksesibilitas menjadi satu tombol di bilah menu. Lembar Bantuan punya tanda silang yang selalu terlihat dan bisa ditutup dengan mengetuk di luarnya.", "Di komputer, isi Beranda dan tombol Kembali ke atas tidak lagi bertumpuk dengan bilah di sisi kanan."],
   },
   {
     tanggal: "2026-12-30",
@@ -119,7 +119,7 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Bilah menu setelah masuk akun", poin: true, butir: [
         "Isinya Beranda, Inventaris, Pindai QR, Bantuan, dan Akun Saya.",
-        "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan.",
+        "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan, di kolomnya sendiri sehingga tidak menutupi isi halaman.",
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
