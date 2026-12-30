@@ -34,7 +34,7 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
-    bab: ["allies", "cms-tampilan"],
+    bab: ["mengenal", "allies"],
     ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat."],
   },
   {
@@ -147,6 +147,7 @@ export const BAB: Bab[] = [
         "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan, di kolomnya sendiri sehingga tidak menutupi isi halaman.",
         "Di komputer, bilah hanya menampilkan ikon. Arahkan mouse ke sebuah ikon, atau pilih dengan tombol Tab, untuk melihat namanya.",
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
+        "Di kiri atas, logo EMAS bergantian dengan logo rumah sakit. Tekan tulisan EMAS atau logo rumah sakit untuk ke Beranda.",
         "Bilahnya bening. Di komputer, ikonnya menjadi putih atau hitam mengikuti warna halaman di belakangnya supaya tetap terbaca.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
@@ -650,7 +651,7 @@ export const BAB: Bab[] = [
     ] }],
     catatan: [
       "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
-      "Logo rumah sakit bergantian dengan logo EMAS di tempat yang sama. Bila ALLIES sedang tidak terlihat, arahkan mouse ke logo itu atau tunggu beberapa detik.",
+      "Logo rumah sakit bergantian dengan logo EMAS di tempat yang sama. Bila ALLIES sedang tidak terlihat, arahkan mouse ke logo itu, pilih dengan tombol Tab, atau tunggu beberapa detik. Logo EMAS tetap tampil sampai Anda melepasnya.",
       "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
       "Saat menunggu, tiap maskot sesekali bergerak dengan caranya sendiri: logo asli berdenyut, bulatan menggelinding, Si Denyut beriak, kunang-kunang terbang berputar, Si Orb melompat. Itu hiasan, bukan pemberitahuan.",
       "Aurora Si Orb ikut suasana: hijau dan cepat saat ALLIES membaca data, terang saat selesai, jingga saat gagal.",
