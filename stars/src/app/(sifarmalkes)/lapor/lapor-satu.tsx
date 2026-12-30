@@ -61,7 +61,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     unitId, setUnitId, unitTeks, setUnitTeks, unitSalah, setUnitSalah, saranUnit, ketikUnit, namaUnitTerpilih, namaUnit, unitTidakDikenal,
     lokasi, setLokasi, setLokasiDariAlat, saranLokasi,
     foto, setFoto, fotoUrl, pilihFoto, video, setVideo, videoUrl, pilihVideo, pesanMedia,
-    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, kirimData,
+    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, kirimData, diisi,
   } = usePakaiLapor({ units, lokasi: daftarLokasi, kandidat });
   useEffect(() => { if (kirim.tahap === "selesai") kabari("ok", "Laporan terkirim."); else if (kirim.error) kabari("galat", kirim.error); }, [kirim]);
   const [dicoba, setDicoba] = useState(false); // tombol Kirim pernah ditekan: isian wajib yang kosong ditandai
@@ -112,7 +112,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const adaTtd = caraTtd === "tte" || Boolean(ttd);
 
   return (
-    <form ref={formulir} onSubmit={kirimLaporan} noValidate className="ls" aria-label="Lapor kerusakan alat">
+    <form ref={formulir} onSubmit={kirimLaporan} noValidate className="ls" data-diisi={diisi ? "1" : undefined} aria-label="Lapor kerusakan alat">
       <nav className="ls-kemajuan" aria-label="Bagian formulir">
         <ol>
           {BAGIAN.map((b, k) => (

@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["mengenal", "lapor"],
+    ubah: ["EMAS kini bertanya sebelum meninggalkan Lapor kerusakan bila isian apa pun sudah Anda isi, termasuk nama, lokasi, foto, video, dan tanda tangan. Data alat yang terisi sendiri dari QR tidak memicu pertanyaan."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["lapor"],
     ubah: ["Tombol Scan QR di halaman Lapor kerusakan kini berwarna emas menyala supaya mudah ditemukan. Cara memakainya tetap."],
   },
@@ -173,6 +178,7 @@ export const BAB: Bab[] = [
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
         "Bilah yang sama tampil di Lapor Kerusakan dan Lacak Laporan selama Anda masuk akun. Tanpa akun, kedua halaman itu tidak memakai bilah.",
+        "Bila laporan sudah Anda isi sebagian, tombol bilah yang meninggalkan halaman bertanya dulu.",
       ] },
     ],
     catatan: [
@@ -240,8 +246,8 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya saat laporan sudah mulai diisi memunculkan pertanyaan dulu, supaya isian tidak hilang tanpa sengaja.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
-    sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya setelah Anda mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, memunculkan pertanyaan dulu supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
+    sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts"],
   },
   {
     id: "lacak",
