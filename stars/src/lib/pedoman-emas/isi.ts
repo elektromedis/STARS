@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["allies", "cms-tampilan"],
+    ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi", "allies", "cms-tampilan"],
     ubah: ["Setelah petugas masuk, logo rumah sakit pindah dari Beranda ke kiri atas dan bergantian halus dengan logo EMAS.", "Di komputer, ikon bilah menu sama besar dan sama jaraknya, dan kacanya lebih bening.", "Di komputer, tombol Bantuan tidak lagi ada di menu atas setelah masuk akun. Bantuan ada di bilah menu dan di panel akun."],
   },
