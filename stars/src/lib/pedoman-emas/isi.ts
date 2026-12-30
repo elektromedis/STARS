@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["mengenal", "notifikasi", "allies", "cms-tampilan"],
+    ubah: ["Setelah petugas masuk, logo rumah sakit pindah dari Beranda ke kiri atas dan bergantian halus dengan logo EMAS.", "Di komputer, ikon bilah menu sama besar dan sama jaraknya, dan kacanya lebih bening.", "Di komputer, tombol Bantuan tidak lagi ada di menu atas setelah masuk akun. Bantuan ada di bilah menu dan di panel akun."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal"],
     ubah: ["Di komputer, bilah menu hanya menampilkan ikon. Namanya muncul saat mouse diarahkan ke ikon itu."],
   },
@@ -137,6 +142,7 @@ export const BAB: Bab[] = [
         "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan, di kolomnya sendiri sehingga tidak menutupi isi halaman.",
         "Di komputer, bilah hanya menampilkan ikon. Arahkan mouse ke sebuah ikon, atau pilih dengan tombol Tab, untuk melihat namanya.",
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
+        "Bilahnya bening. Di komputer, ikonnya menjadi putih atau hitam mengikuti warna halaman di belakangnya supaya tetap terbaca.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
       ] },
@@ -148,7 +154,7 @@ export const BAB: Bab[] = [
     ],
     sumber: [
       "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
-      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "components/imms/merek.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
       "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
     ],
   },
@@ -607,7 +613,7 @@ export const BAB: Bab[] = [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
       "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
-      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
+      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
       "Tutup lembar Bantuan dengan tanda silang, mengetuk di luarnya, atau tombol Esc.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
     ] },
@@ -639,6 +645,7 @@ export const BAB: Bab[] = [
     ] }],
     catatan: [
       "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
+      "Logo rumah sakit bergantian dengan logo EMAS di tempat yang sama. Bila ALLIES sedang tidak terlihat, arahkan mouse ke logo itu atau tunggu beberapa detik.",
       "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
       "Saat menunggu, tiap maskot sesekali bergerak dengan caranya sendiri: logo asli berdenyut, bulatan menggelinding, Si Denyut beriak, kunang-kunang terbang berputar, Si Orb melompat. Itu hiasan, bukan pemberitahuan.",
       "Aurora Si Orb ikut suasana: hijau dan cepat saat ALLIES membaca data, terang saat selesai, jingga saat gagal.",
@@ -716,6 +723,7 @@ export const BAB: Bab[] = [
     langkah: [{ poin: true, butir: [
       "CMS Tampilan: pilih versi tampilan, lihat dulu di perangkat Anda, lalu pasang untuk semua.",
       "CMS Tampilan, tab Maskot ALLIES: pilih logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian, atau Si Orb. Contohnya bergerak di setiap kartu.",
+      "Logo instansi tampil di Beranda untuk pengunjung. Setelah petugas masuk, logo itu tampil di kiri atas bergantian dengan logo EMAS. Bila perangkat memakai setelan kurangi gerakan, logonya tetap di Beranda.",
       "Di halaman yang sama, atur identitas, logo, warna, pengumuman, urutan menu, serta foto dan video Beranda.",
       "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman.",
       "Tekan Simpan. Setiap perubahan tercatat di jejak audit.",
