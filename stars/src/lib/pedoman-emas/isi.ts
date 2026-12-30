@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["mengenal"],
+    ubah: ["Di komputer, bilah menu hanya menampilkan ikon. Namanya muncul saat mouse diarahkan ke ikon itu."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["allies", "cms-tampilan", "mengenal"],
     ubah: ["Maskot ALLIES bisa dipilih di CMS Tampilan: logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian seperti sebelumnya, atau Si Orb.", "Keenam maskot lebih hidup: tiap maskot punya gerak sendiri saat menunggu, dan menengok ke arah sentuhan."],
   },
@@ -130,6 +135,7 @@ export const BAB: Bab[] = [
       { judul: "Bilah menu setelah masuk akun", poin: true, butir: [
         "Isinya Beranda, Inventaris, Pindai QR, Bantuan, dan Akun Saya.",
         "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan, di kolomnya sendiri sehingga tidak menutupi isi halaman.",
+        "Di komputer, bilah hanya menampilkan ikon. Arahkan mouse ke sebuah ikon, atau pilih dengan tombol Tab, untuk melihat namanya.",
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
