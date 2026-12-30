@@ -84,7 +84,7 @@ export class Jiwa {
   private toleh = new Pegas(0, 5.2, 0.8); private tunduk = new Pegas(0, 5.2, 0.8); private miring = new Pegas(0, 4.4, 0.65);
   private kelopak = new Pegas(0.13, 26, 1); private senang = new Pegas(0, 13, 0.9); private bingung = new Pegas(0, 9, 0.9); private laju = new Pegas(1, 2.4, 1); private naik = new Pegas(0, 9, 0.42);
   private sipit = new Pegas(0, 24, 1); private mulut = new Pegas(0.4, 9, 0.8); private mangap = new Pegas(0, 14, 0.75); private lebar = new Pegas(0, 16, 0.6);
-  private gulung: Pegas | null = null; private sorot = new Pegas(0, 13, 0.75); private detak = 0.4; private sepi = 0; private hitung = 0; private ketuk = 0; private asli = -1; private mekar = false;
+  private gulung: Pegas | null = null; private sorot = new Pegas(0, 13, 0.75); private detak = 0.4; private sepi = 0; private hitung = 0; private ketuk = 0; private asli = -1; /** pita Si Denyut sedang muncul di logo */ mekar = false;
   private lirikX = new Pegas(0, 24, 0.9); private lirikY = new Pegas(0, 24, 0.9); private kerja = new Pegas(0, 3.2, 1); private lelap = new Pegas(0, 2.4, 1); private lentur = new Pegas(0, 34, 0.62);
   private acakKe = 0; private lirikan = { x: 0, y: 0, sampai: 0.8 }; private tingkah: { jenis: Tingkah; u: number; arah: number } | null = null; private tingkahLagi = 2.2; private pacu = 0;
   /** Sedang bertingkah: digambar penuh supaya geraknya mulus. */

@@ -62,7 +62,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
       <section className="eb-hero" id="eb-atas" aria-labelledby="eb-h1" data-hal-beranda="hero" style={{ order: posisi("hero") }}>
         <div className="eb-kata">
           {dosen && <p className="eb-dosen">{atau(be.labelDosen, B.labelDosen)}</p>}
-          <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
+          <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} data-di-kepala={masuk || undefined} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
           <h1 id="eb-h1">{judulTenang(atau(c.identitas.tagline, B.tagline))}</h1>
           <p className="eb-aksi">
             {masuk ? <><PilMenu href="/imms/inventaris" teks="Inventaris alat" /><PilMenu href="/imms/keluhan" teks="Laporan keluhan" kelas="garisan" /></>

@@ -7,9 +7,9 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, CircleHelp, LogIn, LogOut, Mon
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
-import { RumahAllies } from "@/components/allies/rumah";
 import { LogoEmasHidup } from "../logo-hidup";
 import { Lonceng } from "../lonceng";
+import { MerekEmas } from "../merek";
 import { BUKA_PINDAI, PindaiKamera } from "../pindai-kamera";
 import type { CmsKerangka } from "../shell";
 
@@ -152,7 +152,7 @@ export function MenuAtas({ grup, publik, nama, peran, menunggu, cms, kaca }: { g
         onPointerLeave={(e) => { if (e.pointerType !== "mouse") return; clearTimeout(tunda.current); if (buka && apa !== "cari" && apa !== "hp") tunda.current = setTimeout(tutup, 220); }}
         onPointerEnter={() => clearTimeout(tunda.current)}>
         <div className="eb-bar">
-          <RumahAllies /><Link href="/imms" className="eb-merek" aria-label={`${namaApp}, ke Beranda`}>{cms?.logo ? <img src={urlMedia(cms.logo)} alt="" className="emas-logo-cms" /> : <LogoEmasHidup ukuran={30} />}<b>{namaApp}</b></Link>
+          <MerekEmas cms={cms} kelas="eb-merek">{cms?.logo ? <img src={urlMedia(cms.logo)} alt="" className="emas-logo-cms" /> : <LogoEmasHidup ukuran={30} />}<b>{namaApp}</b></MerekEmas>
           <nav className="eb-utama" aria-label="Menu utama">
             {publik ? langsung.map((i) => <Link key={i.href} href={i.href} aria-current={aktif(i.href) ? "page" : undefined}>{i.label}</Link>)
               : utama.map((g, k) => <button key={g.judul} type="button" {...tombol(k)} onPointerEnter={hover(k)} data-aktif={g.item.some((i) => aktif(i.href)) ? "1" : undefined}>{g.judul}{angka(g) > 0 && <em aria-label={`${angka(g)} menunggu persetujuan`}>{angka(g)}</em>}</button>)}

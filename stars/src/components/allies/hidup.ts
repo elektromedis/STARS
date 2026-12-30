@@ -48,10 +48,10 @@ function putar(kini: number) {
     const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
     ganjil ^= 1; let ke = 0;
     for (const b of butir) {
-      if (!b.tampak) continue;
+      if (!b.tampak || b.k.closest('.al-tempat[data-giliran="rs"]')) continue; // giliran logo rumah sakit (merek.tsx): gilirannya sendiri berhenti dulu, jadi tidak ada yang terlewat
       // Halaman dengan banyak contoh di perangkat lambat: contoh digambar bergantian, ALLIES utama tetap penuh.
       b.utang += dt; if (b.jiwa !== utama && ringan > 9 && (ke++ & 1) === ganjil) continue;
-      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu, b.baca().sorot, b.baca().maskot))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); }
+      let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu, b.baca().sorot, b.baca().maskot))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); if (b.jiwa.mekar !== b.k.hasAttribute("data-mekar")) b.k.toggleAttribute("data-mekar", b.jiwa.mekar); }
     ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
   }
   // Semua di luar layar: berhenti, disambung lagi saat salah satunya tampak.
