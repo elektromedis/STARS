@@ -1,6 +1,7 @@
 /**
- * Pelukis Si Orb, gambar buatan sendiri: bola kaca padat berisi warna pelangi dan berwajah, duduk di dudukan hijau toska
- * yang berlayar EKG seperti alat di samping tempat tidur pasien. Tanpa orbit, titik cahaya, atau ekor, juga saat berada di logo EMAS.
+ * Pelukis Si Orb, gambar buatan sendiri: bola kaca padat berwajah, duduk di dudukan hijau toska yang berlayar EKG
+ * seperti alat di samping tempat tidur pasien. Tirai aurora berwarna pelangi mengalir pelan di dalam kacanya, lebih cepat saat ia bekerja.
+ * Cahayanya tinggal di dalam bola: tanpa orbit, titik cahaya, atau ekor, juga saat berada di logo EMAS.
  * Satuan = b, jari-jari badan, sama dengan Si Denyut.
  */
 import { css, jepit, type KanvasBaru, type Sikap } from "./jiwa";
@@ -8,7 +9,7 @@ import { KepalaKaca } from "./kaca";
 import { ekg } from "./kunang";
 
 type Ctx = CanvasRenderingContext2D;
-const BOLA = 0.84, YB = -0.26, TAU = Math.PI * 2, KACA = { aurora: 1, dasar: [0.13, 0.05, 0.16], pijar: [1, 0.92, 0.84] };
+const BOLA = 0.84, YB = -0.26, TAU = Math.PI * 2, KACA = { aurora: 0.1, tirai: true, dasar: [0.085, 0.03, 0.16], pijar: [1, 0.92, 0.84] };
 /** Dudukan: bibir atas, kaki bawah, dan setengah lebarnya. */
 const ATAS = 0.42, BAWAH = 1.12, LA = 0.6, LB = 0.74;
 

@@ -628,6 +628,7 @@ export const BAB: Bab[] = [
     catatan: [
       "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
       "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
+      "Pada Si Orb, warna aurora di dalam kacanya mengalir lebih cepat saat ALLIES membaca data.",
       "Jawaban ALLIES bisa keliru. Periksa lagi sebelum dipakai mengambil keputusan.",
       "ALLIES tidak memvalidasi nilai EM atau jadwal.",
       "Jangan mengetik data pasien.",

@@ -3,8 +3,10 @@ import { halus, jepit, PELANGI, rona, type KanvasBaru, type Sikap } from "./jiwa
 
 type Ctx = CanvasRenderingContext2D;
 const MATA = 0.33;
-/** aurora = kuatnya pelangi di dalam kaca; dasar = warna kacanya; pijar = warna cahaya mata. */
-export type Kaca = { aurora: number; dasar: readonly number[]; pijar: readonly number[] };
+/** aurora = kuatnya pelangi yang membayang di kaca; tirai = tirai aurora yang mengalir di dalamnya; dasar = warna kacanya; pijar = warna cahaya mata. */
+export type Kaca = { aurora: number; tirai?: boolean; dasar: readonly number[]; pijar: readonly number[] };
+/** Tiga helai tirai aurora di kedalaman berbeda: [dasar, tinggi, kedalaman, rona, geser]. Tepi bawahnya tegas, lalu memudar ke atas. */
+const TIRAI = [[0.74, 0.8, 0.45, 0.02, 0.4], [0.36, 0.72, 0.2, 0.36, 2.6], [-0.1, 0.62, -0.1, 0.7, 4.9]] as const;
 /** Kepala kaca berwajah: normal bola, pembiasan, dan cahaya tepi dihitung per piksel, jadi mata ikut berputar saat ia menoleh. */
 export class KepalaKaca {
   private n: number; private kanvas: HTMLCanvasElement; private c: Ctx | null; private gambar: ImageData | null = null; private norm: Float32Array; private cahaya: Float32Array;
@@ -32,7 +34,7 @@ export class KepalaKaca {
     const g = this.gambar!.data, m = this.norm, L = this.cahaya, f = s.alir, tajam = 1 / Math.max(6, this.r);
     const cy = Math.cos(s.toleh), sy = Math.sin(s.toleh), cp = Math.cos(s.tunduk), sp = Math.sin(s.tunduk), cr = Math.cos(s.miring), sr = Math.sin(s.miring);
     const lebar = 1 + 0.16 * s.lebar, rx = 0.18 * besar * lebar, ry = 0.2 * besar * lebar, aa = tajam / rx, kanan = -1 + 2 * Math.min(s.kelopak, 0.93), kiriG = -1 + 2 * Math.min(Math.max(s.kelopak, s.sipit), 0.93);
-    const { aurora, dasar, pijar: pijarMata } = this.kaca, mb = 0.17 * besar, mt = 0.032 * besar, ryM = 0.11 * besar * s.mangap + 1e-3;
+    const { aurora, tirai, dasar, pijar: pijarMata } = this.kaca, sinar = [0, 0, 0], mb = 0.17 * besar, mt = 0.032 * besar, ryM = 0.11 * besar * s.mangap + 1e-3;
     for (let i = 0; i < m.length; i += 4) {
       const al = m[i + 3]; if (al <= 0) { g[i + 3] = 0; continue; }
       const nx = m[i], ny = m[i + 1], nz = m[i + 2];
@@ -45,6 +47,14 @@ export class KepalaKaca {
       const kolam = pz > 0 ? 0.8 * Math.exp(-(px * px * 3.4 + (py + 0.02) * (py + 0.02) * 9)) : 0;
       const nyala = aurora * (1 - kolam), a1 = pita * nyala, a2 = pita2 * 0.3 * nyala, terang = L[i], tepi = L[i + 1], kaustik = L[i + 2], kilau0 = L[i + 3];
       const i1 = rona(h), i2 = rona(h + 0.15), i3 = rona(f * 0.05 + 0.3 * ny - 0.22 * nx + 0.38);
+      sinar[0] = sinar[1] = sinar[2] = 0;
+      if (tirai) for (const [y0, tinggi, dalam, warna, geser] of TIRAI) {
+        // Makin dalam helainya, makin sedikit ia ikut berputar saat bolanya menoleh.
+        const X = nx * dalam + px * (1 - dalam) + 0.12 * Math.sin(f * 0.21 + geser), naik = (y0 + 0.13 * Math.sin(2.3 * X + f * 0.5 + geser) + 0.07 * Math.sin(5.1 * X - f * 0.7 + geser * 2) - ny) / tinggi;
+        if (naik < -0.1 || naik > 1.6) continue;
+        const berkas = 0.62 + 0.38 * Math.sin(11 * X + 1.7 * Math.sin(3.1 * X - f * 0.45) + f * 0.6 + geser), kuat = halus(-0.1, 0.08, naik) * Math.exp(-1.5 * Math.max(0, naik)) * berkas * nz * (1 - 0.92 * kolam), w = rona(warna + 0.14 * X + 0.2 * naik + f * 0.03);
+        for (let k = 0; k < 3; k++) sinar[k] += PELANGI[w + k] * kuat;
+      }
       // Mata: lingkaran bercahaya dengan kelopak yang turun sedikit; melengkung ke atas saat senang.
       let mata = 0, pijar = 0;
       if (pz > 0) {
@@ -59,7 +69,7 @@ export class KepalaKaca {
       }
       for (let k = 0; k < 3; k++) {
         const alas = dasar[k] * (1 + 0.55 * ny);
-        let c = (alas + PELANGI[i1 + k] * a1 * 0.98 + PELANGI[i2 + k] * a2) * terang;
+        let c = (alas + PELANGI[i1 + k] * a1 * 0.98 + PELANGI[i2 + k] * a2) * terang + sinar[k] * 1.35;
         c += (PELANGI[i3 + k] * 1.05 - c) * tepi; c += PELANGI[i1 + k] * kaustik + kilau0 * (1 - pijar * 2.6);
         c += pijarMata[k] * pijar; c += ((k === 0 ? 0.95 : 1) - c) * mata;
         g[i + k] = jepit(c) * 255;

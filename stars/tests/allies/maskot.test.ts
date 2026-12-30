@@ -1,7 +1,7 @@
 /** Maskot ALLIES yang dipilih di CMS Tampilan (tanpa browser). */
 import test from "node:test"; import assert from "node:assert/strict";
 import { bersihkanCms, CMS_BAWAAN, MASKOT, MASKOT_BAWAAN } from "../../src/lib/emas-cms";
-import { bentukMaskot, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
+import { bentukMaskot, DIAM, Jiwa, type Suasana } from "../../src/components/allies/jiwa";
 import { PelukisKunang } from "../../src/components/allies/kunang";
 import { PelukisOrb } from "../../src/components/allies/orb";
 
@@ -47,4 +47,16 @@ for (const [kode, Pelukis] of [["kunang", PelukisKunang], ["orb", PelukisOrb]] a
       assert.ok(n > 5, `${s} ${i}: ${n}`);
     }
   }
+});
+
+test("aurora Si Orb mengalir di dalam kaca, lebih cepat saat bekerja, dan diam saat gerak dikurangi", () => {
+  let isi = new Uint8ClampedArray(), n = 0;
+  const p = new PelukisOrb(26, ((w: number, h: number) => ({ width: w, height: h, getContext: () => ({ createImageData: () => ({ data: new Uint8ClampedArray(w * h * 4), width: w }), putImageData: (g: { data: Uint8ClampedArray<ArrayBuffer> }) => { isi = g.data.slice(); n = w; } }) })) as never);
+  const k = new Proxy({}, { get: (_, x) => (/Gradient/.test(String(x)) ? () => ({ addColorStop() {} }) : () => {}), set: () => true }) as CanvasRenderingContext2D;
+  const warna = (alir: number) => { p.lukis(k, 0, 0, 26, { ...DIAM, alir }, false, false); return isi; };
+  const beda = (a: Uint8ClampedArray, b: Uint8ClampedArray) => a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / a.length;
+  assert.equal(beda(warna(4), warna(4)), 0); assert.ok(beda(warna(4), warna(7)) > 4); assert.ok(beda(warna(4), warna(4.034)) < 1.5, "satu bingkai tidak melompat");
+  for (let i = 0; i < n; i++) for (const a of [i, (n - 1) * n + i, i * n, i * n + n - 1]) assert.equal(isi[a * 4 + 3], 0, "tidak keluar dari kaca");
+  const laju = (s: Suasana) => { const j = new Jiwa(); for (let i = 0; i < 120; i++) j.maju(1 / 60, s, false, false, "orb"); const a = j.maju(0, s, false, false, "orb").alir; for (let i = 0; i < 60; i++) j.maju(1 / 60, s, false, false, "orb"); return j.maju(0, s, false, false, "orb").alir - a; };
+  assert.ok(laju("kerja") > laju("diam") * 2);
 });

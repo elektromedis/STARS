@@ -51,7 +51,7 @@ export const MASKOT = [
   { kode: "denyut", nama: "Si Denyut", ket: "Pita cahaya berbentuk garis EKG dengan dua mata, selalu tampil utuh." },
   { kode: "kunang", nama: "Kunang-kunang", ket: "Kunang-kunang elektromedis. Ekornya menyala seirama detak jantung." },
   { kode: "gilir", nama: "Bergantian", ket: "Logo asli dan bulatan pelangi bergantian, sesekali Si Denyut muncul utuh. Bawaan." },
-  { kode: "orb", nama: "Si Orb", ket: "Bola kaca pelangi berwajah, duduk di dudukan berlayar EKG." },
+  { kode: "orb", nama: "Si Orb", ket: "Bola kaca berwajah di dudukan berlayar EKG. Aurora pelangi mengalir di dalamnya." },
 ] as const;
 export type Maskot = (typeof MASKOT)[number]["kode"];
 export const MASKOT_BAWAAN: Maskot = "gilir";
