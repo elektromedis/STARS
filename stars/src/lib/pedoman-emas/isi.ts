@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["kuesioner"],
+    ubah: ["Super Administrator bisa menutup kuesioner penelitian untuk sementara dan membukanya lagi. Jawaban yang tersimpan tidak berubah."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi", "allies", "cms-tampilan"],
     ubah: ["Setelah petugas masuk, logo rumah sakit pindah dari Beranda ke kiri atas dan bergantian halus dengan logo EMAS.", "Di komputer, ikon bilah menu sama besar dan sama jaraknya, dan kacanya lebih bening.", "Di komputer, tombol Bantuan tidak lagi ada di menu atas setelah masuk akun. Bantuan ada di bilah menu dan di panel akun."],
   },
@@ -704,13 +709,14 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Untuk Super Administrator", poin: true, butir: [
         "Responden: melihat kelengkapan pengisian dan mengunduh formulir kosong.",
+        "Menutup sementara: di halaman Responden, tulis alasannya, lalu tekan Tutup sementara. Isian baru ditolak dan jawaban yang tersimpan tidak berubah. Untuk membuka lagi, tekan Buka kuesioner di tempat yang sama.",
         "Coba sebagai responden: pilih peran, lalu tekan Mulai mencoba. Peran akun siapa pun tidak berubah.",
         "Tanda uji: buka satu responden, pilih isiannya, dan tulis alasannya. Isian uji tetap tersimpan, tetapi tidak dihitung dalam rekap dan CSV. Tanda bisa dibatalkan.",
         "Isian uji: melihat semua isian uji dan riwayat siapa yang menandai atau membatalkannya.",
         "Rekap hasil: skor SUS, skor UAT, jawaban wawancara, dan unduhan CSV.",
       ] },
     ],
-    catatan: ["Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
+    catatan: ["Bila tampil tulisan Kuesioner ditutup sementara, isian baru belum diterima. Jawaban Anda yang sudah tersimpan masih bisa dilihat.", "Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
     sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
   },
   {
