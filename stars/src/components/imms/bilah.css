@@ -191,7 +191,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   }
   .emas-bilah .bl-pindai .bl-label { right: calc(100% + 34px); }
   .emas-bilah:not([data-tutup]) .bl-item:is(:hover, :focus-visible) .bl-label { opacity: 1; visibility: visible; transform: translate(0, -50%); }
-  html.a11y-kontras-gelap body .emas-bilah .bl-label { background: #000 !important; box-shadow: 0 0 0 2px #ff0; }
+  html.a11y-kontras-gelap body .emas-bilah .bl-item .bl-label { background: #000 !important; box-shadow: 0 0 0 2px #ff0; }
 }
 
 /* ---------- keterbacaan dan gerak ---------- */
