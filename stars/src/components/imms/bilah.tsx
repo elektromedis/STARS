@@ -10,8 +10,8 @@ import { BUKA_PINDAI } from "./pindai-kamera";
 import "./bilah.css";
 
 const IKON: Record<string, LucideIcon> = { "/imms": House, "/imms/inventaris": Boxes, [PINDAI]: ScanQrCode, [BANTUAN]: CircleHelp, "/imms/akun": UserRound };
-/** Laporan kerusakan yang sudah mulai diisi hilang bila halamannya ditinggalkan, padahal bilah berada dekat jempol. */
-const laporanTerisi = () => [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(".ls #lapor-alat, .ls #lapor-keluhan")].some((i) => i.value.trim());
+/** Laporan kerusakan yang sudah mulai diisi hilang bila halamannya ditinggalkan, padahal bilah berada dekat jempol. Penandanya dipasang formulirnya (lapor-satu.tsx). */
+const laporanTerisi = () => Boolean(document.querySelector(".ls[data-diisi]"));
 /** Isian yang memunculkan papan ketik di HP. */
 const DIKETIK = "textarea, [contenteditable='true'], input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=button], [type=submit], [type=color])";
 
