@@ -7,7 +7,7 @@
 .emas-bilah {
   --bl-t: 58px; --bl-naik: 26px; --bl-r: 22px; --bl-aman: env(safe-area-inset-bottom, 0px);
   --bl-c: calc((var(--k) + .5) * 100% / var(--n));
-  --bl-isi: 38%; --bl-dasar: #fbfdff; --bl-ink: #0b1614; --bl-nyala: #1540c4;
+  --bl-isi: 40%; --bl-dasar: #fbfdff; --bl-ink: #0b1614; --bl-nyala: #1238b0;
   --bl-kabur: blur(7px) saturate(190%) contrast(.66) brightness(1.2);
   --bl-kilau: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 36%, transparent 68%, rgba(255, 255, 255, .26));
   --bl-tepi1: #fff; --bl-tepi2: rgba(255, 255, 255, .55); --bl-garis: rgba(12, 38, 66, .3); --bl-lensa: rgba(255, 255, 255, .66); --bl-bayang: rgba(10, 28, 56, .4);
@@ -15,10 +15,10 @@
   color: var(--bl-ink); transition: transform .28s cubic-bezier(.32, .08, .24, 1), visibility .28s; -webkit-tap-highlight-color: transparent;
 }
 html.dark .emas-bilah {
-  --bl-isi: 40%; --bl-dasar: #14202a; --bl-ink: #f6faf9; --bl-nyala: #c3d3ff;
-  --bl-kabur: blur(7px) saturate(190%) brightness(.6);
+  --bl-isi: 40%; --bl-dasar: #14202a; --bl-ink: #f6faf9; --bl-nyala: #e6edff;
+  --bl-kabur: blur(7px) saturate(200%) brightness(.52);
   --bl-kilau: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 36%, transparent 68%, rgba(255, 255, 255, .07));
-  --bl-tepi1: rgba(255, 255, 255, .62); --bl-tepi2: rgba(255, 255, 255, .18); --bl-garis: rgba(0, 0, 0, .7); --bl-lensa: rgba(255, 255, 255, .15); --bl-bayang: rgba(0, 0, 0, .6);
+  --bl-tepi1: rgba(255, 255, 255, .62); --bl-tepi2: rgba(255, 255, 255, .18); --bl-garis: rgba(0, 0, 0, .7); --bl-lensa: rgba(255, 255, 255, .13); --bl-bayang: rgba(0, 0, 0, .6);
 }
 .imms[data-versi="3.0.0"] .emas-bilah { --bl-isi: calc(30% + var(--kadar, .5) * 24%); } /* ikut geseran Kadar kaca */
 .emas-bilah[data-ketik] { transform: translateY(calc(100% + var(--bl-naik))); visibility: hidden; }
@@ -99,6 +99,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
     --bl-t: 64px; --bl-l: 70px; --bl-naik: 22px; --bl-r: 26px; --bl-pad: 8px; --bl-kanan: max(22px, env(safe-area-inset-right, 0px)); --bl-atas: 62px; --bl-dasar-kolom: 24px;
     --bl-c: calc(var(--bl-pad) + (var(--k) + .5) * var(--bl-t) - 13px);
     left: auto; right: var(--bl-kanan); bottom: auto; top: calc(var(--bl-atas) + (100dvh - var(--bl-atas) - var(--bl-dasar-kolom)) / 2); translate: 0 -50%;
+    --bl-kilau: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 34%, rgba(24, 62, 118, .05) 62%, rgba(24, 62, 118, .1) 88%, rgba(255, 255, 255, .3)); /* badan kaca tetap tampak di halaman putih polos */
     flex-direction: column; width: var(--bl-l); height: auto; padding: var(--bl-pad) 0;
   }
   .emas-bilah[data-ketik] { transform: none; visibility: visible; }
