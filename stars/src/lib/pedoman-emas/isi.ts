@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["lacak"],
+    ubah: ["Kartu di Lacak Laporan lebih ringkas. Tiap tahap pada bilah progres menampilkan tanggal dan jamnya, dan keterangan yang berulang dihilangkan."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "lapor", "lacak"],
     ubah: ["Setelah masuk akun, bilah menu juga tampil di Lapor Kerusakan dan Lacak Laporan, di HP dan komputer. Tulisan Masuk petugas di sana menjadi Akun Saya.", "Bila laporan sudah mulai diisi lalu tombol bilah ditekan, EMAS bertanya dulu sebelum meninggalkan halaman."],
   },
@@ -239,7 +244,9 @@ export const BAB: Bab[] = [
     langkah: [
       { judul: "Melihat status laporan", butir: [
         "Buka Lacak Laporan di HP atau komputer yang dipakai melapor.",
-        "Pilih laporan untuk melihat perkembangannya.",
+        "Baca bilah progresnya: Terkirim, Ditinjau, Diproses, Selesai. Tanggal dan jam tiap tahap ada di bawah namanya.",
+        "Ditinjau berarti petugas sudah menerima laporan. Diproses berarti alat mulai dikerjakan. Laporan yang ditolak atau dibatalkan ditandai merah.",
+        "Garis tahap yang sudah lewat berwarna. Belum dimulai berarti laporan sudah diterima tetapi alat belum dikerjakan, jadi garisnya masih abu-abu. Tidak tercatat berarti waktu tahap itu memang tidak tersimpan.",
         "Bila laporan tidak muncul, misalnya karena ganti HP, sebutkan nomor laporan ke Unit Elektromedik.",
       ] },
       { judul: "Memeriksa tanda tangan di PDF", butir: [
@@ -248,7 +255,7 @@ export const BAB: Bab[] = [
       ] },
     ],
     catatan: ["Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini."],
-    sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/"],
+    sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/", "lib/tahap-laporan.ts"],
   },
   {
     id: "peran",
