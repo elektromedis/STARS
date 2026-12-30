@@ -52,7 +52,7 @@ test("PowerPoint dan PDF: slide tersembunyi dan nomor pribadi tidak ikut", async
     profil: { nama: "Nama Uji", foto: null, jabatan: null, peran: "Teknisi", ketPeran: "", status: null, unit: "Semua unit", ruangan: "-", pj: [], angka: [{ v: 1, k: "laporan" }], tugas: [], nilai: { nip: "RAHASIANIP", telepon: "RAHASIATLP", noStr: "RAHASIASTR", noSip: "RAHASIASIP", pangkat: null } } };
   const f = join(dir, "a.pptx"); writeFileSync(f, await pptxEmas(d, dek, null));
   const xml = execFileSync("python3", ["-c", "import zipfile,sys\nz=zipfile.ZipFile(sys.argv[1]);n=[x for x in z.namelist() if x.startswith('ppt/slides/slide')];print(len(n));print(''.join(z.read(x).decode() for x in n))", f]).toString();
-  assert.equal(xml.split("\n")[0], "10");
+  assert.equal(xml.split(/\r?\n/)[0], "10");
   const pdf = pdfEmas(d, dek, null).toString("latin1"); // jsPDF tidak memampatkan teks secara bawaan
   assert.equal(pdf.slice(0, 5), "%PDF-"); assert.equal(pdf.match(/\/Type \/Page\b/g)?.length, 10);
   for (const isi of [xml, pdf]) { assert.match(isi, /Rumusan masalah/); assert.match(isi, /Poin satu/); assert.match(isi, /Nama Uji/); assert.doesNotMatch(isi, /RAHASIA|Indikator kinerja/); }

@@ -64,6 +64,6 @@ export const MENU_GAMBAR: Record<string, NamaGambar> = {
   "/imms/inventaris": "monitor", "/imms/data-alat": "infus", "/imms/nomenklatur": "buku", "/imms/nilai-em": "nilai", "/imms/kalibrasi": "kalibrasi", "/imms/kir": "ruangan", "/imms/penghapusan": "suku",
   "/imms/jadwal": "jadwal", "/imms/terencana": "periksa", "/imms/inspeksi": "ventilator", "/imms/promotif": "ajar",
   "/imms/keluhan": "hp", "/imms/penilaian": "periksa", "/imms/permintaan-alat": "defibrilator", "/imms/perbaikan": "kerja", "/imms/persetujuan": "tanda",
-  "/imms/suku-cadang": "suku", "/imms/laporan": "laporan", "/imms/audit": "lacak", "/imms/sinkron": "sinkron", "/imms/lapor": "hp", "/imms/riwayat": "lacak", "/imms/presentasi": "ajar",
+  "/imms/suku-cadang": "suku", "/imms/laporan": "laporan", "/imms/audit": "lacak", "/imms/sinkron": "sinkron", "/imms/lapor": "hp", "/imms/riwayat": "lacak", "/imms/presentasi": "ajar", "/imms/kuesioner": "periksa",
   "/imms/cms/tampilan": "atur", "/imms/cms/pengguna": "orang", "/imms/cms/inventaris": "monitor", "/imms/cms/pemeliharaan": "jadwal", "/imms/cms/perbaikan": "kerja", "/imms/cms/logistik": "suku", "/imms/cms/laporan": "laporan",
 };
