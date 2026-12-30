@@ -15,7 +15,7 @@ const DIKETIK = "textarea, [contenteditable='true'], input:not([type=checkbox], 
 
 /**
  * Menu utama EMAS setelah masuk akun, semua versi tampilan. HP dan tablet tegak: bilah kaca di tepi bawah, tombol Pindai menonjol di tengah.
- * Laptop: bilah yang sama berdiri di sisi kanan. Letak, bentuk, dan ruang yang disisakan di halaman diatur di bilah.css.
+ * Laptop: bilah yang sama berdiri di sisi kanan, hanya ikon; namanya muncul saat mouse diarahkan atau dipilih dengan keyboard. Letak, bentuk, dan ruang yang disisakan di halaman diatur di bilah.css.
  */
 export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati?: string[] }) {
   const path = usePathname() ?? "/imms", ref = useRef<HTMLElement>(null);
@@ -31,6 +31,14 @@ export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati
     return () => { clearTimeout(t); document.removeEventListener("focusin", cek); document.removeEventListener("focusout", lepas); };
   }, []);
 
+  // Laptop: Esc menutup nama tombol yang sedang muncul; terbuka lagi setelah mouse atau fokus berpindah.
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const tutup = (e: KeyboardEvent) => { if (e.key === "Escape") el.dataset.tutup = "1"; }, buka = () => { delete el.dataset.tutup; };
+    document.addEventListener("keydown", tutup); el.addEventListener("pointerover", buka); el.addEventListener("focusin", buka);
+    return () => { document.removeEventListener("keydown", tutup); el.removeEventListener("pointerover", buka); el.removeEventListener("focusin", buka); };
+  }, []);
+
   if (!n) return null;
   return (
     <nav ref={ref} className="emas-bilah" aria-label="Menu cepat EMAS" data-polos={tengah < 0 ? "1" : undefined} style={{ "--n": n, "--k": tengah, "--di": Math.max(kini, 0) } as CSSProperties}>
@@ -39,13 +47,13 @@ export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati
       {isi.map(({ href, label }, i) => {
         const Ikon = IKON[href];
         if (href === PINDAI) return (
-          <button key={href} type="button" className="bl-item bl-pindai" onClick={() => window.dispatchEvent(new Event(BUKA_PINDAI))} aria-label="Pindai QR alat" title="Pindai QR alat">
+          <button key={href} type="button" className="bl-item bl-pindai" onClick={() => window.dispatchEvent(new Event(BUKA_PINDAI))} aria-label="Pindai QR alat">
             <span className="bl-bulat"><Ikon aria-hidden /></span><span className="bl-label">{label}</span>
           </button>
         );
         const dalam = <><span className="bl-ikon"><Ikon aria-hidden /></span><span className="bl-label">{label}</span></>;
-        if (href === BANTUAN) return <button key={href} type="button" className="bl-item" onClick={() => window.dispatchEvent(new Event("emas:bantuan"))} aria-haspopup="dialog" aria-label="Bantuan dan aksesibilitas" title="Bantuan dan aksesibilitas (Alt+H)">{dalam}</button>;
-        return <Link key={href} href={href} className="bl-item" aria-current={i === kini ? "page" : undefined} aria-label={label} title={label}>{dalam}</Link>;
+        if (href === BANTUAN) return <button key={href} type="button" className="bl-item" onClick={() => window.dispatchEvent(new Event("emas:bantuan"))} aria-haspopup="dialog" aria-label="Bantuan dan aksesibilitas" aria-keyshortcuts="Alt+H">{dalam}</button>;
+        return <Link key={href} href={href} className="bl-item" aria-current={i === kini ? "page" : undefined} aria-label={label}>{dalam}</Link>;
       })}
     </nav>
   );
