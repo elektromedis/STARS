@@ -32,9 +32,10 @@ async function tokenAkses(): Promise<string> {
   return t;
 }
 
+/** Nilai asli sel, bukan tampilannya: sandi 12345678 berformat ribuan tetap "12345678", bukan "12,345,678". */
 export const ambilNilai: AmbilNilai = async (id, rentang) => {
   const token = await tokenAkses();
-  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(rentang)}`, { cache: "no-store", signal: AbortSignal.timeout(30_000), headers: { authorization: `Bearer ${token}` } }).catch(() => null);
+  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(id)}/values/${encodeURIComponent(rentang)}?valueRenderOption=UNFORMATTED_VALUE`, { cache: "no-store", signal: AbortSignal.timeout(30_000), headers: { authorization: `Bearer ${token}` } }).catch(() => null);
   if (!r) throw new Error("Google tidak dapat dihubungi. Coba lagi nanti.");
   if (r.status === 403 || r.status === 404) throw new Error("Sheet tidak bisa dibuka. Bagikan ke email akun layanan sebagai Pelihat.");
   if (!r.ok) throw new Error(`Sheet gagal dibaca (kode ${r.status}). Periksa nama tab.`);

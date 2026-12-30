@@ -83,6 +83,7 @@ test("sinkron EM: penerapan yang terputus diulang sampai riwayat dan jadwal leng
   try { await assert.rejects(em.terapkanEm("uji", (await em.rencanaEm(ambil)).sidik, ambil)); } finally { await prisma.$executeRawUnsafe("DROP TRIGGER uji_gagal"); }
   const skor = () => prisma.alat.findUniqueOrThrow({ where: { id: a.id }, select: { emFungsi: true, emRisiko: true, emPemeliharaan: true } });
   assert.deepEqual(await skor(), { emFungsi: 6, emRisiko: 3, emPemeliharaan: 3 });
+  assert.equal(await prisma.riwayatEm.count({ where: { alatId: a.id } }), 0); // riwayat 9/5/5 yang tidak sesuai skor alat ikut dihapus
   assert.equal(await em.terapkanEm("uji", (await em.rencanaEm(ambil)).sidik, ambil), 1);
   assert.deepEqual(await skor(), { emFungsi: 9, emRisiko: 5, emPemeliharaan: 5 });
   assert.equal(await prisma.riwayatEm.count({ where: { alatId: a.id } }), 1); assert.equal(await prisma.jadwalPreventif.count({ where: { alatId: a.id, aktif: true } }), 2);
@@ -91,6 +92,19 @@ test("sinkron EM: penerapan yang terputus diulang sampai riwayat dan jadwal leng
   await prisma.riwayatEm.deleteMany({ where: { alatId: a.id } });
   assert.equal((await em.rencanaEm(ambil)).ubah.length, 1); assert.equal(await em.terapkanEm(null, null, ambil), 1);
   assert.equal(await prisma.riwayatEm.count({ where: { alatId: a.id } }), 1);
+});
+
+test("sinkron EM: kunci di database menolak sinkron kedua; kunci basi (server mati) dilepas", { skip: lewati }, async () => {
+  const ambil = async () => lembar();
+  // Kunci dipegang proses lain (bundel lain atau jadwal malam) → ditolak, dan kunci milik proses itu tidak dilepas.
+  await prisma.pengaturan.create({ data: { kunci: "em_sheet_berjalan", nilai: "x" } });
+  await assert.rejects(em.terapkanEm(null, null, ambil), /sedang berjalan/);
+  assert.equal(await prisma.pengaturan.count({ where: { kunci: "em_sheet_berjalan" } }), 1);
+  await prisma.pengaturan.delete({ where: { kunci: "em_sheet_berjalan" } });
+  assert.equal(await em.terapkanEm(null, null, ambil), 0);
+  assert.equal(await prisma.pengaturan.count({ where: { kunci: "em_sheet_berjalan" } }), 0); // dilepas sesudah selesai
+  await prisma.pengaturan.create({ data: { kunci: "em_sheet_berjalan", nilai: "x", updatedAt: new Date(Date.now() - 31 * 60_000) } });
+  assert.equal(await em.terapkanEm(null, null, ambil), 0);
 });
 
 const JUDUL_ORG = ["Nama", "Jabatan", "Unit kerja", "Peran", "Ruangan di EMAS", "Nama pengguna", "Catatan", "Sandi"];
@@ -116,6 +130,32 @@ test("sinkron pengguna: sandi menjadi hash, tidak muncul di pratinjau atau audit
   assert.equal((await prisma.pengguna.findUniqueOrThrow({ where: { email: "bos" } })).nama, "Bos");
   assert.ok(!JSON.stringify(await prisma.auditLog.findMany()).includes("sandi-uji"));
   assert.equal((await org.rencanaPengguna(s)).ubah.length, 0); // sandi sama → tidak diganti lagi
+});
+
+test("sinkron pengguna: peran Tidak Aktif mematikan akun, peran lain menghidupkannya lagi; akun yang dimatikan di CMS tetap mati", { skip: lewati }, async () => {
+  await prisma.pengguna.create({ data: { email: "uji.cms", nama: "Dimatikan CMS", sandiHash: "-", peran: "Viewer", role: "Pengguna Ruangan", unitKerjaId: unitId, aktif: false } });
+  const baris = (peran: string) => sumber(false, ["Uji Dua", "", "ICU", peran, "", "uji.dua", "", ""], ["Dimatikan CMS", "", "ICU", "Pimpinan", "", "uji.cms", "", ""]);
+  const terapkan = async (peran: string) => { const r = await org.rencanaPengguna(baris(peran)); await org.terapkanPengguna("sa", r.sidik, null, baris(peran)); return r; };
+  const akun = (email: string) => prisma.pengguna.findUniqueOrThrow({ where: { email } });
+  await terapkan("Pengguna Ruangan");
+  assert.equal((await akun("uji.dua")).aktif, true); assert.equal((await akun("uji.cms")).aktif, false);
+  assert.ok((await terapkan("Pengguna Tidak Aktif")).ubah[0].perubahan.includes("dinonaktifkan"));
+  assert.equal((await akun("uji.dua")).aktif, false);
+  await prisma.pengguna.update({ where: { email: "uji.dua" }, data: { gagalLogin: 5, terkunciSampai: new Date(Date.now() + 3_600_000) } });
+  assert.ok((await terapkan("Pengguna Ruangan")).ubah[0].perubahan.includes("diaktifkan kembali"));
+  const u = await akun("uji.dua");
+  assert.deepEqual([u.aktif, u.gagalLogin, u.terkunciSampai], [true, 0, null]); assert.equal((await akun("uji.cms")).aktif, false);
+});
+
+test("pembaca sheet meminta nilai asli sel, bukan tampilannya", async () => {
+  const asli = globalThis.fetch, cred = process.env.GOOGLE_SHEETS_SYNC_CREDENTIALS, url: string[] = [];
+  const { generateKeyPairSync } = await import("node:crypto");
+  process.env.GOOGLE_SHEETS_SYNC_CREDENTIALS = JSON.stringify({ client_email: "uji@x.iam.gserviceaccount.com", private_key: generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }) });
+  globalThis.fetch = async (u) => { url.push(String(u)); return String(u).includes("oauth2") ? Response.json({ access_token: "t" }) : Response.json({ values: [["Sandi"], [12345678]] }); };
+  try { assert.deepEqual(await gs.ambilNilai("id", "Orang!A1:Z1000"), [["Sandi"], ["12345678"]]); } finally {
+    globalThis.fetch = asli; if (cred === undefined) delete process.env.GOOGLE_SHEETS_SYNC_CREDENTIALS; else process.env.GOOGLE_SHEETS_SYNC_CREDENTIALS = cred;
+  }
+  assert.match(url[1], /valueRenderOption=UNFORMATTED_VALUE/);
 });
 
 test("pemeriksa izin sheet: halaman masuk = privat, unduhan = terbuka, selain itu dibatalkan", async () => {

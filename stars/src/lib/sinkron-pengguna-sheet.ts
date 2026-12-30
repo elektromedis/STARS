@@ -41,7 +41,8 @@ export function bacaLembarOrang(isi: string[][]): { baris: Baris[]; dilewati: nu
 type Sumber = { ambil: AmbilNilai; terbuka: (id: string) => Promise<boolean> };
 const GOOGLE: Sumber = { ambil: ambilNilai, terbuka: terbukaUmum };
 type Isi = { nama: string; peran: string; role: string; unitKerjaId: number | null; catatanDaftar: string | null };
-type Rencana = { id: number | null; pengguna: string; isi: Isi; perubahan: string[]; sandi: string | null };
+/** `aktif` null = tidak diubah. */
+type Rencana = { id: number | null; pengguna: string; isi: Isi; perubahan: string[]; sandi: string | null; aktif: boolean | null };
 
 async function susun(sumber: Sumber) {
   const id = idSheet((await bacaPengaturan(KUNCI_PENGGUNA_SHEET)) ?? "");
@@ -50,7 +51,7 @@ async function susun(sumber: Sumber) {
   const { baris, dilewati, peringatan } = bacaLembarOrang(await sumber.ambil(id, "Orang!A1:Z1000"));
   const [units, role, akun] = await Promise.all([
     prisma.unitKerja.findMany({ select: { id: true, nama: true } }), semuaRole(),
-    prisma.pengguna.findMany({ where: { email: { in: baris.map((b) => b.pengguna) } }, select: { id: true, email: true, nama: true, peran: true, role: true, unitKerjaId: true, catatanDaftar: true, sandiHash: true, menunggu: true } }),
+    prisma.pengguna.findMany({ where: { email: { in: baris.map((b) => b.pengguna) } }, select: { id: true, email: true, nama: true, peran: true, role: true, unitKerjaId: true, catatanDaftar: true, sandiHash: true, menunggu: true, aktif: true } }),
   ]);
   const rencana: Rencana[] = [];
   for (const b of baris) {
@@ -65,11 +66,15 @@ async function susun(sumber: Sumber) {
     if (!b.unit && !lama) { lewat('unit kerja kosong (isi "Semua unit" bila memang tanpa batas)'); continue; }
     const isi: Isi = { nama: b.nama, peran: r.tingkat, role: r.nama, unitKerjaId: b.unit ? (u?.id ?? null) : lama!.unitKerjaId, catatanDaftar: b.jabatan || (lama?.catatanDaftar ?? null) };
     const gantiSandi = Boolean(b.sandi) && !(lama && lama.sandiHash !== TANPA_SANDI && (await bcrypt.compare(b.sandi, lama.sandiHash)));
+    // Sama dengan Admin Pengguna: peran "Pengguna Tidak Aktif" mematikan akun; peran lain menghidupkan lagi akun yang dimatikan lewat peran itu.
+    // Akun yang dimatikan dengan cara lain (di CMS) tidak dihidupkan dari sheet.
+    const aktif = isi.role === ROLE_NONAKTIF ? (lama?.aktif === false ? null : false) : lama && !lama.aktif && lama.role === ROLE_NONAKTIF ? true : null;
     const perubahan = lama ? [
       ...(lama.nama !== isi.nama ? ["nama"] : []), ...(lama.role !== isi.role || lama.peran !== isi.peran ? [`peran ${lama.role ?? lama.peran} → ${isi.role}`] : []),
       ...(lama.unitKerjaId !== isi.unitKerjaId ? [`unit → ${u?.nama ?? "semua unit"}`] : []), ...(lama.catatanDaftar !== isi.catatanDaftar ? ["jabatan"] : []), ...(gantiSandi ? ["sandi"] : []),
+      ...(aktif === true ? ["diaktifkan kembali"] : aktif === false ? ["dinonaktifkan"] : []),
     ] : [`akun baru: ${isi.role}, ${u?.nama ?? "semua unit"}${b.sandi ? "" : ", tanpa sandi"}`];
-    if (perubahan.length) rencana.push({ id: lama?.id ?? null, pengguna: b.pengguna, isi, perubahan, sandi: gantiSandi ? b.sandi : null });
+    if (perubahan.length) rencana.push({ id: lama?.id ?? null, pengguna: b.pengguna, isi, perubahan, sandi: gantiSandi ? b.sandi : null, aktif: lama ? aktif : isi.role === ROLE_NONAKTIF ? false : null });
   }
   return { rencana, dilewati, peringatan, sidik: sidik(rencana) };
 }
@@ -89,8 +94,8 @@ export async function terapkanPengguna(oleh: string | null, sidikPratinjau: stri
     if (s !== sidikPratinjau) throw new Error("Sheet atau data akun berubah sejak pratinjau. Periksa ulang dulu.");
     const siap: (Rencana & { hash: string | null })[] = [];
     for (const r of rencana) siap.push({ ...r, hash: r.sandi ? await bcrypt.hash(r.sandi, 12) : null });
-    await prisma.$transaction(siap.map(({ id, pengguna, isi, hash }) => {
-      const mati = isi.role === ROLE_NONAKTIF ? { aktif: false } : {};
+    await prisma.$transaction(siap.map(({ id, pengguna, isi, hash, aktif }) => {
+      const mati = aktif === false ? { aktif: false } : aktif === true ? { aktif: true, gagalLogin: 0, terkunciSampai: null } : {};
       // Sandi di sheet adalah sandi tetap (keputusan pemilik sistem), jadi pemilik akun tidak dipaksa menggantinya.
       const sandi = hash ? { sandiHash: hash, wajibGantiSandi: false, gagalLogin: 0, terkunciSampai: null } : {};
       return id === null ? prisma.pengguna.create({ data: { email: pengguna, sandiHash: TANPA_SANDI, ...isi, ...sandi, ...mati } }) : prisma.pengguna.update({ where: { id }, data: { ...isi, ...sandi, ...mati } });

@@ -85,11 +85,22 @@ export async function rencanaEm(ambil: AmbilNilai = ambilNilai, kini = new Date(
   return { ubah, setuju, kosong, peringatan, sidik: sidik(ubah) };
 }
 
-let berjalan = false;
+/**
+ * Kunci di database, bukan di memori: jadwal malam dan tombol Terapkan dimuat di bundel Next.js yang berbeda,
+ * jadi variabel modul tidak saling terlihat. Kunci yang tertinggal (server mati di tengah sinkron) dianggap basi setelah 30 menit.
+ */
+const KUNCI_BERJALAN = "em_sheet_berjalan", BASI_MS = 30 * 60_000;
+async function kunciSinkron() {
+  await prisma.pengaturan.deleteMany({ where: { kunci: KUNCI_BERJALAN, updatedAt: { lt: new Date(Date.now() - BASI_MS) } } });
+  try { await prisma.pengaturan.create({ data: { kunci: KUNCI_BERJALAN, nilai: new Date().toISOString() } }); } catch (e) {
+    if ((e as { code?: string }).code === "P2002") throw new Error("Sinkron nilai EM sedang berjalan.");
+    throw e;
+  }
+}
+
 /** `sidikPratinjau` null hanya untuk jadwal otomatis. */
 export async function terapkanEm(oleh: string | null, sidikPratinjau: string | null, ambil: AmbilNilai = ambilNilai): Promise<number> {
-  if (berjalan) throw new Error("Sinkron nilai EM sedang berjalan.");
-  berjalan = true;
+  await kunciSinkron();
   try {
     const r = await rencanaEm(ambil);
     if (sidikPratinjau !== null && r.sidik !== sidikPratinjau) throw new Error("Sheet atau data EMAS berubah sejak pratinjau. Periksa ulang dulu.");
@@ -98,8 +109,12 @@ export async function terapkanEm(oleh: string | null, sidikPratinjau: string | n
       for (const u of r.ubah) {
         await prisma.alat.update({ where: { id: u.id }, data: { emFungsi: u.f, emRisiko: u.a, emPemeliharaan: u.m } });
         try { await perbaruiEm(u.id, SEBAB_SHEET, oleh ?? "Sinkron Google Sheets"); } catch (e) {
-          // Skor dikembalikan agar alat ini terpilih lagi pada sinkron berikutnya; riwayat dan jadwalnya tidak tertinggal.
-          await prisma.alat.update({ where: { id: u.id }, data: u.lama }).catch(() => console.error("[em-sheet] skor tidak dapat dikembalikan:", u.kode));
+          // Skor dikembalikan dan riwayat yang baru dibuat sinkron ini dihapus, agar alat ini terpilih lagi pada sinkron berikutnya
+          // dan riwayat terakhirnya tetap sesuai skor alat (status tervalidasinya pun tetap yang lama).
+          await prisma.$transaction([
+            prisma.riwayatEm.deleteMany({ where: { alatId: u.id, sebab: SEBAB_SHEET, id: { gt: u.riwayat ?? 0 } } }),
+            prisma.alat.update({ where: { id: u.id }, data: u.lama }),
+          ]).catch(() => console.error("[em-sheet] skor dan riwayat tidak dapat dikembalikan:", u.kode));
           throw e;
         }
         n++;
@@ -108,5 +123,5 @@ export async function terapkanEm(oleh: string | null, sidikPratinjau: string | n
       if (n) await audit("IMMS: sinkron nilai EM", { email: oleh, objek: `${n} dari ${r.ubah.length} alat`, detail: `${r.ubah.slice(0, n).filter((u) => u.tervalidasi).length} sebelumnya tervalidasi; ${r.ubah.slice(0, Math.min(n, 20)).map((u) => `${u.kode} ${u.dari} → F${u.f} A${u.a} M${u.m}`).join(", ")}${n > 20 ? ", …" : ""}` });
     }
     return n;
-  } finally { berjalan = false; }
+  } finally { await prisma.pengaturan.deleteMany({ where: { kunci: KUNCI_BERJALAN } }); }
 }
