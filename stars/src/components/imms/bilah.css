@@ -150,7 +150,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   .imms.imms:has(> .emas-bilah) .eb { --sisi-lebar: max(5vw, 18px, calc((100vw - var(--bl-ruang) - 1240px) / 2)); }
   .imms.imms:has(> .emas-bilah) .eb.et { --sisi-lebar: var(--tepi-layar); }
   .imms.imms:has(> .emas-bilah) .eb > :not(.eb-lokal) { border-right: var(--bl-ruang) solid transparent; background-origin: border-box; }
-  .imms.imms.imms:has(> .emas-bilah) .eb .eb-babak > div { bottom: auto; }
+  .imms.imms.imms:has(> .emas-bilah) .eb .eb-babak > div { bottom: auto; width: min(390px, 31%); } /* tidak menimpa gambar alat di layar tegak dan mode situs desktop di HP */
   .imms.imms:has(> .emas-bilah) .cms-simpan { bottom: 12px; }
   .imms:has(> .emas-bilah) .imms-samping { bottom: 10px !important; }
 
