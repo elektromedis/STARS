@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Boxes, Ellipsis, History, Home, LogIn, UserRound, Wrench, type LucideIcon } from "lucide-react";
+import { Boxes, Ellipsis, History, Home, LogIn, UserRound, Wrench, type LucideIcon } from "lucide-react";
 import { BilahEmas } from "./bilah";
 import { atau, type MenuCms } from "@/lib/emas-cms";
 
@@ -9,7 +9,6 @@ import { atau, type MenuCms } from "@/lib/emas-cms";
 export const MENU_DOCK: { label: string; href: string; ikon: LucideIcon; warna: string }[] = [
   { label: "Beranda", href: "/imms", ikon: Home, warna: "linear-gradient(#38bdf8,#2563eb)" },
   { label: "Inventaris", href: "/imms/inventaris", ikon: Boxes, warna: "linear-gradient(#a78bfa,#6d28d9)" },
-  { label: "Notifikasi", href: "/imms/notifikasi", ikon: Bell, warna: "linear-gradient(#fb7185,#dc2626)" },
   { label: "Akun Saya", href: "/imms/akun", ikon: UserRound, warna: "linear-gradient(#94a3b8,#475569)" },
 ];
 
