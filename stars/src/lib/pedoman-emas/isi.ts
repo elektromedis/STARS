@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["lapor"],
+    ubah: ["Tombol Scan QR di halaman Lapor kerusakan kini berwarna emas menyala supaya mudah ditemukan. Cara memakainya tetap."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["kuesioner"],
     ubah: ["Super Administrator bisa menutup kuesioner penelitian untuk sementara dan membukanya lagi. Jawaban yang tersimpan tidak berubah."],
   },
@@ -220,7 +225,7 @@ export const BAB: Bab[] = [
     isi: "Satu halaman dengan tiga bagian. Hanya nama alat, uraian kerusakan, dan nama pelapor yang wajib diisi. Isian yang sudah terisi diberi tanda Terisi berwarna hijau.",
     langkah: [
       { judul: "1. Scan atau cari", butir: [
-        "Scan stiker QR pada alat, atau ketik nama, merek, atau nomor seri lalu pilih dari daftar.",
+        "Tekan tombol emas Scan QR lalu arahkan kamera ke stiker QR pada alat. Bisa juga mengetik nama, merek, atau nomor seri, lalu pilih dari daftar.",
         "Alat yang tidak ada di daftar cukup diketik namanya.",
         "Unit kerja dan rincian lokasi boleh diisi agar teknisi cepat menemukan alatnya.",
       ] },
@@ -235,7 +240,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya saat laporan sudah mulai diisi memunculkan pertanyaan dulu, supaya isian tidak hilang tanpa sengaja."],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya saat laporan sudah mulai diisi memunculkan pertanyaan dulu, supaya isian tidak hilang tanpa sengaja.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
   },
   {
