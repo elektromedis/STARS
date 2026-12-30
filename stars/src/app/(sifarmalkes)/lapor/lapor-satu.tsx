@@ -11,6 +11,7 @@ import { TtdCoret } from "@/components/ttd-coret";
 import { PRIORITAS } from "@/lib/pemeliharaan";
 import { TERIMA_FOTO_LAPOR, TERIMA_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
+import { jagaLaporan } from "@/lib/lapor-jaga";
 import { bukaScan } from "@/lib/lokal";
 import { useTautanEmas } from "@/lib/tautan-emas";
 import { SuksesLapor } from "./sukses-lapor";
@@ -70,6 +71,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const selesai = useRef<HTMLDivElement>(null);
   const formulir = useRef<HTMLFormElement>(null);
   useEffect(() => (formulir.current ? pasangPapanKetik(formulir.current) : undefined), []);
+  useEffect(() => (diisi && kirim.tahap !== "selesai" ? jagaLaporan() : undefined), [diisi, kirim.tahap]);
   const ada = (s: string) => Boolean(s.trim());
 
   const sukses = kirim.tahap === "selesai" && kirim.ringkasan ? kirim.ringkasan : null;
