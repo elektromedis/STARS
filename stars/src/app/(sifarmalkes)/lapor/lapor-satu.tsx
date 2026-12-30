@@ -128,7 +128,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
       {/* Bagian 1: alat dan lokasi */}
       <section {...atributBagian(0)}>
-        {kepala(0, <button type="button" className="ls-pil" onClick={bukaScan}><ScanQrCode aria-hidden /> Scan QR</button>)}
+        {kepala(0, <button type="button" className="ls-pil ls-emas" onClick={bukaScan}><span className="ls-emas-cair" aria-hidden><i /><i /><i /><i /></span><ScanQrCode aria-hidden /> Scan QR</button>)}
         <div className="ls-isi">
           {pesanQr && <p className="ls-pesan" data-lebar="1"><ScanQrCode aria-hidden /> {pesanQr}</p>}
           {kandidat.length > 1 && (

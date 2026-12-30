@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["lapor"],
+    ubah: ["Tombol Scan QR di halaman Lapor kerusakan kini berwarna emas menyala supaya mudah ditemukan. Cara memakainya tetap."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi", "allies", "cms-tampilan"],
     ubah: ["Setelah petugas masuk, logo rumah sakit pindah dari Beranda ke kiri atas dan bergantian halus dengan logo EMAS.", "Di komputer, ikon bilah menu sama besar dan sama jaraknya, dan kacanya lebih bening.", "Di komputer, tombol Bantuan tidak lagi ada di menu atas setelah masuk akun. Bantuan ada di bilah menu dan di panel akun."],
   },
@@ -197,7 +202,7 @@ export const BAB: Bab[] = [
     isi: "Satu halaman dengan tiga bagian. Hanya nama alat, uraian kerusakan, dan nama pelapor yang wajib diisi. Isian yang sudah terisi diberi tanda Terisi berwarna hijau.",
     langkah: [
       { judul: "1. Scan atau cari", butir: [
-        "Scan stiker QR pada alat, atau ketik nama, merek, atau nomor seri lalu pilih dari daftar.",
+        "Tekan tombol emas Scan QR lalu arahkan kamera ke stiker QR pada alat. Bisa juga mengetik nama, merek, atau nomor seri, lalu pilih dari daftar.",
         "Alat yang tidak ada di daftar cukup diketik namanya.",
         "Unit kerja dan rincian lokasi boleh diisi agar teknisi cepat menemukan alatnya.",
       ] },
@@ -212,7 +217,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS."],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
   },
   {

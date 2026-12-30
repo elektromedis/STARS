@@ -1,5 +1,5 @@
 {
- "riwayat": 11,
+ "riwayat": 12,
  "bab": {
   "akun": "a352cdf6b8ed9589",
   "allies": "68f20d73613fd9b5",
@@ -15,7 +15,7 @@
   "kir": "dd3ccf32547b993d",
   "kuesioner": "f04210847b39bf33",
   "lacak": "f456f9aa1b727b6f",
-  "lapor": "ce1947edb0266928",
+  "lapor": "97ab82b649795bc9",
   "laporan": "0a4a6ac28d6132ce",
   "masuk": "4cb8c71d821dd52b",
   "mengenal": "f8a38920e20224c0",
@@ -35,7 +35,7 @@
  "berkas": {
   "app/(sifarmalkes)/lapor/isi-lapor.tsx": "c4e3a67b6d973311",
   "app/(sifarmalkes)/lapor/lapor-form.tsx": "f7d8ee5c3ac56b5f",
-  "app/(sifarmalkes)/lapor/lapor-satu.tsx": "499c84ca03f2fdf1",
+  "app/(sifarmalkes)/lapor/lapor-satu.tsx": "4ba8e83835349849",
   "app/(sifarmalkes)/lapor/page.tsx": "17b294dac54c27dd",
   "app/(sifarmalkes)/lapor/pakai-lapor.ts": "73aefdca2496f7a9",
   "app/(sifarmalkes)/lapor/panduan-lapor.tsx": "ec9f5073f4e34b48",
@@ -235,10 +235,6 @@
   "lib/wajib-sandi.ts": "69187e5fe379e394"
  },
  "tanpaDampak": {
-  "app/(sifarmalkes)/lapor/lapor-satu.tsx": {
-   "sidik": "499c84ca03f2fdf1",
-   "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
-  },
   "app/api/imms/keluhan/route.ts": {
    "sidik": "03b74ba8e0788b6f",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
