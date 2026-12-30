@@ -34,7 +34,7 @@ export function BilahEmas({ menu, mati }: { menu?: Record<string, MenuCms>; mati
   if (!n) return null;
   return (
     <nav ref={ref} className="emas-bilah" aria-label="Menu cepat EMAS" data-polos={tengah < 0 ? "1" : undefined} style={{ "--n": n, "--k": tengah, "--di": Math.max(kini, 0) } as CSSProperties}>
-      <span className="bl-bayang" aria-hidden><i /></span><span className="bl-kaca" aria-hidden /><span className="bl-tepi" aria-hidden />
+      <span className="bl-bayang" aria-hidden><i /></span><span className="bl-kabur" aria-hidden /><span className="bl-kabur bl-tonjol" aria-hidden /><span className="bl-kaca" aria-hidden /><span className="bl-tepi" aria-hidden />
       <span className="bl-lensa" data-ada={kini < 0 ? undefined : "1"} aria-hidden><i /></span>
       {isi.map(({ href, label }, i) => {
         const Ikon = IKON[href];
