@@ -38,18 +38,18 @@ html.dark .emas-bilah {
 @supports (clip-path: shape(from 0 0, hline to 1px, close)) {
   .emas-bilah {
     --bl-jalur: 0 calc(var(--bl-naik) + var(--bl-r)), curve to var(--bl-r) var(--bl-naik) with 0 calc(var(--bl-naik) + var(--bl-r) * .4) / calc(var(--bl-r) * .4) var(--bl-naik),
-      hline to calc(var(--bl-c) - 62px), curve to var(--bl-c) 0px with calc(var(--bl-c) - 38px) var(--bl-naik) / calc(var(--bl-c) - 34px) 0px,
-      curve to calc(var(--bl-c) + 62px) var(--bl-naik) with calc(var(--bl-c) + 34px) 0px / calc(var(--bl-c) + 38px) var(--bl-naik), hline to calc(100% - var(--bl-r)),
+      hline to calc(var(--bl-c) - 52px), curve to var(--bl-c) 0px with calc(var(--bl-c) - 40px) var(--bl-naik) / calc(var(--bl-c) - 34px) 0px,
+      curve to calc(var(--bl-c) + 52px) var(--bl-naik) with calc(var(--bl-c) + 34px) 0px / calc(var(--bl-c) + 40px) var(--bl-naik), hline to calc(100% - var(--bl-r)),
       curve to 100% calc(var(--bl-naik) + var(--bl-r)) with calc(100% - var(--bl-r) * .4) var(--bl-naik) / 100% calc(var(--bl-naik) + var(--bl-r) * .4), vline to 100%, hline to 0px;
     --bl-jalur-dalam: 100% calc(var(--bl-naik) + var(--bl-r)),
       curve to calc(100% - var(--bl-r)) calc(var(--bl-naik) + 1.25px) with calc(100% - 1px) calc(var(--bl-naik) + var(--bl-r) * .45) / calc(100% - var(--bl-r) * .45) calc(var(--bl-naik) + 1.25px),
-      hline to calc(var(--bl-c) + 62px), curve to var(--bl-c) 1.25px with calc(var(--bl-c) + 37px) calc(var(--bl-naik) + 1.25px) / calc(var(--bl-c) + 33px) 1.25px,
-      curve to calc(var(--bl-c) - 62px) calc(var(--bl-naik) + 1.25px) with calc(var(--bl-c) - 33px) 1.25px / calc(var(--bl-c) - 37px) calc(var(--bl-naik) + 1.25px), hline to var(--bl-r),
+      hline to calc(var(--bl-c) + 52px), curve to var(--bl-c) 1.25px with calc(var(--bl-c) + 39px) calc(var(--bl-naik) + 1.25px) / calc(var(--bl-c) + 33px) 1.25px,
+      curve to calc(var(--bl-c) - 52px) calc(var(--bl-naik) + 1.25px) with calc(var(--bl-c) - 33px) 1.25px / calc(var(--bl-c) - 39px) calc(var(--bl-naik) + 1.25px), hline to var(--bl-r),
       curve to 0px calc(var(--bl-naik) + var(--bl-r)) with calc(var(--bl-r) * .45) calc(var(--bl-naik) + 1.25px) / 1px calc(var(--bl-naik) + var(--bl-r) * .45);
   }
   .emas-bilah:not([data-polos]) > :is(.bl-bayang, .bl-kaca, .bl-tepi) { inset: calc(-1 * var(--bl-naik)) 0 0; border-radius: 0; box-shadow: none; }
   .emas-bilah:not([data-polos]) > .bl-kaca { clip-path: shape(from var(--bl-jalur), close); }
-  .emas-bilah:not([data-polos]) > .bl-tonjol { display: block; inset: calc(-1 * var(--bl-naik)) auto auto calc(var(--bl-c) - 38px); width: 76px; height: var(--bl-naik); border-radius: 38px 38px 0 0 / 100% 100% 0 0; }
+  .emas-bilah:not([data-polos]) > .bl-tonjol { display: block; inset: calc(-1 * var(--bl-naik)) auto auto calc(var(--bl-c) - 39px); width: 78px; height: var(--bl-naik); border-radius: 39px 39px 0 0 / 100% 100% 0 0; }
   /* Bayangan hanya di LUAR bilah. Kalau ikut di bawah kaca, kacanya jadi kelabu dan keruh. */
   .emas-bilah:not([data-polos]) > .bl-bayang { clip-path: shape(evenodd from -60px -60px, hline to calc(100% + 60px), vline to calc(100% + 60px), hline to -60px, close, move to var(--bl-jalur), close); }
   .emas-bilah:not([data-polos]) > .bl-bayang i { border-radius: 0; box-shadow: none; filter: blur(9px); }
@@ -120,21 +120,21 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
       --bl-jalur: calc(var(--bl-naik) + var(--bl-r)) 0px, hline to calc(100% - var(--bl-r)), curve to 100% var(--bl-r) with calc(100% - var(--bl-r) * .4) 0px / 100% calc(var(--bl-r) * .4),
         vline to calc(100% - var(--bl-r)), curve to calc(100% - var(--bl-r)) 100% with 100% calc(100% - var(--bl-r) * .4) / calc(100% - var(--bl-r) * .4) 100%,
         hline to calc(var(--bl-naik) + var(--bl-r)),
-        curve to var(--bl-naik) calc(100% - var(--bl-r)) with calc(var(--bl-naik) + var(--bl-r) * .4) 100% / var(--bl-naik) calc(100% - var(--bl-r) * .4), vline to calc(var(--bl-c) + 60px),
-        curve to 0px var(--bl-c) with var(--bl-naik) calc(var(--bl-c) + 37px) / 0px calc(var(--bl-c) + 33px),
-        curve to var(--bl-naik) calc(var(--bl-c) - 60px) with 0px calc(var(--bl-c) - 33px) / var(--bl-naik) calc(var(--bl-c) - 37px), vline to var(--bl-r),
+        curve to var(--bl-naik) calc(100% - var(--bl-r)) with calc(var(--bl-naik) + var(--bl-r) * .4) 100% / var(--bl-naik) calc(100% - var(--bl-r) * .4), vline to calc(var(--bl-c) + 50px),
+        curve to 0px var(--bl-c) with var(--bl-naik) calc(var(--bl-c) + 38px) / 0px calc(var(--bl-c) + 33px),
+        curve to var(--bl-naik) calc(var(--bl-c) - 50px) with 0px calc(var(--bl-c) - 33px) / var(--bl-naik) calc(var(--bl-c) - 38px), vline to var(--bl-r),
         curve to calc(var(--bl-naik) + var(--bl-r)) 0px with var(--bl-naik) calc(var(--bl-r) * .4) / calc(var(--bl-naik) + var(--bl-r) * .4) 0px;
       --bl-jalur-dalam: calc(var(--bl-naik) + var(--bl-r)) 1.25px, hline to calc(100% - var(--bl-r)),
         curve to calc(100% - 1.25px) var(--bl-r) with calc(100% - var(--bl-r) * .45) 1.25px / calc(100% - 1.25px) calc(var(--bl-r) * .45), vline to calc(100% - var(--bl-r)),
         curve to calc(100% - var(--bl-r)) calc(100% - 1.25px) with calc(100% - 1.25px) calc(100% - var(--bl-r) * .45) / calc(100% - var(--bl-r) * .45) calc(100% - 1.25px),
         hline to calc(var(--bl-naik) + var(--bl-r)),
         curve to calc(var(--bl-naik) + 1.25px) calc(100% - var(--bl-r)) with calc(var(--bl-naik) + var(--bl-r) * .45) calc(100% - 1.25px) / calc(var(--bl-naik) + 1.25px) calc(100% - var(--bl-r) * .45),
-        vline to calc(var(--bl-c) + 60px), curve to 1.25px var(--bl-c) with calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) + 36px) / 1.25px calc(var(--bl-c) + 32px),
-        curve to calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) - 60px) with 1.25px calc(var(--bl-c) - 32px) / calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) - 36px), vline to var(--bl-r),
+        vline to calc(var(--bl-c) + 50px), curve to 1.25px var(--bl-c) with calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) + 37px) / 1.25px calc(var(--bl-c) + 32px),
+        curve to calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) - 50px) with 1.25px calc(var(--bl-c) - 32px) / calc(var(--bl-naik) + 1.25px) calc(var(--bl-c) - 37px), vline to var(--bl-r),
         curve to calc(var(--bl-naik) + var(--bl-r)) 1.25px with calc(var(--bl-naik) + 1.25px) calc(var(--bl-r) * .45) / calc(var(--bl-naik) + var(--bl-r) * .45) 1.25px;
     }
     .emas-bilah:not([data-polos]) > :is(.bl-bayang, .bl-kaca, .bl-tepi) { inset: 0 0 0 calc(-1 * var(--bl-naik)); }
-    .emas-bilah:not([data-polos]) > .bl-tonjol { inset: calc(var(--bl-c) - 37px) auto auto calc(-1 * var(--bl-naik)); width: var(--bl-naik); height: 74px; border-radius: 100% 0 0 100% / 37px 0 0 37px; }
+    .emas-bilah:not([data-polos]) > .bl-tonjol { inset: calc(var(--bl-c) - 38px) auto auto calc(-1 * var(--bl-naik)); width: var(--bl-naik); height: 76px; border-radius: 100% 0 0 100% / 38px 0 0 38px; }
     .emas-bilah:not([data-polos]) > .bl-tepi { background: linear-gradient(170deg, var(--bl-tepi1), var(--bl-tepi2) 26%, var(--bl-tepi1) 50%, var(--bl-tepi2) 74%, var(--bl-tepi1)); clip-path: shape(evenodd from var(--bl-jalur), close, move to var(--bl-jalur-dalam), close); }
   }
 
