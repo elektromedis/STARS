@@ -48,7 +48,7 @@ export function LembarInspeksi({ id, aksi, template, batas }: { id: number; aksi
   );
   const nada = k.laik == null ? "var(--kuning)" : k.laik ? "var(--hijau)" : "var(--merah)";
   return (
-    <FormAksi aksi={aksi} className="grid gap-4 md:grid-cols-2" aria-label="Formulir inspeksi">
+    <FormAksi aksi={aksi} sukses="Hasil inspeksi tersimpan." className="grid gap-4 md:grid-cols-2" aria-label="Formulir inspeksi">
       <input type="hidden" name="id" value={id} /><input type="hidden" name="template" value={template ?? ""} />
       <div><span className="lbl">1. Keberadaan alat</span>{pil("keberadaan", ["Ada", "Tidak ada"])}</div>
       {ada && <>

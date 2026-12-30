@@ -82,8 +82,8 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         <p className="mt-2"><span className="emas-slogan">{atau(c.identitas.kepanjangan, B.kepanjangan)}</span></p>
         <p className="mt-2"><span className="emas-motto-wadah"><span className="emas-motto">{tagline}</span></span></p>
         {(c.identitas.instansi || c.tampilan.logoInstansi) && (
-          <p className="emas-instansi redup">
-            {c.tampilan.logoInstansi && <span className="emas-instansi-3d"><img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" /></span>}
+          <p className="emas-instansi redup" data-di-kepala={(masuk && !c.identitas.instansi) || undefined}>
+            {c.tampilan.logoInstansi && <span className="emas-instansi-3d" data-di-kepala={masuk || undefined}><img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} className="emas-logo-cms" /></span>}
             {c.identitas.instansi && <span>{c.identitas.instansi}</span>}
           </p>
         )}

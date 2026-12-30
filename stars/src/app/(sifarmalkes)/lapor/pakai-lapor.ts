@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSaranAlat, type AlatSaran } from "@/components/pemeliharaan/cari-alat";
+import { laporanDiisi, type KeadaanLapor } from "@/lib/lapor-isian";
 import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
 import { tambahLaporanSaya } from "@/lib/lokal";
 import type { RingkasanLapor } from "./sukses-lapor";
@@ -56,6 +57,10 @@ export function usePakaiLapor({ units, lokasi: daftarLokasi, kandidat = [] }: Pi
   const [pesanMedia, setPesanMedia] = useState<string | null>(null);
   const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
   const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "", kontak: "" });
+
+  const keadaan: KeadaanLapor = { alatId: alat?.id ?? null, namaAlat, unit: unitTeks, lokasi, ...isian, caraTtd, foto, video, ttd };
+  const [keadaanAwal] = useState(keadaan); // termasuk yang terisi otomatis dari tautan QR
+  const diisi = laporanDiisi(keadaan, keadaanAwal);
 
   const fotoUrl = useMemo(() => (foto ? URL.createObjectURL(foto) : null), [foto]);
   const videoUrl = useMemo(() => (video ? URL.createObjectURL(video) : null), [video]);
@@ -152,6 +157,6 @@ export function usePakaiLapor({ units, lokasi: daftarLokasi, kandidat = [] }: Pi
     unitId, setUnitId, unitTeks, setUnitTeks, unitSalah, setUnitSalah, saranUnit, ketikUnit, namaUnitTerpilih, namaUnit, unitTidakDikenal, tolakUnit,
     lokasi, setLokasi, setLokasiDariAlat, saranLokasi,
     foto, setFoto, fotoUrl, pilihFoto, video, setVideo, videoUrl, pilihVideo, pesanMedia,
-    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, setKirim, kirimData,
+    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, setKirim, kirimData, diisi,
   };
 }

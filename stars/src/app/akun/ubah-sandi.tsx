@@ -4,10 +4,12 @@ import { startTransition, useActionState, useEffect, useRef } from "react";
 import { CheckCircle2, KeyRound, Loader2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useKabar } from "@/components/imms/pakai-kabar";
 import { ubahSandiSendiri, type StatusSandi } from "./actions";
 
 export function UbahSandi() {
   const [st, aksi, pending] = useActionState<StatusSandi, FormData>(ubahSandiSendiri, undefined);
+  useKabar(st);
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => { if (st?.ok) ref.current?.reset(); }, [st]);
   return (

@@ -1,0 +1,232 @@
+/* Bilah menu EMAS setelah masuk akun (bilah.tsx), semua versi tampilan.
+   Bawaan = HP dan tablet tegak: menempel di tepi bawah, tombol Pindai menonjol dari lengkungan di tengah.
+   Layar lebar atau HP mendatar: berdiri di sisi kanan, lurus tanpa tonjolan; semua ikon satu garis, sama besar, dan sama jaraknya. Kacanya paling bening.
+   Blur asli ada di .bl-kabur, dibentuk dengan border-radius saja: badan bilah dan setengah elips di belakang tombol Pindai. Jangan dipotong dengan clip-path:
+   di Chrome, blur yang dipotong clip-path muncul sebagai kotak persegi bila ada wadah bersudut bulat di luarnya. Lengkungan halusnya digambar warna di .bl-kaca.
+   --n jumlah tombol, --k letak Pindai, --di letak halaman aktif (dari bilah.tsx). */
+
+:is(.emas-bilah, .bl-atas) {
+  --bl-isi: 40%; --bl-dasar: #fbfdff; --bl-ink: #0b1614; --bl-nyala: #1238b0;
+  --bl-kabur: blur(7px) saturate(190%) contrast(.66) brightness(1.2);
+  --bl-kilau: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .08) 36%, transparent 68%, rgba(255, 255, 255, .26));
+  --bl-tepi1: #fff; --bl-tepi2: rgba(255, 255, 255, .55); --bl-garis: rgba(12, 38, 66, .3); --bl-lensa: rgba(255, 255, 255, .66); --bl-bayang: rgba(10, 28, 56, .4);
+}
+.emas-bilah {
+  --bl-t: 58px; --bl-naik: 26px; --bl-r: 22px; --bl-aman: env(safe-area-inset-bottom, 0px);
+  --bl-c: calc((var(--k) + .5) * 100% / var(--n));
+  position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; display: flex; height: calc(var(--bl-t) + var(--bl-aman)); padding-bottom: var(--bl-aman);
+  color: var(--bl-ink); transition: transform .28s cubic-bezier(.32, .08, .24, 1), visibility .28s; -webkit-tap-highlight-color: transparent;
+}
+html.dark :is(.emas-bilah, .bl-atas) {
+  --bl-isi: 40%; --bl-dasar: #14202a; --bl-ink: #f6faf9; --bl-nyala: #e6edff;
+  --bl-kabur: blur(7px) saturate(200%) brightness(.52);
+  --bl-kilau: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 36%, transparent 68%, rgba(255, 255, 255, .07));
+  --bl-tepi1: rgba(255, 255, 255, .62); --bl-tepi2: rgba(255, 255, 255, .18); --bl-garis: rgba(0, 0, 0, .7); --bl-lensa: rgba(255, 255, 255, .13); --bl-bayang: rgba(0, 0, 0, .6);
+}
+.imms[data-versi="3.0.0"] :is(.emas-bilah, .bl-atas) { --bl-isi: calc(30% + var(--kadar, .5) * 24%); } /* ikut geseran Kadar kaca */
+.emas-bilah[data-ketik] { transform: translateY(calc(100% + var(--bl-naik))); visibility: hidden; }
+
+/* ---------- lapisan kaca ----------
+   Bening: isi halaman yang lewat di belakang bilah tetap tampak warnanya. Kontras latar dimampatkan di --bl-kabur (hitam jadi kelabu di tema terang,
+   putih jadi kelabu di tema gelap), jadi tulisan tetap terbaca di atas foto atau blok warna apa pun tanpa menebalkan kacanya. */
+:is(.emas-bilah, .bl-atas) > :is(.bl-bayang, .bl-kabur, .bl-kaca, .bl-tepi) { position: absolute; inset: 0; pointer-events: none; border-radius: var(--bl-r) var(--bl-r) 0 0; }
+.bl-kaca { background: var(--bl-kilau), color-mix(in srgb, var(--bl-dasar) var(--bl-isi), transparent); }
+.bl-kabur { -webkit-backdrop-filter: var(--bl-kabur); backdrop-filter: var(--bl-kabur); } .emas-bilah > .bl-tonjol, .bl-atas > i { display: none; } .bl-lensa-svg { position: absolute; pointer-events: none; }
+.bl-tepi { box-shadow: inset 0 1px 0 var(--bl-tepi1), 0 -.75px 0 var(--bl-garis); }
+.bl-bayang i { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 2px 20px var(--bl-bayang); }
+
+/* Lengkungan di sekitar tombol tengah. Browser tanpa shape() memakai bilah lurus; tombolnya tetap menonjol.
+   --bl-jalur garis luar bilah, --bl-jalur-dalam garis yang sama masuk 1,25px. Hanya untuk bilah di bawah; di sisi kanan bilahnya lurus. */
+@media screen and (max-width: 899.98px) and (min-height: 500.02px), screen and (max-width: 639.98px) {
+@supports (clip-path: shape(from 0 0, hline to 1px, close)) {
+  .emas-bilah {
+    --bl-jalur: 0 calc(var(--bl-naik) + var(--bl-r)), curve to var(--bl-r) var(--bl-naik) with 0 calc(var(--bl-naik) + var(--bl-r) * .4) / calc(var(--bl-r) * .4) var(--bl-naik),
+      hline to calc(var(--bl-c) - 52px), curve to var(--bl-c) 0px with calc(var(--bl-c) - 40px) var(--bl-naik) / calc(var(--bl-c) - 34px) 0px,
+      curve to calc(var(--bl-c) + 52px) var(--bl-naik) with calc(var(--bl-c) + 34px) 0px / calc(var(--bl-c) + 40px) var(--bl-naik), hline to calc(100% - var(--bl-r)),
+      curve to 100% calc(var(--bl-naik) + var(--bl-r)) with calc(100% - var(--bl-r) * .4) var(--bl-naik) / 100% calc(var(--bl-naik) + var(--bl-r) * .4), vline to 100%, hline to 0px;
+    --bl-jalur-dalam: 100% calc(var(--bl-naik) + var(--bl-r)),
+      curve to calc(100% - var(--bl-r)) calc(var(--bl-naik) + 1.25px) with calc(100% - 1px) calc(var(--bl-naik) + var(--bl-r) * .45) / calc(100% - var(--bl-r) * .45) calc(var(--bl-naik) + 1.25px),
+      hline to calc(var(--bl-c) + 52px), curve to var(--bl-c) 1.25px with calc(var(--bl-c) + 39px) calc(var(--bl-naik) + 1.25px) / calc(var(--bl-c) + 33px) 1.25px,
+      curve to calc(var(--bl-c) - 52px) calc(var(--bl-naik) + 1.25px) with calc(var(--bl-c) - 33px) 1.25px / calc(var(--bl-c) - 39px) calc(var(--bl-naik) + 1.25px), hline to var(--bl-r),
+      curve to 0px calc(var(--bl-naik) + var(--bl-r)) with calc(var(--bl-r) * .45) calc(var(--bl-naik) + 1.25px) / 1px calc(var(--bl-naik) + var(--bl-r) * .45);
+  }
+  .emas-bilah:not([data-polos]) > :is(.bl-bayang, .bl-kaca, .bl-tepi) { inset: calc(-1 * var(--bl-naik)) 0 0; border-radius: 0; box-shadow: none; }
+  .emas-bilah:not([data-polos]) > .bl-kaca { clip-path: shape(from var(--bl-jalur), close); }
+  .emas-bilah:not([data-polos]) > .bl-tonjol { display: block; inset: calc(-1 * var(--bl-naik)) auto auto calc(var(--bl-c) - 39px); width: 78px; height: var(--bl-naik); border-radius: 39px 39px 0 0 / 100% 100% 0 0; }
+  /* Bayangan hanya di LUAR bilah. Kalau ikut di bawah kaca, kacanya jadi kelabu dan keruh. */
+  .emas-bilah:not([data-polos]) > .bl-bayang { clip-path: shape(evenodd from -60px -60px, hline to calc(100% + 60px), vline to calc(100% + 60px), hline to -60px, close, move to var(--bl-jalur), close); }
+  .emas-bilah:not([data-polos]) > .bl-bayang i { border-radius: 0; box-shadow: none; filter: blur(9px); }
+  .emas-bilah:not([data-polos]) > .bl-bayang i::before { content: ""; position: absolute; inset: 0; background: var(--bl-bayang); clip-path: shape(from var(--bl-jalur), close); }
+  /* Tepi terang setebal 1,25px yang mengikuti lengkungan */
+  .emas-bilah:not([data-polos]) > .bl-tepi { background: linear-gradient(90deg, var(--bl-tepi2), var(--bl-tepi1) 22%, var(--bl-tepi2) 40%, var(--bl-tepi1) 50%, var(--bl-tepi2) 62%, var(--bl-tepi1) 80%, var(--bl-tepi2)); clip-path: shape(evenodd from var(--bl-jalur), close, move to var(--bl-jalur-dalam), vline to calc(100% + 2px), hline to 100%, close); }
+}
+}
+
+/* ---------- tombol ---------- */
+.bl-item { position: relative; flex: 1 1 0; min-width: 44px; height: var(--bl-t); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 2px 0; border: 0; background: none; color: inherit; font-size: 11px; font-weight: 550; line-height: 14px; letter-spacing: .01em; text-decoration: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.bl-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bl-ikon { position: relative; display: grid; place-items: center; width: 26px; height: 24px; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+.bl-ikon svg { width: 23px; height: 23px; stroke-width: 1.9; }
+.bl-item[aria-current] { color: var(--bl-nyala); font-weight: 700; } .bl-item[aria-current] .bl-ikon svg { stroke-width: 2.3; }
+.bl-item:active .bl-ikon, .bl-pindai:active .bl-bulat { transform: scale(.9); }
+.imms .emas-bilah .bl-item:focus-visible { outline: 3px solid var(--bl-nyala); outline-offset: -3px; border-radius: 16px; }
+
+/* Penanda halaman aktif: lensa kaca kecil yang meluncur ke tombol yang dibuka */
+.bl-lensa { position: absolute; left: 0; top: 0; width: calc(100% / var(--n)); height: var(--bl-t); padding: 3px 5px 4px; opacity: 0; pointer-events: none; transform: translateX(calc(var(--di) * 100%)); transition: transform .5s cubic-bezier(.3, 1.3, .45, 1), opacity .2s; }
+.bl-lensa[data-ada] { opacity: 1; }
+.bl-lensa i { display: block; width: 100%; height: 100%; max-width: 84px; margin: auto; border-radius: 17px; background: linear-gradient(180deg, var(--bl-lensa), transparent 140%); box-shadow: inset 0 1px 0 var(--bl-tepi1), inset 0 -1px 0 var(--bl-tepi2), 0 0 0 .75px color-mix(in srgb, var(--bl-garis) 55%, transparent), 0 4px 12px -6px var(--bl-bayang); }
+
+/* Tombol tengah bilah bawah. Di sisi kanan ia sama dengan tombol lain. */
+.bl-bulat { display: grid; place-items: center; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+@media screen and (max-width: 899.98px) and (min-height: 500.02px), screen and (max-width: 639.98px) {
+  .bl-pindai { padding: 0; } .bl-pindai .bl-label { position: absolute; left: 0; right: 0; top: 35px; text-align: center; }
+  .bl-bulat { position: absolute; left: 50%; top: -20px; width: 52px; height: 52px; margin-left: -26px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: radial-gradient(90% 70% at 32% 14%, rgba(255, 255, 255, .55), transparent 58%), linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(0, 0, 0, .14)), var(--aksen, #1f56f0); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -6px 12px -6px rgba(0, 0, 0, .4), 0 0 0 .75px rgba(8, 30, 90, .45), 0 8px 16px -8px var(--aksen, #1f56f0); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+  .bl-bulat svg { width: 25px; height: 25px; stroke-width: 2.1; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); }
+}
+@media (hover: hover) { .bl-item:hover .bl-ikon { transform: scale(1.12); } .bl-pindai:hover .bl-bulat { transform: scale(1.06); } }
+
+/* ---------- ruang yang disisakan halaman (bilah di bawah) ---------- */
+.imms:has(> .emas-bilah) { --bl-ruang-bawah: calc(104px + env(safe-area-inset-bottom, 0px)); }
+@media screen { .imms:has(> .emas-bilah) .imms-gulir, .imms.imms.imms.imms:has(> .emas-bilah) > .emas-publik { padding-bottom: var(--bl-ruang-bawah) !important; } }
+.imms:has(> .emas-bilah) .emas-hakcipta { padding-bottom: 12px; }
+.imms[data-versi="3.0.0"]:has(> .emas-bilah) .eb-kaki { padding-bottom: 44px; }
+.imms.imms:has(> .emas-bilah) .cms-simpan { bottom: calc(94px + env(safe-area-inset-bottom, 0px)); }
+.imms.imms:has(> .emas-bilah) .eb { --bawah-hp: 96px; }
+.imms.imms.imms:has(> .emas-bilah) .eb .eb-babak > div { bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
+.imms.imms.imms:has(> .emas-bilah) > :is(.emas-aksi, .emas-aksi[data-hp-buka]) { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.imms:has(> .emas-bilah) .imms-samping { bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; }
+/* 4.0.0 dan 5.0.0: kolom tombol kecil di kanan (etalase.css) naik di atas bilah */
+body:has(.imms[data-etalase] > .emas-bilah) { --ta-dasar: 96px; }
+body:has(.imms[data-etalase] > .emas-bilah):has(.cms-simpan, .dek-simpan[data-berubah]) { --ta-dasar: 172px; }
+.imms.imms.imms[data-etalase]:has(> .emas-bilah) > .emas-aksi { bottom: calc(var(--ta-dasar) + env(safe-area-inset-bottom, 0px)); }
+/* ALLIES yang sedang lepas dari logo berhenti di atas bilah */
+body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 833px) { .imms:has(> .emas-bilah) .ej section.eb-dekat { height: clamp(520px, calc(100dvh - 160px), 740px); } }
+
+/* ---------- laptop, dan HP mendatar: berdiri di sisi kanan ---------- */
+@media screen and (min-width: 900px), screen and (min-width: 640px) and (max-height: 500px) {
+  .emas-bilah {
+    --bl-t: 64px; --bl-l: 70px; --bl-r: 26px; --bl-pad: 8px; --bl-kanan: max(22px, env(safe-area-inset-right, 0px)); --bl-atas: 62px; --bl-dasar-kolom: 24px;
+    left: auto; right: var(--bl-kanan); bottom: auto; top: calc(var(--bl-atas) + (100dvh - var(--bl-atas) - var(--bl-dasar-kolom)) / 2); translate: 0 -50%;
+    flex-direction: column; width: var(--bl-l); height: auto; padding: var(--bl-pad) 0;
+  }
+  :is(.emas-bilah, .bl-atas) {
+    /* Kaca paling bening: warnanya hampir hanya warna halaman di belakangnya. Bentuknya terlihat dari tepi, kilau, dan biasnya (--bl-bias, bilah.tsx), bukan dari cat putih. */
+    --bl-isi: 10%; --bl-kabur: var(--bl-bias, blur(3px)) saturate(170%) contrast(.9) brightness(1.04); --bl-lingkar: rgba(255, 255, 255, .95); --bl-lensa: rgba(255, 255, 255, .42);
+    --bl-kilau: radial-gradient(120% 34% at 22% 0, rgba(255, 255, 255, .55), transparent 70%), radial-gradient(110% 26% at 80% 100%, rgba(255, 255, 255, .4), transparent 70%), linear-gradient(90deg, rgba(20, 60, 120, .07), transparent 26%, transparent 74%, rgba(20, 60, 120, .09));
+  }
+  html.dark :is(.emas-bilah, .bl-atas) {
+    --bl-isi: 12%; --bl-kabur: var(--bl-bias, blur(3px)) saturate(180%) contrast(.9) brightness(.8); --bl-lingkar: rgba(0, 0, 0, .85); --bl-lensa: rgba(255, 255, 255, .1);
+    --bl-kilau: radial-gradient(120% 34% at 22% 0, rgba(255, 255, 255, .2), transparent 70%), radial-gradient(110% 26% at 80% 100%, rgba(255, 255, 255, .12), transparent 70%), linear-gradient(90deg, rgba(255, 255, 255, .05), transparent 26%, transparent 74%, rgba(255, 255, 255, .06));
+  }
+  .imms[data-versi="3.0.0"] :is(.emas-bilah, .bl-atas) { --bl-isi: calc(var(--kadar, .5) * 22%); }
+  .emas-bilah[data-ketik] { transform: none; visibility: visible; }
+  .emas-bilah > :is(.bl-bayang, .bl-kabur, .bl-kaca, .bl-tepi) { border-radius: var(--bl-r); }
+  /* Tepi kaca: garis terang yang menyala di dua sudut berseberangan, lalu tebal kaca di sisi dalamnya */
+  .bl-tepi { box-shadow: 0 0 0 .75px var(--bl-garis), inset 0 0 9px 1px var(--bl-tepi2), inset 0 -10px 14px -12px var(--bl-bayang); }
+  .bl-tepi::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: linear-gradient(155deg, var(--bl-tepi1) 6%, transparent 34%, transparent 64%, var(--bl-tepi1) 95%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .bl-bayang i { box-shadow: 0 10px 26px -10px var(--bl-bayang), 0 2px 6px -2px color-mix(in srgb, var(--bl-bayang) 50%, transparent); }
+  .bl-item { flex: none; width: 100%; padding-top: 11px; }
+  .bl-lensa { width: 100%; top: var(--bl-pad); padding: 3px 5px; transform: translateY(calc(var(--di) * 100%)); }
+  .bl-bulat { width: 26px; height: 24px; } .bl-bulat svg { width: 23px; height: 23px; stroke-width: 1.9; }
+  /* Kacanya bening, jadi ikon menyesuaikan latar di belakangnya (data-latar, aksi-emas.tsx) dan bertepi tipis supaya tetap terbaca di atas foto. */
+  .bl-item :is(.bl-ikon, .bl-bulat) svg { filter: drop-shadow(0 0 1px var(--bl-lingkar)) drop-shadow(0 0 2.5px var(--bl-lingkar)); transition: color .25s; } .bl-label { text-shadow: 0 0 3px var(--bl-lingkar); }
+  html:not(.dark, .a11y-kontras-tinggi, .a11y-kontras-gelap) :is(.emas-bilah .bl-item, .bl-atas)[data-latar="gelap"] { --bl-nyala: #fff; --bl-lingkar: rgba(0, 0, 0, .75); color: #fff; }
+  html.dark:not(.a11y-kontras-tinggi, .a11y-kontras-gelap) :is(.emas-bilah .bl-item, .bl-atas)[data-latar="terang"] { --bl-nyala: #1238b0; --bl-lingkar: rgba(255, 255, 255, .9); color: #0b1614; }
+
+  /* Tempat bilah per versi: di bawah kepala dan di atas kolom tombol kecil, tidak menindih bilah gulir (jendela 1.0.0 menjorok 14px). */
+  .imms[data-versi="1.0.0"] .emas-bilah { --bl-kanan: 38px; --bl-atas: 106px; --bl-dasar-kolom: 78px; }
+  .imms[data-versi="2.0.0"] .emas-bilah { --bl-dasar-kolom: 78px; }
+  .imms[data-versi="3.0.0"] .emas-bilah { --bl-dasar-kolom: 78px; }
+  .imms[data-etalase] .emas-bilah { --bl-atas: 54px; --bl-dasar-kolom: 72px; }
+
+  .imms:has(> .emas-bilah) { --bl-ruang: calc(116px + env(safe-area-inset-right, 0px)); --bl-ruang-bawah: 48px; }
+  .imms.imms.imms.imms:has(> .emas-bilah) .imms-gulir:not(:has(.eb)) { padding-right: var(--bl-ruang) !important; }
+  .imms.imms.imms.imms:has(> .emas-bilah) > .emas-publik { padding-right: var(--bl-ruang); } /* Lapor dan Lacak: isinya tidak masuk ke belakang bilah */
+  .imms:has(> .emas-bilah) .imms-gulir:has(.eb) { padding-bottom: 0 !important; }
+  .imms:has(> .emas-bilah) .imms-gulir:has(.eb) > :is(.emas-tamu, .emas-bilah-info, .emas-petunjuk) { margin-right: var(--bl-ruang); }
+  .imms:has(> .emas-bilah) .imms-gulir:has(.eb) > .emas-hakcipta { padding: 14px max(22px, calc(656px - 50vw)) 28px; }
+  /* Beranda: tiap bagian menyisakan kolom kosong untuk bilah lewat bingkai kanan yang bening. Warna latarnya tetap sampai ke tepi layar,
+     tetapi tulisan, kartu geser, gambar, dan tombolnya tidak bisa masuk ke belakang bilah. Berlaku untuk bagian baru tanpa aturan tambahan. */
+  .imms.imms:has(> .emas-bilah) .eb { --sisi-lebar: max(5vw, 18px, calc((100vw - var(--bl-ruang) - 1240px) / 2)); }
+  .imms.imms:has(> .emas-bilah) .eb.et { --sisi-lebar: var(--tepi-layar); }
+  .imms.imms:has(> .emas-bilah) .eb > :not(.eb-lokal) { border-right: var(--bl-ruang) solid transparent; background-origin: border-box; }
+  .imms.imms.imms:has(> .emas-bilah) .eb .eb-babak > div { bottom: auto; width: min(390px, 31%); } /* tidak menimpa gambar alat di layar tegak dan mode situs desktop di HP */
+  .imms.imms:has(> .emas-bilah) .cms-simpan { bottom: 12px; }
+  .imms:has(> .emas-bilah) .imms-samping { bottom: 10px !important; }
+
+  .imms.imms.imms:has(> .emas-bilah) > :is(.emas-aksi, .emas-aksi[data-hp-buka]) { bottom: 24px; } /* selektornya sama dengan versi HP di atas; tanpa itu tombol tetap 96px dari bawah dan menindih bilah */
+  .imms.imms.imms:has(> .emas-bilah) > .emas-bantuan { bottom: 24px; right: 126px; }
+  body:has(.emas-bilah) :is(.a11y-panel, .al-panel) { right: 126px; }
+  body:has(.imms[data-etalase] > .emas-bilah) { --ta-dasar: 24px; }
+  body:has(.imms[data-etalase] > .emas-bilah):has(.cms-simpan, .dek-simpan[data-berubah]) { --ta-dasar: 24px; }
+  .imms.imms.imms[data-etalase]:has(> .emas-bilah) > .emas-aksi { bottom: calc(var(--ta-dasar) + env(safe-area-inset-bottom, 0px)); }
+  body:has(.emas-bilah) .al-bebas { --al-bawah: 28px; left: clamp(28px, calc(var(--x) * 100vw), calc(100vw - 142px)); }
+}
+/* Layar pendek: tanpa tulisan, namanya tetap dibacakan pembaca layar */
+@media (min-width: 900px) and (max-height: 610px), (min-width: 640px) and (max-height: 500px) {
+  .emas-bilah { --bl-t: 48px; --bl-l: 60px; --bl-r: 24px; } .emas-bilah .bl-label { display: none; }
+  .emas-bilah .bl-item { padding-top: 0; justify-content: center; }
+}
+/* Lebih pendek lagi (HP mendatar): kolom tombol kecil pindah ke kiri bilah */
+@media (min-width: 640px) and (max-height: 500px) {
+  .imms.imms .emas-bilah { --bl-dasar-kolom: 14px; } .imms[data-versi="1.0.0"] .emas-bilah { --bl-atas: 92px; }
+  .imms.imms.imms:has(> .emas-bilah) > .emas-aksi, body:has(.emas-bilah) .al-buka { right: calc(108px + env(safe-area-inset-right, 0px)); }
+  .imms.imms.imms[data-versi="1.0.0"]:has(> .emas-bilah) > .emas-aksi { right: calc(130px + env(safe-area-inset-right, 0px)); }
+}
+
+/* Layar lebar dengan mouse: hanya ikon. Nama tombol muncul di kiri ikonnya saat mouse diarahkan atau saat dipilih dengan keyboard (Esc menutup).
+   Layar sentuh tidak punya hover, jadi di sana tulisannya tetap di bawah ikon. Pembaca layar memakai aria-label, tidak bergantung pada ini. */
+@media screen and (hover: hover) and (min-width: 900px), screen and (hover: hover) and (min-width: 640px) and (max-height: 500px) {
+  .emas-bilah { --bl-t: clamp(48px, 10dvh, 54px); --bl-l: 60px; --bl-r: 24px; }
+  .emas-bilah .bl-item { padding-top: 0; justify-content: center; }
+  .emas-bilah .bl-label {
+    display: block; position: absolute; left: auto; right: calc(100% + 12px); top: 50%; width: max-content; max-width: 220px; padding: 7px 12px; border-radius: 12px;
+    background: var(--bl-dasar); color: var(--bl-ink); font-size: 13px; font-weight: 600; line-height: 18px; text-align: left; box-shadow: 0 0 0 .75px var(--bl-garis), 0 8px 22px -8px var(--bl-bayang);
+    opacity: 0; visibility: hidden; pointer-events: none; text-shadow: none; transform: translate(6px, -50%); transition: opacity .16s, transform .16s, visibility .16s;
+  }
+  .emas-bilah:not([data-tutup]) .bl-item:is(:hover, :focus-visible) .bl-label { opacity: 1; visibility: visible; transform: translate(0, -50%); }
+  html.a11y-kontras-gelap body .emas-bilah .bl-item .bl-label { background: #000 !important; box-shadow: 0 0 0 2px #ff0; }
+}
+
+/* Lapor dan Lacak di layar lebar: kolom kosong yang sama di kiri, jadi formulirnya tetap di tengah layar */
+@media screen and (min-width: 900px) { .imms.imms.imms.imms:has(> .emas-bilah) > .emas-publik { padding-left: var(--bl-ruang); } }
+
+/* Kembali ke atas (aksi-emas.tsx) di layar lebar: bulatan kaca selebar bilah, segaris di bawahnya, ikonnya sebesar ikon bilah. HP memakai tombol lamanya.
+   :not(#_) mengalahkan gaya tombol lama tiap versi. Bilah naik sedikit supaya keduanya selalu berjarak. */
+@media screen and (min-width: 900px) and (min-height: 500.02px) {
+  .imms .emas-bilah.emas-bilah { --bl-dasar-kolom: calc(24px + var(--bl-l) + 14px); }
+  .imms:has(> .emas-bilah) > .emas-aksi:not(#_) { --bl-l: 70px; --bl-kanan: max(22px, env(safe-area-inset-right, 0px)); display: block; right: var(--bl-kanan); left: auto; padding: 0; opacity: 1; }
+  .imms[data-versi="1.0.0"]:has(> .emas-bilah) > .emas-aksi:not(#_) { --bl-kanan: 38px; }
+  .bl-atas:not(#_) { position: relative; display: grid; place-items: center; width: var(--bl-l); height: var(--bl-l); min-height: 0; margin: 0 !important; padding: 0; border: 0; border-radius: 50%; background: none !important; box-shadow: none !important; color: var(--bl-ink) !important; opacity: 1; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .bl-atas:not(#_) > i { display: block; border-radius: 50%; }
+  /* gambar panahnya hanya setengah kotak ikon: dibesarkan supaya terlihat selebar ikon bilah, tebal garisnya tetap sama */
+  .bl-atas:not(#_) > svg { position: relative; width: 34px; height: 34px; color: inherit; stroke-width: 1.3; filter: drop-shadow(0 0 1px var(--bl-lingkar)) drop-shadow(0 0 2.5px var(--bl-lingkar)); transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
+  html:not(.dark, .a11y-kontras-tinggi, .a11y-kontras-gelap) .bl-atas:not(#_)[data-latar="gelap"] { color: #fff !important; } html.dark:not(.a11y-kontras-tinggi, .a11y-kontras-gelap) .bl-atas:not(#_)[data-latar="terang"] { color: #0b1614 !important; }
+  html.a11y-kontras-gelap .bl-atas:not(#_):not(#__) { color: #ff0 !important; }
+  .imms:has(> .emas-bilah #bl-bias-bulat) .bl-atas { --bl-bias: url(#bl-bias-bulat) blur(1.5px); }
+  .imms .bl-atas:not(#_):focus-visible { outline: 3px solid var(--bl-nyala); outline-offset: 2px; }
+  .bl-atas:active > svg { transform: scale(.9); }
+  @media (hover: hover) { .bl-atas:not(#_):hover > svg { transform: scale(1.12); } }
+  @media (max-height: 610px) { .imms:has(> .emas-bilah) > .emas-aksi:not(#_) { --bl-l: 60px; } }
+  @media (hover: hover) { .imms:has(> .emas-bilah) > .emas-aksi:not(#_) { --bl-l: 60px; } }
+}
+
+/* ---------- keterbacaan dan gerak ---------- */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .emas-bilah .bl-item.bl-item[data-latar], .bl-atas:not(#_):not(#__)[data-latar] { color: var(--bl-ink) !important; } } /* kacanya pekat, jadi tidak ikut latar */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :is(.emas-bilah, .bl-atas) > .bl-kabur.bl-kabur:not(#_):not(#__) { display: none; } }
+html:is(.a11y-kontras-tinggi, .a11y-kontras-gelap) :is(.emas-bilah, .bl-atas) > .bl-kabur.bl-kabur:not(#_):not(#__) { display: none; }
+@media (prefers-reduced-transparency: reduce) { :is(.emas-bilah, .bl-atas) { --bl-isi: 100% !important; } .bl-kaca { background: var(--bl-dasar); } }
+@media (prefers-contrast: more) { :is(.emas-bilah, .bl-atas) { --bl-isi: 100% !important; --bl-tepi1: var(--bl-ink); --bl-tepi2: var(--bl-ink); --bl-lensa: transparent; } .bl-kaca { background: var(--bl-dasar) !important; } }
+html.a11y-kontras-tinggi :is(.emas-bilah, .bl-atas) { --bl-isi: 100% !important; --bl-dasar: #fff; --bl-ink: #0b1614; --bl-tepi1: #0b1614; --bl-tepi2: #0b1614; } html.dark.a11y-kontras-tinggi :is(.emas-bilah, .bl-atas) { --bl-dasar: #0b1318; --bl-ink: #fff; --bl-tepi1: #fff; --bl-tepi2: #fff; }
+html.a11y-kontras-tinggi .bl-kaca { background: var(--bl-dasar); }
+html.a11y-kontras-gelap :is(.emas-bilah, .bl-atas) { --bl-tepi1: #ff0; --bl-tepi2: #ff0; --bl-garis: #ff0; }
+html.a11y-kontras-gelap .bl-kaca { background: #000 !important; } html.a11y-kontras-gelap .bl-bayang { display: none; }
+@media screen and (max-width: 899.98px) and (min-height: 500.02px), screen and (max-width: 639.98px) { html.a11y-kontras-gelap body .emas-bilah:not([data-polos]) .bl-tepi { background: #ff0 !important; } }
+html.a11y-kontras-gelap body .bl-tepi { background: none; }
+html.a11y-kontras-gelap body .emas-bilah { background: none !important; } html.a11y-kontras-gelap body .emas-bilah :is(.bl-item, .bl-ikon, .bl-label, .bl-lensa) { background: none !important; } html.a11y-kontras-gelap body .bl-lensa i { background: none !important; box-shadow: inset 0 0 0 2px #ff0; }
+@media screen and (max-width: 899.98px) and (min-height: 500.02px), screen and (max-width: 639.98px) { html.a11y-kontras-gelap body .bl-bulat { background: #ff0 !important; color: #000 !important; } html.a11y-kontras-gelap body .bl-bulat :is(svg, svg *) { color: #000 !important; } }
+@media (forced-colors: active) { .bl-label { border: 1px solid transparent; } .emas-bilah { border-top: 1px solid CanvasText; background: Canvas; } :is(.emas-bilah, .bl-atas) > :is(.bl-bayang, .bl-kabur, .bl-kaca, .bl-tepi) { display: none !important; } .bl-atas:not(#_) { border: 1px solid ButtonText; background: ButtonFace !important; } .bl-bulat { border: 2px solid ButtonText; } .bl-item[aria-current] { color: Highlight; } }
+@media (prefers-reduced-motion: reduce) { .emas-bilah, .emas-bilah *, .bl-atas > svg:not(#_):not(#__) { transition: none !important; } }
+html.a11y-diam :is(.emas-bilah, .emas-bilah *, .bl-atas > svg) { transition: none !important; }
+@media print { .emas-bilah { display: none; } }

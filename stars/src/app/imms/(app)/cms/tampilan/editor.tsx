@@ -4,11 +4,14 @@ import { useRef, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { MENU, MENU_PUBLIK } from "@/components/imms/shell";
 import { MENU_DOCK } from "@/components/imms/dock";
-import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
+import { TokohAllies } from "@/components/allies/tokoh";
+import { ANIMASI, GRUP_MODUL, HREF_MODUL, MAKS_MEDIA, HALAMAN_BERANDA, MASKOT, TEKS_BAWAAN as B, urlMedia, VERSI_TAMPILAN, type EmasCms, type MediaCms } from "@/lib/emas-cms";
 import { hapusMediaCms, kembalikanBawaanCms, simpanIsiCms } from "../actions";
 import { unggahMediaCms } from "../unggah";
+import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 
-const TAB = ["Versi", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
+const TAB = ["Versi", "Maskot ALLIES", "Identitas & warna", "Beranda", "Urutan Beranda", "Menu umum", "Media dashboard"] as const;
 type Tab = (typeof TAB)[number];
 
 /** Semua menu yang bisa diubah: menu samping (petugas + tanpa akun) dan dock bawah, tanpa duplikat. */
@@ -63,6 +66,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
   const [c, setC] = useState<EmasCms>(awal);
   const [tab, setTab] = useState<Tab>("Versi");
   const [pesan, setPesan] = useState<{ ok: boolean; t: string } | null>(null);
+  useKabar(pesan);
   const [berubah, setBerubah] = useState(false);
   const [sibuk, mulai] = useTransition();
   const [unggah, setUnggah] = useState<{ nama: string; persen: number }[]>([]);
@@ -75,7 +79,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     setBerubah(true);
   };
   const terima = (r: { ok: boolean; pesan: string; cms?: EmasCms }) => { setPesan({ ok: r.ok, t: r.pesan }); if (r.cms) setC(r.cms); if (r.ok) setBerubah(false); };
-  const simpan = () => mulai(async () => { try { terima(await simpanIsiCms(JSON.stringify(c))); } catch (e) { setPesan({ ok: false, t: e instanceof Error ? e.message : "Gagal menyimpan." }); } });
+  const simpan = () => mulai(async () => { try { terima(await simpanIsiCms(JSON.stringify(c))); } catch (e) { const k = kabarGalat(e, "Tersimpan."); setPesan({ ok: k?.jenis === "ok", t: k?.teks ?? GAGAL }); } });
   const bawaan = () => { if (confirm("Kembalikan SEMUA isian CMS (termasuk sub menu modul) ke bawaan? Foto/video yang sudah diunggah tetap disimpan.")) mulai(async () => terima(await kembalikanBawaanCms())); };
 
   const menu = (href: string) => c.menu[href] ?? {};
@@ -127,7 +131,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
     <div className="space-y-4">
       <section className="kaca panel">
         <h2>CMS Tampilan</h2>
-        <p className="redup text-[13px]">Pilih versi tampilan, ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
+        <p className="redup text-[13px]">Pilih versi tampilan dan maskot ALLIES, ubah identitas, warna, logo, Beranda, menu umum, dan foto/video dashboard tanpa coding. Isian kosong selalu kembali ke teks bawaan. Khusus Super Admin; setiap simpan tercatat di Jejak Audit.</p>
         <div className="cms-tab mt-3" role="tablist">
           {TAB.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} className="kapsul" onClick={() => setTab(t)}>{t}</button>)}
           <a href="/imms" target="_blank" rel="noopener" className="kapsul ml-auto"><ExternalLink size={14} /> Lihat dashboard</a>
@@ -152,6 +156,24 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
         </section>
       )}
 
+      {tab === "Maskot ALLIES" && (
+        <section className="kaca panel" aria-labelledby="judul-maskot">
+          <h2 id="judul-maskot">Maskot ALLIES</h2>
+          <p className="redup mb-4 text-[13px]">Pilih satu, lalu tekan Simpan perubahan. Rupanya langsung berganti untuk semua pemilik akun EMAS. Kiri: di logo. Kanan: saat dipindah atau di panel obrolan.</p>
+          <div className="cms-versi" role="radiogroup" aria-labelledby="judul-maskot">
+            {MASKOT.map((m) => (
+              <label key={m.kode} data-pilih={c.tampilan.maskot === m.kode ? "1" : undefined}>
+                <span className="contoh-maskot" aria-hidden="true"><span><TokohAllies ukuran={30} menyatu maskot={m.kode} sendiri /><b>{c.identitas.nama || B.nama}</b></span><TokohAllies ukuran={56} maskot={m.kode} sendiri /></span>
+                <span className="flex items-center gap-2"><input type="radio" name="maskot-allies" checked={c.tampilan.maskot === m.kode} onChange={() => atur("tampilan", { maskot: m.kode })} />
+                  <b>{m.nama}</b>{awal.tampilan.maskot === m.kode && <span className="lencana hijau ml-auto">Dipakai</span>}</span>
+                <small>{m.ket}</small>
+              </label>
+            ))}
+          </div>
+          <p className="redup2 mt-3 text-[12px]">Pengunjung tanpa akun tetap melihat logo EMAS asli. Bila gerakan dihentikan di Aksesibilitas, maskotnya diam.</p>
+        </section>
+      )}
+
       {tab === "Identitas & warna" && (
         <section className="kaca panel space-y-4">
           <div className="cms-grid">
@@ -171,7 +193,7 @@ export function EditorCms({ awal }: { awal: EmasCms }) {
             </label>
             <PilihLogo label="Logo aplikasi" bantuan="Menggantikan logo EMAS hidup di bilah atas, menu, dan Beranda. PNG transparan disarankan." nilai={c.tampilan.logo} bawaanLabel="Logo EMAS hidup (bawaan)"
               foto={c.media.item.filter((m) => m.jenis === "foto")} ubah={(v) => atur("tampilan", { logo: v })} tambah={tambahAset} />
-            <PilihLogo label="Logo instansi" bantuan="Tampil di Beranda di samping nama instansi, dan di bilah atas halaman tanpa akun." nilai={c.tampilan.logoInstansi} bawaanLabel="Tanpa logo instansi"
+            <PilihLogo label="Logo instansi" bantuan="Tampil di Beranda dan di bilah atas untuk pengunjung. Setelah petugas masuk, logonya pindah ke kiri atas dan bergantian dengan logo EMAS." nilai={c.tampilan.logoInstansi} bawaanLabel="Tanpa logo instansi"
               foto={c.media.item.filter((m) => m.jenis === "foto")} ubah={(v) => atur("tampilan", { logoInstansi: v })} tambah={tambahAset} />
             <label className="cms-baris"><span>Animasi dashboard (Beranda)</span>
               <select className="isian" value={c.tampilan.animasi} onChange={(e) => atur("tampilan", { animasi: e.target.value as EmasCms["tampilan"]["animasi"] })}>

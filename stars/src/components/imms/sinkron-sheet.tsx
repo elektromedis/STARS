@@ -1,6 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useKabar } from "@/components/imms/pakai-kabar";
+import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 import { periksaSheet, simpanTautanSheet, terapkanSheet, type HasilSheet, type Jenis } from "@/app/imms/actions-sheet";
 
 /** Sinkron dari Google Sheets dua langkah: periksa (pratinjau), lalu terapkan. */
@@ -10,8 +12,9 @@ export function SinkronSheet({ jenis, tautan, ket }: { jenis: Jenis; tautan: str
   const [h, setH] = useState<HasilSheet | null>(null);
   const [sibuk, mulai] = useTransition();
   const jalan = (f: () => Promise<HasilSheet>, segarkan = false) => mulai(async () => {
-    try { const r = await f(); setH(r); if (r.ok && segarkan) router.refresh(); } catch { setH({ ok: false, pesan: "Gagal. Coba lagi." }); }
+    try { const r = await f(); setH(r); if (r.ok && segarkan) router.refresh(); } catch (e) { setH({ ok: false, pesan: kabarGalat(e, GAGAL)?.teks ?? GAGAL }); }
   });
+  useKabar(h);
   const p = h?.pratinjau;
   return (
     <details className="kaca panel text-[13px]">

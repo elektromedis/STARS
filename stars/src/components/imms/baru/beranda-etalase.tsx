@@ -5,6 +5,7 @@ import { GambarAlat } from "./gambar-alat";
 import { GAMBAR_LANGKAH } from "./gambar";
 import { CONTOH_EM, judulTenang, type NamaGambar } from "./isi";
 import { KakiMenu, PetakPintasan, PilMenu, TautMenu } from "./menu-konteks";
+import { RumahAllies } from "@/components/allies/rumah";
 import { PemasangGerak } from "./pemasang";
 
 const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
@@ -59,7 +60,7 @@ export function BerandaEtalase({ c, masuk, dosen, nilai, kartu, indikator, perba
     <div><div className="eb et" data-tampak="1">
       <div className="eb-lokal">
         <div className="eb-bar">
-          <a href="#eb-atas" className="eb-nama">{nama}</a>
+          <RumahAllies lokal /><a href="#eb-atas" className="eb-nama">{nama}</a>
           <nav aria-label="Bagian halaman">
             {ringkasan && <a href="#eb-angka">Angka</a>}<a href="#eb-nilai">Nilai EM</a><a href="#eb-stiker">Stiker QR</a><a href="#eb-banding">Kertas dan {nama}</a>{be.tampilKisah && <a href="#eb-cerita">Cerita</a>}<a href="#eb-lapor">Cara lapor</a>
             <i className="eb-garis" aria-hidden="true" />
@@ -83,7 +84,7 @@ export function BerandaEtalase({ c, masuk, dosen, nilai, kartu, indikator, perba
             {masuk ? <><PilMenu href="/imms/jadwal" teks="Lihat jadwal" kelas="teksan" /><PilMenu href="/imms/inventaris" teks="Inventaris alat" kelas="garisan" /></>
               : <><Link className="eb-pil teksan" href="/imms/riwayat">Lacak laporan</Link><Link className="eb-pil garisan" href="/imms/lapor">{tombolLapor}</Link></>}
           </p>
-          {(c.tampilan.logoInstansi || c.identitas.instansi) && <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}{c.identitas.instansi && <span>{c.identitas.instansi}</span>}</p>}
+          {(c.tampilan.logoInstansi || c.identitas.instansi) && <p className="eb-siapa" data-di-kepala={(masuk && !c.identitas.instansi) || undefined}>{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} data-di-kepala={masuk || undefined} />}{c.identitas.instansi && <span>{c.identitas.instansi}</span>}</p>}
         </div>
         <button type="button" className="et-jeda" aria-label="Jeda gerak gambar"><svg viewBox="0 0 24 24" aria-hidden="true"><path className="jeda" d="M9 7v10M15 7v10" /><path className="main" d="M9 6.5v11l8.5-5.5z" /></svg></button>
       </section>

@@ -11,11 +11,13 @@ import { TtdCoret } from "@/components/ttd-coret";
 import { PRIORITAS } from "@/lib/pemeliharaan";
 import { TERIMA_FOTO_LAPOR, TERIMA_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
 import { urlDetailAlat } from "@/lib/dokumen-alat";
+import { jagaLaporan } from "@/lib/lapor-jaga";
 import { bukaScan } from "@/lib/lokal";
 import { useTautanEmas } from "@/lib/tautan-emas";
 import { SuksesLapor } from "./sukses-lapor";
 import { CONTOH_GEJALA, usePakaiLapor, type IsiLapor } from "./pakai-lapor";
 import { pasangPapanKetik } from "./papan-ketik";
+import { BELUM_LENGKAP, kabari } from "@/lib/emas-kabar";
 import "./lapor-satu.css";
 
 const BAGIAN = [
@@ -60,14 +62,16 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     unitId, setUnitId, unitTeks, setUnitTeks, unitSalah, setUnitSalah, saranUnit, ketikUnit, namaUnitTerpilih, namaUnit, unitTidakDikenal,
     lokasi, setLokasi, setLokasiDariAlat, saranLokasi,
     foto, setFoto, fotoUrl, pilihFoto, video, setVideo, videoUrl, pilihVideo, pesanMedia,
-    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, kirimData,
+    setTtd, ttd, caraTtd, setCaraTtd, isian, setIsian, tambahGejala, kirim, kirimData, diisi,
   } = usePakaiLapor({ units, lokasi: daftarLokasi, kandidat });
+  useEffect(() => { if (kirim.tahap === "selesai") kabari("ok", "Laporan terkirim."); else if (kirim.error) kabari("galat", kirim.error); }, [kirim]);
   const [dicoba, setDicoba] = useState(false); // tombol Kirim pernah ditekan: isian wajib yang kosong ditandai
   const [urgensiDipilih, setUrgensiDipilih] = useState(false);
   const bagian = useRef<(HTMLElement | null)[]>([]);
   const selesai = useRef<HTMLDivElement>(null);
   const formulir = useRef<HTMLFormElement>(null);
   useEffect(() => (formulir.current ? pasangPapanKetik(formulir.current) : undefined), []);
+  useEffect(() => (diisi && kirim.tahap !== "selesai" ? jagaLaporan() : undefined), [diisi, kirim.tahap]);
   const ada = (s: string) => Boolean(s.trim());
 
   const sukses = kirim.tahap === "selesai" && kirim.ringkasan ? kirim.ringkasan : null;
@@ -94,7 +98,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     e.preventDefault();
     if (mengirim) return;
     setDicoba(true);
-    if (kurang.length) { if (unitTidakDikenal) setUnitSalah(true); keIsian(kurang[0].id); return; }
+    if (kurang.length) { kabari("galat", BELUM_LENGKAP); if (unitTidakDikenal) setUnitSalah(true); keIsian(kurang[0].id); return; }
     kirimData(e.currentTarget);
   }
 
@@ -110,7 +114,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
   const adaTtd = caraTtd === "tte" || Boolean(ttd);
 
   return (
-    <form ref={formulir} onSubmit={kirimLaporan} noValidate className="ls" aria-label="Lapor kerusakan alat">
+    <form ref={formulir} onSubmit={kirimLaporan} noValidate className="ls" data-diisi={diisi ? "1" : undefined} aria-label="Lapor kerusakan alat">
       <nav className="ls-kemajuan" aria-label="Bagian formulir">
         <ol>
           {BAGIAN.map((b, k) => (
@@ -126,7 +130,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
 
       {/* Bagian 1: alat dan lokasi */}
       <section {...atributBagian(0)}>
-        {kepala(0, <button type="button" className="ls-pil" onClick={bukaScan}><ScanQrCode aria-hidden /> Scan QR</button>)}
+        {kepala(0, <button type="button" className="ls-pil ls-emas" onClick={bukaScan}><span className="ls-emas-cair" aria-hidden><i /><i /><i /><i /></span><ScanQrCode aria-hidden /> Scan QR</button>)}
         <div className="ls-isi">
           {pesanQr && <p className="ls-pesan" data-lebar="1"><ScanQrCode aria-hidden /> {pesanQr}</p>}
           {kandidat.length > 1 && (

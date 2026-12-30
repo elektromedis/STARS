@@ -68,10 +68,37 @@ html.dark .al {
 .al-draf-ok { display: flex; align-items: center; gap: 8px; border-color: var(--al-hijau); } .al-draf-ok svg { color: var(--al-hijau); } .al-tautan { margin-left: auto; color: var(--al-aksen); font-weight: 600; }
 .al-draf-mati { color: var(--al-teks2); font-size: 13px; }
 
+/* ---------- tokoh ALLIES di EMAS ----------
+   .al-tempat (rumah.tsx) berukuran nol, tepat sebelum tautan logo, jadi tata letak kepala tidak berubah sebelum pengguna masuk.
+   --al-l = lebar logo, --al-celah = jarak antarunsur di bilahnya. */
+.al-tempat { position: relative; flex: none; width: 0; height: 0; margin-right: calc(-1 * var(--al-celah, 0px)); --al-l: 22px; }
+.eb-bar > .al-tempat { --al-l: 30px; --al-celah: 4px; } .imms-menubar > .al-tempat { --al-l: 20px; --al-celah: 18px; }
+.al-tempat:has(.al-rumah) + a:has(> img:not(.mk-rs)) { margin-left: 30px; } .al-tempat:has(+ a > img:not(.mk-rs)) { --al-l: 22px !important; }
+.al-tempat:has(.al-tokoh:not([style*="hidden"])) + a > :is(.emas-logo-hidup, .emas-logo) { visibility: hidden; }
+.al-tempat[data-lokal]:has(.al-rumah) + .eb-nama { padding-left: 34px; } .eb-bar > .al-tempat[data-lokal] { --al-l: 26px; } .et .al-tempat[data-lokal] { --al-celah: 18px; }
+.al.al-rumah { position: absolute; left: calc(var(--al-l) / 2); top: 0; width: 0; height: 0; letter-spacing: normal; }
+.al-rumah-tombol { position: absolute; left: -22px; top: -22px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.al-tokoh { display: block; pointer-events: none; } .al-rumah-tombol .al-tokoh, .al-bebas .al-tokoh { transition: transform .45s cubic-bezier(.2, .8, .2, 1); } .al-bebas:hover .al-tokoh { transform: scale(1.08); }
+.al-rumah-tombol .tk > canvas { filter: drop-shadow(0 8px 22px rgba(34, 211, 238, .35)); } /* sama dengan .emas-logo-hidup */
+.al.al-rumah[data-cadangan] { position: fixed; z-index: 61; left: 30px; top: calc(30px + env(safe-area-inset-top)); }
+.al-balon { position: absolute; z-index: 3; left: -14px; top: 23px; display: flex; align-items: flex-start; gap: 4px; width: min(270px, calc(100vw - 24px)); padding: 10px 4px 10px 14px; border: 1px solid var(--al-garis); border-radius: 14px; background: var(--al-muka); color: var(--al-teks); font-size: 13.5px; line-height: 1.4; box-shadow: 0 14px 34px -14px rgba(8, 32, 29, .5); }
+.al-balon::before { content: ""; position: absolute; left: 9px; top: -6px; width: 10px; height: 10px; border: solid var(--al-garis); border-width: 1px 0 0 1px; background: inherit; transform: rotate(45deg); }
+.al-balon > span { flex: 1; } .al-balon button { display: grid; place-items: center; width: 40px; height: 40px; margin: -8px 0; border: 0; background: none; color: var(--al-teks2); cursor: pointer; } .al-balon button svg { width: 16px; height: 16px; }
+.al-bebas { position: fixed; z-index: 61; left: clamp(28px, calc(var(--x) * 100vw), calc(100vw - 28px)); top: clamp(28px, calc(var(--y) * 100dvh), calc(100dvh - var(--al-bawah, 28px))); width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Tidak menutupi menu bawah, dan mengalah pada pemindai, dialog, dan panel "Lainnya". */
+body:has(.emas-dock) .al-bebas { --al-bawah: calc(118px + env(safe-area-inset-bottom)); }
+body:has(.emas-pindai, .emas-presentasi:not([hidden]), .emas-bantuan, .kartu-cetak) :is(.al-bebas, .al-rumah) { visibility: hidden; }
+@media (max-width: 767px) { body:has(.emas-aksi[data-hp-buka="1"]) .al-bebas { visibility: hidden; } }
+.al-bebas[data-seret] { cursor: grabbing; }
+.al-terbang { position: fixed; z-index: 63; pointer-events: none; will-change: transform; }
+.al-logo[data-tokoh] { width: 40px; height: 40px; background: none; } .al-logo[data-tokoh]:empty::before { content: ""; width: 22px; height: 9px; border: 1.5px solid var(--al-garis); border-radius: 50%; transform: rotate(-10deg); }
+.al-sambut:has(.al-sambut-tokoh) { text-align: center; } .al-sambut-tokoh { display: grid; place-items: center; height: 40px; margin-bottom: 10px; } .al-status-tokoh { flex: none; width: 24px; height: 24px; }
+
 @media (max-width: 767px) {
   .al-buka { bottom: calc(92px + env(safe-area-inset-bottom)); width: 44px; padding: 0; justify-content: center; } .al-buka span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .al-buka[data-buka] { display: none; }
   .al-panel { inset: auto 0 0 0; width: auto; height: min(92dvh, 760px); border-radius: 18px 18px 0 0; border-width: 1px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 }
 @media (prefers-reduced-motion: reduce) { .al-panel { animation: none; } .al-putar { animation-duration: 3s; } }
-@media print { .al-buka, .al-panel { display: none; } }
+html.a11y-diam .al-tokoh { transition: none !important; }
+@media print { .al-buka, .al-panel, .al-rumah, .al-bebas, .al-terbang { display: none !important; } }

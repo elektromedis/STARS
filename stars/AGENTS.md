@@ -48,6 +48,21 @@ Bentuk temuan pemeriksa: tingkat (tinggi, sedang, rendah), berkas dan baris, aki
 8. Validasi semua masukan di server.
 9. Uji memakai data tiruan. Jangan menyalin data asli ke `tests/fixtures`.
 
+## Pedoman EMAS ikut berubah
+
+Pemilik repo meminta: setiap EMAS berubah, pedomannya ikut berubah. Lakukan **dalam PR yang sama**, tanpa menunggu diminta.
+
+1. Perbarui bab terkait di `src/lib/pedoman-emas/isi.ts`. Halaman `/imms/pedoman`, unduhan PDF, dan unduhan Word memakai berkas ini.
+2. Tambah satu catatan teratas di `RIWAYAT` (tanggal, bab yang berubah, apa yang berubah bagi pengguna). Nomor versi dihitung sendiri.
+3. Jalankan `npm run pedoman:kunci`, lalu ikutkan `sidik.json` dalam commit.
+
+- `npm run pedoman:periksa` dan `npm test` gagal bila berkas EMAS berubah tanpa langkah di atas, atau ada halaman EMAS yang belum punya bab. Keduanya hanya mendeteksi. Kalimatnya tetap ditulis oleh yang mengubah kode.
+- Perubahan yang tidak terasa oleh pengguna: `npm run pedoman:kunci -- --tanpa-dampak "alasan"`. Alasannya tersimpan.
+- `sidik.json` bentrok saat menggabungkan `main`: ambil versi `main`, lalu jalankan `npm run pedoman:kunci` lagi.
+- Terangkan hanya yang ada di PR ini. Teks untuk PR lain yang belum digabung ada di `menunggu.ts`.
+- Pedoman Teknis dan rincian keamanan tidak ditaruh di repo ini.
+- Naskah resmi bertanda tangan (Keputusan Direktur) tidak diubah dari sini. Bila tertinggal, catat bedanya di `NASKAH_RESMI` dan usulkan naskah versi baru ke pemilik repo.
+
 ## Data dan rahasia
 
 - Jangan memasukkan ke repo, PR, atau layanan luar: sandi, token, kunci, isi `.env`, alamat IP server, data pegawai, identitas pelapor, berkas unggahan, atau salinan basis data.
@@ -64,6 +79,7 @@ npm run lint
 npm run typecheck
 npm test           # termasuk uji basis data sementara, sekitar 2 menit
 npm run build
+npm run pedoman:periksa   # pedoman EMAS sesuai aplikasi; tanpa pustaka, Node 22.18 ke atas
 ```
 
 Persiapan basis data lokal: lihat bagian "Menjalankan" di `README.md`.
@@ -71,6 +87,7 @@ Persiapan basis data lokal: lihat bagian "Menjalankan" di `README.md`.
 ## Sebelum menyatakan selesai
 
 - [ ] `typecheck` dan uji yang relevan dijalankan; hasilnya ditulis apa adanya, termasuk yang gagal atau dilewati.
+- [ ] EMAS berubah: pedoman EMAS diperbarui dan `npm run pedoman:periksa` lulus.
 - [ ] Tidak ada rahasia atau data pribadi di diff.
 - [ ] Dampak ke STARS dan EMAS disebutkan.
 - [ ] Hal yang harus diputuskan pemilik repo ditulis di awal laporan.

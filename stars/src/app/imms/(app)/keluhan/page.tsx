@@ -9,6 +9,7 @@ import { hapusKeluhan, terimaKeluhan, tolakKeluhan } from "@/app/imms/actions";
 import { FormKeluhan, type AlatPilihan } from "@/components/imms/form-keluhan";
 import { HapusKonfirmasi } from "@/components/imms/hapus-konfirmasi";
 import { Kosong, Lencana, Tabel } from "@/components/imms/ui";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 export default async function Keluhan({ searchParams }: { searchParams: Promise<{ alat?: string; s?: string; dibuat?: string }> }) {
   await sesiImms();
@@ -48,10 +49,10 @@ export default async function Keluhan({ searchParams }: { searchParams: Promise<
                 <td><Lencana t={w.status} /></td><td className="redup whitespace-nowrap">{fmtTgl(w.createdAt)}</td>
                 {teknisi && st === "baru" && (
                   <td><div className="flex flex-col gap-1.5">
-                    <form action={terimaKeluhan} className="flex gap-1"><input type="hidden" name="id" value={w.id} />
+                    <FormAksi aksi={terimaKeluhan} sukses="Laporan diterima. Perintah kerja dibuat." className="flex gap-1"><input type="hidden" name="id" value={w.id} />
                       <select name="prioritas" defaultValue={w.prioritas} aria-label="Tetapkan prioritas" className="!w-auto !py-1 text-[12px]">{Object.entries(PRIORITAS_WHO).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
-                      <button className="kapsul utama">Terima</button></form>
-                    <form action={tolakKeluhan} className="flex gap-1"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan tolak" className="isian !py-1 text-[12px]" aria-label="Alasan tolak" /><button className="kapsul bahaya">Tolak</button></form>
+                      <button className="kapsul utama">Terima</button></FormAksi>
+                    <FormAksi aksi={tolakKeluhan} sukses="Laporan ditolak." className="flex gap-1"><input type="hidden" name="id" value={w.id} /><input name="alasan" placeholder="Alasan tolak" className="isian !py-1 text-[12px]" aria-label="Alasan tolak" /><button className="kapsul bahaya">Tolak</button></FormAksi>
                   </div></td>
                 )}
                 {admin && <td>{w.perintah?.status !== "Selesai" && <HapusKonfirmasi aksi={hapusKeluhan} id={w.id} pesan={`Hapus laporan ${w.nomor}?${w.perintah ? ` Perintah kerja ${w.perintah.nomor} ikut dihapus.` : ""}\n\nTindakan ini tidak bisa dibatalkan.`} />}</td>}

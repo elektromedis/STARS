@@ -7,7 +7,9 @@ import "@/components/imms/baru/kerangka.css";
 import "@/components/imms/baru/beranda.css";
 import "@/components/imms/baru/etalase.css";
 import "@/components/imms/baru/jelajah.css";
+import { PasangMaskot } from "@/components/allies/pasang-maskot";
 import { FaviconEmas } from "@/components/imms/favicon-emas";
+import { NotifikasiEmas } from "@/components/imms/notifikasi";
 import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { gayaAksen, versiBaru, versiEtalase } from "@/lib/emas-cms";
 
@@ -32,6 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ImmsLayout({ children }: { children: React.ReactNode }) {
   const c = await bacaCms(), { versi, dicoba } = await versiTampil();
   // data-versi: 1.0.0 sampai 5.0.0 (CMS Tampilan). data-baru menandai 2.0.0 ke atas; tanpa itu gaya lama berlaku utuh. data-etalase menandai 4.0.0 dan 5.0.0.
-  return <div className="imms" data-versi={versi} data-baru={versiBaru(versi) ? "1" : undefined} data-etalase={versiEtalase(versi) ? "1" : undefined} style={gayaAksen(c.tampilan.aksen) as React.CSSProperties | undefined}><FaviconEmas />{children}
+  return <div className="imms" data-versi={versi} data-baru={versiBaru(versi) ? "1" : undefined} data-etalase={versiEtalase(versi) ? "1" : undefined} style={gayaAksen(c.tampilan.aksen) as React.CSSProperties | undefined}><FaviconEmas /><PasangMaskot kode={c.tampilan.maskot} />{children}<NotifikasiEmas />
     {dicoba && <p className="emas-coba" role="status">Mencoba v.{versi}, hanya di perangkat ini. <a href="/api/imms/versi">Selesai</a></p>}</div>;
 }

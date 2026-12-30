@@ -11,6 +11,7 @@ import { Lencana } from "@/components/imms/ui";
 import { DaftarBukti } from "@/components/imms/daftar-bukti";
 import { UnggahBukti } from "@/components/imms/bukti";
 import { PanelTtd } from "@/components/imms/panel-ttd";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 export const dynamic = "force-dynamic";
 const waktu = (d: Date) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(d);
@@ -48,7 +49,7 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
             <div className="whitespace-pre-wrap">{p.isi}</div></li>); })}
           {wr.pesan.length === 0 && <li className="redup text-[13px]">Belum ada pesan. Tanyakan perkembangan atau tambahkan informasi kepada {staf ? "pelapor" : "teknisi"}.</li>}</ol>
         {baca ? <p className="redup2 text-[12px]">Mode pratinjau hanya untuk melihat.</p> : (
-          <form action={kirimPesanKeluhan} className="flex gap-2"><input type="hidden" name="permintaanId" value={wr.id} /><input name="isi" required minLength={2} maxLength={1000} className="isian flex-1" placeholder="Tulis pesan…" aria-label="Pesan" autoComplete="off" /><button className="kapsul utama">Kirim</button></form>)}
+          <FormAksi aksi={kirimPesanKeluhan} sukses="Pesan terkirim." kosongkan className="flex gap-2"><input type="hidden" name="permintaanId" value={wr.id} /><input name="isi" required minLength={2} maxLength={1000} className="isian flex-1" placeholder="Tulis pesan…" aria-label="Pesan" autoComplete="off" /><button className="kapsul utama">Kirim</button></FormAksi>)}
       </section>
     </div>
   );

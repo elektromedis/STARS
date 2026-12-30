@@ -8,6 +8,7 @@ import { sesiHalaman } from "@/lib/sesi";
 import { cukup } from "@/lib/peran";
 import { aksesPengguna } from "@/lib/role";
 import { keluar } from "@/app/login/actions";
+import { FormKeluar } from "@/components/allies/form-keluar";
 
 export const metadata: Metadata = { title: { default: "Admin", template: "%s | Admin STARS" } };
 export const dynamic = "force-dynamic";
@@ -90,7 +91,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Badge variant="teal">{u.peran}</Badge>
             {akses && <Badge variant="outline">{akses.role}</Badge>}
             {u.unitKerja && <Badge variant="outline">{u.unitKerja}</Badge>}
-            <form action={keluar}><Button type="submit" variant="ghost" size="sm" title="Keluar"><LogOut /> Keluar</Button></form>
+            <FormKeluar action={keluar}><Button type="submit" variant="ghost" size="sm" title="Keluar"><LogOut /> Keluar</Button></FormKeluar>
           </div>
         }
       /></div>

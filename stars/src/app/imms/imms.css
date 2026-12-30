@@ -281,9 +281,14 @@ html.dark .emas-publik .bg-background\/60 { background: rgba(20, 22, 30, .45); }
 .emas-aksi:hover .emas-aksi-tombol span, .emas-aksi-tombol:focus-visible span { max-width: 120px; opacity: 1; margin-left: 8px; }
 .emas-aksi-atas { background: var(--emas-gradasi); border-color: transparent; } .emas-aksi-atas svg { color: #fff; }
 @media (min-width: 768px) { .emas-aksi { bottom: 24px; } }
-.emas-bantuan { position: fixed; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 60; width: min(380px, calc(100vw - 28px)); border-radius: 20px; padding: 14px; background: var(--kilau), var(--kaca-kuat); }
-@media (min-width: 768px) { .emas-bantuan { bottom: 24px; right: 70px; } }
-html.dark .imms .a11y-panel { color: #0f172a; }
+/* Lembar Bantuan (<dialog> modal). Tingginya dibatasi dan hanya isinya yang bergulir, supaya kepala dan tanda silangnya selalu terlihat di HP. */
+.emas-bantuan { position: fixed; inset: auto 10px calc(10px + env(safe-area-inset-bottom)); z-index: 60; width: auto; max-width: none; height: auto; max-height: calc(100vh - 120px); max-height: calc(100dvh - 72px - env(safe-area-inset-bottom)); margin: 0; padding: 0; border-radius: 20px; background: var(--kilau), var(--kaca-kuat); color: var(--teks); overflow: hidden; }
+.emas-bantuan[open] { display: flex; flex-direction: column; } .emas-bantuan::backdrop { background: rgba(6, 16, 20, .42); }
+.emas-bantuan-kepala { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--garis); }
+.emas-bantuan-tutup { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: color-mix(in srgb, currentColor 9%, transparent); color: inherit; cursor: pointer; } .emas-bantuan-tutup:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+.emas-bantuan-isi { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; }
+.emas-bantuan-pintas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; } .imms .emas-bantuan-pintas .kapsul { width: 100%; height: 44px; justify-content: center; }
+@media (min-width: 768px) { .emas-bantuan { inset: auto 70px 24px auto; width: 400px; max-height: calc(100dvh - 90px); } }
 @media print { .emas-aksi, .emas-bantuan, .emas-kemajuan { display: none !important; } }
 
 /* Presentasi langsung */

@@ -3,6 +3,7 @@ import { atau, isiTempat, TEKS_BAWAAN as B, urlMedia, type EmasCms } from "@/lib
 import { BABAK, BAGIAN, CONTOH_EM, JADWAL_CONTOH, judulTenang, LEWAT_CONTOH, TTD } from "./isi";
 import { GAMBAR_LANGKAH, GAMBAR_PETAK } from "./gambar";
 import { KakiMenu, PilMenu } from "./menu-konteks";
+import { RumahAllies } from "@/components/allies/rumah";
 import { PemasangGerak } from "./pemasang";
 
 export type Ringkas = { kunci: string; judul: string; nilai: string; ket: string; href?: string; nada?: "merah" | "kuning" };
@@ -45,7 +46,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
     <div><div className="eb" data-tampak="1">
       <div className="eb-lokal">
         <div className="eb-bar">
-          <a href="#eb-atas" className="eb-nama">{nama}</a>
+          <RumahAllies lokal /><a href="#eb-atas" className="eb-nama">{nama}</a>
           <nav aria-label="Bagian halaman">
             {adaRingkas && <a href="#eb-angka">Angka</a>}<a href="#eb-sorotan">Sorotan</a><a href="#eb-dekat">Lihat dekat</a>{be.tampilKisah && <a href="#eb-isi">Isi alat</a>}<a href="#eb-fitur">Fitur</a><a href="#eb-lapor">Cara lapor</a>
             <i className="eb-garis" aria-hidden="true" />
@@ -61,7 +62,7 @@ export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaika
       <section className="eb-hero" id="eb-atas" aria-labelledby="eb-h1" data-hal-beranda="hero" style={{ order: posisi("hero") }}>
         <div className="eb-kata">
           {dosen && <p className="eb-dosen">{atau(be.labelDosen, B.labelDosen)}</p>}
-          <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
+          <p className="eb-siapa">{c.tampilan.logoInstansi && <img src={urlMedia(c.tampilan.logoInstansi)} alt={c.identitas.instansi || "Logo instansi"} data-di-kepala={masuk || undefined} />}<span><b>{nama}</b> {kepanjangan}{c.identitas.instansi && <>, {c.identitas.instansi}</>}</span></p>
           <h1 id="eb-h1">{judulTenang(atau(c.identitas.tagline, B.tagline))}</h1>
           <p className="eb-aksi">
             {masuk ? <><PilMenu href="/imms/inventaris" teks="Inventaris alat" /><PilMenu href="/imms/keluhan" teks="Laporan keluhan" kelas="garisan" /></>

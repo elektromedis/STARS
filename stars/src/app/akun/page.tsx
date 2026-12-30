@@ -4,6 +4,7 @@ import { BadgeCheck, BellRing, Building2, ClipboardList, Clock, Gauge, LogIn, Lo
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { keluar } from "@/app/login/actions";
+import { FormKeluar } from "@/components/allies/form-keluar";
 import { cukup, PERAN_KETERANGAN, adalahPeran } from "@/lib/peran";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -99,9 +100,9 @@ export default async function AkunPage() {
 
         <PengaturanPerangkat />
 
-        <form action={keluar} className="flex justify-center">
+        <FormKeluar action={keluar} className="flex justify-center">
           <Button type="submit" variant="outline" className="border-red-200 text-red-700 hover:bg-red-50"><LogOut /> Keluar</Button>
-        </form>
+        </FormKeluar>
       </div>
     </>
   );

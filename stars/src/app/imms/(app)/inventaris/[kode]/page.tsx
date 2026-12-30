@@ -95,7 +95,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
           <a className="kapsul" href={`/api/admin/alat/label?id=${a.id}`} target="_blank" rel="noopener">Cetak label QR</a>
           <Link className="kapsul" href={`/imms/keluhan?alat=${a.id}`}>Laporkan kerusakan</Link>
           {teknisi && a.aktif && (a.kondisi === "Rusak Berat" || a.kondisi === "Afkir") && <Link className="kapsul" href={`/imms/penghapusan?alat=${a.id}`}>Usulkan penghapusan</Link>}
-          {teknisi && <form action={buatInspeksiAlat}><input type="hidden" name="alatId" value={a.id} /><button className="kapsul utama">Inspeksi sekarang</button></form>}
+          {teknisi && <FormAksi aksi={buatInspeksiAlat} sukses="Lembar inspeksi dibuka."><input type="hidden" name="alatId" value={a.id} /><button className="kapsul utama">Inspeksi sekarang</button></FormAksi>}
         </div>
       </div>
 
@@ -186,11 +186,11 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
           <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
             {a.riwayatEm[0].divalidasiPada ? <Lencana t={`Divalidasi ${a.riwayatEm[0].divalidasiOleh}, ${fmtTgl(a.riwayatEm[0].divalidasiPada)}`} nada="hijau" /> : <Lencana t="Belum divalidasi kepala instalasi" nada="kuning" />}
             {e.hAwal == null && <Lencana t="Skor H awal belum diisi" nada="kuning" />}
-            {validator && !a.riwayatEm[0].divalidasiPada && <FormAksi aksi={validasiEm} className="flex flex-wrap items-center gap-2"><input type="hidden" name="rid" value={a.riwayatEm[0].id} /><button className="kapsul utama !h-7">Validasi nilai EM {a.riwayatEm[0].total}</button></FormAksi>}
+            {validator && !a.riwayatEm[0].divalidasiPada && <FormAksi aksi={validasiEm} sukses="Nilai EM divalidasi." className="flex flex-wrap items-center gap-2"><input type="hidden" name="rid" value={a.riwayatEm[0].id} /><button className="kapsul utama !h-7">Validasi nilai EM {a.riwayatEm[0].total}</button></FormAksi>}
           </div>
         )}
         {teknisi ? (
-          <FormAksi aksi={simpanEm} className="grid gap-3 md:grid-cols-5">
+          <FormAksi aksi={simpanEm} sukses="Nilai EM tersimpan." className="grid gap-3 md:grid-cols-5">
             <input type="hidden" name="alatId" value={a.id} />
             <div><label className="lbl" htmlFor="f">Fungsi alat (F)</label><select id="f" name="f" defaultValue={a.emFungsi ?? ""} required><option value="" disabled>Pilih…</option>{FUNGSI_ALAT.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai} — {p.label}</option>)}</select></div>
             <div><label className="lbl" htmlFor="a">Risiko aplikasi (A)</label><select id="a" name="a" defaultValue={a.emRisiko ?? ""} required><option value="" disabled>Pilih…</option>{RISIKO_FISIK.map((p) => <option key={p.nilai} value={p.nilai}>{p.nilai} — {p.label}</option>)}</select></div>

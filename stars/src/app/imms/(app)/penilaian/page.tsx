@@ -7,6 +7,7 @@ import { fmtTgl } from "@/lib/imms";
 import { bintang, HASIL_RUANGAN, unitBatas } from "@/lib/emas";
 import { nilaiPerbaikan } from "@/app/imms/actions-trilux";
 import { Kosong, Lencana, Tabel } from "@/components/imms/ui";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 export const metadata = { title: "Penilaian Perbaikan" };
 
@@ -28,7 +29,7 @@ export default async function Penilaian({ searchParams }: { searchParams: Promis
         <p className="redup2 mb-3 text-[12px]">Setelah teknisi menyelesaikan perbaikan, ruangan mengonfirmasi apakah alat sudah berfungsi dan memberi penilaian layanan. Jika <b>belum berfungsi</b>, laporan tindak lanjut dibuat otomatis.</p>
         {menunggu.length === 0 ? <Kosong>Tidak ada perbaikan yang menunggu konfirmasi.</Kosong> : (
           <div className="grid gap-3 lg:grid-cols-2">{menunggu.map((w) => (
-            <form key={w.id} action={nilaiPerbaikan} className="rounded-[14px] border p-3 text-[13px]" style={{ borderColor: "var(--garis, #0002)" }}>
+            <FormAksi key={w.id} aksi={nilaiPerbaikan} sukses="Penilaian terkirim." className="rounded-[14px] border p-3 text-[13px]" style={{ borderColor: "var(--garis, #0002)" }}>
               <input type="hidden" name="woId" value={w.id} />
               <div className="font-semibold">{w.alat?.nama ?? w.deskripsi} <span className="redup2 text-[11px]">{w.alat?.kode}{w.alat?.ruangan ? ` · ${w.alat.ruangan.nama}` : ""}</span></div>
               <div className="redup2 text-[12px]"><Link className="tautan" href={`/imms/perbaikan/${w.nomor}`}>{w.nomor}</Link> · selesai {fmtTgl(w.tanggalSelesai)}{w.teknisi ? ` · teknisi ${w.teknisi.nama}` : ""}</div>
@@ -38,7 +39,7 @@ export default async function Penilaian({ searchParams }: { searchParams: Promis
                 <select id={`r${w.id}`} name="rating" defaultValue="5" className="!w-auto">{[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} — {bintang(n)}</option>)}</select></div>
               <div className="mt-2"><label className="lbl" htmlFor={`c${w.id}`}>Catatan (opsional)</label><input id={`c${w.id}`} name="catatan" maxLength={500} className="isian" /></div>
               <button className="kapsul utama mt-3">Kirim konfirmasi</button>
-            </form>
+            </FormAksi>
           ))}</div>
         )}
       </section>

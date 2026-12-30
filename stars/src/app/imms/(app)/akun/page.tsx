@@ -11,6 +11,7 @@ import { statusBerlaku, urlFoto } from "@/lib/profil";
 import { penanggungJawab, ruanganPilihan } from "@/lib/profil-server";
 import { statusDosen, statusTamu } from "@/lib/tamu";
 import { daftarDokumen } from "@/lib/dokumen-pengguna-server";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 export const metadata = { title: "Akun Saya" };
 
@@ -48,16 +49,16 @@ export default async function AkunEmas() {
           <h2>Mode Dosen Pembimbing</h2>
           <p className="redup mb-3 text-[12px]">Saat aktif, siapa pun yang membuka alamat EMAS langsung masuk ke <b>Dashboard Dosen Pembimbing</b>: melihat semua fitur, tanpa akun, tanpa bisa mengubah data, dan tanpa akses STARS. Matikan setelah bimbingan/ujian selesai.</p>
           {dosen ? (
-            <form action={aturModeDosen} className="flex flex-wrap items-center gap-2 text-[13px]">
+            <FormAksi aksi={aturModeDosen} sukses="Mode Dosen dimatikan." className="flex flex-wrap items-center gap-2 text-[13px]">
               <span>Aktif sampai <b>{new Date(dosen.sampai).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })}</b></span>
               <input type="hidden" name="hari" value="0" /><button className="kapsul">Matikan sekarang</button>
-            </form>
+            </FormAksi>
           ) : (
-            <form action={aturModeDosen} className="flex flex-wrap items-end gap-2">
+            <FormAksi aksi={aturModeDosen} sukses="Mode Dosen aktif." className="flex flex-wrap items-end gap-2">
               <div><label className="lbl" htmlFor="hari-dosen">Aktif selama</label>
                 <select id="hari-dosen" name="hari" defaultValue="7">{[1, 3, 7, 14, 30].map((h) => <option key={h} value={h}>{h} hari</option>)}</select></div>
               <button className="kapsul utama">Aktifkan</button>
-            </form>
+            </FormAksi>
           )}
         </section>
       )}

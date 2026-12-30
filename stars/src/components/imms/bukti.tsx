@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Camera, FileText, Paperclip, Trash2, Upload, Video, X } from "lucide-react";
 import { KETERANGAN_BUKTI, MAKS_BERKAS_BUKTI, MAKS_BUKTI, TERIMA_BUKTI, jenisBukti, ukuranBerkas } from "@/lib/bukti";
 import { perkecilFoto } from "@/lib/perkecil-foto";
+import { kabari } from "@/lib/emas-kabar";
+import { useKabar } from "@/components/imms/pakai-kabar";
 
 /** Kirim FormData lewat XHR agar ada persentase unggah. */
 export function kirimDenganProgres(url: string, fd: FormData, onPersen: (p: number) => void): Promise<{ status: number; data: Record<string, unknown> }> {
@@ -75,6 +77,7 @@ export function UnggahBukti({ permintaanId, perintahId, judul = "Tambah bukti" }
   const [berkas, setBerkas] = useState<File[]>([]);
   const [persen, setPersen] = useState<number | null>(null);
   const [hasil, setHasil] = useState<{ ok?: string; error?: string } | null>(null);
+  useKabar(hasil);
   const ket = useRef<HTMLInputElement>(null);
   async function kirim() {
     if (!berkas.length) { setHasil({ error: "Pilih minimal satu berkas." }); return; }
@@ -113,7 +116,7 @@ export function HapusBukti({ id, nama }: { id: number; nama: string }) {
     setProses(true);
     const r = await fetch(`/api/bukti/${id}`, { method: "DELETE" }).catch(() => null);
     setProses(false);
-    if (r?.ok) router.refresh(); else alert((await r?.json().catch(() => null))?.error ?? "Gagal menghapus.");
+    if (r?.ok) { kabari("ok", "Bukti terhapus."); router.refresh(); } else kabari("galat", (await r?.json().catch(() => null))?.error ?? "Gagal menghapus.");
   }
   return <button type="button" onClick={hapus} disabled={proses} className="kapsul bahaya !h-7 !px-2" aria-label={`Hapus ${nama}`}><Trash2 aria-hidden /></button>;
 }

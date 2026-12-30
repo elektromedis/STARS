@@ -5,6 +5,7 @@ import { simpanSheetNomenklatur, sinkronNomenklaturSekarang, sinkronSekarang, si
 import { Kartu, Lencana, Tabel } from "@/components/imms/ui";
 import { fmtJam, fmtTgl } from "@/lib/imms";
 import { MENIT_SINKRON, statusSheet, tautanSheet } from "@/lib/nomenklatur-sheet";
+import { FormAksi } from "@/components/imms/form-aksi";
 
 export const metadata = { title: "Sinkron Data" };
 export const dynamic = "force-dynamic";
@@ -74,7 +75,7 @@ export default async function Sinkron() {
           <h2>SIMGPS</h2>
           <div className="flex flex-wrap items-center gap-2">
             {simgpsHidup ? <Lencana t={`Otomatis ${jadwalTeks(process.env.SIMGPS_SYNC_CRON || "0 2,13 * * *")}`} nada="hijau" /> : <Lencana t="Belum diaktifkan" nada="kuning" />}
-            <form action={sinkronSimgpsSekarang} className="ml-auto"><button className="kapsul utama" disabled={!simgpsHidup}>Sinkron sekarang</button></form>
+            <FormAksi aksi={sinkronSimgpsSekarang} sukses="Sinkron dimulai. Hasilnya tampil di halaman ini." className="ml-auto"><button className="kapsul utama" disabled={!simgpsHidup}>Sinkron sekarang</button></FormAksi>
           </div>
           <p className="mt-2"><Terakhir run={sgRun} /></p>
           <p className="mt-1">{sgCocok} alat tertaut · {sgTunggu} menunggu dicocokkan · {sgRek} catatan kerja terbaca</p>
@@ -85,7 +86,7 @@ export default async function Sinkron() {
           <h2>TRILUX CMMS PLUS</h2>
           <div className="flex flex-wrap items-center gap-2">
             {tpHidup ? <Lencana t={`Otomatis ${jadwalTeks(process.env.TRILUXPLUS_SYNC_CRON || "30 2,13 * * *")}`} nada="hijau" /> : <Lencana t={tpAkun ? "Jadwal otomatis mati" : "Akun belum diisi"} nada="kuning" />}
-            <form action={sinkronTriluxPlusSekarang} className="ml-auto"><button className="kapsul utama" disabled={!tpAkun}>Sinkron sekarang</button></form>
+            <FormAksi aksi={sinkronTriluxPlusSekarang} sukses="Sinkron dimulai. Hasilnya tampil di halaman ini." className="ml-auto"><button className="kapsul utama" disabled={!tpAkun}>Sinkron sekarang</button></FormAksi>
           </div>
           <p className="mt-2"><Terakhir run={tpRun} /></p>
           <p className="mt-1">{tpCocok} alat tertaut · {tpTunggu} menunggu dicocokkan · {tpKal} catatan kalibrasi</p>
@@ -96,7 +97,7 @@ export default async function Sinkron() {
           <h2>TRILUX Lite (arsip)</h2>
           <div className="flex flex-wrap items-center gap-2">
             {sinkronAktif() ? <Lencana t="Tersambung" nada="hijau" /> : <Lencana t="Tidak tersambung" nada="kuning" />}
-            <form action={sinkronSekarang} className="ml-auto"><button className="kapsul utama" disabled={!sinkronAktif()}>Sinkron sekarang</button></form>
+            <FormAksi aksi={sinkronSekarang} sukses="Sinkron selesai." className="ml-auto"><button className="kapsul utama" disabled={!sinkronAktif()}>Sinkron sekarang</button></FormAksi>
           </div>
           <p className="redup mt-2">Data baru atau ubahan di STARS/EMAS dikirim ke TRILUX Lite, dan sebaliknya. Bila keduanya mengubah baris yang sama, isi STARS dipakai dan dicatat sebagai konflik.</p>
         </div>
@@ -106,14 +107,14 @@ export default async function Sinkron() {
           <div className="flex flex-wrap items-center gap-2">
             {!sheet ? <Lencana t="Belum disambungkan" nada="kuning" /> : sheetSt?.ok === false ? <Lencana t="Gagal" nada="merah" /> : <Lencana t={`Otomatis tiap ${MENIT_SINKRON} menit`} nada="hijau" />}
             <span className="redup">{sheetSt ? <>Terakhir {fmtJam(sheetSt.waktu)}. {sheetSt.ok ? `${sheetSt.baris} nama terbaca, ${sheetSt.berubah} berubah.` : sheetSt.pesan}</> : "Belum pernah berjalan."}</span>
-            <form action={sinkronNomenklaturSekarang} className="ml-auto"><button className="kapsul utama" disabled={!sheet}>Sinkron sekarang</button></form>
+            <FormAksi aksi={sinkronNomenklaturSekarang} sukses="Sinkron selesai." className="ml-auto"><button className="kapsul utama" disabled={!sheet}>Sinkron sekarang</button></FormAksi>
           </div>
           <p className="redup mt-2">Ubah kode, nama, atau status di tab Perbandingan, lalu EMAS mengikuti. Arahnya hanya dari Spreadsheet ke EMAS, dan data alat di STARS tidak diubah.</p>
           {sheetSt?.peringatan.length ? <ul className="mt-2 list-disc pl-5">{sheetSt.peringatan.map((p) => <li key={p}>{p}</li>)}</ul> : null}
-          <form action={simpanSheetNomenklatur} className="mt-3 flex flex-wrap gap-2">
+          <FormAksi aksi={simpanSheetNomenklatur} sukses="Tautan tersimpan." className="mt-3 flex flex-wrap gap-2">
             <input name="url" defaultValue={sheet ?? ""} className="isian min-w-[220px] flex-1" placeholder="https://docs.google.com/spreadsheets/d/…" aria-label="Tautan Google Spreadsheet nomenklatur" />
             <button className="kapsul">Simpan tautan</button>
-          </form>
+          </FormAksi>
         </div>
       </section>
 
