@@ -34,8 +34,8 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
-    bab: ["mengenal", "allies"],
-    ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat."],
+    bab: ["mengenal", "allies", "notifikasi"],
+    ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat.", "Di komputer, tombol Kembali ke atas kini selebar bilah menu, segaris di bawahnya, dan memakai kaca yang sama."],
   },
   {
     tanggal: "2026-12-30",
@@ -149,6 +149,7 @@ export const BAB: Bab[] = [
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
         "Di kiri atas, logo EMAS bergantian dengan logo rumah sakit. Tekan tulisan EMAS atau logo rumah sakit untuk ke Beranda.",
         "Bilahnya bening. Di komputer, ikonnya menjadi putih atau hitam mengikuti warna halaman di belakangnya supaya tetap terbaca.",
+        "Saat halaman digulir ke bawah di komputer, tombol Kembali ke atas muncul segaris di bawah bilah, dengan lebar yang sama.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
       ] },
@@ -619,7 +620,7 @@ export const BAB: Bab[] = [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
       "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
-      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
+      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tombol yang tersisa di tepi layar hanya Kembali ke atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
       "Tutup lembar Bantuan dengan tanda silang, mengetuk di luarnya, atau tombol Esc.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
     ] },
