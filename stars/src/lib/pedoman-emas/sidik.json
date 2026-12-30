@@ -1,5 +1,5 @@
 {
- "riwayat": 7,
+ "riwayat": 8,
  "bab": {
   "akun": "a352cdf6b8ed9589",
   "allies": "1fb349f3a9b99dad",
@@ -18,7 +18,7 @@
   "lapor": "ce1947edb0266928",
   "laporan": "0a4a6ac28d6132ce",
   "masuk": "4cb8c71d821dd52b",
-  "mengenal": "d9b91d1ebf3a9663",
+  "mengenal": "4b945c8b03a8f243",
   "nilai-em": "facafd9951359516",
   "nomenklatur": "2a4445902de1e445",
   "notifikasi": "1b3bb35af3ce45ce",
@@ -153,7 +153,7 @@
   "components/imms/baru/model-monitor.js": "0602fe87bb31ecf8",
   "components/imms/baru/pemasang.tsx": "753824a696fcbbf5",
   "components/imms/baru/simulasi.tsx": "9c6103c05add9c3a",
-  "components/imms/bilah.tsx": "890dead08efc0ba3",
+  "components/imms/bilah.tsx": "e02a0723492d3aa7",
   "components/imms/bukti.tsx": "3754d473e4149fc7",
   "components/imms/cetak.tsx": "5daf7752e568090f",
   "components/imms/daftar-bukti.tsx": "b528fb83fd9e7591",
