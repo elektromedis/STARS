@@ -33,6 +33,8 @@ function gambar(b: Butir, s: Sikap, gelap: boolean) {
   (b.m && s.gulung < 0.97 ? b.m : b.p).lukis(b.c, h, h + loncat, t.jari * b.skala, s, logo || (t.menyatu && !b.lompat), t.gelap ?? gelap, t.jari >= 10, b.lompat || t.suasana === "kaget", tenang() ? 0 : logo ? s.alir : performance.now() / 1000, logo && !t.menyatu ? 100 / ((t.jari / BADAN) * b.skala) : palang(t.jari, b.skala), jariMekar(t.jari) / t.jari); b.c.restore(); // di bawah 10 mulutnya hanya jadi bercak
 }
 
+/** Giliran logo rumah sakit (merek.tsx): tokoh di logo tersembunyi, jadi ia berhenti dulu. Gilirannya sendiri ikut berhenti, tidak ada yang terlewat. */
+const tertutup = (b: Butir) => !!b.k.closest('.al-tempat[data-giliran="rs"]');
 function putar(kini: number) {
   raf = 0;
   if (!butir.size || document.hidden) return;
@@ -43,19 +45,21 @@ function putar(kini: number) {
     clearTimeout(jeda); jeda = setTimeout(jalan, 400); return;
   }
   // Diam cukup sekitar 30 bingkai per detik; saat bekerja, melompat, atau ditatap: penuh, kecuali perangkatnya lambat.
-  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && (b.lompat || b.jiwa.bertingkah || b.baca().sorot || b.baca().suasana !== "diam")));
+  const cepat = ringan < 7 && (kini < sibukSampai || [...butir].some((b) => b.tampak && !tertutup(b) && (b.lompat || b.jiwa.bertingkah || b.baca().sorot || b.baca().suasana !== "diam")));
   if (kini - akhir >= (cepat ? 0 : 30)) {
     const dt = akhir ? (kini - akhir) / 1000 : 0.016, sikap = new Map<Jiwa, Sikap>(), mulai = performance.now(); akhir = kini;
     ganjil ^= 1; let ke = 0;
     for (const b of butir) {
-      if (!b.tampak || b.k.closest('.al-tempat[data-giliran="rs"]')) continue; // giliran logo rumah sakit (merek.tsx): gilirannya sendiri berhenti dulu, jadi tidak ada yang terlewat
+      if (!b.tampak || tertutup(b)) continue;
       // Halaman dengan banyak contoh di perangkat lambat: contoh digambar bergantian, ALLIES utama tetap penuh.
       b.utang += dt; if (b.jiwa !== utama && ringan > 9 && (ke++ & 1) === ganjil) continue;
       let s = sikap.get(b.jiwa); if (!s) sikap.set(b.jiwa, (s = b.jiwa.maju(b.utang, b.baca().suasana, b.baca().menyatu, b.baca().sorot, b.baca().maskot))); b.utang = 0; b.cap = ""; gambar(b, s, gelap); if (b.jiwa.mekar !== b.k.hasAttribute("data-mekar")) b.k.toggleAttribute("data-mekar", b.jiwa.mekar); }
     ringan = ringan * 0.9 + (performance.now() - mulai) * 0.1;
   }
   // Semua di luar layar: berhenti, disambung lagi saat salah satunya tampak.
-  if ([...butir].some((b) => b.tampak)) jalan(); else akhir = 0;
+  const tampak = [...butir].filter((b) => b.tampak);
+  if (tampak.some((b) => !tertutup(b))) jalan();
+  else { akhir = 0; if (tampak.length) { clearTimeout(jeda); jeda = setTimeout(jalan, 120); } } // tertutup logo rumah sakit: cukup ditengok sesekali sampai gilirannya kembali
 }
 function jalan() { if (!raf && butir.size) raf = requestAnimationFrame(putar); }
 

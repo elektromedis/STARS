@@ -32,7 +32,7 @@ export function TabSaudara({ grup }: { grup: MenuGrup[] }) {
  * Menu versi 4.0.0: kepala dua baris, menu besar bergambar per grup, panel cari lebar, dan menu layar penuh di HP.
  * Isinya daftar menu yang sama dengan versi lain (sudah disaring peran dan CMS).
  */
-export function MenuEtalase({ grup, publik, nama, peran, menunggu, cms }: { grup: MenuGrup[]; publik: boolean; nama: string; peran: string; menunggu: number; cms?: CmsKerangka }) {
+export function MenuEtalase({ grup, publik, masuk = false, nama, peran, menunggu, cms }: { grup: MenuGrup[]; publik: boolean; /** halaman pengunjung yang dibuka dari akun petugas */ masuk?: boolean; nama: string; peran: string; menunggu: number; cms?: CmsKerangka }) {
   const namaApp = atau(cms?.identitas.nama, TEKS_BAWAAN.nama), path = usePathname() ?? "/imms", router = useRouter();
   const [apa, setApa] = useState<Apa>("hp"), [buka, setBuka] = useState(false), [gelap, setGelap] = useState(false), [q, setQ] = useState("");
   const kepala = useRef<HTMLElement>(null), pemicu = useRef<HTMLElement | null>(null), isian = useRef<HTMLInputElement>(null), tunda = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -78,7 +78,7 @@ export function MenuEtalase({ grup, publik, nama, peran, menunggu, cms }: { grup
   );
   const akun = (k: number) => (
     <div className="et-lajur" style={urut(k)}><h3>{publik ? "Akun" : nama}{!publik && <small>{peran}</small>}</h3><ul>
-      {publik ? <li><a href="/imms/login">Masuk petugas</a></li> : <>
+      {publik ? <li>{masuk ? <Link href="/imms/akun" onClick={tutup}>Akun Saya</Link> : <a href="/imms/login">Masuk petugas</a>}</li> : <>
         <li><Link href="/imms/akun" onClick={tutup}>Akun Saya</Link></li>
         {!bacaSaja && <li><a href="/admin" target="_blank" rel="noopener">Buka STARS<ArrowUpRight aria-hidden /></a></li>}
         <li><form action={keluar}><button type="submit">Keluar</button></form></li>
@@ -145,9 +145,9 @@ export function MenuEtalase({ grup, publik, nama, peran, menunggu, cms }: { grup
           </nav>
           {/* Tautan utilitas sejajar menu utama. Setelah masuk, Bantuan cukup di bilah kanan, "Alat bantu", dan menu HP, supaya menu tidak bertumpuk. */}
           <div className="et-util">
-            {publik && <button type="button" onClick={() => kirim("emas:bantuan")}>Bantuan</button>}
+            {publik && !masuk && <button type="button" onClick={() => kirim("emas:bantuan")}>Bantuan</button>}
             <button type="button" className="et-util-lega" onClick={() => kirim("stars:a11y-buka")}>Aksesibilitas</button>
-            {publik ? <a href="/imms/login">Masuk petugas</a> : !bacaSaja && <a href="/admin" target="_blank" rel="noopener">Buka STARS<ArrowUpRight aria-hidden /></a>}
+            {publik ? (masuk ? <Link href="/imms/akun">Akun Saya</Link> : <a href="/imms/login">Masuk petugas</a>) : !bacaSaja && <a href="/admin" target="_blank" rel="noopener">Buka STARS<ArrowUpRight aria-hidden /></a>}
           </div>
           <button type="button" className="et-ikon" {...tombol("cari")} aria-label="Cari"><Search aria-hidden /></button>
           {cariAlat && <button type="button" className="et-ikon et-hanya-lebar" onClick={() => kirim(BUKA_PINDAI)} aria-label="Pindai QR alat"><ScanQrCode aria-hidden /></button>}

@@ -11,7 +11,7 @@ import { teksTerang } from "@/lib/latar";
 /**
  * Tombol mengambang EMAS (meniru STARS): Bantuan, Aksesibilitas, Presentasi langsung, dan Kembali ke atas.
  * Semua tautan tetap di halaman EMAS (/imms); panel aksesibilitas memakai widget yang sama dengan STARS.
- * Setelah masuk akun, Bantuan dan Aksesibilitas menjadi satu tombol "Bantuan" di bilah menu (bilah.tsx); yang mengambang tinggal Kembali ke atas.
+ * Setelah masuk akun, Bantuan dan Aksesibilitas menjadi satu tombol "Bantuan" di bilah menu (bilah.tsx); yang mengambang tinggal Kembali ke atas, di layar lebar berupa bulatan kaca seukuran bilah (.bl-atas, bilah.css).
  */
 export function AksiEmas({ publik = false }: { publik?: boolean }) {
   const { info } = useSitus();
@@ -76,7 +76,7 @@ export function AksiEmas({ publik = false }: { publik?: boolean }) {
         {publik && <><button type="button" className="emas-aksi-tombol" onClick={() => setBantuan(true)} aria-label="Bantuan" title="Bantuan (Alt+H)"><CircleHelp aria-hidden /><span>Bantuan</span></button>
         <button type="button" className="emas-aksi-tombol emas-aksi-a11y" onClick={() => window.dispatchEvent(new Event("stars:a11y-buka"))} aria-label="Aksesibilitas" title="Aksesibilitas (Alt+A)"><PersonStanding aria-hidden /><span>Aksesibilitas</span></button>
         <Link href="/imms/presentasi" className="emas-aksi-tombol" aria-label="Presentasi langsung" title="Presentasi langsung"><MonitorPlay aria-hidden /><span>Presentasi</span></Link></>}
-        {keAtas && <button type="button" className="emas-aksi-tombol emas-aksi-atas" onClick={naik} aria-label="Kembali ke atas" title="Kembali ke atas"><ChevronUp aria-hidden /></button>}
+        {keAtas && <button type="button" className={`emas-aksi-tombol emas-aksi-atas${publik ? "" : " bl-atas"}`} onClick={naik} aria-label="Kembali ke atas" title="Kembali ke atas">{!publik && <><i className="bl-bayang" aria-hidden><i /></i><i className="bl-kabur" aria-hidden /><i className="bl-kaca" aria-hidden /><i className="bl-tepi" aria-hidden /></>}<ChevronUp aria-hidden /></button>}
       </div>
       {bantuan && (
         <dialog ref={lembar} className="emas-bantuan kaca" aria-labelledby="judul-bantuan-emas" onClose={() => setBantuan(false)}

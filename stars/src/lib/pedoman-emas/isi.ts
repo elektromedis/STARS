@@ -34,6 +34,21 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2026-12-30",
+    bab: ["lacak"],
+    ubah: ["Kartu di Lacak Laporan lebih ringkas. Tiap tahap pada bilah progres menampilkan tanggal dan jamnya, dan keterangan yang berulang dihilangkan."],
+  },
+  {
+    tanggal: "2026-12-30",
+    bab: ["mengenal", "lapor", "lacak"],
+    ubah: ["Setelah masuk akun, bilah menu juga tampil di Lapor Kerusakan dan Lacak Laporan, di HP dan komputer. Tulisan Masuk petugas di sana menjadi Akun Saya.", "Bila laporan sudah mulai diisi lalu tombol bilah ditekan, EMAS bertanya dulu sebelum meninggalkan halaman."],
+  },
+  {
+    tanggal: "2026-12-30",
+    bab: ["mengenal", "allies", "notifikasi"],
+    ubah: ["Selama logo di kiri atas dipilih dengan keyboard, logo EMAS dan ALLIES tetap tampil. Logo rumah sakit yang diganti di CMS langsung dicoba lagi walau logo sebelumnya gagal dimuat.", "Di komputer, tombol Kembali ke atas kini selebar bilah menu, segaris di bawahnya, dan memakai kaca yang sama."],
+  },
+  {
+    tanggal: "2026-12-30",
     bab: ["mengenal", "notifikasi", "allies", "cms-tampilan"],
     ubah: ["Setelah petugas masuk, logo rumah sakit pindah dari Beranda ke kiri atas dan bergantian halus dengan logo EMAS.", "Di komputer, ikon bilah menu sama besar dan sama jaraknya, dan kacanya lebih bening.", "Di komputer, tombol Bantuan tidak lagi ada di menu atas setelah masuk akun. Bantuan ada di bilah menu dan di panel akun."],
   },
@@ -142,9 +157,12 @@ export const BAB: Bab[] = [
         "Di HP dan tablet tegak, bilah ada di bawah layar. Di komputer, bilah ada di sisi kanan, di kolomnya sendiri sehingga tidak menutupi isi halaman.",
         "Di komputer, bilah hanya menampilkan ikon. Arahkan mouse ke sebuah ikon, atau pilih dengan tombol Tab, untuk melihat namanya.",
         "Tekan tombol bulat Pindai QR untuk membuka kamera dan memindai QR atau barcode alat.",
+        "Di kiri atas, logo EMAS bergantian dengan logo rumah sakit. Tekan tulisan EMAS atau logo rumah sakit untuk ke Beranda.",
         "Bilahnya bening. Di komputer, ikonnya menjadi putih atau hitam mengikuti warna halaman di belakangnya supaya tetap terbaca.",
+        "Saat halaman digulir ke bawah di komputer, tombol Kembali ke atas muncul segaris di bawah bilah, dengan lebar yang sama.",
         "Tekan Bantuan untuk panduan singkat, Aksesibilitas, dan Presentasi. Notifikasi ada di lonceng pada bilah atas.",
         "Saat mengetik di HP, bilah menepi sebentar lalu muncul lagi.",
+        "Bilah yang sama tampil di Lapor Kerusakan dan Lacak Laporan selama Anda masuk akun. Tanpa akun, kedua halaman itu tidak memakai bilah.",
       ] },
     ],
     catatan: [
@@ -154,7 +172,7 @@ export const BAB: Bab[] = [
     ],
     sumber: [
       "app/imms/(app)/page.tsx", "app/imms/(app)/layout.tsx", "app/imms/(publik)/layout.tsx", "app/imms/layout.tsx",
-      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "components/imms/merek.tsx", "lib/emas-bilah.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
+      "components/imms/shell.tsx", "components/imms/dock.tsx", "components/imms/bilah.tsx", "components/imms/bilah-publik.tsx", "components/imms/merek.tsx", "lib/emas-bilah.ts", "lib/emas-bilah-server.ts", "components/imms/nav-publik-hp.tsx", "components/imms/ui.tsx",
       "components/imms/baru/", "components/imms/kisah-emas.tsx", "components/imms/galeri-emas.tsx",
     ],
   },
@@ -212,7 +230,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS."],
+    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini. Menekan tombolnya saat laporan sudah mulai diisi memunculkan pertanyaan dulu, supaya isian tidak hilang tanpa sengaja."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts"],
   },
   {
@@ -226,7 +244,9 @@ export const BAB: Bab[] = [
     langkah: [
       { judul: "Melihat status laporan", butir: [
         "Buka Lacak Laporan di HP atau komputer yang dipakai melapor.",
-        "Pilih laporan untuk melihat perkembangannya.",
+        "Baca bilah progresnya: Terkirim, Ditinjau, Diproses, Selesai. Tanggal dan jam tiap tahap ada di bawah namanya.",
+        "Ditinjau berarti petugas sudah menerima laporan. Diproses berarti alat mulai dikerjakan. Laporan yang ditolak atau dibatalkan ditandai merah.",
+        "Garis tahap yang sudah lewat berwarna. Belum dimulai berarti laporan sudah diterima tetapi alat belum dikerjakan, jadi garisnya masih abu-abu. Tidak tercatat berarti waktu tahap itu memang tidak tersimpan.",
         "Bila laporan tidak muncul, misalnya karena ganti HP, sebutkan nomor laporan ke Unit Elektromedik.",
       ] },
       { judul: "Memeriksa tanda tangan di PDF", butir: [
@@ -234,7 +254,8 @@ export const BAB: Bab[] = [
         "Halaman yang terbuka menunjukkan siapa yang menandatangani, kapan, dan apakah isi laporan masih asli.",
       ] },
     ],
-    sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/"],
+    catatan: ["Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini."],
+    sumber: ["app/imms/(publik)/riwayat/", "app/imms/(publik)/verifikasi/", "app/riwayat/", "lib/tahap-laporan.ts"],
   },
   {
     id: "peran",
@@ -613,7 +634,7 @@ export const BAB: Bab[] = [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
       "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
-      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
+      "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tombol yang tersisa di tepi layar hanya Kembali ke atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
       "Tutup lembar Bantuan dengan tanda silang, mengetuk di luarnya, atau tombol Esc.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
     ] },
@@ -645,7 +666,7 @@ export const BAB: Bab[] = [
     ] }],
     catatan: [
       "Bila gerakannya mengganggu, hentikan animasi di Aksesibilitas. Maskotnya lalu diam.",
-      "Logo rumah sakit bergantian dengan logo EMAS di tempat yang sama. Bila ALLIES sedang tidak terlihat, arahkan mouse ke logo itu atau tunggu beberapa detik.",
+      "Logo rumah sakit bergantian dengan logo EMAS di tempat yang sama. Bila ALLIES sedang tidak terlihat, arahkan mouse ke logo itu, pilih dengan tombol Tab, atau tunggu beberapa detik. Logo EMAS tetap tampil sampai Anda melepasnya.",
       "Rupa ALLIES dipilih pengelola di CMS Tampilan. Bawaannya bergantian: palang medis dan bulatan pelangi, sesekali Si Denyut muncul utuh sekitar 5 detik. Si Denyut adalah pita EKG bermata, bentuk ALLIES saat lepas dari logo.",
       "Saat menunggu, tiap maskot sesekali bergerak dengan caranya sendiri: logo asli berdenyut, bulatan menggelinding, Si Denyut beriak, kunang-kunang terbang berputar, Si Orb melompat. Itu hiasan, bukan pemberitahuan.",
       "Aurora Si Orb ikut suasana: hijau dan cepat saat ALLIES membaca data, terang saat selesai, jingga saat gagal.",
