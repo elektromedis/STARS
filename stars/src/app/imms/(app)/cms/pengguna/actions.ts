@@ -117,13 +117,13 @@ export async function resetSandiCms(id: number): Promise<HasilPengguna & { sandi
   const s = await superAdmin();
   if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
   if (String(id) === s.user.id) return { ok: false, pesan: "Untuk akun Anda sendiri, ganti sandi di Akun Saya → Data Akun." };
-  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true, peran: true, aktif: true } }) : null;
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true, peran: true, role: true, aktif: true } }) : null;
   if (!u) return { ok: false, pesan: "Pengguna tidak ditemukan." };
-  const sandi = sandiAcak();
-  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(sandi, 12), wajibGantiSandi: true, gagalLogin: 0, terkunciSampai: null } });
+  const sandi = sandiAcak(), tamu = u.role === ROLE_DOSEN_TAMU;
+  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(sandi, 12), wajibGantiSandi: !tamu, gagalLogin: 0, terkunciSampai: null } });
   await audit("pengguna.sandi", { email: s.user.email, ip: ipDari(await headers()), objek: u.email, detail: "reset: sandi sementara" });
   segar();
-  return { ok: true, pesan: `Sandi ${u.email} direset. Serahkan sandi sementara ini; pemilik akun wajib menggantinya saat masuk.`, sandi };
+  return { ok: true, pesan: `Sandi ${u.email} direset. Serahkan sandi ini${tamu ? "" : "; pemilik akun wajib menggantinya saat masuk"}.`, sandi };
 }
 
 /* ───────── Kartu akun: sandi awal acak, tampil sekali untuk dicetak ───────── */

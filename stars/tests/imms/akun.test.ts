@@ -100,4 +100,23 @@ test("sesi akun dosen mati begitu akunnya dinonaktifkan atau perannya diganti", 
   assert.equal(await sesiBacaBerlaku("Dosen", id), false);
   assert.equal(await sesiBacaBerlaku("Dosen", "dosen"), false, "Mode Dosen mati");
   assert.equal(await sesiBacaBerlaku("Viewer", "1"), true);
+  // Akun petugas yang dijadikan dosen: sesi lamanya mati, jadi tidak ada sisa hak tulis sampai masuk ulang.
+  await prisma.pengguna.update({ where: { id: d.id }, data: { peran: "Admin", role: null } });
+  assert.equal(await sesiBacaBerlaku("Admin", id), true);
+  await prisma.pengguna.update({ where: { id: d.id }, data: { role: "Dosen Tamu" } });
+  assert.equal(await sesiBacaBerlaku("Admin", id), false);
+});
+
+test("akun Dosen Tamu tidak pernah tertahan di halaman ganti sandi", { skip: lewati }, async () => {
+  const { wajibGantiSandi } = await import("../../src/lib/wajib-sandi");
+  const tamu = await akun("tamu.uji", { role: "Dosen Tamu", wajibGantiSandi: true }), dosen = await akun("dosen.baru", { role: "Dosen", wajibGantiSandi: true });
+  assert.equal(await wajibGantiSandi(String(tamu.id)), false);
+  assert.equal(await wajibGantiSandi(String(dosen.id)), true);
+});
+
+test("dosen: nama akun petugas disamarkan", async () => {
+  const { samarAkun } = await import("../../src/lib/imms-sesi");
+  assert.equal(samarAkun({ user: { peran: "Dosen" } }, "petugas@contoh.id"), "pe•••");
+  assert.equal(samarAkun({ user: { peran: "Admin" } }, "petugas@contoh.id"), "petugas@contoh.id");
+  assert.equal(samarAkun({ user: { peran: "Dosen" } }, null), null);
 });

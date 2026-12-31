@@ -46,6 +46,7 @@ export type StatusNotif = { ok?: string; error?: string } | undefined;
 export async function simpanNotifSaya(_prev: StatusNotif, fd: FormData): Promise<StatusNotif> {
   const s = await auth();
   if (!s?.user?.email) return { error: "Sesi berakhir. Silakan masuk lagi." };
+  if (s.user.peran === "Dosen") return { error: "Akun dosen hanya untuk melihat." };
   const u = await prisma.pengguna.findUnique({ where: { email: s.user.email }, select: { id: true, nama: true, email: true, peran: true } });
   if (!u) return { error: "Akun tidak ditemukan." };
   const { normalWa } = await import("@/lib/wa");

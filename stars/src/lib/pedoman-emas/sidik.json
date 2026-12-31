@@ -4,10 +4,10 @@
   "akun": "d436913c7c77fe2c",
   "allies": "d2c22aa94ae45140",
   "audit-sinkron": "b12130d8c4e8908e",
-  "cms-pengguna": "b767699dddce4c34",
+  "cms-pengguna": "63497438e5b3dc41",
   "cms-tampilan": "a70de628fdc2d05c",
   "data-alat": "3d79a51a32934299",
-  "dosen": "a4deffb2ee0669b4",
+  "dosen": "01da2871df161417",
   "inspeksi": "dc9906c62b47627b",
   "inventaris": "e66edb90d759b633",
   "jadwal": "41dd470ad6277e50",
@@ -48,20 +48,20 @@
   "app/api/imms/cms/media/route.ts": "0086f6cfa08b3185",
   "app/api/imms/keluhan/route.ts": "03b74ba8e0788b6f",
   "app/api/imms/kuesioner/sesi/route.ts": "00dfb93a48ceba5a",
-  "app/api/imms/laporan/route.ts": "57efa8f6e0df157f",
-  "app/api/imms/penghapusan/route.ts": "3d26cc451cdfcc3a",
-  "app/api/imms/presentasi/route.ts": "682e1cc37d1d1943",
+  "app/api/imms/laporan/route.ts": "b339af660fe499ac",
+  "app/api/imms/penghapusan/route.ts": "98d1ae64b306f1d0",
+  "app/api/imms/presentasi/route.ts": "1fd54824e4196024",
   "app/api/imms/profil/dokumen/[id]/route.ts": "d180366dfccd2dd6",
   "app/api/imms/profil/foto/[id]/route.ts": "02c0f66275f3cb39",
   "app/api/imms/versi/route.ts": "b470c3089265963c",
   "app/imms/(app)/akun/actions.ts": "bf27f0514b847489",
   "app/imms/(app)/akun/page.tsx": "795b4f1a11924205",
-  "app/imms/(app)/audit/page.tsx": "4476c44546c1ec06",
+  "app/imms/(app)/audit/page.tsx": "5607fb2216249c46",
   "app/imms/(app)/cms/[modul]/editor-modul.tsx": "7e49e4c95f8d2aa1",
   "app/imms/(app)/cms/[modul]/page.tsx": "f03d9719745a9247",
   "app/imms/(app)/cms/actions.ts": "183bf13e25f8b3bd",
   "app/imms/(app)/cms/page.tsx": "bfa6a1fff1b6eb61",
-  "app/imms/(app)/cms/pengguna/actions.ts": "d89b44defe2a7793",
+  "app/imms/(app)/cms/pengguna/actions.ts": "47b97dfce3a8bda2",
   "app/imms/(app)/cms/pengguna/editor-pengguna.tsx": "d9456e235de3768d",
   "app/imms/(app)/cms/pengguna/kartu-akun.tsx": "de784f605cbb0b57",
   "app/imms/(app)/cms/pengguna/page.tsx": "41ec575f36ed9233",
@@ -103,7 +103,7 @@
   "app/imms/(app)/presentasi/ubah/page.tsx": "6e7ee30a5b6e843e",
   "app/imms/(app)/promotif/form-promotif.tsx": "0e011f80d9347048",
   "app/imms/(app)/promotif/page.tsx": "cc63cae9229cedb8",
-  "app/imms/(app)/sinkron/page.tsx": "a21f69bb647cabac",
+  "app/imms/(app)/sinkron/page.tsx": "c2441d9fad1f3cea",
   "app/imms/(app)/suku-cadang/page.tsx": "40bacbf2dedb53f4",
   "app/imms/(app)/terencana/page.tsx": "29b9b6657f987bc1",
   "app/imms/(publik)/lapor/page.tsx": "0bb39f2c77393cdb",
@@ -212,7 +212,7 @@
   "lib/hari-kerja.ts": "5892be4f5ee84bcb",
   "lib/imms-hitung.ts": "6bce245ed0395f40",
   "lib/imms-laporan.ts": "81892e3e4c602d61",
-  "lib/imms-sesi.ts": "86e7baf838c06c0b",
+  "lib/imms-sesi.ts": "bd9931df210fbde3",
   "lib/imms.ts": "47f82788188ea3aa",
   "lib/kuesioner.ts": "c266c9188a12b802",
   "lib/lapor-isian.ts": "d0df38e11a2fc6a6",
@@ -228,7 +228,7 @@
   "lib/penghapusan.ts": "3793041d36c54495",
   "lib/peran.ts": "9f29b13a30f2600d",
   "lib/presentasi-berkas.ts": "5319c3f5a14503df",
-  "lib/presentasi-server.ts": "7eedcb9d4421a205",
+  "lib/presentasi-server.ts": "7cd316ca061cdfd7",
   "lib/profil-server.ts": "6c824546bc3cfd58",
   "lib/profil.ts": "ef05a66358cee9c2",
   "lib/promotif.ts": "5262a1df6d923035",
@@ -239,12 +239,24 @@
   "lib/tahap-laporan.ts": "e39888e6c046876a",
   "lib/tamu.ts": "f822928ae90aedca",
   "lib/urut-pengguna.ts": "c5664c15c6d5963c",
-  "lib/wajib-sandi.ts": "69187e5fe379e394"
+  "lib/wajib-sandi.ts": "36c76803401f89b4"
  },
  "tanpaDampak": {
   "app/api/imms/keluhan/route.ts": {
    "sidik": "03b74ba8e0788b6f",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
+  },
+  "app/api/imms/laporan/route.ts": {
+   "sidik": "b339af660fe499ac",
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
+  },
+  "app/api/imms/penghapusan/route.ts": {
+   "sidik": "98d1ae64b306f1d0",
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
+  },
+  "app/api/imms/presentasi/route.ts": {
+   "sidik": "1fd54824e4196024",
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "app/imms/(app)/cms/[modul]/editor-modul.tsx": {
    "sidik": "7e49e4c95f8d2aa1",
@@ -284,7 +296,7 @@
   },
   "app/imms/(app)/layout.tsx": {
    "sidik": "75a8fbc430826e1b",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "app/imms/(app)/nilai-em/page.tsx": {
    "sidik": "f2964c526c2091fb",
@@ -296,7 +308,7 @@
   },
   "app/imms/(app)/page.tsx": {
    "sidik": "6a7ef9a42c399fb0",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "app/imms/(app)/penghapusan/page.tsx": {
    "sidik": "20f4f1e7585d5a01",
@@ -320,7 +332,7 @@
   },
   "app/imms/(app)/presentasi/ubah/page.tsx": {
    "sidik": "6e7ee30a5b6e843e",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "app/imms/(app)/promotif/form-promotif.tsx": {
    "sidik": "0e011f80d9347048",
@@ -348,11 +360,11 @@
   },
   "components/imms/baru/isi.ts": {
    "sidik": "4dfd1fedce471372",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "components/imms/baru/kerangka.tsx": {
    "sidik": "78797445c87a3830",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "components/imms/bukti.tsx": {
    "sidik": "3754d473e4149fc7",
@@ -388,7 +400,7 @@
   },
   "components/imms/shell.tsx": {
    "sidik": "fc13fdc3a9fcc419",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "components/imms/tautan-tamu.tsx": {
    "sidik": "733759dc890ec621",
@@ -396,27 +408,31 @@
   },
   "lib/allies-akses.ts": {
    "sidik": "8f46d7d8a06cb673",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "lib/emas-bilah-server.ts": {
    "sidik": "bbef1a8afcc65718",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "lib/emas-cms.ts": {
    "sidik": "b673f99209f4b593",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "lib/masuk-google.ts": {
    "sidik": "11a87c44e279d383",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "lib/nomenklatur-sheet.ts": {
    "sidik": "525ecc945e967e09",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
   },
   "lib/presentasi-server.ts": {
-   "sidik": "7eedcb9d4421a205",
-   "alasan": "dukungan akun dosen; bagi peran lain tidak ada yang berubah, langkah dosen ada di bab dosen"
+   "sidik": "7cd316ca061cdfd7",
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
+  },
+  "lib/wajib-sandi.ts": {
+   "sidik": "36c76803401f89b4",
+   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   }
  }
 }

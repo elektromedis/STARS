@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { cukup, type Peran } from "./peran";
+import { sesiBacaBerlaku } from "./imms-sesi";
 import { HALAMAN_GANTI_SANDI, wajibGantiSandi } from "./wajib-sandi";
 
 /** Rute STARS yang dipakai halaman EMAS sendiri (label alat, KIR, PDF penghapusan). */
@@ -36,5 +37,14 @@ export async function sesiApi(minimal: Peran = "Viewer") {
     const a = await aksesPengguna(s.user.id);
     if (a && Object.entries(a.menu).every(([h, on]) => !h.startsWith("/admin") || !on)) return { sesi: null, tolak: NextResponse.json({ error: "Peran Anda tidak memakai Admin STARS." }, { status: 403 }) };
   }
+  return { sesi: s, tolak: null };
+}
+
+/** Untuk Route Handler GET yang dipakai halaman EMAS: seperti sesiApi, ditambah dosen (baca saja) selama akun atau Mode Dosennya masih berlaku. */
+export async function sesiBacaEmas(minimal: Peran = "Viewer") {
+  const r = await sesiApi(minimal);
+  if (!r.tolak) return r;
+  const s = await auth();
+  if (s?.user?.peran !== "Dosen" || !(await sesiBacaBerlaku(s.user.peran, s.user.id)) || (await wajibGantiSandi(s.user.id))) return r;
   return { sesi: s, tolak: null };
 }

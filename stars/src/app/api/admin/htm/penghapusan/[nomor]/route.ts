@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { alamatQr } from "@/lib/alamat";
 import { urlVerifikasi } from "@/lib/tte";
 import { logoRsud } from "@/lib/data-p54";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ nomor: string }> }) {
-  const { tolak } = await sesiApi("Viewer");
+  const { tolak } = await sesiBacaEmas("Viewer");
   if (tolak) return tolak;
   const h = await prisma.penghapusan.findUnique({ where: { nomor: (await params).nomor } });
   const a = h ? await prisma.alat.findUnique({ where: { id: h.alatId }, include: { unitKerja: true, ruangan: true } }) : null;

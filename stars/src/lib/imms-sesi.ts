@@ -48,6 +48,9 @@ export async function sesiImms(minimal: Peran = "Viewer") {
   return s;
 }
 
+/** Dosen menilai pencatatannya, bukan orangnya: nama akun petugas disamarkan di jejak audit dan riwayat sinkron. */
+export const samarAkun = (s: { user: { peran: string } }, e: string | null) => (e && s.user.peran === "Dosen" ? `${e.slice(0, 2)}•••` : e);
+
 /** Untuk aksi tulis yang terbuka bagi Pengguna ruangan: sesi tamu hanya boleh membaca. */
 export function tolakTamu(s: { user: { peran: string } }) {
   if (s.user.peran === "Tamu" || s.user.peran === "Dosen") throw new Error("Mode pratinjau hanya untuk melihat. Masuk dengan akun untuk mengubah data.");
@@ -60,9 +63,13 @@ export async function sesiAksiImms(minimal: Peran = "Viewer") {
   return s;
 }
 
-/** Sesi Tamu/Dosen hanya berlaku selama tautan / Mode Dosen masih aktif, dan sesi akun dosen selama akunnya aktif dan berperan dosen. Peran biasa selalu benar. */
+/** Sesi Tamu/Dosen hanya berlaku selama tautan / Mode Dosen masih aktif, dan sesi akun dosen selama akunnya aktif dan berperan dosen. Peran lain berlaku, kecuali akunnya baru dijadikan dosen: harus masuk ulang. */
 export async function sesiBacaBerlaku(peran: string | undefined, id?: string | null) {
-  if (peran !== "Tamu" && peran !== "Dosen") return true;
+  if (peran !== "Tamu" && peran !== "Dosen") {
+    if (peran === "Super Admin" || !adaAkun(id)) return true;
+    const { prisma } = await import("./prisma");
+    return !roleDosen((await prisma.pengguna.findUnique({ where: { id: Number(id) }, select: { role: true } }))?.role);
+  }
   if (peran === "Dosen" && adaAkun(id)) {
     const { prisma } = await import("./prisma");
     const u = await prisma.pengguna.findUnique({ where: { id: Number(id) }, select: { aktif: true, role: true } });

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sesiApi } from "@/lib/sesi";
-import { auth } from "@/auth";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { tolakEkspor } from "@/lib/role";
 import { dataLaporan, pdfLaporan, xlsxLaporan } from "@/lib/imms-laporan";
 
@@ -9,8 +8,8 @@ export const runtime = "nodejs";
 
 /** GET /api/imms/laporan?p=YYYY-MM|YYYY&unit=<id>&format=xlsx|pdf — laporan periode (Operator+, dan Dosen Pembimbing baca saja). */
 export async function GET(req: NextRequest) {
-  const { tolak } = await sesiApi("Operator");
-  if (tolak && (await auth())?.user?.peran !== "Dosen") return tolak;
+  const { tolak } = await sesiBacaEmas("Operator");
+  if (tolak) return tolak;
   const larang = await tolakEkspor();
   if (larang) return larang;
   const sp = req.nextUrl.searchParams, pdf = sp.get("format") === "pdf";
