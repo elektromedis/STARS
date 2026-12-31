@@ -130,6 +130,7 @@ export async function resetSandiCms(id: number): Promise<HasilPengguna & { sandi
 export type KartuAkun = { nama: string; jabatan: string | null; pengguna: string; sandi: string; tamu: boolean };
 export async function buatKartuAkun(ids: number[]): Promise<{ kartu?: KartuAkun[]; pesan: string }> {
   const s = await superAdmin();
+  if (modeBaca()) return { pesan: "Server ini baca saja." };
   const id = [...new Set(ids)].filter((x) => Number.isInteger(x) && x > 0 && x !== Number(s.user.id));
   if (!id.length || id.length > 100) return { pesan: "Pilih 1 sampai 100 akun." };
   const orang = await prisma.pengguna.findMany({ where: { id: { in: id }, aktif: true, menunggu: false, peran: { not: "Super Admin" } }, orderBy: { nama: "asc" }, select: { id: true, nama: true, email: true, catatanDaftar: true, role: true } });
