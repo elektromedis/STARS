@@ -10,7 +10,7 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import { bacaPengaturan, simpanPengaturan } from "./pengaturan";
 
-import { AKSI, ROLE, ROLE_EMAS_SAJA, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuPenutup, type KodeAksi, type RoleKustom } from "./role-daftar";
+import { AKSI, ROLE, ROLE_DOSEN_TAMU, ROLE_EMAS_SAJA, ROLE_PENUH, SEMUA_MENU, namaRole, roleBawaan, menuPenutup, type KodeAksi, type RoleKustom } from "./role-daftar";
 import { adalahPeran, type Peran } from "./peran";
 export * from "./role-daftar";
 
@@ -47,6 +47,7 @@ export function aksesBawaan(role: string, tingkat?: Peran): AksesRole {
     if (!ROLE_EMAS_SAJA.has(role)) return true;
     if (h !== "/imms" && !h.startsWith("/imms/")) return false;
     if (role === "Pelapor") return h === "/imms" || h === "/imms/keluhan";
+    if (role === ROLE_DOSEN_TAMU) return h !== "/imms/audit" && h !== "/imms/sinkron";
     if (role === "Pemantau") return h !== "/imms/penilaian" && h !== "/imms/permintaan-alat";
     return true;
   };

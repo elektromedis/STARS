@@ -20,7 +20,7 @@ import { GsapBeranda } from "@/components/imms/gsap-beranda";
 export default async function Beranda({ searchParams }: { searchParams: Promise<{ ditolak?: string; tertutup?: string }> }) {
   const { ditolak, tertutup } = await searchParams;
   const sesi = await auth();
-  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)), dosen = sesi?.user?.peran === "Dosen"; // tanpa login: hanya angka ringkasan, tanpa nama alat / perintah kerja
+  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran, sesi?.user?.id)), dosen = sesi?.user?.peran === "Dosen"; // tanpa login: hanya angka ringkasan, tanpa nama alat / perintah kerja
   const kini = new Date(), bulanIni = periode(undefined);
   const lk = await whereLingkup(); // bawaan: alat elektromedik saja
   const [alat, jatuhTempo, terlambat, keluhanBaru, woTerbuka, usulan, kpi, kor] = await Promise.all([

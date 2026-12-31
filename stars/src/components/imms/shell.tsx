@@ -63,6 +63,17 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
   ] },
 ];
 
+/** Grup "Penelitian": responden dan admin membuka kuesioner; dosen membuka Ruang Dosen dan hasilnya. */
+export const menuPenelitian = (kuesioner: boolean, dosen: boolean): typeof MENU => {
+  const item = [...(dosen ? [{ href: "/imms/dosen", label: "Ruang Dosen", ikon: GraduationCap }] : []), ...(kuesioner ? [{ href: "/imms/kuesioner", label: dosen ? "Hasil Penelitian" : "Kuesioner Penelitian", ikon: ClipboardList }] : [])];
+  return item.length ? [{ judul: "Penelitian", item }] : [];
+};
+/** Tulisan pita baca-saja. Sesi tautan dan Mode Dosen (tanpa akun) ditawari masuk; akun dosen tidak. */
+export const pitaBaca = (peran: string) => ({
+  judul: peran.startsWith("Dosen Pembimbing") ? "Dashboard Dosen Pembimbing" : peran.startsWith("Dosen") ? `Akun ${peran.replace(/ \(.*$/, "")}` : "Mode pratinjau",
+  tombol: peran.startsWith("Dosen") && !peran.startsWith("Dosen Pembimbing") ? "Keluar" : "Masuk dengan akun petugas",
+});
+
 export const MENU_PUBLIK: typeof MENU = [
   { judul: "Ringkasan", item: [{ href: "/imms", label: "Beranda", ikon: Home }] },
   { judul: "Tanpa akun", item: [{ href: "/imms/lapor", label: "Lapor Kerusakan", ikon: Activity }, { href: "/imms/riwayat", label: "Lacak Laporan", ikon: FileClock }] },
@@ -78,11 +89,12 @@ export function judulHalaman(path: string, cms?: CmsKerangka) {
   if (path === "/imms/akun") return "Akun Saya";
   if (path === "/imms/presentasi") return "Presentasi";
   if (path === "/imms/presentasi/ubah") return "Ubah Presentasi";
+  if (path === "/imms/dosen") return "Ruang Dosen";
   if (path === "/imms/cms") return "CMS";
   return atau(cms?.identitas.nama, "EMAS");
 }
 
-export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, publik = false, cms, children }: { kuesioner?: boolean; nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; cms?: CmsKerangka; children: React.ReactNode }) {
+export function ImmsShell({ kuesioner = false, dosen = false, nama, peran, tingkat, menunggu, publik = false, cms, children }: { kuesioner?: boolean; dosen?: boolean; nama: string; peran: string; tingkat: number; menunggu: number; publik?: boolean; cms?: CmsKerangka; children: React.ReactNode }) {
   const namaApp = atau(cms?.identitas.nama, TEKS_BAWAAN.nama), kepanjangan = atau(cms?.identitas.kepanjangan, TEKS_BAWAAN.kepanjangan), tagline = atau(cms?.identitas.tagline, TEKS_BAWAAN.tagline);
   const logoKecil = (u: number) => (cms?.logo ? <img src={urlMedia(cms.logo)} alt="" width={u} height={u} className="emas-logo-cms" style={{ width: u, height: u }} /> : <LogoEmas ukuran={u} />);
   const path = usePathname() ?? "/imms";
@@ -113,7 +125,7 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
     try { const s = JSON.parse(localStorage.getItem(KUNCI_TAMPILAN) || "{}"); s.gelap = g; localStorage.setItem(KUNCI_TAMPILAN, JSON.stringify(s)); } catch {}
   };
   const daftarMenu = terapkanMenu(publik ? MENU_PUBLIK : MENU, cms?.menu, cms?.grup).map((g) => ({ ...g, item: g.item.filter((i) => (i.min ?? 0) <= Math.max(tingkat, 0) && !cms?.mati?.includes(i.href)) })).filter((g) => g.item.length)
-    .concat(kuesioner && !publik ? [{ judul: "Penelitian", item: [{ href: "/imms/kuesioner", label: "Kuesioner Penelitian", ikon: ClipboardList }] }] : []);
+    .concat(publik ? [] : menuPenelitian(kuesioner, dosen));
   // Menu atas di HP (seperti apple.com): geser otomatis agar menu yang aktif terlihat di tengah.
   const navHp = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -190,7 +202,7 @@ export function ImmsShell({ kuesioner = false, nama, peran, tingkat, menunggu, p
             </form>
             </>)}
           </div>
-          {(peran.startsWith("Tamu") || peran.startsWith("Dosen")) && <div className="emas-tamu" role="status"><b>{peran.startsWith("Dosen") ? "Dashboard Dosen Pembimbing" : "Mode pratinjau"}</b> — hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">Masuk dengan akun petugas</button></form></div>}
+          {(peran.startsWith("Tamu") || peran.startsWith("Dosen")) && <div className="emas-tamu" role="status"><b>{pitaBaca(peran).judul}</b> — hanya untuk melihat, data tidak dapat diubah. <form action={keluar} className="inline"><button type="submit" className="tautan">{pitaBaca(peran).tombol}</button></form></div>}
           {cms?.bilahInfo && <div className="emas-bilah-info" role="note">{cms.bilahInfo}</div>}
           {cms?.halaman[path]?.petunjuk && <div className="emas-petunjuk" role="note"><Info aria-hidden size={15} /><span>{cms.halaman[path].petunjuk}</span></div>}
           <div className="emas-kemajuan" aria-hidden><i /></div>
