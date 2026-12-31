@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { adalahPeran } from "@/lib/peran";
 import { AKSI, MENU_AKSES, ROLE_PENUH, bacaRoleKustom, bacaSemuaAkses, namaRole, roleDikenal, simpanAksesRole, simpanRoleKustom } from "@/lib/role";
+import { ROLE_DOSEN_TAMU } from "@/lib/role-daftar";
 import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
 import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
 import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
@@ -126,20 +127,21 @@ export async function resetSandiCms(id: number): Promise<HasilPengguna & { sandi
 }
 
 /* ───────── Kartu akun: sandi awal acak, tampil sekali untuk dicetak ───────── */
-export type KartuAkun = { nama: string; jabatan: string | null; pengguna: string; sandi: string };
+export type KartuAkun = { nama: string; jabatan: string | null; pengguna: string; sandi: string; tamu: boolean };
 export async function buatKartuAkun(ids: number[]): Promise<{ kartu?: KartuAkun[]; pesan: string }> {
   const s = await superAdmin();
   const id = [...new Set(ids)].filter((x) => Number.isInteger(x) && x > 0 && x !== Number(s.user.id));
   if (!id.length || id.length > 100) return { pesan: "Pilih 1 sampai 100 akun." };
-  const orang = await prisma.pengguna.findMany({ where: { id: { in: id }, aktif: true, menunggu: false, peran: { not: "Super Admin" } }, orderBy: { nama: "asc" }, select: { id: true, nama: true, email: true, catatanDaftar: true } });
+  const orang = await prisma.pengguna.findMany({ where: { id: { in: id }, aktif: true, menunggu: false, peran: { not: "Super Admin" } }, orderBy: { nama: "asc" }, select: { id: true, nama: true, email: true, catatanDaftar: true, role: true } });
   if (!orang.length) return { pesan: "Akun tidak ditemukan atau nonaktif." };
   const kartu: (KartuAkun & { id: number; hash: string })[] = [];
   // Sandi acak ±59 bit: cost 10 sudah memadai dan satu ruangan selesai dalam hitungan detik.
-  for (const o of orang) { const sandi = sandiAcak(); kartu.push({ id: o.id, nama: o.nama, jabatan: o.catatanDaftar, pengguna: o.email, sandi, hash: await bcrypt.hash(sandi, 10) }); }
-  await prisma.$transaction(kartu.map((k) => prisma.pengguna.update({ where: { id: k.id }, data: { sandiHash: k.hash, wajibGantiSandi: true, gagalLogin: 0, terkunciSampai: null } })));
+  for (const o of orang) { const sandi = sandiAcak(); kartu.push({ id: o.id, nama: o.nama, jabatan: o.catatanDaftar, pengguna: o.email, sandi, tamu: o.role === ROLE_DOSEN_TAMU, hash: await bcrypt.hash(sandi, 10) }); }
+  // Akun Dosen Tamu dipakai bergantian: sandinya tidak diganti pemakai; kartu baru membuat sandi lama tidak berlaku.
+  await prisma.$transaction(kartu.map((k) => prisma.pengguna.update({ where: { id: k.id }, data: { sandiHash: k.hash, wajibGantiSandi: !k.tamu, gagalLogin: 0, terkunciSampai: null } })));
   await audit("pengguna.kartu", { email: s.user.email, ip: ipDari(await headers()), objek: `${kartu.length} akun`, detail: kartu.map((k) => k.pengguna).join(", ").slice(0, 900) });
   revalidatePath("/imms/cms/pengguna");
-  return { kartu: kartu.map(({ nama, jabatan, pengguna, sandi }) => ({ nama, jabatan, pengguna, sandi })), pesan: "Kartu dibuat." };
+  return { kartu: kartu.map(({ nama, jabatan, pengguna, sandi, tamu }) => ({ nama, jabatan, pengguna, sandi, tamu })), pesan: "Kartu dibuat." };
 }
 
 /* ───────── Peran tambahan ───────── */

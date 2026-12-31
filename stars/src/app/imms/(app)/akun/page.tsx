@@ -11,6 +11,8 @@ import { statusBerlaku, urlFoto } from "@/lib/profil";
 import { penanggungJawab, ruanganPilihan } from "@/lib/profil-server";
 import { statusDosen, statusTamu } from "@/lib/tamu";
 import { daftarDokumen } from "@/lib/dokumen-pengguna-server";
+import { UbahSandi } from "@/app/akun/ubah-sandi";
+import { ROLE_DOSEN_TAMU } from "@/lib/role-daftar";
 import { FormAksi } from "@/components/imms/form-aksi";
 
 export const metadata = { title: "Akun Saya" };
@@ -19,6 +21,7 @@ export default async function AkunEmas() {
   const s = await sesiImms();
   const id = Number(s.user.id); // NaN untuk Tamu/Dosen: tanpa profil
   const u = Number.isInteger(id) && id > 0 ? await prisma.pengguna.findUnique({ where: { id }, include: { unitKerja: { select: { nama: true } }, ruangan: { select: { unitKerjaId: true } } }, omit: { sandiHash: true, tokenKalender: true } }) : null;
+  const dosenAkun = u && s.user.peran === "Dosen" ? u : null; // baca saja: tanpa isian profil pegawai
   const ruangan = u ? await ruanganPilihan(u.unitKerjaId) : [];
   const dokumen = u ? await daftarDokumen(u.id) : [];
   const ruanganId = ruangan.some((r) => r.id === u?.ruanganId) ? u!.ruanganId : null; // unit diganti admin → kembali ke "semua"
@@ -30,7 +33,10 @@ export default async function AkunEmas() {
   const pref = u && cukup(s.user.peran, "Operator") ? await bacaPref(u.id) : null;
   return (
     <div className="space-y-5">
-      {u ? (
+      {dosenAkun ? (<>
+        <section className="kaca panel"><h2>{dosenAkun.nama}</h2><p className="redup text-[13px]">{[dosenAkun.catatanDaftar, await peranEmas(s.user)].filter(Boolean).join(" · ")}</p><p className="mt-2 text-[13px]">Nama pengguna: <b>{dosenAkun.email}</b></p></section>
+        {dosenAkun.role !== ROLE_DOSEN_TAMU && <section className="kaca panel"><h2 className="mb-3">Ganti sandi</h2><UbahSandi /></section>}
+      </>) : u ? (
         <ProfilSaya nama={u.nama} login={u.email} peran={await peranEmas(s.user)} jabatan={u.catatanDaftar} unit={u.unitKerja?.nama ?? null}
           foto={urlFoto(u.id, u.foto)} status={statusBerlaku(u)?.kode ?? null} ruanganId={ruanganId} ruangan={grup} pj={pj}
           nilai={{ telepon: u.telepon, nip: u.nip, noStr: u.noStr, noSip: u.noSip, pangkat: u.pangkat }} dokumen={dokumen} />

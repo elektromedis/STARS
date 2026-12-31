@@ -5,6 +5,7 @@
  */
 import { prisma } from "./prisma";
 import { audit } from "./audit";
+import { peranSesi } from "./role-daftar";
 
 export const googleSiap = () => Boolean(process.env.AUTH_GOOGLE_ID?.trim() && process.env.AUTH_GOOGLE_SECRET?.trim());
 
@@ -29,7 +30,7 @@ export async function akunDariGoogle(p: ProfilGoogle, ip: string | null) {
   if (u.menunggu) return tolak("menunggu");
   if (!u.aktif) return tolak("nonaktif");
   if (u.terkunciSampai && u.terkunciSampai > new Date()) return tolak("terkunci");
-  return { akun: { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: u.peran, unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null } };
+  return { akun: { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: peranSesi(u), unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null } };
 }
 
 /** Halaman tujuan bila Google berhasil tetapi akunnya tidak bisa dibuka. */

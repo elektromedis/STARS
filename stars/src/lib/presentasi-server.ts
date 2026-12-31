@@ -20,7 +20,7 @@ export const bacaDek = async (id: number): Promise<Dek> => bacaIsiDek(await baca
  */
 export async function siapkanPresentasi(): Promise<{ data: DataPresentasi; dek: Dek; id: number | null }> {
   const sesi = await auth();
-  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)) && !(await wajibGantiSandi(sesi?.user?.id));
+  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran, sesi?.user?.id)) && !(await wajibGantiSandi(sesi?.user?.id));
   const profil = masuk ? await profilPresentasi(sesi!.user) : null, id = profil ? Number(sesi!.user.id) : null;
   const [data, dek] = await Promise.all([kumpulkan(masuk, profil), id ? bacaDek(id) : dekBawaan()]);
   return { data, dek, id };

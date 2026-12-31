@@ -143,7 +143,7 @@ export const CMS_BAWAAN: EmasCms = {
 /** Teks bawaan (ditampilkan sebagai contoh di formulir CMS dan dipakai bila isian kosong). */
 export const TEKS_BAWAAN = {
   nama: "EMAS", kepanjangan: "Elektromedik: Manajemen Alat dan Servis", tagline: "KENALI. RAWAT. KENDALIKAN.", instansi: "RSUD Cipayung",
-  labelDosen: "DASHBOARD DOSEN PEMBIMBING", tombolUtama: "Lapor kerusakan ›",
+  labelDosen: "DASHBOARD DOSEN", tombolUtama: "Lapor kerusakan ›",
   judulIndikator: "Indikator kinerja bulan ini", judulPerbaikan: "Perbaikan berjalan",
   kartu: { alat: "Alat elektromedik aktif", program: "Masuk program (EM ≥ {ambang})", jadwal: "Jadwal ≤ 30 hari", keluhan: "Keluhan & perintah kerja" },
   kisah: [

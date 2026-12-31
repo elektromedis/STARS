@@ -59,7 +59,7 @@ export const ruanganPilihan = (unit: number | null) => prisma.ruangan.findMany({
  */
 export async function profilPresentasi(sesi: { id?: string | null; peran: string }): Promise<{ isi: DataPresentasiProfil; unitId: number | null } | null> {
   const id = Number(sesi.id);
-  if (!Number.isInteger(id) || id <= 0) return null;
+  if (!Number.isInteger(id) || id <= 0 || sesi.peran === "Dosen") return null;
   const u = await prisma.pengguna.findUnique({ where: { id }, omit: { sandiHash: true, tokenKalender: true }, include: { unitKerja: { select: { nama: true } }, ruangan: { select: { nama: true, aktif: true, unitKerjaId: true } } } });
   if (!u?.aktif) return null;
   const operator = cukup(u.peran, "Operator"), jalan = { status: { in: ["Terbuka", "Dikerjakan"] } };

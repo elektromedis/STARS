@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
+import { ROLE_DOSEN_TAMU } from "@/lib/role-daftar";
 
 export type StatusSandi = { ok?: string; error?: string } | undefined;
 
@@ -27,8 +28,9 @@ export async function ubahSandiSendiri(_prev: StatusSandi, fd: FormData): Promis
   if (!b.boleh) return { error: `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil(b.sisaDetik / 60)} menit.` };
   const p = skema.safeParse({ lama: fd.get("lama"), baru: fd.get("baru"), ulang: fd.get("ulang") });
   if (!p.success) return { error: p.error.issues[0]?.message ?? "Isian tidak valid." };
-  const u = await prisma.pengguna.findUnique({ where: { email: s.user.email }, select: { id: true, sandiHash: true, aktif: true } });
+  const u = await prisma.pengguna.findUnique({ where: { email: s.user.email }, select: { id: true, sandiHash: true, aktif: true, role: true } });
   if (!u || !u.aktif) return { error: "Akun tidak aktif." };
+  if (u.role === ROLE_DOSEN_TAMU) return { error: "Akun tamu dipakai bergantian. Sandinya hanya diganti admin lewat kartu akun." };
   if (!(await bcrypt.compare(p.data.lama, u.sandiHash))) {
     await audit("pengguna.sandi-sendiri.gagal", { email: s.user.email, ip, detail: "sandi saat ini salah" });
     return { error: "Sandi saat ini salah." };
