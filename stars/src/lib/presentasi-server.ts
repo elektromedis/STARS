@@ -18,12 +18,12 @@ export const bacaDek = async (id: number): Promise<Dek> => bacaIsiDek(await baca
  * Isi presentasi mengikuti akun yang masuk: slide profil miliknya, susunan miliknya, dan untuk Pengguna ruangan hanya data unitnya.
  * Tanpa login (juga Tamu/Dosen) hanya angka ringkasan dengan susunan bawaan, tanpa profil.
  */
-export async function siapkanPresentasi(): Promise<{ data: DataPresentasi; dek: Dek; id: number | null }> {
+export async function siapkanPresentasi(): Promise<{ data: DataPresentasi; dek: Dek; id: number | null; unduh: boolean }> {
   const sesi = await auth();
-  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran)) && !(await wajibGantiSandi(sesi?.user?.id));
+  const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran, sesi?.user?.id)) && !(await wajibGantiSandi(sesi?.user?.id));
   const profil = masuk ? await profilPresentasi(sesi!.user) : null, id = profil ? Number(sesi!.user.id) : null;
   const [data, dek] = await Promise.all([kumpulkan(masuk, profil), id ? bacaDek(id) : dekBawaan()]);
-  return { data, dek, id };
+  return { data, dek, id, unduh: id != null || (masuk && sesi!.user.peran === "Dosen" && Number(sesi!.user.id) > 0) }; // akun dosen: tanpa profil, tetapi boleh mengunduh
 }
 
 async function kumpulkan(masuk: boolean, profil: Awaited<ReturnType<typeof profilPresentasi>>): Promise<DataPresentasi> {

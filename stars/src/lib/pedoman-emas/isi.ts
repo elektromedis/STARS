@@ -38,6 +38,11 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
     ubah: ["Sinkron nilai EM tidak bisa diterapkan dua kali bersamaan, dan alat yang gagal diterapkan kembali ke skor lamanya. Peran Pengguna Tidak Aktif di Google Sheet kini menonaktifkan akun, dan menggantinya dengan peran lain mengaktifkan akun itu lagi."],
   },
   {
+    tanggal: "2026-12-31",
+    bab: ["dosen", "peran", "kuesioner", "cms-pengguna", "akun", "audit-sinkron"],
+    ubah: ["Akun dosen: dosen pembimbing dan penguji melihat seluruh EMAS dan hasil penelitian lewat Ruang Dosen, tanpa bisa mengubah data. Dosen tamu melihat ringkasannya.", "Kartu akun dosen dicetak dari kelompok tersendiri."],
+  },
+  {
     tanggal: "2026-12-30",
     bab: ["nilai-em", "cms-pengguna"],
     ubah: ["Koreksi nilai EM dan daftar akun kini bisa diambil dari Google Sheet. Perubahannya diperiksa dulu, baru diterapkan. Nilai EM hasil sinkron tetap harus divalidasi."],
@@ -303,13 +308,15 @@ export const BAB: Bab[] = [
         "Elektromedis (teknisi): mengelola data alat, menilai EM, serta mengerjakan pemeliharaan, inspeksi, dan perbaikan.",
         "Kepala Instalasi: memvalidasi nilai EM dan jadwal.",
         "Pimpinan: menyetujui atau menolak usulan suku cadang dan pihak ketiga.",
+        "Dosen (pembimbing dan penguji): melihat seluruh halaman EMAS dan hasil penelitian, tanpa mengubah data.",
+        "Dosen Tamu: seperti Dosen, tanpa jejak audit dan tanpa jawaban responden.",
         "Administrator: ditambah jejak audit, sinkron data, dan keputusan permintaan alat.",
         "Super Administrator: ditambah seluruh pengaturan di CMS.",
       ] },
     ],
     catatan: [
       "Selama belum ada akun Kepala Instalasi atau Pimpinan, admin sistem menggantikan tugasnya. Penggantian itu ditulis di jejak audit.",
-      "Tamu dan Dosen Pembimbing hanya melihat. Mereka tidak bisa mengubah data.",
+      "Tamu dan Dosen hanya melihat. Mereka tidak bisa mengubah data.",
     ],
     sumber: ["lib/role-daftar.ts", "lib/role.ts", "lib/peran.ts", "lib/imms-sesi.ts", "lib/lingkup-alat.ts", "lib/emas.ts"],
   },
@@ -648,10 +655,10 @@ export const BAB: Bab[] = [
     judul: "Jejak audit dan sinkron data",
     menu: "Laporan > Jejak Audit dan Sinkron Data",
     buka: "/imms/audit",
-    siapa: "Administrator ke atas",
+    siapa: "Administrator ke atas. Dosen hanya melihat",
     isi: "Jejak Audit mencatat siapa mengubah apa dan kapan. Sinkron Data mengambil data dari sistem lain.",
     langkah: [
-      { judul: "Jejak audit", butir: ["Halaman menampilkan 300 catatan terbaru. Catatan tidak bisa diubah dari sini."] },
+      { judul: "Jejak audit", butir: ["Halaman menampilkan 300 catatan terbaru. Catatan tidak bisa diubah dari sini. Untuk dosen, nama akun petugas disamarkan."] },
       { judul: "Sinkron data", poin: true, butir: [
         "Tersedia untuk SIMGPS, TRILUX CMMS PLUS, dan nomenklatur dari Google Sheet. Data TRILUX Lite tinggal arsip.",
         "Sinkron berjalan sendiri menurut jadwalnya. Tekan tombol sinkron bila perlu data terbaru saat itu.",
@@ -741,6 +748,7 @@ export const BAB: Bab[] = [
       "Isi Biodata dan unggah Dokumen bila diminta. Data pribadi hanya terlihat oleh Anda dan Super Administrator.",
       "Ganti kata sandi di Data Akun.",
       "Teknisi ke atas bisa mengatur notifikasi email dan WhatsApp.",
+      "Akun dosen hanya memuat nama dan ganti sandi. Sandi Dosen Tamu diganti admin.",
     ] }],
     catatan: ["Administrator juga bisa menyalakan Mode Dosen Pembimbing atau membuat tautan pratinjau. Keduanya hanya untuk melihat dan ada batas waktunya."],
     sumber: ["app/imms/(app)/akun/", "app/imms/tamu/", "app/api/imms/profil/", "components/imms/profil/", "components/imms/tautan-tamu.tsx", "lib/profil.ts", "lib/profil-server.ts", "lib/dokumen-pengguna.ts", "lib/tamu.ts"],
@@ -751,7 +759,7 @@ export const BAB: Bab[] = [
     menu: "Penelitian > Kuesioner Penelitian",
     buka: "/imms/kuesioner",
     siapa: "Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, dan Super Administrator",
-    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan.",
+    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan. Dosen membuka hasilnya lewat menu Hasil Penelitian.",
     langkah: [
       { butir: [
         "Buka menunya. Anda tidak perlu masuk lagi.",
@@ -772,6 +780,24 @@ export const BAB: Bab[] = [
     ],
     catatan: ["Bila tampil tulisan Kuesioner ditutup sementara, isian baru belum diterima. Jawaban Anda yang sudah tersimpan masih bisa dilihat.", "Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
     sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
+  },
+  {
+    id: "dosen",
+    judul: "Melihat EMAS dan hasil penelitian sebagai dosen",
+    menu: "Penelitian > Ruang Dosen dan Hasil Penelitian",
+    buka: "/imms/dosen",
+    siapa: "Dosen dan Dosen Tamu",
+    isi: "Dosen pembimbing, penguji, dan tamu melihat aplikasi yang dibahas di skripsi. Tidak ada tombol yang bisa mengubah data.",
+    langkah: [
+      { butir: [
+        "Masuk dengan nama pengguna dan sandi di kartu akun. Ikuti petunjuk di kartu.",
+        "Buka Ruang Dosen. Isinya tautan ke hasil penelitian, pedoman, presentasi, dan modul F01 sampai F09.",
+        "Buka Hasil Penelitian untuk melihat skor SUS dan UAT serta mengunduh instrumen kosong. Dosen juga membaca jawaban wawancara; Dosen Tamu tidak.",
+        "Foto bukti, laporan, dan label bisa dibuka dari halamannya masing-masing. Presentasi diunduh dari Ruang Dosen.",
+      ] },
+    ],
+    catatan: ["Hasil penelitian memakai kode responden, tanpa nama, unit, dan tanda tangan. Dosen Tamu hanya melihat angka gabungan.", "Di jejak audit, nama akun petugas disamarkan untuk dosen."],
+    sumber: ["app/imms/(app)/dosen/", "lib/kuesioner.ts", "lib/role-daftar.ts", "lib/imms-sesi.ts"],
   },
   {
     id: "cms-tampilan",
@@ -803,7 +829,7 @@ export const BAB: Bab[] = [
         "Cari nama, atau urutkan menurut Nama, Peran, Unit, Terakhir masuk, atau Status. Tekan tombol yang sama sekali lagi untuk membalik urutan.",
         "Buka satu pengguna untuk mengubah peran, unit, atau status aktif, dan untuk membuat sandi sementara.",
       ] },
-      { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk."] },
+      { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk, kecuali akun Dosen Tamu.", "Kartu dosen ada di kelompok Dosen."] },
       { judul: "Peran dan hak akses", butir: ["Tambah peran baru, lalu nyalakan atau matikan halaman dan tindakan untuk tiap peran."] },
       { judul: "Mengambil akun dari Google Sheet", butir: [
         "Di bawah daftar pengguna, buka Sinkron dari Google Sheets. Tautan sheet cukup disimpan sekali.",

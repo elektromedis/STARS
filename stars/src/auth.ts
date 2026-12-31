@@ -10,6 +10,7 @@ import { audit, ipDari } from "./lib/audit";
 import { batasi } from "./lib/rate-limit";
 import { masukBerhasil, mulaiMasuk } from "./lib/batas-masuk";
 import { akunDariGoogle, googleSiap, halamanTolakGoogle } from "./lib/masuk-google";
+import { peranSesi } from "./lib/role-daftar";
 import { cekTamu, PERAN_DOSEN, PERAN_TAMU, statusDosen } from "./lib/tamu";
 
 const MAKS_GAGAL_AKUN = 10; // setelah ini akun dikunci 15 menit
@@ -78,7 +79,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await prisma.pengguna.update({ where: { id: u.id }, data: { gagalLogin: 0, terkunciSampai: null, terakhirLogin: new Date() } });
         masukBerhasil(ip, email);
         await audit("login.berhasil", { email, ip });
-        return { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: u.peran, unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null };
+        return { id: String(u.id), email: u.email, name: u.nama, nama: u.nama, peran: peranSesi(u), unitKerjaId: u.unitKerjaId, unitKerja: u.unitKerja?.nama ?? null };
       },
     }),
     // Tautan pratinjau EMAS (baca saja) — lihat src/lib/tamu.ts.

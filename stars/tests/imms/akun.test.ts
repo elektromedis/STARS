@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { sandiAcak, skemaEmailAtauNama, TANPA_SANDI } from "../../src/lib/nama-pengguna";
-import { ROLE_EMAS_SAJA, SEMUA_MENU } from "../../src/lib/role-daftar";
+import { peranSesi, ROLE_EMAS_SAJA, SEMUA_MENU } from "../../src/lib/role-daftar";
 
 const lewati = process.env.SIMGPS_SKIP_DB_TEST === "1";
 const dir = mkdtempSync(join(tmpdir(), "emas-akun-"));
@@ -71,4 +71,52 @@ test("tanda tangan ruangan: penanggung jawab unit itu; pengguna ruangan hanya se
   assert.equal(await u(karu, igd), true); assert.equal(await u(karu, ok), false);
   assert.equal(await u(perawatOk, ok), true); assert.equal(await u(perawatOk, igd), false);
   for (const p of [pemantau, pelapor, teknisi]) assert.equal(await u(p, igd), false, p.email);
+});
+
+test("sesi akun dosen selalu baca saja, apa pun tingkatannya", () => {
+  for (const role of ["Dosen", "Dosen Tamu"]) for (const peran of ["Viewer", "Operator", "Admin"]) assert.equal(peranSesi({ peran, role }), "Dosen", `${role} ${peran}`);
+  assert.equal(peranSesi({ peran: "Super Admin", role: "Dosen" }), "Super Admin");
+  assert.equal(peranSesi({ peran: "Viewer", role: "Pemantau" }), "Viewer");
+  assert.equal(peranSesi({ peran: "Operator", role: null }), "Operator");
+});
+
+test("hak dosen: penguji melihat jejak audit dan jawaban per kode, tamu hanya ringkasan", { skip: lewati }, async () => {
+  const { bolehKuesioner, lihatPenelitian } = await import("../../src/lib/kuesioner");
+  assert.equal(role.aksesBawaan("Dosen").menu["/imms/audit"], true);
+  assert.equal(role.aksesBawaan("Dosen Tamu").menu["/imms/audit"], false); assert.equal(role.aksesBawaan("Dosen Tamu").menu["/imms/sinkron"], false);
+  assert.equal(role.aksesBawaan("Dosen Tamu").menu["/imms/nilai-em"], true);
+  assert.equal(lihatPenelitian("Dosen"), "penuh"); assert.equal(lihatPenelitian("Dosen Tamu"), "ringkas");
+  for (const r of ["Pemantau", "Kepala Instalasi", null]) assert.equal(lihatPenelitian(r), null);
+  for (const r of ["Dosen", "Dosen Tamu"]) assert.equal(bolehKuesioner("Dosen", r), false, "dosen bukan responden");
+});
+
+test("sesi akun dosen mati begitu akunnya dinonaktifkan atau perannya diganti", { skip: lewati }, async () => {
+  const { sesiBacaBerlaku } = await import("../../src/lib/imms-sesi");
+  const d = await akun("dosen.uji", { role: "Dosen" }), id = String(d.id);
+  assert.equal(await sesiBacaBerlaku("Dosen", id), true);
+  await prisma.pengguna.update({ where: { id: d.id }, data: { aktif: false } });
+  assert.equal(await sesiBacaBerlaku("Dosen", id), false);
+  await prisma.pengguna.update({ where: { id: d.id }, data: { aktif: true, role: "Pelapor" } });
+  assert.equal(await sesiBacaBerlaku("Dosen", id), false);
+  assert.equal(await sesiBacaBerlaku("Dosen", "dosen"), false, "Mode Dosen mati");
+  assert.equal(await sesiBacaBerlaku("Viewer", "1"), true);
+  // Akun petugas yang dijadikan dosen: sesi lamanya mati, jadi tidak ada sisa hak tulis sampai masuk ulang.
+  await prisma.pengguna.update({ where: { id: d.id }, data: { peran: "Admin", role: null } });
+  assert.equal(await sesiBacaBerlaku("Admin", id), true);
+  await prisma.pengguna.update({ where: { id: d.id }, data: { role: "Dosen Tamu" } });
+  assert.equal(await sesiBacaBerlaku("Admin", id), false);
+});
+
+test("akun Dosen Tamu tidak pernah tertahan di halaman ganti sandi", { skip: lewati }, async () => {
+  const { wajibGantiSandi } = await import("../../src/lib/wajib-sandi");
+  const tamu = await akun("tamu.uji", { role: "Dosen Tamu", wajibGantiSandi: true }), dosen = await akun("dosen.baru", { role: "Dosen", wajibGantiSandi: true });
+  assert.equal(await wajibGantiSandi(String(tamu.id)), false);
+  assert.equal(await wajibGantiSandi(String(dosen.id)), true);
+});
+
+test("dosen: nama akun petugas disamarkan", async () => {
+  const { samarAkun } = await import("../../src/lib/imms-sesi");
+  assert.equal(samarAkun({ user: { peran: "Dosen" } }, "petugas@contoh.id"), "pe•••");
+  assert.equal(samarAkun({ user: { peran: "Admin" } }, "petugas@contoh.id"), "petugas@contoh.id");
+  assert.equal(samarAkun({ user: { peran: "Dosen" } }, null), null);
 });

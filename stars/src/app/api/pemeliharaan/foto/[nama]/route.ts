@@ -1,7 +1,7 @@
 import { open, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { prisma } from "@/lib/prisma";
 import { unitTerkunci } from "@/lib/akses";
 import { folderPermintaan } from "@/lib/lapor-simpan";
@@ -15,7 +15,7 @@ export const runtime = "nodejs";
  * Mendukung header Range agar video bisa diputar & digeser (wajib untuk Safari/iPhone).
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ nama: string }> }) {
-  const { tolak } = await sesiApi("Viewer");
+  const { tolak } = await sesiBacaEmas("Viewer");
   if (tolak) return tolak;
   const { nama } = await params;
   const m = POLA_MEDIA_LAPOR.exec(nama);

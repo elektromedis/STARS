@@ -2,7 +2,7 @@ import { open, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { sesiApi } from "@/lib/sesi";
+import { sesiApi, sesiBacaEmas } from "@/lib/sesi";
 import { cukup } from "@/lib/peran";
 import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
@@ -25,7 +25,7 @@ async function ambil(idTeks: string, s: { user: { peran: string; unitKerjaId?: n
 
 /** GET /api/bukti/<id> — lihat/unduh bukti (petugas yang masuk). Mendukung Range agar video bisa diputar & digeser. */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { sesi, tolak } = await sesiApi("Viewer");
+  const { sesi, tolak } = await sesiBacaEmas("Viewer");
   if (tolak) return tolak;
   const r0 = await ambil((await params).id, sesi);
   if (!r0.l) return r0.tolak;

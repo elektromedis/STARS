@@ -24,7 +24,7 @@ export async function hitungAkses(u: Pengguna): Promise<AksesAllies> {
   const bacaSaja = u.peran === "Tamu" || u.peran === "Dosen";
   const id = Number(u.id), sah = Number.isInteger(id) && id > 0;
   const tingkat = (t: "Viewer" | "Operator") => (u.peran === "Dosen" ? true : u.peran === "Tamu" ? t === "Viewer" : cukup(u.peran, t));
-  const menu = async (h: string) => bacaSaja || bolehMenu(u.id, h);
+  const menu = async (h: string) => (bacaSaja && !sah) || bolehMenu(u.id, h);
   const data = Object.fromEntries(await Promise.all(Object.entries(DATA).map(async ([k, [t, ...h]]) => [k, tingkat(t) && (await Promise.all(h.map(menu))).some(Boolean)]))) as AksesAllies["data"];
   const aksi: KodeDraf[] = [];
   if (!bacaSaja && sah && process.env.STARS_MODE !== "internet") for (const k of KODE_DRAF) {
@@ -37,6 +37,6 @@ export async function hitungAkses(u: Pengguna): Promise<AksesAllies> {
 /** null = belum masuk, sesi baca-saja sudah dicabut, atau sandi awal belum diganti. */
 export async function aksesAllies(): Promise<AksesAllies | null> {
   const s = await auth();
-  if (!s?.user || !(await sesiBacaBerlaku(s.user.peran)) || (await wajibGantiSandi(s.user.id))) return null;
+  if (!s?.user || !(await sesiBacaBerlaku(s.user.peran, s.user.id)) || (await wajibGantiSandi(s.user.id))) return null;
   return hitungAkses(s.user);
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { tolakEkspor } from "@/lib/role";
 import { keXlsx } from "@/lib/export";
 import { daftarPenghapusan } from "@/lib/penghapusan";
@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 /** GET /api/imms/penghapusan — daftar usulan penghapusan alat (XLSX) untuk pengelola aset (Operator+). */
 export async function GET() {
-  const { tolak } = await sesiApi("Operator");
+  const { tolak } = await sesiBacaEmas("Operator");
   if (tolak) return tolak;
   const larang = await tolakEkspor();
   if (larang) return larang;
