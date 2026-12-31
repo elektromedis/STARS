@@ -23,7 +23,7 @@ export async function siapkanPresentasi(): Promise<{ data: DataPresentasi; dek: 
   const masuk = Boolean(sesi?.user) && (await sesiBacaBerlaku(sesi?.user?.peran, sesi?.user?.id)) && !(await wajibGantiSandi(sesi?.user?.id));
   const profil = masuk ? await profilPresentasi(sesi!.user) : null, id = profil ? Number(sesi!.user.id) : null;
   const [data, dek] = await Promise.all([kumpulkan(masuk, profil), id ? bacaDek(id) : dekBawaan()]);
-  return { data, dek, id, unduh: masuk && Number(sesi!.user.id) > 0 }; // akun dosen: tanpa profil, tetapi boleh mengunduh
+  return { data, dek, id, unduh: id != null || (masuk && sesi!.user.peran === "Dosen" && Number(sesi!.user.id) > 0) }; // akun dosen: tanpa profil, tetapi boleh mengunduh
 }
 
 async function kumpulkan(masuk: boolean, profil: Awaited<ReturnType<typeof profilPresentasi>>): Promise<DataPresentasi> {

@@ -38,6 +38,7 @@ export default async function RuangDosen() {
           {lihat && <Link href="/imms/kuesioner" className="kaca panel"><b>Hasil penelitian</b><span className="redup text-[12.5px]">{lihat === "penuh" ? "Skor SUS, UAT, dan jawaban wawancara. Memakai kode responden, tanpa nama." : "Skor gabungan SUS dan UAT, tanpa jawaban perorangan."}</span></Link>}
           <Link href="/imms/pedoman" className="kaca panel"><b>Pedoman EMAS</b><span className="redup text-[12.5px]">Cara memakai tiap menu dan hak akses tiap peran.</span></Link>
           <Link href="/imms/presentasi" className="kaca panel"><b>Presentasi</b><span className="redup text-[12.5px]">Ringkasan EMAS dengan angka terbaru.</span></Link>
+          <a href="/api/imms/presentasi?format=pdf" download className="kaca panel"><b>Unduh presentasi (PDF)</b><span className="redup text-[12.5px]">Angka saat diunduh, siap dibaca tanpa internet.</span></a>
         </div>
       </section>
       <section>

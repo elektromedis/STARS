@@ -776,7 +776,7 @@ export const BAB: Bab[] = [
         "Masuk dengan nama pengguna dan sandi di kartu akun. Ikuti petunjuk di kartu.",
         "Buka Ruang Dosen. Isinya tautan ke hasil penelitian, pedoman, presentasi, dan modul F01 sampai F09.",
         "Buka Hasil Penelitian untuk melihat skor SUS dan UAT serta mengunduh instrumen kosong. Dosen juga membaca jawaban wawancara; Dosen Tamu tidak.",
-        "Foto bukti, laporan, label, dan presentasi bisa dibuka dan diunduh dari halamannya masing-masing.",
+        "Foto bukti, laporan, dan label bisa dibuka dari halamannya masing-masing. Presentasi diunduh dari Ruang Dosen.",
       ] },
     ],
     catatan: ["Hasil penelitian memakai kode responden, tanpa nama, unit, dan tanda tangan. Dosen Tamu hanya melihat angka gabungan.", "Di jejak audit, nama akun petugas disamarkan untuk dosen."],

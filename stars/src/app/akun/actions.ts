@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/auth";
+import { sesiBacaBerlaku } from "@/lib/imms-sesi";
 import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
@@ -46,7 +47,7 @@ export type StatusNotif = { ok?: string; error?: string } | undefined;
 export async function simpanNotifSaya(_prev: StatusNotif, fd: FormData): Promise<StatusNotif> {
   const s = await auth();
   if (!s?.user?.email) return { error: "Sesi berakhir. Silakan masuk lagi." };
-  if (s.user.peran === "Dosen") return { error: "Akun dosen hanya untuk melihat." };
+  if (s.user.peran === "Dosen" || !(await sesiBacaBerlaku(s.user.peran, s.user.id))) return { error: "Akun dosen hanya untuk melihat." };
   const u = await prisma.pengguna.findUnique({ where: { email: s.user.email }, select: { id: true, nama: true, email: true, peran: true } });
   if (!u) return { error: "Akun tidak ditemukan." };
   const { normalWa } = await import("@/lib/wa");

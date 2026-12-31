@@ -15,6 +15,7 @@ export async function sesiHalaman(minimal: Peran = "Viewer") {
   if (!s?.user) redirect("/login");
   if (s.user.peran === "Tamu" || s.user.peran === "Dosen") redirect("/imms?ditolak=" + encodeURIComponent("akun STARS")); // tautan pratinjau hanya untuk EMAS
   if (!cukup(s.user.peran, minimal)) redirect(`/admin?ditolak=${encodeURIComponent(minimal)}`);
+  if (!(await sesiBacaBerlaku(s.user.peran, s.user.id))) redirect("/login");
   if (await wajibGantiSandi(s.user.id)) redirect(HALAMAN_GANTI_SANDI);
   const path = (await headers()).get("x-stars-path");
   if (path && path !== "/admin") {
@@ -29,6 +30,7 @@ export async function sesiApi(minimal: Peran = "Viewer") {
   const s = await auth();
   if (!s?.user) return { sesi: null, tolak: NextResponse.json({ error: "Autentikasi diperlukan." }, { status: 401 }) };
   if (!cukup(s.user.peran, minimal)) return { sesi: null, tolak: NextResponse.json({ error: `Peran ${minimal} atau lebih tinggi diperlukan.` }, { status: 403 }) };
+  if (!(await sesiBacaBerlaku(s.user.peran, s.user.id))) return { sesi: null, tolak: NextResponse.json({ error: "Sesi berakhir. Silakan masuk lagi." }, { status: 401 }) };
   if (await wajibGantiSandi(s.user.id)) return { sesi: null, tolak: NextResponse.json({ error: "Ganti sandi awal dulu." }, { status: 403 }) };
   // Peran yang seluruh menu Admin STARS-nya OFF (mis. Pengguna Ruangan) juga tidak boleh lewat rute API-nya.
   const path = (await headers()).get("x-stars-path") ?? "";
