@@ -33,6 +33,11 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
+    tanggal: "2026-12-31",
+    bab: ["nilai-em", "cms-pengguna"],
+    ubah: ["Sinkron nilai EM tidak bisa diterapkan dua kali bersamaan, dan alat yang gagal diterapkan kembali ke skor lamanya. Peran Pengguna Tidak Aktif di Google Sheet kini menonaktifkan akun, dan menggantinya dengan peran lain mengaktifkan akun itu lagi."],
+  },
+  {
     tanggal: "2026-12-30",
     bab: ["nilai-em", "cms-pengguna"],
     ubah: ["Koreksi nilai EM dan daftar akun kini bisa diambil dari Google Sheet. Perubahannya diperiksa dulu, baru diterapkan. Nilai EM hasil sinkron tetap harus divalidasi."],
@@ -397,6 +402,7 @@ export const BAB: Bab[] = [
     catatan: [
       "Skor riwayat dihitung dari kerusakan 30 bulan terakhir. Selama catatan EMAS belum mencapai 30 bulan sejak penilaian pertama, dipakai yang lebih tinggi antara hitungan itu dan riwayat awal dari teknisi.",
       "Dari Google Sheet hanya dipakai baris dengan Keputusan Ubah yang berisi koreksi. Skor yang tidak dikoreksi tetap mengikuti EMAS.",
+      "Penerapan dari Google Sheet hanya bisa berjalan satu per satu. Bila muncul pesan sinkron sedang berjalan, tunggu sebentar lalu tekan Terapkan lagi. Bila penerapan terhenti di tengah, alat yang gagal kembali ke skor lamanya.",
       "Nilai EM dan jadwal dihitung ulang setiap kali perbaikan selesai. Administrator juga bisa menekan Hitung ulang semua.",
     ],
     sumber: ["app/imms/(app)/nilai-em/", "app/imms/actions.ts", "app/imms/actions-sheet.ts", "components/imms/sinkron-sheet.tsx", "lib/sinkron-em-sheet.ts", "lib/imms-hitung.ts", "lib/risiko-who.ts", "lib/imms.ts"],
@@ -805,7 +811,7 @@ export const BAB: Bab[] = [
         "Bila sudah benar, tekan Terapkan. Akun yang sama juga dipakai di STARS.",
       ] },
     ],
-    catatan: ["Sinkron akun tidak berjalan sendiri. Akun administrator tidak dibuat atau diubah dari Google Sheet.", "Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],
+    catatan: ["Sinkron akun tidak berjalan sendiri. Akun administrator tidak dibuat atau diubah dari Google Sheet.", "Isi peran Pengguna Tidak Aktif di Google Sheet untuk menonaktifkan akun. Bila perannya diganti lagi, akun aktif kembali dan kuncian masuknya dibuka. Akun yang dinonaktifkan dari CMS tetap nonaktif.", "Format kolom Sandi sebagai Teks biasa agar angka nol di depan tidak hilang.", "Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],
     sumber: ["app/imms/(app)/cms/pengguna/", "lib/urut-pengguna.ts", "lib/nama-pengguna.ts", "lib/sinkron-pengguna-sheet.ts"],
   },
 ];
