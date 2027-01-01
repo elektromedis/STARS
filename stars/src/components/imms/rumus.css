@@ -1,0 +1,18 @@
+/* Rumus indikator (rumus.tsx). Warna a = pembilang, b = pembagi; keduanya juga dibedakan garis bawah, tidak hanya warna. */
+.imms .rumus, .imms .rumus-lipat { --ra: #0b4fbf; --ra-l: #dbe8ff; --rb: #7f4300; --rb-l: #ffe7bf; --r-muka: color-mix(in srgb, var(--teks, #1d1d1f) 4%, transparent); text-align: left; font-size: 14px; line-height: 1.5; }
+html.dark .imms .rumus, html.dark .imms .rumus-lipat { --ra: #b4cdff; --ra-l: #17345f; --rb: #ffd596; --rb-l: #4b3007; }
+.imms .rumus-kisi { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; margin: 12px 0; }
+.imms .rumus-kartu { padding: 16px; border: 1px solid var(--garis); border-radius: 16px; background: var(--r-muka); }
+.imms .rumus-kartu h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; }
+.imms .rumus-kartu h4 { margin: 12px 0 4px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.imms .rumus-kartu p { margin: 2px 0 6px; font-size: 14px; }
+.imms .rumus-hitung + .rumus-hitung { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--garis); }
+.imms .rumus-baris { line-height: 2; } .imms .rumus-baris[data-angka] { font-variant-numeric: tabular-nums; }
+.imms .rumus-baris mark { padding: 3px 8px; border-radius: 7px; font-weight: 600; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.imms .rumus-baris mark[data-bagian="a"] { color: var(--ra); background: var(--ra-l); border-bottom: 2px solid var(--ra); }
+.imms .rumus-baris mark[data-bagian="b"] { color: var(--rb); background: var(--rb-l); border-bottom: 2px dashed var(--rb); }
+.imms .rumus-baris strong { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.imms .rumus-kartu ul { margin: 10px 0 0; padding-left: 18px; list-style: disc; font-size: 13px; } .imms .rumus-kartu li { margin: 3px 0; }
+.imms .rumus-kartu details { margin-top: 10px; font-size: 13px; } .imms .rumus :is(summary), .imms .rumus-lipat > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; padding: 12px 0; }
+.imms .rumus-kunci { margin: 6px 0; font-size: 13px; }
+.imms .rumus-lipat { margin-top: 18px; } .imms .rumus-lipat > summary { font-size: 15px; }

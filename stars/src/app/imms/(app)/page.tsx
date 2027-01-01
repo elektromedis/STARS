@@ -4,6 +4,7 @@ import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtDurasiJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
 import { Kartu, Lencana } from "@/components/imms/ui";
+import { RumusLipat } from "@/components/imms/rumus";
 import { LogoEmasHidup } from "@/components/imms/logo-hidup";
 import { KisahEmas } from "@/components/imms/kisah-emas";
 import { auth } from "@/auth";
@@ -62,6 +63,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         { kunci: "jadwal", judul: judulKartu("jadwal"), nilai: String(jatuhTempo), ket: terlambat ? `${terlambat} terlambat` : "Tidak ada yang terlambat", nada: terlambat ? "merah" : undefined, href: masuk ? "/imms/jadwal" : undefined },
         { kunci: "keluhan", judul: judulKartu("keluhan"), nilai: `${keluhanBaru} / ${woTerbuka}`, ket: usulan ? `${usulan} usulan menunggu persetujuan` : "keluhan baru / WO terbuka", nada: usulan ? "kuning" : undefined, href: masuk ? "/imms/keluhan" : undefined },
       ]}
+      rumus={<RumusLipat k={masuk ? kpi : undefined} label={bulanIni.label} />}
       indikator={[
         { kunci: "pm", judul: "Kepatuhan PM", nilai: kpi.kepatuhanPm == null ? "—" : `${kpi.kepatuhanPm}%`, ket: `${kpi.patuh.jatuh ? `${kpi.patuh.tepat} dari ${kpi.patuh.jatuh} tepat waktu` : "belum ada yang jatuh tempo"}${kpi.tanpaTempo ? `. ${kpi.tanpaTempo} selesai tanpa tanggal jatuh tempo` : ""}` },
         { kunci: "tanggap", judul: "Waktu tanggap", nilai: fmtMenit(kpi.tanggap.rataMenit), ket: kpi.tanggap.persen == null ? `target ≤ ${TARGET_TANGGAP_MENIT} menit` : `${kpi.tanggap.persen}% dalam ${TARGET_TANGGAP_MENIT} menit` },
@@ -117,6 +119,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
           <Kartu judul="Downtime" nilai={fmtDurasiJam(kpi.downtime)} ket={`${kpi.perAlat.length} alat`} />
           <Kartu judul="Selesai tepat waktu" nilai={kpi.tepatWaktu == null ? "—" : `${kpi.tepatWaktu}%`} ket="sesuai batas prioritas" />
         </div>
+        <RumusLipat k={masuk ? kpi : undefined} label={bulanIni.label} />
       </section>}
       {masuk && be.tampilPerbaikan && <section className="kaca panel" aria-label="Perbaikan berjalan">
         <div className="mb-2 flex items-center"><h2 className="!mb-0">{atau(be.judulPerbaikan, B.judulPerbaikan)}</h2><Link href="/imms/perbaikan" className="tautan ml-auto text-[13px]">Semua</Link></div>

@@ -58,6 +58,15 @@ export const PRIORITAS_WHO: Record<string, { label: string; hari: number; ket: s
   Rendah: { label: "Jangka panjang", hari: 90, ket: "Ditunda atas permintaan pengguna atau butuh waktu lama" },
 };
 export const batasSelesai = (dibuat: Date, prioritas: string) => new Date(dibuat.getTime() + (PRIORITAS_WHO[prioritas]?.hari ?? 30) * HARI);
+/**
+ * Perbaikan yang selesai dalam batas prioritasnya. Pembagi = semua yang sudah selesai + yang lewat batas dan belum selesai,
+ * supaya alat yang lama tidak selesai ikut menurunkan angka (keputusan pengelola 1 Januari 2027). Yang masih dalam batas belum dinilai.
+ */
+export function tepatPrioritas(daftar: { lapor: Date; selesai: Date | null; prioritas: string }[], kini = new Date()) {
+  const selesai = daftar.filter((k) => k.selesai), tepat = selesai.filter((k) => k.selesai! <= batasSelesai(k.lapor, k.prioritas)).length;
+  const lewatBelum = daftar.filter((k) => !k.selesai && batasSelesai(k.lapor, k.prioritas) < kini).length, dinilai = selesai.length + lewatBelum;
+  return { tepat, terlambat: selesai.length - tepat, lewatBelum, dinilai, persen: dinilai ? Math.round((tepat / dinilai) * 100) : null };
+}
 
 /** Nomor hari kalender WIB (UTC+7, tanpa musim panas). */
 export const hariWib = (d: Date) => Math.floor((d.getTime() + 7 * 3_600_000) / HARI);

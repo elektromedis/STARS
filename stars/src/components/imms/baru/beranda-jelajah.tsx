@@ -17,8 +17,8 @@ const urut = (i: number) => ({ "--i": i }) as React.CSSProperties;
  * (angka bergambar, pintasan, stiker, pembanding), ditambah hitungan nilai EM dan kalender yang bisa ditekan (simulasi.tsx).
  * Teks CMS, angka, galeri, dan pilihan bagian yang ditampilkan sama dengan versi lain.
  */
-export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perbaikan, galeri, pemberitahuan }: {
-  c: EmasCms; masuk: boolean; dosen: boolean; nilai: Record<string, string | number>; kartu: Ringkas[]; indikator: Ringkas[]; perbaikan: Perbaikan[] | null; galeri: React.ReactNode; pemberitahuan?: React.ReactNode;
+export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, rumus, perbaikan, galeri, pemberitahuan }: {
+  c: EmasCms; masuk: boolean; dosen: boolean; nilai: Record<string, string | number>; kartu: Ringkas[]; indikator: Ringkas[]; rumus?: React.ReactNode; perbaikan: Perbaikan[] | null; galeri: React.ReactNode; pemberitahuan?: React.ReactNode;
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
@@ -33,7 +33,7 @@ export function BerandaJelajah({ c, masuk, dosen, nilai, kartu, indikator, perba
       {angka.length > 0 && <><h2>{judulAngka}</h2><Deret label={judulAngka}>{angka.map((k, i) => {
         const isi = <><span className="et-foto"><GambarAlat n={FOTO[k.kunci] ?? "laporan"} /></span><b>{k.judul}</b><strong data-hitung="">{k.nilai}</strong><small data-nada={k.nada}>{k.ket}</small></>;
         return <li key={k.kunci} style={urut(i)}>{k.href ? <Link href={k.href}>{isi}</Link> : <div>{isi}</div>}</li>;
-      })}</Deret></>}
+      })}</Deret>{be.tampilIndikator && rumus}</>}
       {kerja && <div className="eb-kerja"><h3>{atau(be.judulPerbaikan, B.judulPerbaikan)} <Link href="/imms/perbaikan">Semua</Link></h3>
         {kerja.length === 0 ? <p>Tidak ada perbaikan terbuka.</p> : <ul>{kerja.map((w) => (
           <li key={w.nomor}><Link href={`/imms/perbaikan/${w.nomor}`}>{w.nomor}</Link><span>{w.nama}</span><i className={`lencana ${w.nada}`}>{w.prioritas}</i><b data-lewat={w.lewat ? "1" : undefined}>{w.lewat ? "lewat batas " : "batas "}{w.batas}</b></li>
