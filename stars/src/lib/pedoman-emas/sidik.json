@@ -1,14 +1,15 @@
 {
- "riwayat": 19,
+ "riwayat": 20,
  "bab": {
   "akun": "d436913c7c77fe2c",
   "allies": "d2c22aa94ae45140",
+  "alur": "8a550f1e3b9e99e1",
   "audit-sinkron": "b12130d8c4e8908e",
   "cms-pengguna": "63497438e5b3dc41",
   "cms-tampilan": "a70de628fdc2d05c",
   "data-alat": "3d79a51a32934299",
   "dosen": "86f218c44f09b4a2",
-  "inspeksi": "dc9906c62b47627b",
+  "inspeksi": "b59b56ad9f119377",
   "inventaris": "e66edb90d759b633",
   "jadwal": "41dd470ad6277e50",
   "kalibrasi": "2e1da24c3a52ec4d",
@@ -23,15 +24,15 @@
   "nilai-em": "facafd9951359516",
   "nomenklatur": "2a4445902de1e445",
   "notifikasi": "d4bc8d55afa77e1b",
-  "penghapusan": "c10ad13db3c471ef",
-  "penilaian": "759f0a6f09daf4de",
+  "penghapusan": "1b6bba4ed831bca7",
+  "penilaian": "cc657f8c597bb1bd",
   "peran": "cb68b575807b6476",
   "perbaikan": "84fbf46d7216ebc1",
-  "permintaan-alat": "49c6e318fde0d013",
+  "permintaan-alat": "f2a51fc7e9a5eb6b",
   "presentasi": "c608ff5747ac7243",
   "promotif": "5a75a043daa22f6a",
   "suku-cadang": "b55c71dc187a8e05",
-  "terencana": "a7e67314ae3f8026"
+  "terencana": "000b65c88227ff9d"
  },
  "berkas": {
   "app/(sifarmalkes)/lapor/isi-lapor.tsx": "c4e3a67b6d973311",

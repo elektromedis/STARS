@@ -33,6 +33,14 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
+    tanggal: "2027-01-01",
+    bab: ["alur", "terencana", "inspeksi", "penilaian", "permintaan-alat", "penghapusan"],
+    ubah: [
+      "Bab baru: Alur kerja dari awal sampai akhir. Isinya urutan pekerjaan, siapa menunggu siapa, dan pekerjaan yang dibuat EMAS sendiri.",
+      "Langkah pemeliharaan terencana, inspeksi, penilaian perbaikan, permintaan alat, dan penghapusan ditulis lebih lengkap. Aplikasinya tidak berubah.",
+    ],
+  },
+  {
     tanggal: "2026-12-31",
     bab: ["dosen", "peran", "kuesioner", "cms-pengguna", "akun", "audit-sinkron"],
     ubah: ["Akun dosen: dosen pembimbing dan penguji melihat seluruh EMAS dan hasil penelitian lewat Ruang Dosen, tanpa bisa mengubah data. Dosen tamu melihat ringkasannya.", "Kartu akun dosen dicetak dari kelompok tersendiri."],
@@ -311,6 +319,45 @@ export const BAB: Bab[] = [
     sumber: ["lib/role-daftar.ts", "lib/role.ts", "lib/peran.ts", "lib/imms-sesi.ts", "lib/lingkup-alat.ts", "lib/emas.ts"],
   },
   {
+    id: "alur",
+    judul: "Alur kerja dari awal sampai akhir",
+    menu: "Semua menu",
+    buka: "/imms",
+    siapa: "Semua pemilik akun",
+    isi: "Urutan pekerjaan di EMAS, dari alat didata sampai laporannya dibaca pimpinan. Cara mengerjakan tiap langkah ada di babnya sendiri.",
+    langkah: [
+      { judul: "Alur utama", butir: [
+        "Data alat: teknisi mendaftarkan alat dan menempel label QR.",
+        "Nilai EM: teknisi menilai, lalu Kepala Instalasi memvalidasi.",
+        "Jadwal: EMAS membuat jadwal untuk alat bernilai 12 ke atas, lalu Kepala Instalasi memvalidasi.",
+        "Inspeksi dan pemeliharaan terencana: teknisi mengerjakannya dari Jadwal.",
+        "Laporan kerusakan: dikirim pelapor, atau dibuat EMAS sendiri bila hasil inspeksi atau pemeliharaan tidak laik.",
+        "Perbaikan: teknisi menerima laporan, menganalisis, memperbaiki, lalu menguji alat. Usulan suku cadang dan pihak ketiga diputuskan Pimpinan.",
+        "Tanda tangan dan penilaian: teknisi menandatangani, lalu ruangan menilai dan menyetujui hasilnya.",
+        "Laporan dan indikator: dihitung dari seluruh catatan di atas.",
+      ] },
+      { judul: "Siapa menunggu siapa", poin: true, butir: [
+        "Perbaikan yang memakai usulan belum bisa dimulai sebelum Pimpinan menyetujuinya. Bila ditolak, teknisi menganalisis ulang.",
+        "Teknisi baru bisa menandatangani setelah perbaikan selesai. Ruangan baru bisa menyetujui setelah teknisi menandatangani.",
+        "Penghapusan alat menunggu dekontaminasi, penghapusan data pasien, dan persetujuan.",
+      ] },
+      { judul: "Yang dikerjakan EMAS sendiri", poin: true, butir: [
+        "Membuat laporan kerusakan bila inspeksi atau pemeliharaan berakhir Tidak laik.",
+        "Membuat laporan tindak lanjut bila ruangan memilih Belum berfungsi.",
+        "Menandai alat rusak berat bila perbaikan berakhir Tidak laik, dan kembali baik bila Laik.",
+        "Menghitung ulang nilai EM dan jadwal setiap kali perbaikan selesai.",
+      ] },
+      { judul: "Alur pendukung", poin: true, butir: [
+        "Permintaan alat: ruangan meminta, Administrator memutuskan, teknisi memenuhi.",
+        "Usulan penghapusan: teknisi mengusulkan di EMAS, pemeriksaan dan persetujuannya di STARS.",
+        "Pemeliharaan promotif: teknisi melatih pengguna, lalu mencatatnya.",
+        "Akun: pegawai mendaftar, pengelola menyetujui dan menetapkan perannya.",
+      ] },
+    ],
+    catatan: ["Alur ini menjelaskan aplikasi. SOP yang berlaku adalah SOP yang sudah disahkan rumah sakit."],
+    sumber: ["lib/imms.ts", "lib/imms-hitung.ts", "lib/emas.ts"],
+  },
+  {
     id: "inventaris",
     judul: "Mencari alat dan membaca kartu alat",
     menu: "Inventaris > Inventaris Alat",
@@ -427,7 +474,7 @@ export const BAB: Bab[] = [
     isi: "Pekerjaan pemeliharaan rutin yang dibuat dari Jadwal.",
     langkah: [{ butir: [
       "Buka perintah kerja dari daftar, atau tekan Kerjakan di Jadwal.",
-      "Centang setiap butir yang dikerjakan. Bila ada yang dilewati, alasannya wajib ditulis di catatan.",
+      "Centang setiap butir yang dikerjakan: persiapan, pembersihan, pelumasan, penggantian aksesoris, dan uji fungsi. Bila ada yang dilewati, alasannya wajib ditulis di catatan.",
       "Isi suku cadang dan biaya bila ada.",
       "Pilih hasil uji fungsi: Laik atau Tidak laik, lalu simpan.",
     ] }],
@@ -450,7 +497,7 @@ export const BAB: Bab[] = [
     ] }],
     catatan: [
       "Hasil yang tidak bisa dibandingkan otomatis meminta Anda memilih Lolos atau Gagal.",
-      "Kesimpulan boleh diubah bila tidak tepat. Alasannya wajib ditulis dan tercatat di jejak audit.",
+      "Kesimpulan boleh diubah bila tidak tepat. Alasannya wajib ditulis, paling sedikit 10 huruf, dan tercatat di jejak audit.",
       "Tidak laik: laporan kerusakan dibuat sendiri. Masalah aksesoris: dicatat di data alat.",
     ],
     sumber: ["app/imms/(app)/inspeksi/", "app/imms/actions.ts", "components/imms/lembar-inspeksi.tsx", "lib/batas-ukur.ts"],
@@ -536,7 +583,7 @@ export const BAB: Bab[] = [
       "Beri nilai layanan 1 sampai 5 dan catatan bila perlu.",
       "Tekan Kirim konfirmasi.",
     ] }],
-    catatan: ["Bila dipilih Belum berfungsi, EMAS membuat laporan tindak lanjut sendiri."],
+    catatan: ["Bila dipilih Belum berfungsi, EMAS membuat laporan tindak lanjut sendiri dengan prioritas Mendesak."],
     sumber: ["app/imms/(app)/penilaian/", "app/imms/actions-trilux.ts", "lib/emas.ts"],
   },
   {
@@ -553,8 +600,8 @@ export const BAB: Bab[] = [
         "Selama belum diputuskan, permintaan masih bisa dibatalkan.",
       ] },
       { judul: "Memutuskan", butir: [
-        "Administrator menetapkan jumlah yang disetujui dan memilih Pengadaan, Mutasi, Relokasi, atau Ditolak.",
-        "Teknisi mencatat jumlah yang sudah terpenuhi.",
+        "Administrator menetapkan jumlah yang disetujui dan memilih Pengadaan, Mutasi, Relokasi, atau Ditolak. Alasan wajib ditulis bila menolak.",
+        "Teknisi mencatat jumlah yang sudah terpenuhi. Permintaan selesai bila semuanya terpenuhi.",
       ] },
     ],
     sumber: ["app/imms/(app)/permintaan-alat/", "app/imms/actions-trilux.ts", "lib/emas.ts"],
@@ -566,12 +613,18 @@ export const BAB: Bab[] = [
     buka: "/imms/penghapusan",
     siapa: "Teknisi ke atas",
     isi: "Mengusulkan alat yang tidak layak dipakai lagi. Alat belum terhapus hanya karena diusulkan.",
-    langkah: [{ butir: [
-      "Pilih alat, atau tekan Usulkan penghapusan di kartu alat.",
-      "Pilih alasan dan tujuan, tambahkan keterangan, lalu ajukan.",
-      "Pemeriksaan dan persetujuannya dilakukan di STARS, menu HTM WHO 2025.",
-      "Unduh daftar usulan dalam bentuk Excel untuk pengelola aset.",
-    ] }],
+    langkah: [
+      { judul: "Mengusulkan di EMAS", butir: [
+        "Pilih alat, atau tekan Usulkan penghapusan di kartu alat.",
+        "Pilih alasan dan tujuan, tambahkan keterangan, lalu ajukan.",
+        "Unduh daftar usulan dalam bentuk Excel untuk pengelola aset.",
+      ] },
+      { judul: "Memeriksa dan memutuskan di STARS, menu HTM WHO 2025", butir: [
+        "Teknisi mencentang dekontaminasi dan penghapusan data pasien, lalu memverifikasi usulan.",
+        "Administrator menyetujui atau menolak atas nama Direktur.",
+        "Bila disetujui, alat menjadi nonaktif dan ditandai Afkir. Berita acaranya bisa diunduh.",
+      ] },
+    ],
     sumber: ["app/imms/(app)/penghapusan/", "app/api/imms/penghapusan/", "app/imms/actions-trilux.ts", "lib/penghapusan.ts"],
   },
   {
