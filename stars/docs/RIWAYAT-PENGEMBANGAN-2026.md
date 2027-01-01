@@ -244,7 +244,6 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 
 ## Status per 1 Januari 2027
 
-- **Terpasang di server:** semua sampai #76 (51f6209).
-- **Sudah digabung, belum terpasang:** #77.
+- **Terpasang di server:** semua sampai #77 (6f3a0a1), dipasang pukul 13.44.
 - **Belum digabung dan belum terpasang:** #16, #52, #75, #78, #79.
 - **Ditutup tanpa digabung:** #2; isinya masuk lewat 67d19f1.
