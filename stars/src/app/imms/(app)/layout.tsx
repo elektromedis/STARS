@@ -11,7 +11,7 @@ import { versiBaru } from "@/lib/emas-cms";
 import { bacaCms, versiTampil } from "@/lib/emas-cms-server";
 import { menuMati } from "@/lib/emas-bilah-server";
 import { aksesPengguna } from "@/lib/role";
-import { bolehKuesioner } from "@/lib/kuesioner";
+import { bolehKuesioner, lihatPenelitian } from "@/lib/kuesioner";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const sesi = await auth();
-  const s = sesi && (await sesiBacaBerlaku(sesi.user?.peran)) ? sesi : null;
+  const s = sesi && (await sesiBacaBerlaku(sesi.user?.peran, sesi.user?.id)) ? sesi : null;
   const c = await bacaCms();
   const cms: CmsKerangka = { identitas: c.identitas, menu: c.menu, grup: c.grup, halaman: c.halaman, logo: c.tampilan.logo, bilahInfo: c.beranda.bilahInfo };
   if (!s?.user && (await statusDosen())) redirect("/imms/tamu?dosen=1"); // Mode Dosen Pembimbing aktif: masuk otomatis
@@ -33,13 +33,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
   const menunggu = await prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } });
   // Menu yang dimatikan untuk peran pengguna (CMS Pengguna) tidak ditampilkan.
   let kuesioner = false;
-  if (s.user.peran !== "Tamu" && s.user.peran !== "Dosen") {
+  const dosen = s.user.peran === "Dosen";
+  if (Number(s.user.id) > 0) { // akun sungguhan; Tamu dan Mode Dosen tidak punya baris Pengguna
     const a = await aksesPengguna(s.user.id);
     // aksesPengguna() bernilai null untuk Super Administrator (akses penuh), jadi Super Admin diperiksa dari tingkatannya.
-    kuesioner = bolehKuesioner(s.user.peran, a?.role);
+    kuesioner = bolehKuesioner(s.user.peran, a?.role) || lihatPenelitian(a?.role) !== null;
     cms.mati = menuMati(a);
   }
   cms.logoInstansi = c.tampilan.logoInstansi; // bergantian dengan logo EMAS di kepala (merek.tsx)
-  const isi = { kuesioner, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : s.user.peran === "Dosen" || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
+  const isi = { kuesioner, dosen, cms, menunggu, nama: s.user.nama, peran: await peranEmas(s.user), tingkat: s.user.peran === "Super Admin" ? 3 : dosen || cukup(s.user.peran, "Admin") ? 2 : cukup(s.user.peran, "Operator") ? 1 : 0 };
   return baru ? <KerangkaBaru {...isi} versi={versi}>{children}</KerangkaBaru> : <ImmsShell {...isi}>{children}</ImmsShell>;
 }

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { audit, ipDari } from "@/lib/audit";
 import { alamatQrAlat } from "@/lib/alamat";
@@ -30,7 +30,7 @@ const alamatPublik = (req: NextRequest) => alamatQrAlat(req.headers, req.nextUrl
  * PDF label QR alat (Viewer+; akun ber-unit hanya alat unitnya).
  */
 export async function GET(req: NextRequest) {
-  const { sesi, tolak } = await sesiApi("Viewer");
+  const { sesi, tolak } = await sesiBacaEmas("Viewer");
   if (tolak) return tolak;
   const sp = req.nextUrl.searchParams;
   const ukuran: UkuranLabel = sp.get("ukuran") === "besar" ? "besar" : "kecil";

@@ -8,9 +8,12 @@ import { prisma } from "@/lib/prisma";
 import { audit, ipDari } from "@/lib/audit";
 import { adalahPeran } from "@/lib/peran";
 import { AKSI, MENU_AKSES, ROLE_PENUH, bacaRoleKustom, bacaSemuaAkses, namaRole, roleDikenal, simpanAksesRole, simpanRoleKustom } from "@/lib/role";
+import { ROLE_DOSEN_TAMU } from "@/lib/role-daftar";
 import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
 import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
 import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
+import { nomorPonsel, simpanWaRuangan } from "@/lib/wa-ruangan";
+import { SUMBER_WA } from "@/lib/wa-ruangan-jenis";
 import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-pengguna-server";
 import type { Dokumen, HasilDokumen } from "@/lib/dokumen-pengguna";
 import { buatPengguna, setelUlangSandi, ubahPengguna } from "@/app/admin/pengguna/actions";
@@ -116,30 +119,56 @@ export async function resetSandiCms(id: number): Promise<HasilPengguna & { sandi
   const s = await superAdmin();
   if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
   if (String(id) === s.user.id) return { ok: false, pesan: "Untuk akun Anda sendiri, ganti sandi di Akun Saya → Data Akun." };
-  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true, peran: true, aktif: true } }) : null;
+  const u = Number.isInteger(id) ? await prisma.pengguna.findUnique({ where: { id }, select: { id: true, email: true, peran: true, role: true, aktif: true } }) : null;
   if (!u) return { ok: false, pesan: "Pengguna tidak ditemukan." };
-  const sandi = sandiAcak();
-  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(sandi, 12), wajibGantiSandi: true, gagalLogin: 0, terkunciSampai: null } });
+  const sandi = sandiAcak(), tamu = u.role === ROLE_DOSEN_TAMU;
+  await prisma.pengguna.update({ where: { id: u.id }, data: { sandiHash: await bcrypt.hash(sandi, 12), wajibGantiSandi: !tamu, gagalLogin: 0, terkunciSampai: null } });
   await audit("pengguna.sandi", { email: s.user.email, ip: ipDari(await headers()), objek: u.email, detail: "reset: sandi sementara" });
   segar();
-  return { ok: true, pesan: `Sandi ${u.email} direset. Serahkan sandi sementara ini; pemilik akun wajib menggantinya saat masuk.`, sandi };
+  return { ok: true, pesan: `Sandi ${u.email} direset. Serahkan sandi ini${tamu ? "" : "; pemilik akun wajib menggantinya saat masuk"}.`, sandi };
 }
 
 /* ───────── Kartu akun: sandi awal acak, tampil sekali untuk dicetak ───────── */
-export type KartuAkun = { nama: string; jabatan: string | null; pengguna: string; sandi: string };
+export type KartuAkun = { nama: string; jabatan: string | null; pengguna: string; sandi: string; tamu: boolean };
 export async function buatKartuAkun(ids: number[]): Promise<{ kartu?: KartuAkun[]; pesan: string }> {
   const s = await superAdmin();
+  if (modeBaca()) return { pesan: "Server ini baca saja." };
   const id = [...new Set(ids)].filter((x) => Number.isInteger(x) && x > 0 && x !== Number(s.user.id));
   if (!id.length || id.length > 100) return { pesan: "Pilih 1 sampai 100 akun." };
-  const orang = await prisma.pengguna.findMany({ where: { id: { in: id }, aktif: true, menunggu: false, peran: { not: "Super Admin" } }, orderBy: { nama: "asc" }, select: { id: true, nama: true, email: true, catatanDaftar: true } });
+  const orang = await prisma.pengguna.findMany({ where: { id: { in: id }, aktif: true, menunggu: false, peran: { not: "Super Admin" } }, orderBy: { nama: "asc" }, select: { id: true, nama: true, email: true, catatanDaftar: true, role: true } });
   if (!orang.length) return { pesan: "Akun tidak ditemukan atau nonaktif." };
   const kartu: (KartuAkun & { id: number; hash: string })[] = [];
   // Sandi acak ±59 bit: cost 10 sudah memadai dan satu ruangan selesai dalam hitungan detik.
-  for (const o of orang) { const sandi = sandiAcak(); kartu.push({ id: o.id, nama: o.nama, jabatan: o.catatanDaftar, pengguna: o.email, sandi, hash: await bcrypt.hash(sandi, 10) }); }
-  await prisma.$transaction(kartu.map((k) => prisma.pengguna.update({ where: { id: k.id }, data: { sandiHash: k.hash, wajibGantiSandi: true, gagalLogin: 0, terkunciSampai: null } })));
+  for (const o of orang) { const sandi = sandiAcak(); kartu.push({ id: o.id, nama: o.nama, jabatan: o.catatanDaftar, pengguna: o.email, sandi, tamu: o.role === ROLE_DOSEN_TAMU, hash: await bcrypt.hash(sandi, 10) }); }
+  // Akun Dosen Tamu dipakai bergantian: sandinya tidak diganti pemakai; kartu baru membuat sandi lama tidak berlaku.
+  await prisma.$transaction(kartu.map((k) => prisma.pengguna.update({ where: { id: k.id }, data: { sandiHash: k.hash, wajibGantiSandi: !k.tamu, gagalLogin: 0, terkunciSampai: null } })));
   await audit("pengguna.kartu", { email: s.user.email, ip: ipDari(await headers()), objek: `${kartu.length} akun`, detail: kartu.map((k) => k.pengguna).join(", ").slice(0, 900) });
   revalidatePath("/imms/cms/pengguna");
-  return { kartu: kartu.map(({ nama, jabatan, pengguna, sandi }) => ({ nama, jabatan, pengguna, sandi })), pesan: "Kartu dibuat." };
+  return { kartu: kartu.map(({ nama, jabatan, pengguna, sandi, tamu }) => ({ nama, jabatan, pengguna, sandi, tamu })), pesan: "Kartu dibuat." };
+}
+
+/* ───────── Nomor untuk tombol WhatsApp di Lapor Kerusakan ───────── */
+export async function simpanWaRuanganCms(d: { sumber: string; unit: Record<string, string>; jaga: string }): Promise<HasilPengguna> {
+  const s = await superAdmin();
+  if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
+  const sumber = SUMBER_WA.find((x) => x.kode === d?.sumber)?.kode;
+  if (!sumber) return { ok: false, pesan: "Pilihan nomor tidak dikenal." };
+  const units = new Map((await prisma.unitKerja.findMany({ select: { id: true, nama: true } })).map((u) => [String(u.id), u.nama]));
+  const unit: Record<string, string> = {};
+  for (const [k, v] of Object.entries(d.unit ?? {})) {
+    const nama = units.get(k);
+    if (!nama || typeof v !== "string" || !v.trim()) continue;
+    const n = nomorPonsel(v);
+    if (!n) return { ok: false, pesan: `Nomor ruangan ${nama} tidak sah. Contoh: 0812xxxxxxx.` };
+    unit[k] = n;
+  }
+  const isiJaga = typeof d.jaga === "string" ? d.jaga.trim() : "", jaga = nomorPonsel(isiJaga);
+  if (isiJaga && !jaga) return { ok: false, pesan: "Nomor jaga tidak sah. Contoh: 0812xxxxxxx." };
+  if (sumber === "jaga" && !jaga) return { ok: false, pesan: "Isi nomor jaga dulu." };
+  await simpanWaRuangan({ sumber, unit, jaga }, s.user.email ?? null);
+  await audit("lapor.wa", { email: s.user.email, ip: ipDari(await headers()), objek: sumber, detail: `${Object.keys(unit).length} nomor ruangan, nomor jaga ${jaga ? "ada" : "kosong"}` }); // nomornya sengaja tidak dicatat
+  segar();
+  return { ok: true, pesan: sumber === "mati" ? "Tombol WhatsApp dimatikan." : "Tersimpan. Tombol WhatsApp langsung berlaku." };
 }
 
 /* ───────── Peran tambahan ───────── */

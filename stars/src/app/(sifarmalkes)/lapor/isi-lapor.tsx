@@ -7,6 +7,8 @@ import type { AlatQr, SaranLokasi } from "./pakai-lapor";
 import { PanduanLapor } from "./panduan-lapor";
 import { bacaCms } from "@/lib/emas-cms-server";
 import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
+import { akunBilah } from "@/lib/emas-bilah-server";
+import { InfoTanpaAkun } from "./tanpa-akun";
 
 export type SpLapor = { alat?: string; aspak?: string };
 
@@ -61,12 +63,14 @@ async function saranLokasi(): Promise<SaranLokasi[]> {
  * tanpa itu = formulir bertahap STARS, panduan 30 detik (/lapor). Data yang disimpan sama.
  */
 export async function IsiHalamanLapor({ searchParams, emas = false }: { searchParams: Promise<SpLapor>; emas?: boolean }) {
-  const [units, lokasi, qr] = await Promise.all([
+  const [units, lokasi, qr, akun] = await Promise.all([
     prisma.unitKerja.findMany({ where: { NOT: { nama: "TIDAK ADA" } }, orderBy: { urut: "asc" }, select: { id: true, nama: true } }),
     saranLokasi(),
     searchParams.then(cariAlatQr),
+    emas ? akunBilah() : null,
   ]);
   const cl = (await bacaCms()).lapor, judul = atau(cl.judul, TEKS_BAWAAN.lapor.judul), deskripsi = atau(cl.deskripsi, TEKS_BAWAAN.lapor.deskripsi);
+  const tanpaAkun = emas && !akun;
   const Formulir = emas ? LaporSatu : LaporForm;
   return (
     <div className="mx-auto max-w-3xl">
@@ -88,7 +92,8 @@ export async function IsiHalamanLapor({ searchParams, emas = false }: { searchPa
         </section>
       )}
       <PanduanLapor detik={emas ? 15 : 30} judul={cl.judulPanduan} langkah={cl.langkah.map((l) => ({ judul: l.judul, rinci: l.rinci, media: l.media ? { src: urlMedia(l.media), jenis: /\.(mp4|webm)$/i.test(l.media) ? "video" as const : "foto" as const } : undefined }))} />
-      <Formulir waAdmin={await bacaPengaturan(KUNCI.waAdminLapor)} units={units} lokasi={lokasi} kandidat={qr.kandidat} pesanQr={qr.pesan} />
+      {tanpaAkun && <InfoTanpaAkun />}
+      <Formulir tanpaAkun={tanpaAkun} waAdmin={await bacaPengaturan(KUNCI.waAdminLapor)} units={units} lokasi={lokasi} kandidat={qr.kandidat} pesanQr={qr.pesan} />
     </div>
   );
 }

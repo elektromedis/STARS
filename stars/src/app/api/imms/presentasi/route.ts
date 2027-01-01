@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 
 /** Unduh presentasi milik akun yang masuk: ?format=pdf, selain itu .pptx. */
 export async function GET(req: Request) {
-  const { data, dek, id } = await siapkanPresentasi();
-  if (!id) return new NextResponse("Perlu masuk", { status: 401 });
+  const { data, dek, id, unduh } = await siapkanPresentasi();
+  if (!unduh) return new NextResponse("Perlu masuk", { status: 401 });
   const tolak = await tolakEkspor(); if (tolak) return tolak;
-  const berkas = (await prisma.pengguna.findUnique({ where: { id }, select: { foto: true } }))?.foto;
+  const berkas = id && (await prisma.pengguna.findUnique({ where: { id }, select: { foto: true } }))?.foto;
   const foto = berkas && POLA_FOTO.test(berkas) ? await readFile(join(folderProfil(), berkas)).catch(() => null) : null;
   const pdf = new URL(req.url).searchParams.get("format") === "pdf";
   return new NextResponse(new Uint8Array(pdf ? pdfEmas(data, dek, foto) : await pptxEmas(data, dek, foto)), { headers: {

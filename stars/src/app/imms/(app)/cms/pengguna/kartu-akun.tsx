@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { Printer } from "lucide-react";
+import { roleDosen } from "@/lib/role-daftar";
 import { kabari } from "@/lib/emas-kabar";
 import { buatKartuAkun, type KartuAkun } from "./actions";
 
@@ -18,12 +19,12 @@ export function TabKartuAkun({ saya, pengguna, units }: { saya: number; pengguna
   const [galat, setGalat] = useState("");
   const [sibuk, mulai] = useTransition();
   const calon = useMemo(() => pengguna.filter((p) => p.aktif && p.id !== saya && p.peran !== "Super Admin"), [pengguna, saya]);
-  const kunci = (p: Orang) => (p.unitKerjaId ? String(p.unitKerjaId) : "0");
+  const kunci = (p: Orang) => (roleDosen(p.role) ? "dosen" : p.unitKerjaId ? String(p.unitKerjaId) : "0");
   const jumlah = useMemo(() => { const m: Record<string, number> = {}; for (const p of calon) if (p.wajib) m[kunci(p)] = (m[kunci(p)] ?? 0) + 1; return m; }, [calon]);
   const tampil = calon.filter((p) => unit && kunci(p) === unit && p.wajib !== lupa);
   const dipilih = tampil.filter((p) => (lupa ? pilihLupa.has(p.id) : !batal.has(p.id)));
   const balik = (p: Orang) => (lupa ? setPilihLupa : setBatal)((x) => { const n = new Set(x); if (!n.delete(p.id)) n.add(p.id); return n; });
-  const namaUnit = (k: string) => (k === "0" ? "Tanpa batas unit (pimpinan, kepala, pemantau)" : units.find((u) => String(u.id) === k)?.nama ?? k);
+  const namaUnit = (k: string) => (k === "dosen" ? "Dosen (pembimbing, penguji, tamu)" : k === "0" ? "Tanpa batas unit (pimpinan, kepala, pemantau)" : units.find((u) => String(u.id) === k)?.nama ?? k);
 
   return (
     <section className="kaca panel space-y-3">
@@ -33,7 +34,7 @@ export function TabKartuAkun({ saya, pengguna, units }: { saya: number; pengguna
         <label className="cms-baris"><span>Ruangan</span>
           <select className="isian" value={unit} onChange={(e) => { setUnit(e.target.value); setBatal(new Set()); setPilihLupa(new Set()); }}>
             <option value="">— pilih —</option>
-            {["0", ...units.map((u) => String(u.id))].filter((k) => calon.some((p) => kunci(p) === k)).map((k) => <option key={k} value={k}>{namaUnit(k)} · {jumlah[k] ?? 0} belum aktif</option>)}
+            {["dosen", "0", ...units.map((u) => String(u.id))].filter((k) => calon.some((p) => kunci(p) === k)).map((k) => <option key={k} value={k}>{namaUnit(k)} · {jumlah[k] ?? 0} belum aktif</option>)}
           </select></label>
         <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={lupa} onChange={(e) => setLupa(e.target.checked)} /> Tampilkan yang sudah aktif (lupa sandi)</label>
       </div>
@@ -72,7 +73,7 @@ export function TabKartuAkun({ saya, pengguna, units }: { saya: number; pengguna
                   <dt>Nama pengguna</dt><dd>{k.pengguna}</dd>
                   <dt>Sandi awal</dt><dd>{k.sandi}</dd>
                 </dl>
-                <footer>Ganti sandi saat masuk pertama. Jangan dibagikan.</footer>
+                <footer>{k.tamu ? "Hanya untuk melihat. Sandi berlaku sampai kartu berikutnya dicetak." : "Ganti sandi saat masuk pertama. Jangan dibagikan."}</footer>
               </article>
             ))}
           </div>

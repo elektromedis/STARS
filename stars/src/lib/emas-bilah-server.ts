@@ -11,6 +11,6 @@ export const menuMati = (a: Akses) => (a ? SEMUA_MENU.filter((h) => h.startsWith
 /** Bilah menu di halaman yang juga terbuka tanpa akun (Lapor Kerusakan, Lacak Laporan). null = pengunjung, atau sandi awalnya belum diganti. */
 export async function akunBilah(): Promise<{ mati?: string[] } | null> {
   const s = await auth();
-  if (!s?.user || !(await sesiBacaBerlaku(s.user.peran)) || (await wajibGantiSandi(s.user.id))) return null;
-  return { mati: s.user.peran === "Tamu" || s.user.peran === "Dosen" ? undefined : menuMati(await aksesPengguna(s.user.id)) };
+  if (!s?.user || !(await sesiBacaBerlaku(s.user.peran, s.user.id)) || (await wajibGantiSandi(s.user.id))) return null;
+  return { mati: menuMati(await aksesPengguna(s.user.id)) };
 }

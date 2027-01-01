@@ -2,10 +2,11 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { namaPelapor } from "@/lib/pelapor";
 import { prisma } from "@/lib/prisma";
 import { ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { laporanKerusakanPdf, type GambarPdf, type TteWr } from "@/lib/pdf-wr";
 import { folderPermintaan } from "@/lib/lapor-simpan";
 import { folderBukti } from "@/lib/bukti-simpan";
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
     },
   });
   const bolehKode = !!(l?.kodeLacak && kode && sama(l.kodeLacak, kode));
-  if (!l || !(bolehKode || !(await sesiApi("Viewer")).tolak)) return NextResponse.json({ error: "Laporan tidak ditemukan atau kode tidak cocok." }, { status: 404 });
+  if (!l || !(bolehKode || !(await sesiBacaEmas("Viewer")).tolak)) return NextResponse.json({ error: "Laporan tidak ditemukan atau kode tidak cocok." }, { status: 404 });
 
   const sebelum = (await gambar(folderPermintaan(), l.foto)) ?? (await gambar(folderBukti(), l.lampiran.find((x) => x.jenis === "foto" && /\.(jpe?g|png)$/i.test(x.berkas))?.berkas));
   const fotoSesudah = l.perintah?.lampiran.find((x) => x.jenis === "foto" && /\.(jpe?g|png)$/i.test(x.berkas));
@@ -64,7 +65,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
   const w = l.perintah;
   const pdf = laporanKerusakanPdf({
     nomor: l.nomor, createdAt: l.createdAt, status: l.status, prioritas: l.prioritas, prioritasLabel: PRIORITAS_WHO[l.prioritas]?.label ?? null,
-    namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
+    namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, pelaporLengkap: namaPelapor(l), kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
     catatanPetugas: l.catatanPetugas, adaVideo: !!l.video,
     jumlahBuktiLain: l.lampiran.length + (w?.lampiran.length ?? 0) - (sebelum && !l.foto ? 1 : 0) - (sesudah ? 1 : 0),
     alat: l.alat ? {

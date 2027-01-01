@@ -12,12 +12,12 @@ export default async function Page() {
   const m = await merekMasuk();
   return (
     <BingkaiMasuk merek={m} kembali="/imms/login" dokumen>
-      <DokumenEmas judul="Kebijakan Privasi" judulEn="Privacy Policy" tanggal="25 Desember 2026">
+      <DokumenEmas judul="Kebijakan Privasi" judulEn="Privacy Policy" tanggal="1 Januari 2027">
         <h2>1. Data yang disimpan</h2>
         <ul>
           <li><b>Akun:</b> nama, email atau nama pengguna, unit kerja, peran, jabatan atau keperluan yang kamu tulis saat mendaftar, dan waktu terakhir masuk. Kata sandi disimpan dalam bentuk acak satu arah, jadi pengelola tidak bisa membacanya.</li>
           <li><b>Profil, bila diisi:</b> foto, status hari ini, ruangan, nomor telepon, NIP, pangkat, nomor STR, dan nomor SIP.</li>
-          <li><b>Laporan kerusakan:</b> nama pelapor, kontak, unit dan lokasi, isi keluhan, foto, video, lampiran, percakapan pada laporan, dan tanda tangan.</li>
+          <li><b>Laporan kerusakan:</b> nama dan peran pelapor, petugas pendamping, kontak, unit dan lokasi, isi keluhan, foto, video, lampiran, percakapan pada laporan, dan tanda tangan.</li>
           <li><b>Catatan pekerjaan:</b> siapa yang memeriksa, memperbaiki, menyetujui, dan menandatangani, beserta waktunya.</li>
           <li><b>Catatan keamanan:</b> waktu, tindakan, nama akun, dan alamat IP saat masuk, mendaftar, melapor, atau mengubah data.</li>
         </ul>
@@ -36,7 +36,7 @@ export default async function Page() {
         <h2>6. Siapa yang bisa melihat</h2>
         <ul>
           <li>Petugas sesuai hak akses akunnya.</li>
-          <li>Data profil seperti telepon, NIP, STR, dan SIP hanya terlihat oleh pemilik akun dan Super Admin.</li>
+          <li>Data profil seperti telepon, NIP, STR, dan SIP hanya terlihat oleh pemilik akun dan Super Admin. Pengecualian: bila pengelola memilih nomor kepala ruangan untuk tombol WhatsApp di Lapor Kerusakan, nomor itu terlihat oleh orang yang membuka tombolnya.</li>
           <li>{m.nama} memakai basis data dan akun yang sama dengan STARS, aplikasi alat kesehatan {m.instansi}.</li>
           <li>Data berada di server sewaan. Penyedia dan lokasi server: <mark>diisi pengelola</mark>.</li>
         </ul>

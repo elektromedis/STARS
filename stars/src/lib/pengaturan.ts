@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 /** Kunci pengaturan yang dikenal. */
-export const KUNCI = { waAdminLapor: "wa_admin_lapor" } as const;
+export const KUNCI = { waAdminLapor: "wa_admin_lapor", waRuangan: "wa_ruangan" } as const;
 
 export async function bacaPengaturan(kunci: string): Promise<string | null> {
   try { return (await prisma.pengaturan.findUnique({ where: { kunci } }))?.nilai ?? null; } catch { return null; }

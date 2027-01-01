@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sesiImms } from "@/lib/imms-sesi";
+import { samarAkun, sesiImms } from "@/lib/imms-sesi";
 import { sinkronAktif } from "@/lib/sinkron-trilux";
 import { simpanSheetNomenklatur, sinkronNomenklaturSekarang, sinkronSekarang, sinkronSimgpsSekarang, sinkronTriluxPlusSekarang } from "@/app/imms/actions";
 import { Kartu, Lencana, Tabel } from "@/components/imms/ui";
@@ -31,7 +31,7 @@ function Terakhir({ run }: { run: Run }) {
 }
 
 export default async function Sinkron() {
-  await sesiImms("Admin");
+  const s = await sesiImms("Admin");
   const simgpsHidup = process.env.SIMGPS_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet";
   const tpAkun = !!(process.env.TRILUXPLUS_BASE_URL && process.env.TRILUXPLUS_USERNAME && process.env.TRILUXPLUS_PASSWORD);
   const tpHidup = tpAkun && process.env.TRILUXPLUS_SYNC_ENABLED === "true" && process.env.STARS_MODE !== "internet";
@@ -129,7 +129,7 @@ export default async function Sinkron() {
           <tbody>{log.map((l) => (
             <tr key={l.id}><td className="whitespace-nowrap">{jam(l.waktu)}</td>
               <td><Lencana t={l.aksi.replace("TRILUX: ", "TRILUX Lite: ").replace("simgps.", "SIMGPS ").replace("triluxplus.", "TRILUX CMMS PLUS ").replace("nomenklatur.", "Nomenklatur ")} nada={l.aksi.includes("gagal") ? "merah" : l.aksi.includes("konflik") ? "kuning" : "biru"} /></td>
-              <td>{[l.objek, l.detail].filter(Boolean).join(" · ")}</td><td className="redup">{l.email ?? "otomatis"}</td></tr>
+              <td>{[l.objek, l.detail].filter(Boolean).join(" · ")}</td><td className="redup">{samarAkun(s, l.email) ?? "otomatis"}</td></tr>
           ))}</tbody>
         </Tabel>
       </section>

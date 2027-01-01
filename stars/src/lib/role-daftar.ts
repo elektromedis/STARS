@@ -28,7 +28,8 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
   { nama: "Pengadaan", tingkat: "Operator", ket: "Proses pengadaan & realisasi" },
   { nama: "Tim Ahli", tingkat: "Viewer", ket: "Kajian teknis & rekomendasi" },
   { nama: "Surveyor", tingkat: "Viewer", ket: "Penilai akreditasi (baca saja)" },
-  { nama: "Dosen", tingkat: "Viewer", ket: "Pembimbing akademik (baca saja)" },
+  { nama: "Dosen", tingkat: "Viewer", ket: "Pembimbing & penguji: melihat seluruh EMAS dan hasil penelitian, tanpa mengubah data (EMAS)" },
+  { nama: "Dosen Tamu", tingkat: "Viewer", ket: "Melihat EMAS dan ringkasan hasil penelitian, tanpa jawaban responden & jejak audit (EMAS)" },
   { nama: "Legal", tingkat: "Viewer", ket: "Regulasi & dokumen hukum" },
   { nama: "IT", tingkat: "Admin", ket: "Pengelola sistem informasi" },
   { nama: "K3RS", tingkat: "Operator", ket: "Keselamatan & kesehatan kerja RS, MFK" },
@@ -40,8 +41,14 @@ export const ROLE: { nama: string; tingkat: Peran; ket: string }[] = [
 ];
 export const ROLE_PENUH = "Super Administrator";
 export const ROLE_PJ_RUANGAN = "Penanggung Jawab Ruangan";
+/** Peran dosen (pembimbing, penguji, tamu): sesinya selalu "Dosen" = melihat semua halaman EMAS, semua aksi tulis ditolak. */
+export const ROLE_DOSEN = "Dosen";
+export const ROLE_DOSEN_TAMU = "Dosen Tamu";
+export const roleDosen = (role: string | null | undefined) => role === ROLE_DOSEN || role === ROLE_DOSEN_TAMU;
+/** Peran di sesi masuk. Akun dosen memakai "Dosen", bukan tingkatannya, supaya selalu baca saja. */
+export const peranSesi = (u: { peran: string; role: string | null }) => (roleDosen(u.role) && u.peran !== "Super Admin" ? "Dosen" : u.peran);
 /** Peran pegawai yang bawaannya hanya memakai EMAS: seluruh menu STARS OFF (bisa dinyalakan di Admin → User System). */
-export const ROLE_EMAS_SAJA = new Set(["Kepala Instalasi", "Pimpinan", ROLE_PJ_RUANGAN, "Pengguna Ruangan", "Pemantau", "Pelapor"]);
+export const ROLE_EMAS_SAJA = new Set(["Kepala Instalasi", "Pimpinan", ROLE_PJ_RUANGAN, "Pengguna Ruangan", "Pemantau", "Pelapor", ROLE_DOSEN, ROLE_DOSEN_TAMU]);
 export const ROLE_NONAKTIF = "Pengguna Tidak Aktif";
 export const namaRole = new Set(ROLE.map((r) => r.nama));
 /** Peran tambahan buatan Super Admin (disimpan di Pengaturan "role_kustom"). */

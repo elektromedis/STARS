@@ -33,9 +33,19 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
-    tanggal: "2026-12-30",
+    tanggal: "2027-01-01",
     bab: ["lapor"],
     ubah: ["Tombol Lapor manual di hasil Scan QR tidak lagi bertanya bila Anda sudah di halaman Lapor kerusakan. Memuat ulang halaman tepat sesudah membuka pemindai kini ikut ditanya."],
+  },
+  {
+    tanggal: "2027-01-01",
+    bab: ["lapor", "keluhan", "cms-pengguna", "notifikasi", "masuk"],
+    ubah: ["Pelapor tanpa akun kini menyebutkan perannya: pasien, penunggu pasien, pengunjung, petugas rumah sakit, atau lainnya. Selain petugas, nama petugas ruangan yang mendampingi wajib diisi.", "Kotak berwarna di halaman Lapor kerusakan menjelaskan kemudahan akses, hak, dan batas wewenang pelapor tanpa akun.", "Setelah alat dipindai atau dipilih, pelapor tanpa akun mendapat tombol WhatsApp ke ruangan tempat alat tercatat. Tombol ini mati sampai Super Administrator memilih nomornya di CMS Pengguna."],
+  },
+  {
+    tanggal: "2026-12-31",
+    bab: ["dosen", "peran", "kuesioner", "cms-pengguna", "akun", "audit-sinkron"],
+    ubah: ["Akun dosen: dosen pembimbing dan penguji melihat seluruh EMAS dan hasil penelitian lewat Ruang Dosen, tanpa bisa mengubah data. Dosen tamu melihat ringkasannya.", "Kartu akun dosen dicetak dari kelompok tersendiri."],
   },
   {
     tanggal: "2026-12-30",
@@ -226,6 +236,7 @@ export const BAB: Bab[] = [
       "Lupa sandi: hubungi Unit Elektromedik untuk menyetel ulang. Petunjuk ini juga ada di bawah kolom kata sandi.",
       "Kebijakan Privasi dan Syarat & Ketentuan ada di baris paling bawah setiap halaman.",
       "Terlalu banyak sandi salah membuat akun tertahan sebentar. Tunggu beberapa menit, lalu coba lagi.",
+      "Kebijakan Privasi menjelaskan data yang disimpan, termasuk kapan nomor kepala ruangan bisa terlihat.",
       "Satu akun untuk satu orang. Tindakan di EMAS tercatat atas nama pemilik akun.",
       "Tekan Keluar setelah memakai komputer bersama.",
     ],
@@ -238,11 +249,12 @@ export const BAB: Bab[] = [
     menu: "Lapor Kerusakan",
     buka: "/imms/lapor",
     siapa: "Semua orang, tanpa akun",
-    isi: "Satu halaman dengan tiga bagian. Hanya nama alat, uraian kerusakan, dan nama pelapor yang wajib diisi. Isian yang sudah terisi diberi tanda Terisi berwarna hijau.",
+    isi: "Satu halaman dengan tiga bagian. Yang wajib diisi: nama alat, uraian kerusakan, dan nama pelapor. Tanpa akun, peran pelapor dan petugas pendamping juga wajib. Isian yang sudah terisi diberi tanda Terisi berwarna hijau.",
     langkah: [
       { judul: "1. Scan atau cari", butir: [
         "Tekan tombol emas Scan QR lalu arahkan kamera ke stiker QR pada alat. Bisa juga mengetik nama, merek, atau nomor seri, lalu pilih dari daftar.",
         "Alat yang tidak ada di daftar cukup diketik namanya.",
+        "Tanpa akun: setelah alat terpilih, tekan tombol WhatsApp untuk meminta petugas ruangan mendampingi. Bila tombolnya tidak ada, temui petugas di ruangan itu.",
         "Unit kerja dan rincian lokasi boleh diisi agar teknisi cepat menemukan alatnya.",
       ] },
       { judul: "2. Cerita masalah", butir: [
@@ -251,13 +263,14 @@ export const BAB: Bab[] = [
         "Foto (paling besar 5 MB) atau video (paling besar 20 MB) boleh ditambahkan. Jangan sampai data atau wajah pasien terlihat.",
       ] },
       { judul: "3. Nama dan kirim", butir: [
+        "Tanpa akun: pilih peran Anda. Bila Anda bukan petugas rumah sakit, tulis juga nama petugas ruangan yang mendampingi.",
         "Isi nama Anda. Nomor WhatsApp dan tanda tangan boleh kosong.",
         "Periksa ringkasan, lalu tekan Kirim laporan.",
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
-    sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts", "lib/lapor-jaga.ts"],
+    catatan: ["Hak pelapor tanpa akun: melapor, menerima nomor laporan dan PDF, serta melihat status laporannya di perangkat yang sama. Nama dan kontak hanya untuk menangani laporan.", "Batas wewenang pelapor tanpa akun: tidak bisa mengubah data alat atau status laporan, tidak melihat laporan orang lain, dan tidak memperbaiki atau memindahkan alat.", "Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
+    sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts", "lib/lapor-jaga.ts", "lib/pelapor.ts", "lib/wa-ruangan.ts", "lib/wa-ruangan-jenis.ts", "app/api/lapor/wa/"],
   },
   {
     id: "lacak",
@@ -298,13 +311,15 @@ export const BAB: Bab[] = [
         "Elektromedis (teknisi): mengelola data alat, menilai EM, serta mengerjakan pemeliharaan, inspeksi, dan perbaikan.",
         "Kepala Instalasi: memvalidasi nilai EM dan jadwal.",
         "Pimpinan: menyetujui atau menolak usulan suku cadang dan pihak ketiga.",
+        "Dosen (pembimbing dan penguji): melihat seluruh halaman EMAS dan hasil penelitian, tanpa mengubah data.",
+        "Dosen Tamu: seperti Dosen, tanpa jejak audit dan tanpa jawaban responden.",
         "Administrator: ditambah jejak audit, sinkron data, dan keputusan permintaan alat.",
         "Super Administrator: ditambah seluruh pengaturan di CMS.",
       ] },
     ],
     catatan: [
       "Selama belum ada akun Kepala Instalasi atau Pimpinan, admin sistem menggantikan tugasnya. Penggantian itu ditulis di jejak audit.",
-      "Tamu dan Dosen Pembimbing hanya melihat. Mereka tidak bisa mengubah data.",
+      "Tamu dan Dosen hanya melihat. Mereka tidak bisa mengubah data.",
     ],
     sumber: ["lib/role-daftar.ts", "lib/role.ts", "lib/peran.ts", "lib/imms-sesi.ts", "lib/lingkup-alat.ts", "lib/emas.ts"],
   },
@@ -485,7 +500,7 @@ export const BAB: Bab[] = [
         "Tetapkan prioritas, lalu tekan Terima. Perintah kerja dibuat dan alat ditandai dalam perbaikan.",
         "Bila laporan tidak tepat, tulis alasannya lalu tekan Tolak.",
       ] },
-      { judul: "Berkirim pesan", butir: ["Buka nomor laporan untuk membaca bukti, berkirim pesan dengan pelapor, dan melihat tanda tangan."] },
+      { judul: "Berkirim pesan", butir: ["Laporan tanpa akun menampilkan peran pelapor dan petugas pendampingnya di belakang nama.", "Buka nomor laporan untuk membaca bukti, berkirim pesan dengan pelapor, dan melihat tanda tangan."] },
     ],
     catatan: ["Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari."],
     sumber: ["app/imms/(app)/keluhan/", "app/imms/actions.ts", "app/api/imms/keluhan/", "components/imms/form-keluhan.tsx", "components/imms/bukti.tsx", "components/imms/daftar-bukti.tsx", "components/imms/hapus-konfirmasi.tsx", "lib/bukti.ts"],
@@ -636,10 +651,10 @@ export const BAB: Bab[] = [
     judul: "Jejak audit dan sinkron data",
     menu: "Laporan > Jejak Audit dan Sinkron Data",
     buka: "/imms/audit",
-    siapa: "Administrator ke atas",
+    siapa: "Administrator ke atas. Dosen hanya melihat",
     isi: "Jejak Audit mencatat siapa mengubah apa dan kapan. Sinkron Data mengambil data dari sistem lain.",
     langkah: [
-      { judul: "Jejak audit", butir: ["Halaman menampilkan 300 catatan terbaru. Catatan tidak bisa diubah dari sini."] },
+      { judul: "Jejak audit", butir: ["Halaman menampilkan 300 catatan terbaru. Catatan tidak bisa diubah dari sini. Untuk dosen, nama akun petugas disamarkan."] },
       { judul: "Sinkron data", poin: true, butir: [
         "Tersedia untuk SIMGPS, TRILUX CMMS PLUS, dan nomenklatur dari Google Sheet. Data TRILUX Lite tinggal arsip.",
         "Sinkron berjalan sendiri menurut jadwalnya. Tekan tombol sinkron bila perlu data terbaru saat itu.",
@@ -658,6 +673,7 @@ export const BAB: Bab[] = [
     isi: "Kabar terbaru ada di lonceng. Bantuan singkat dan pengaturan layar ada di tombol Bantuan.",
     langkah: [{ poin: true, butir: [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
+      "Pemberitahuan laporan baru menyebut peran pelapor dan petugas pendampingnya bila laporan dikirim tanpa akun.",
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
       "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
       "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tombol yang tersisa di tepi layar hanya Kembali ke atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
@@ -729,6 +745,7 @@ export const BAB: Bab[] = [
       "Isi Biodata dan unggah Dokumen bila diminta. Data pribadi hanya terlihat oleh Anda dan Super Administrator.",
       "Ganti kata sandi di Data Akun.",
       "Teknisi ke atas bisa mengatur notifikasi email dan WhatsApp.",
+      "Akun dosen hanya memuat nama dan ganti sandi. Sandi Dosen Tamu diganti admin.",
     ] }],
     catatan: ["Administrator juga bisa menyalakan Mode Dosen Pembimbing atau membuat tautan pratinjau. Keduanya hanya untuk melihat dan ada batas waktunya."],
     sumber: ["app/imms/(app)/akun/", "app/imms/tamu/", "app/api/imms/profil/", "components/imms/profil/", "components/imms/tautan-tamu.tsx", "lib/profil.ts", "lib/profil-server.ts", "lib/dokumen-pengguna.ts", "lib/tamu.ts"],
@@ -739,7 +756,7 @@ export const BAB: Bab[] = [
     menu: "Penelitian > Kuesioner Penelitian",
     buka: "/imms/kuesioner",
     siapa: "Direktur, Top Manajemen, Pimpinan, Kepala Instalasi, Kepala Ruangan, Elektromedis, dan Super Administrator",
-    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan.",
+    isi: "Empat formulir penelitian tentang EMAS: persetujuan, wawancara, SUS, dan UAT. Menu ini hanya muncul untuk responden yang ditentukan. Dosen membuka hasilnya lewat menu Hasil Penelitian.",
     langkah: [
       { butir: [
         "Buka menunya. Anda tidak perlu masuk lagi.",
@@ -760,6 +777,24 @@ export const BAB: Bab[] = [
     ],
     catatan: ["Bila tampil tulisan Kuesioner ditutup sementara, isian baru belum diterima. Jawaban Anda yang sudah tersimpan masih bisa dilihat.", "Lembar dan PDF yang bertuliskan \"UJI, bukan data penelitian\" adalah percobaan.", "Bila teks bantu dipakai, pemakaiannya tercatat bersama jawaban."],
     sumber: ["app/imms/(app)/kuesioner/", "app/api/imms/kuesioner/", "lib/kuesioner.ts"],
+  },
+  {
+    id: "dosen",
+    judul: "Melihat EMAS dan hasil penelitian sebagai dosen",
+    menu: "Penelitian > Ruang Dosen dan Hasil Penelitian",
+    buka: "/imms/dosen",
+    siapa: "Dosen dan Dosen Tamu",
+    isi: "Dosen pembimbing, penguji, dan tamu melihat aplikasi yang dibahas di skripsi. Tidak ada tombol yang bisa mengubah data.",
+    langkah: [
+      { butir: [
+        "Masuk dengan nama pengguna dan sandi di kartu akun. Ikuti petunjuk di kartu.",
+        "Buka Ruang Dosen. Isinya tautan ke hasil penelitian, pedoman, presentasi, dan modul F01 sampai F09.",
+        "Buka Hasil Penelitian untuk melihat skor SUS dan UAT serta mengunduh instrumen kosong. Dosen juga membaca jawaban wawancara; Dosen Tamu tidak.",
+        "Foto bukti, laporan, dan label bisa dibuka dari halamannya masing-masing. Presentasi diunduh dari Ruang Dosen.",
+      ] },
+    ],
+    catatan: ["Hasil penelitian memakai kode responden, tanpa nama, unit, dan tanda tangan. Dosen Tamu hanya melihat angka gabungan.", "Di jejak audit, nama akun petugas disamarkan untuk dosen."],
+    sumber: ["app/imms/(app)/dosen/", "lib/kuesioner.ts", "lib/role-daftar.ts", "lib/imms-sesi.ts"],
   },
   {
     id: "cms-tampilan",
@@ -785,13 +820,18 @@ export const BAB: Bab[] = [
     menu: "CMS > CMS Pengguna",
     buka: "/imms/cms/pengguna",
     siapa: "Super Administrator",
-    isi: "Daftar akun, kartu akun, peran, dan hak akses.",
+    isi: "Daftar akun, kartu akun, peran, hak akses, dan nomor WhatsApp ruangan.",
     langkah: [
       { judul: "Pengguna", butir: [
         "Cari nama, atau urutkan menurut Nama, Peran, Unit, Terakhir masuk, atau Status. Tekan tombol yang sama sekali lagi untuk membalik urutan.",
         "Buka satu pengguna untuk mengubah peran, unit, atau status aktif, dan untuk membuat sandi sementara.",
       ] },
-      { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk."] },
+      { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk, kecuali akun Dosen Tamu.", "Kartu dosen ada di kelompok Dosen."] },
+      { judul: "WhatsApp ruangan", butir: [
+        "Pilih nomor untuk tombol WhatsApp di Lapor kerusakan: nomor pribadi kepala ruangan, nomor ruangan, atau satu nomor jaga. Pilihan awalnya mati.",
+        "Daftar di bawahnya menunjukkan ruangan yang belum punya nomor beserta jumlah alatnya.",
+        "Nomor itu terlihat oleh siapa pun yang membuka tombolnya, jadi minta persetujuan pemilik nomor dulu.",
+      ] },
       { judul: "Peran dan hak akses", butir: ["Tambah peran baru, lalu nyalakan atau matikan halaman dan tindakan untuk tiap peran."] },
     ],
     catatan: ["Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],

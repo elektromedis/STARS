@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sesiApi } from "@/lib/sesi";
+import { sesiBacaEmas } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { alamatQr } from "@/lib/alamat";
 import { urlVerifikasi } from "@/lib/tte";
@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 
 /** GET ?tahun=2026 — PDF KIR satu ruangan (A4 lanskap, kop Pemprov DKI Jakarta, TTE ber-QR). */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ ruanganId: string }> }) {
-  const { tolak } = await sesiApi("Viewer");
+  const { tolak } = await sesiBacaEmas("Viewer");
   if (tolak) return tolak;
   const r = await dataKir(Number((await params).ruanganId) || 0);
   if (!r) return NextResponse.json({ error: "Ruangan tidak ditemukan." }, { status: 404 });
