@@ -35,7 +35,7 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2027-01-01",
     bab: ["daftar-pustaka", "mengenal", "notifikasi", "cms-tampilan"],
-    ubah: ["Menu baru Daftar Pustaka: peraturan, pedoman, buku, dan artikel yang dipakai EMAS, bagian yang memakainya, dan status tiap peraturan. Bisa dibuka tanpa akun lewat Bantuan."],
+    ubah: ["Menu baru Daftar Pustaka: peraturan, pedoman, buku, dan artikel yang dipakai EMAS, bagian yang memakainya, dan status tiap peraturan. Bisa dibuka tanpa akun lewat Bantuan.", "Saat teks diperbesar lewat Aksesibilitas, nama menu di bilah ikut membesar dan tetap terbaca utuh. Tombol kecil di tepi kanan, termasuk Kembali ke atas, tidak lagi menutupi tautan Kebijakan Privasi dan Syarat & Ketentuan di kaki halaman."],
   },
   {
     tanggal: "2027-01-01",
@@ -718,7 +718,7 @@ export const BAB: Bab[] = [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
       "Pemberitahuan laporan baru menyebut peran pelapor dan petugas pendampingnya bila laporan dikirim tanpa akun.",
       "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, daftar pustaka, dan nomor Unit Elektromedik.",
-      "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
+      "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi. Nama menu di bilah ikut membesar selama masih muat.",
       "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tombol yang tersisa di tepi layar hanya Kembali ke atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
       "Tutup lembar Bantuan dengan tanda silang, mengetuk di luarnya, atau tombol Esc.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
