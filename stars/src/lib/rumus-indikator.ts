@@ -75,9 +75,9 @@ export const RUMUS_INDIKATOR: Rumus[] = [
   },
   {
     kunci: "tepat", judul: "Selesai tepat waktu", arti: "Berapa persen perbaikan yang selesai dalam batas prioritasnya.",
-    rumus: [{ tanda: "÷", a: "Perbaikan yang selesai dalam batas prioritas", b: "Semua perbaikan yang selesai", persen: true }],
-    contoh: { cerita: "5 perbaikan selesai: 4 dalam batas, 1 lewat batas.", nilai: [{ a: "4", b: "5", hasil: "80%" }] },
-    aturan: ["Batas sejak laporan masuk: darurat 2 hari, mendesak 7 hari, rutin 30 hari, jangka panjang 90 hari.", "Perbaikan yang belum selesai belum ikut dihitung, walaupun sudah lewat batas."],
+    rumus: [{ tanda: "÷", a: "Perbaikan yang selesai dalam batas prioritas", b: "Perbaikan yang selesai + yang lewat batas dan belum selesai", persen: true }],
+    contoh: { cerita: "8 perbaikan: 4 selesai dalam batas, 1 selesai terlambat, 3 lewat batas dan belum selesai.", nilai: [{ a: "4", b: "5 + 3 = 8", hasil: "50%" }] },
+    aturan: ["Batas sejak laporan masuk: darurat 2 hari, mendesak 7 hari, rutin 30 hari, jangka panjang 90 hari.", "Perbaikan yang lewat batas dan belum selesai ikut membagi.", "Perbaikan yang belum selesai tetapi masih dalam batas tidak dihitung.", "Laporan yang belum dibuatkan perintah kerja tidak dihitung."],
     sumber: ["Batas hari: WHO IMMIS 2025 hlm. 42, Tabel 6.", "Persentasenya disusun EMAS dari batas itu. WHO tidak memuat rumusnya."],
   },
 ];
@@ -87,7 +87,7 @@ export type BahanRumus = {
   patuh: { tepat: number; jatuh: number; persen: number | null };
   tanggap: { rataMenit: number | null; cepat: number; dinilai: number; persen: number | null };
   korektifSelesai: number; mttr: number | null; tepatWaktu: number | null; downtime: number; perAlat: unknown[];
-  rincian: { menitTanggap: number; sudahTanggap: number; jamPerbaikan: number; tepat: number; lewatBelumSelesai: number };
+  rincian: { menitTanggap: number; sudahTanggap: number; jamPerbaikan: number; tepat: number; tepatDinilai: number; lewatBelumSelesai: number };
 };
 /** Angka periode ini, satu per hitungan. null = belum ada data. Downtime hanya jumlahnya, karena selisihnya per alat. */
 export function angkaRumus(k: BahanRumus): Record<KunciRumus, { nilai: (Nilai | null)[]; kalimat?: string }> {
@@ -101,8 +101,8 @@ export function angkaRumus(k: BahanRumus): Record<KunciRumus, { nilai: (Nilai | 
     mttr: { nilai: [k.korektifSelesai ? { a: jam(r.jamPerbaikan), b: String(k.korektifSelesai), hasil: fmtDurasiJam(k.mttr) } : null] },
     downtime: { nilai: [], kalimat: k.perAlat.length ? `Jumlah dari ${k.perAlat.length} alat: ${jam(k.downtime)}` : undefined },
     tepat: {
-      nilai: [k.korektifSelesai ? { a: String(r.tepat), b: String(k.korektifSelesai), hasil: persen(k.tepatWaktu) } : null],
-      kalimat: r.lewatBelumSelesai ? `${r.lewatBelumSelesai} perbaikan lain sudah lewat batas dan belum selesai. Belum ikut dihitung.` : undefined,
+      nilai: [r.tepatDinilai ? { a: String(r.tepat), b: String(r.tepatDinilai), hasil: persen(k.tepatWaktu) } : null],
+      kalimat: r.lewatBelumSelesai ? `Termasuk ${r.lewatBelumSelesai} perbaikan yang lewat batas dan belum selesai.` : undefined,
     },
   };
 }

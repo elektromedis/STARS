@@ -38,7 +38,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
         <Kartu judul={`Waktu tanggap ≤ ${TARGET_TANGGAP_MENIT} menit`} nilai={k.tanggap.persen == null ? "—" : `${k.tanggap.persen}%`} ket={k.tanggap.dinilai ? `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan · rata-rata ${fmtMenit(k.tanggap.rataMenit)}` : "belum ada laporan"} />
         <Kartu judul="Downtime" nilai={fmtDurasiJam(k.downtime)} ket={`${k.perAlat.length} alat`} />
         <Kartu judul="MTTR" nilai={fmtDurasiJam(k.mttr)} ket={k.mtbf ? `MTBF ±${fmtDurasiJam(k.mtbf)}` : "MTBF belum cukup data"} />
-        <Kartu judul="Selesai tepat waktu" nilai={k.tepatWaktu == null ? "—" : `${k.tepatWaktu}%`} ket="perbaikan dalam batas 2 / 7 / 30 / 90 hari" />
+        <Kartu judul="Selesai tepat waktu" nilai={k.tepatWaktu == null ? "—" : `${k.tepatWaktu}%`} ket={k.rincian.tepatDinilai ? `${k.rincian.tepat} dari ${k.rincian.tepatDinilai} perbaikan, batas 2 / 7 / 30 / 90 hari` : "belum ada yang dinilai"} />
         <Kartu judul="Biaya" nilai={fmtRp(k.biaya)} />
       </div>
       <section className="cetak-sembunyi" aria-label="Cara menghitung" id="rumus">
@@ -65,7 +65,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
           <tbody>{tertunda.slice(0, 200).map((w) => <tr key={w.nomor}><td><Link className="tautan" href={`/imms/perbaikan/${w.nomor}`}>{w.nomor}</Link></td><td>{w.jenis}</td><td>{w.alat}</td><td className="redup">{w.unit}</td><td style={w.batas && w.batas < d.dibuat ? { color: "var(--merah)", fontWeight: 600 } : undefined}>{fmtTgl(w.batas)}</td></tr>)}</tbody></Tabel>
       </section>}
       {d.jadwalLuput.length > 0 && <p className="text-[13px]"><Link className="tautan" href="/imms/jadwal?rentang=semua">{d.jadwalLuput.length} jadwal</Link> pada periode ini terlewat dan belum dibuatkan perintah kerja; dihitung sebagai tidak tepat waktu.</p>}
-      <p className="redup2 text-[12px]">Definisi: waktu tanggap = laporan masuk sampai analisis kerusakan pertama disimpan, target ≤ {TARGET_TANGGAP_MENIT} menit; downtime = laporan masuk sampai perbaikan selesai, dihitung dalam periode ini; tepat waktu = pemeliharaan atau inspeksi selesai pada atau sebelum tanggal jatuh tempo, dibagi semua yang sudah jatuh tempo; MTTR = rata-rata perbaikan dimulai sampai selesai; batas prioritas menurut WHO (2/7/30/90 hari).</p>
+      <p className="redup2 text-[12px]">Definisi: waktu tanggap = laporan masuk sampai analisis kerusakan pertama disimpan, target ≤ {TARGET_TANGGAP_MENIT} menit; downtime = laporan masuk sampai perbaikan selesai, dihitung dalam periode ini; tepat waktu = pemeliharaan atau inspeksi selesai pada atau sebelum tanggal jatuh tempo, dibagi semua yang sudah jatuh tempo; MTTR = rata-rata perbaikan dimulai sampai selesai; batas prioritas menurut WHO (2/7/30/90 hari), perbaikan yang lewat batas dan belum selesai ikut dihitung.</p>
     </div>
   );
 }

@@ -7,7 +7,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
-import { BULAN30, batasSelesai, bulanKeHari, downtimePerAlat, hitungEm, kepatuhan, waktuTanggap, type Kerusakan } from "./imms-hitung";
+import { BULAN30, bulanKeHari, downtimePerAlat, hitungEm, kepatuhan, tepatPrioritas, waktuTanggap, type Kerusakan } from "./imms-hitung";
 import { lamaKegiatan, pilihTempo } from "./hari-kerja";
 
 export * from "./imms-hitung";
@@ -178,7 +178,7 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
   const b = bahan ?? (await bahanIndikator(dari, sampai, unitId, kini));
   const kor = b.kerusakan.filter((k) => k.wo), selesai = kor.filter((k) => k.selesai);
   const mttr = selesai.length ? jam(selesai.reduce((s, k) => s + Math.max(0, k.selesai!.getTime() - (k.mulai ?? k.lapor).getTime()), 0) / selesai.length) : null;
-  const tepat = selesai.filter((k) => k.selesai! <= batasSelesai(k.lapor, k.prioritas)).length;
+  const tepat = tepatPrioritas(kor, kini);
   const perAlat = downtimePerAlat(b.berjalan, dari, sampai, kini);
   const patuh = kepatuhan([...b.terencana, ...b.jadwalLuput.map((j) => ({ jatuhTempo: j.berikutnya, tanggalSelesai: null, status: "Terbuka" }))], kini);
   const alatRusak = new Set(kor.map((k) => k.alatId).filter(Boolean)).size;
@@ -193,7 +193,7 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
     woSelesai: semuaWo.filter((w) => w.status === "Selesai").length, woTertunda: semuaWo.filter((w) => w.status !== "Selesai").length + tunggakan, tunggakan,
     /** Selesai tanpa tanggal jatuh tempo (mis. riwayat SIMGPS/TRILUX): tidak dapat dinilai tepat waktu, jadi di luar persentase. */
     tanpaTempo: b.terencana.filter((w) => !w.jatuhTempo && w.status === "Selesai").length,
-    patuh, kepatuhanPm: patuh.persen, tepatWaktu: selesai.length ? Math.round((tepat / selesai.length) * 100) : null,
+    patuh, kepatuhanPm: patuh.persen, tepatWaktu: tepat.persen,
     tanggap: waktuTanggap(b.kerusakan, kini), mttr, perAlat, downtime: Math.round(perAlat.reduce((s, a) => s + a.jam, 0) * 10) / 10,
     mtbf: kor.length && alatRusak ? Math.round(((jamPeriode * alatRusak) / kor.length) * 10) / 10 : null,
     biaya: semuaWo.reduce((s, w) => s + (w.biaya ?? 0), 0),
@@ -201,7 +201,7 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
     rincian: {
       menitTanggap: Math.round(tanggapan.reduce((s, m) => s + m, 0) * 10) / 10, sudahTanggap: tanggapan.length,
       jamPerbaikan: jam(selesai.reduce((s, k) => s + Math.max(0, k.selesai!.getTime() - (k.mulai ?? k.lapor).getTime()), 0)),
-      tepat, lewatBelumSelesai: kor.filter((k) => !k.selesai && batasSelesai(k.lapor, k.prioritas) < kini).length,
+      tepat: tepat.tepat, tepatDinilai: tepat.dinilai, lewatBelumSelesai: tepat.lewatBelum,
     },
   };
 }

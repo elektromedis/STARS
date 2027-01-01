@@ -36,7 +36,8 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
     tanggal: "2027-01-01",
     bab: ["laporan", "mengenal", "inventaris", "data-alat", "perbaikan"],
     ubah: [
-      "Beranda dan Laporan & Indikator kini menampilkan rumus, contoh, dan sumber untuk Kepatuhan PM, Waktu tanggap, MTTR, Downtime, dan Selesai tepat waktu. Cara menghitungnya tidak berubah.",
+      "Beranda dan Laporan & Indikator kini menampilkan rumus, contoh, dan sumber untuk Kepatuhan PM, Waktu tanggap, MTTR, Downtime, dan Selesai tepat waktu.",
+      "Selesai tepat waktu kini ikut menghitung perbaikan yang lewat batas dan belum selesai, jadi angkanya bisa turun. Empat hitungan lain tidak berubah.",
       "Kartu alat punya tombol Ubah data. Harga perolehan bisa diisi angka berapa pun.",
       "Header dan baris modul tidak lagi bergeser saat tombol foto atau berkas dipakai di dalam formulir.",
       "Halaman perbaikan menjelaskan bahwa langkah 4 menunggu persetujuan pimpinan.",
@@ -649,7 +650,7 @@ export const BAB: Bab[] = [
         "Waktu tanggap: dari laporan masuk sampai analisis pertama disimpan. Targetnya paling lama 15 menit. Rata-ratanya dihitung dari laporan yang sudah dianalisis.",
         "MTTR: jumlah jam perbaikan dibagi jumlah perbaikan yang selesai, dihitung sejak perbaikan dimulai.",
         "Downtime: dari laporan masuk sampai perbaikan selesai, dijumlahkan untuk semua alat.",
-        "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya dibagi semua perbaikan yang selesai, dikali 100%. Yang belum selesai belum ikut dihitung.",
+        "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya dibagi semua perbaikan yang selesai ditambah yang lewat batas dan belum selesai, dikali 100%.",
       ] },
       { judul: "Melihat cara menghitungnya", butir: [
         "Buka bagian Cara menghitung angka ini, di bawah kartu angka pada halaman ini.",
