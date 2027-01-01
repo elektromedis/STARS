@@ -21,7 +21,7 @@ export type TteWr = { nama: string; jabatan: string | null; waktu: Date; url: st
 
 export type DataPdfWr = {
   nomor: string; createdAt: Date; status: string; prioritas: string; prioritasLabel?: string | null;
-  namaAlat: string; keluhan: string; pelapor: string; kontak?: string | null; unit?: string | null; lokasi?: string | null;
+  namaAlat: string; keluhan: string; pelapor: string; pelaporLengkap?: string | null; kontak?: string | null; unit?: string | null; lokasi?: string | null;
   catatanPetugas?: string | null; adaVideo?: boolean; jumlahBuktiLain?: number;
   alat?: { kode: string; merek: string | null; model: string | null; nomorSeri: string | null; garansi: boolean | null; kontrak: boolean | null; penyediaServis: string | null; penanggungJawab: string | null } | null;
   wo?: {
@@ -109,7 +109,7 @@ export function laporanKerusakanPdf(l: DataPdfWr): Buffer {
   autoTable(doc, {
     startY: y, margin: { left: m }, tableWidth: setengah, theme: "grid", styles: gaya, headStyles: kepala,
     head: [[{ content: "Data pelapor & ruangan", colSpan: 2 }]],
-    body: [["Rumah sakit", "RSUD Cipayung"], ["Unit kerja", l.unit ?? "-"], ["Lokasi / ruangan", l.lokasi ?? "-"], ["Pelapor", l.pelapor], ["Kontak", l.kontak ?? "-"], ["Waktu lapor", tgl(l.createdAt)], ["Urgensi", l.prioritasLabel ?? l.prioritas]],
+    body: [["Rumah sakit", "RSUD Cipayung"], ["Unit kerja", l.unit ?? "-"], ["Lokasi / ruangan", l.lokasi ?? "-"], ["Pelapor", l.pelaporLengkap ?? l.pelapor], ["Kontak", l.kontak ?? "-"], ["Waktu lapor", tgl(l.createdAt)], ["Urgensi", l.prioritasLabel ?? l.prioritas]],
     columnStyles: { 0: { ...kolomLabel, cellWidth: 30 } },
   });
   const kiri = akhirTabel();

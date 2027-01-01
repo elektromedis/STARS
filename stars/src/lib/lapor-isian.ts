@@ -1,7 +1,7 @@
 /** Keadaan isian formulir Lapor Kerusakan yang diperiksa sebelum halaman ditinggalkan. */
 export type KeadaanLapor = {
   alatId: number | null; namaAlat: string; unit: string; lokasi: string;
-  keluhan: string; prioritas: string; pelapor: string; kontak: string; caraTtd: string;
+  keluhan: string; prioritas: string; pelapor: string; peran: string; peranLain: string; pendamping: string; kontak: string; caraTtd: string;
   foto: unknown; video: unknown; ttd: unknown;
 };
 

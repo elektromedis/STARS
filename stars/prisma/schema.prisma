@@ -337,6 +337,8 @@ model PermintaanKerja {
   unitKerjaId    Int?
   lokasi         String?
   pelapor        String
+  peranPelapor   String? // pelapor tanpa akun: Pasien | Penunggu pasien | Pengunjung | Petugas rumah sakit | Lainnya: <teks>
+  pendamping     String? // petugas ruangan yang mendampingi pelapor tanpa akun
   kontak         String?
   keluhan        String
   prioritas      String          @default("Normal") // Rendah | Normal | Tinggi | Darurat

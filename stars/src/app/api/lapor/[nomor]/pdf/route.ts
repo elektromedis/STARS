@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { namaPelapor } from "@/lib/pelapor";
 import { prisma } from "@/lib/prisma";
 import { ipDari } from "@/lib/audit";
 import { batasi } from "@/lib/rate-limit";
@@ -64,7 +65,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
   const w = l.perintah;
   const pdf = laporanKerusakanPdf({
     nomor: l.nomor, createdAt: l.createdAt, status: l.status, prioritas: l.prioritas, prioritasLabel: PRIORITAS_WHO[l.prioritas]?.label ?? null,
-    namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
+    namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, pelaporLengkap: namaPelapor(l), kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
     catatanPetugas: l.catatanPetugas, adaVideo: !!l.video,
     jumlahBuktiLain: l.lampiran.length + (w?.lampiran.length ?? 0) - (sebelum && !l.foto ? 1 : 0) - (sesudah ? 1 : 0),
     alat: l.alat ? {

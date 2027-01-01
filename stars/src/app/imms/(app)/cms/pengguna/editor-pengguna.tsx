@@ -9,21 +9,24 @@ import { useKabar } from "@/components/imms/pakai-kabar";
 import { GAGAL, kabarGalat } from "@/lib/emas-kabar";
 import { TabKartuAkun } from "./kartu-akun";
 import { PanelProfil } from "./panel-profil";
+import { TabWaRuangan } from "./wa-ruangan";
+import type { PengaturanWaRuangan, RingkasWaUnit } from "@/lib/wa-ruangan-jenis";
 import { hapusRoleCms, setelSandiCms, simpanAksesCms, simpanPenggunaCms, simpanRoleCms, type HasilPengguna } from "./actions";
 
 type Pengguna = { id: number; nama: string; email: string; peran: string; role: string | null; unitKerjaId: number | null; aktif: boolean; terakhirLogin: string | null; wajib: boolean; jabatan: string | null };
 type Role = { nama: string; tingkat: string; ket: string; kustom: boolean; jumlah: number };
 type Akses = { aksi: Record<string, boolean>; menu: Record<string, boolean> };
-const TAB = ["Pengguna", "Kartu akun", "Peran", "Hak akses"] as const;
+const TAB = ["Pengguna", "Kartu akun", "Peran", "Hak akses", "WhatsApp ruangan"] as const;
 const PENUH = "Super Administrator";
 
 const Saklar = ({ nilai, ubah, label, kunci }: { nilai: boolean; ubah: (v: boolean) => void; label: string; kunci?: boolean }) => (
   <button type="button" role="switch" aria-checked={nilai} aria-label={label} disabled={kunci} className="cms-saklar" onClick={() => ubah(!nilai)} />
 );
 
-export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, aksi, halaman, tingkatan }: {
+export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, aksi, halaman, tingkatan, wa }: {
   saya: number; menunggu: number; pengguna: Pengguna[]; units: { id: number; nama: string }[]; role: Role[]; akses: Record<string, Akses>;
   aksi: { kode: string; label: string }[]; halaman: { href: string; label: string }[]; tingkatan: { nama: string; ket: string }[];
+  wa: { awal: PengaturanWaRuangan; ringkas: RingkasWaUnit[] };
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<(typeof TAB)[number]>("Pengguna");
@@ -157,6 +160,8 @@ export function EditorPengguna({ saya, menunggu, pengguna, units, role, akses, a
       </>)}
 
       {tab === "Kartu akun" && <TabKartuAkun saya={saya} pengguna={pengguna} units={units} />}
+
+      {tab === "WhatsApp ruangan" && <TabWaRuangan {...wa} jalankan={jalankan} sibuk={sibuk} />}
 
       {tab === "Peran" && (<>
         <section className="kaca panel space-y-3">

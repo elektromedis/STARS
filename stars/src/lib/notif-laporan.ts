@@ -4,6 +4,7 @@
  *  - Darurat & Mendesak (Tinggi): dikirim 24 jam. Prioritas lain: pukul 07.00–20.00 WIB; di luar itu menunggu jam 07.00.
  *  - Tiap laporan dikirim sekali (kolom PermintaanKerja.dikabariPada). Yang gagal/tertunda dicoba lagi oleh putaran berkala.
  */
+import { namaPelapor } from "./pelapor";
 import { prisma } from "./prisma";
 import { emailSiap, kirimEmail } from "./email";
 import { bacaPref, kirimWa, waSiap } from "./notif-kirim";
@@ -22,13 +23,13 @@ export function penerimaLaporan(u: { peran: string; role: string | null }): bool
 export const kirim24Jam = (prioritas: string) => prioritas === "Darurat" || prioritas === "Tinggi";
 export const bolehKirimLaporan = (prioritas: string, kini: Date) => kirim24Jam(prioritas) || bolehIngatkan(kini);
 
-export type IsiLaporan = { nomor: string; namaAlat: string; kode?: string | null; unit?: string | null; lokasi?: string | null; pelapor: string; keluhan: string; prioritas: string; createdAt: Date };
+export type IsiLaporan = { nomor: string; namaAlat: string; kode?: string | null; unit?: string | null; lokasi?: string | null; pelapor: string; peranPelapor?: string | null; pendamping?: string | null; keluhan: string; prioritas: string; createdAt: Date };
 export function susunLaporan(l: IsiLaporan, dasar: string) {
   const p = PRIORITAS_WHO[l.prioritas]?.label ?? l.prioritas;
   const alat = `${l.namaAlat}${l.kode ? ` (${l.kode})` : ""}`;
   const isi = [
     ["Alat", alat], ["Lokasi", [l.unit, l.lokasi].filter(Boolean).join(" · ") || "—"], ["Prioritas", p], ["Keluhan", l.keluhan.replace(/\s+/g, " ").slice(0, 300)],
-    ["Pelapor", l.pelapor], ["Masuk", `${l.createdAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB`],
+    ["Pelapor", namaPelapor(l)], ["Masuk", `${l.createdAt.toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB`],
   ] as [string, string][];
   return { judul: `Laporan kerusakan baru ${l.nomor}: ${l.namaAlat}`.slice(0, 150), isi, tautan: dasar ? `${dasar}/keluhan/${encodeURIComponent(l.nomor)}` : "" };
 }

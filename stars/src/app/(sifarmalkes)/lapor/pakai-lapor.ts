@@ -5,6 +5,7 @@ import { useSaranAlat, type AlatSaran } from "@/components/pemeliharaan/cari-ala
 import { laporanDiisi, type KeadaanLapor } from "@/lib/lapor-isian";
 import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR, ukuranMb } from "@/lib/lapor-media";
 import { tambahLaporanSaya } from "@/lib/lokal";
+import { bacaIdentitasPelapor, namaPelapor } from "@/lib/pelapor";
 import type { RingkasanLapor } from "./sukses-lapor";
 
 /** Isi formulir Lapor Kerusakan (data, saran, lampiran, pengiriman), dipakai bersama oleh STARS (lapor-form.tsx, bertahap)
@@ -15,7 +16,7 @@ export type SaranLokasi = { teks: string; unitKerjaId: number; gedung: string | 
 /** Alat terdaftar yang dipilih (dari scan QR, tautan ?alat=, atau pencarian). */
 export type AlatQr = { id: number; kode: string; nama: string; nomorSeri: string | null; foto: string | null; unitKerjaId: number; unit: string; lokasi: string | null };
 
-export type IsiLapor = { units: Unit[]; lokasi: SaranLokasi[]; kandidat?: AlatQr[]; pesanQr?: string | null; waAdmin?: string | null };
+export type IsiLapor = { units: Unit[]; lokasi: SaranLokasi[]; kandidat?: AlatQr[]; pesanQr?: string | null; waAdmin?: string | null; /** true = pengunjung tanpa akun di EMAS: peran, pendamping, kotak informasi, dan kontak ruangan ditampilkan */ tanpaAkun?: boolean };
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 
@@ -56,7 +57,7 @@ export function usePakaiLapor({ units, lokasi: daftarLokasi, kandidat = [] }: Pi
   const [video, setVideo] = useState<File | null>(null);
   const [pesanMedia, setPesanMedia] = useState<string | null>(null);
   const [kirim, setKirim] = useState<Kirim>({ tahap: "isi", persen: 0, error: null });
-  const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "", kontak: "" });
+  const [isian, setIsian] = useState({ keluhan: "", prioritas: "Normal", pelapor: "", peran: "", peranLain: "", pendamping: "", kontak: "" });
 
   const keadaan: KeadaanLapor = { alatId: alat?.id ?? null, namaAlat, unit: unitTeks, lokasi, ...isian, caraTtd, foto, video, ttd };
   const [keadaanAwal] = useState(keadaan); // termasuk yang terisi otomatis dari tautan QR
@@ -139,10 +140,11 @@ export function usePakaiLapor({ units, lokasi: daftarLokasi, kandidat = [] }: Pi
       if (xhr.status === 200 && data.nomor && data.kodeLacak) {
         tambahLaporanSaya({ nomor: data.nomor, kode: data.kodeLacak, namaAlat: String(fd.get("namaAlat") ?? ""), waktu: new Date().toISOString() });
         const t = (k: string) => String(fd.get(k) ?? "").trim() || null;
+        const siapa = fd.has("peranPelapor") ? bacaIdentitasPelapor({ peran: fd.get("peranPelapor"), lain: fd.get("peranLain"), pendamping: fd.get("pendamping") }) : null;
         const ringkasan: RingkasanLapor = {
           nomor: data.nomor, kode: data.kodeLacak, namaAlat: t("namaAlat") ?? "-", kodeAlat: alat?.kode ?? null,
           unit: units.find((u) => String(u.id) === unitId)?.nama ?? null, lokasi: t("lokasi"),
-          pelapor: t("pelapor") ?? "-", kontak: t("kontak"), prioritas: t("prioritas") ?? "Normal", keluhan: t("keluhan") ?? "-", waktu: new Date().toISOString(),
+          pelapor: namaPelapor({ pelapor: t("pelapor") ?? "-", ...(siapa && !("error" in siapa) ? siapa : {}) }), kontak: t("kontak"), prioritas: t("prioritas") ?? "Normal", keluhan: t("keluhan") ?? "-", waktu: new Date().toISOString(),
         };
         setKirim({ tahap: "selesai", persen: 100, error: null, nomor: data.nomor, ringkasan });
         window.scrollTo({ top: 0, behavior: "smooth" });
