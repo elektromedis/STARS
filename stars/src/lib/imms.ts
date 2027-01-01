@@ -7,7 +7,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
-import { BULAN30, bulanKeHari, downtimePerAlat, hitungEm, kepatuhan, tepatPrioritas, waktuTanggap, type Kerusakan } from "./imms-hitung";
+import { BULAN30, bulanKeHari, downtimePerAlat, hitungEm, kepatuhan, menitTanggap, tepatPrioritas, waktuTanggap, type Kerusakan } from "./imms-hitung";
 import { lamaKegiatan, pilihTempo } from "./hari-kerja";
 
 export * from "./imms-hitung";
