@@ -18,6 +18,8 @@ import { SuksesLapor } from "./sukses-lapor";
 import { CONTOH_GEJALA, usePakaiLapor, type IsiLapor } from "./pakai-lapor";
 import { pasangPapanKetik } from "./papan-ketik";
 import { BELUM_LENGKAP, kabari } from "@/lib/emas-kabar";
+import { MAKS_PERAN_LAIN, PERAN_PELAPOR, perluPendamping } from "@/lib/pelapor";
+import { KontakRuangan } from "./tanpa-akun";
 import "./lapor-satu.css";
 
 const BAGIAN = [
@@ -55,7 +57,7 @@ function Kolom({ untuk, label, wajib, opsional, isi, bantuan, salah, lebar, grup
 }
 
 /** Formulir lapor EMAS: satu halaman, tiga bagian. Isian yang sudah terisi berubah hijau dan bertanda "Terisi". */
-export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr = null, waAdmin = null }: IsiLapor) {
+export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr = null, waAdmin = null, tanpaAkun = false }: IsiLapor) {
   const { ubah: ubahTautan } = useTautanEmas();
   const {
     alat, setAlat, pilihAlat, namaAlat, setNamaAlat, saranAlat, memuat,
@@ -83,7 +85,10 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
     !ada(namaAlat) && { id: "lapor-alat", bagian: 0, nama: "nama alat" },
     unitTidakDikenal && { id: "lapor-unit", bagian: 0, nama: "unit kerja yang sesuai daftar" },
     !ada(isian.keluhan) && { id: "lapor-keluhan", bagian: 1, nama: "uraian kerusakan" },
+    tanpaAkun && !isian.peran && { id: "lapor-peran", bagian: 2, nama: "peran Anda" },
+    tanpaAkun && isian.peran === "Lainnya" && !ada(isian.peranLain) && { id: "lapor-peran-lain", bagian: 2, nama: "peran lainnya" },
     !ada(isian.pelapor) && { id: "lapor-pelapor", bagian: 2, nama: "nama pelapor" },
+    tanpaAkun && perluPendamping(isian.peran) && !ada(isian.pendamping) && { id: "lapor-pendamping", bagian: 2, nama: "petugas pendamping" },
   ].filter((x) => x !== false);
   const lengkap = BAGIAN.map((_, k) => !kurang.some((x) => x.bagian === k));
   const mengirim = kirim.tahap === "kirim";
@@ -162,6 +167,7 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
                 <button type="button" className="ls-pil" onClick={() => { setAlat(null); setNamaAlat(""); }} aria-label="Bukan alat ini, ganti">Ganti</button>
               </div>
             )}
+            {tanpaAkun && alat && <KontakRuangan alatId={alat.id} unit={alat.unit} />}
           </Kolom>
           <Kolom untuk="lapor-unit" label="Unit kerja" opsional isi={Boolean(unitId)} salah={unitSalah && unitTidakDikenal ? "Unit tidak ada di daftar. Pilih dari daftar, atau kosongkan." : null}>
             {/* Pesan salah ditunda sesaat: bila muncul tepat saat isian ditinggalkan, halaman bergeser dan ketukan ke tombol Kirim meleset. */}
@@ -238,9 +244,29 @@ export function LaporSatu({ units, lokasi: daftarLokasi, kandidat = [], pesanQr 
       <section {...atributBagian(2)}>
         {kepala(2)}
         <div className="ls-isi">
+          {tanpaAkun && (<>
+            <Kolom label="Sebutkan peran Anda" wajib isi={Boolean(isian.peran)} lebar grup salah={dicoba && !isian.peran ? "Pilih salah satu." : null}>
+              <input type="hidden" name="peranPelapor" value={isian.peran} />
+              <div className="ls-peran">
+                {PERAN_PELAPOR.map((p, k) => (
+                  <label key={p}><input id={k === 0 ? "lapor-peran" : undefined} type="radio" name="pilih-peran" value={p} checked={isian.peran === p} onChange={() => setIsian((s) => ({ ...s, peran: p }))} /><span>{p}</span></label>
+                ))}
+              </div>
+            </Kolom>
+            {isian.peran === "Lainnya" && (
+              <Kolom untuk="lapor-peran-lain" label="Peran lainnya" wajib isi={ada(isian.peranLain)} lebar salah={dicoba && !ada(isian.peranLain) ? "Tulis peran Anda." : null}>
+                <Input id="lapor-peran-lain" name="peranLain" className="ls-isian" maxLength={MAKS_PERAN_LAIN} value={isian.peranLain} onChange={(e) => setIsian((s) => ({ ...s, peranLain: e.target.value }))} placeholder="Contoh: tamu, mahasiswa praktik" aria-invalid={dicoba && !ada(isian.peranLain) ? true : undefined} />
+              </Kolom>
+            )}
+          </>)}
           <Kolom untuk="lapor-pelapor" label="Nama pelapor" wajib isi={ada(isian.pelapor)} salah={dicoba && !ada(isian.pelapor) ? "Isi nama Anda." : null}>
             <Input id="lapor-pelapor" name="pelapor" required className="ls-isian" value={isian.pelapor} onChange={(e) => setIsian((s) => ({ ...s, pelapor: e.target.value }))} maxLength={120} placeholder="Nama lengkap" autoComplete="name" aria-invalid={dicoba && !ada(isian.pelapor) ? true : undefined} />
           </Kolom>
+          {tanpaAkun && perluPendamping(isian.peran) && (
+            <Kolom untuk="lapor-pendamping" label="Petugas yang mendampingi" wajib isi={ada(isian.pendamping)} salah={dicoba && !ada(isian.pendamping) ? "Isi nama petugas ruangan." : null} bantuan="Minta petugas ruangan menemani saat mengisi.">
+              <Input id="lapor-pendamping" name="pendamping" className="ls-isian" maxLength={120} value={isian.pendamping} onChange={(e) => setIsian((s) => ({ ...s, pendamping: e.target.value }))} placeholder="Nama petugas ruangan" autoComplete="off" aria-invalid={dicoba && !ada(isian.pendamping) ? true : undefined} />
+            </Kolom>
+          )}
           <Kolom untuk="lapor-kontak" label="Nomor WhatsApp" opsional isi={ada(isian.kontak)}>
             <Input id="lapor-kontak" name="kontak" className="ls-isian" maxLength={120} value={isian.kontak} onChange={(e) => setIsian((s) => ({ ...s, kontak: e.target.value }))} placeholder="Contoh: 0812xxxxxxx" autoComplete="tel" inputMode="tel" />
           </Kolom>

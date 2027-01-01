@@ -10,6 +10,7 @@ import { MAKS_FOTO_LAPOR, MAKS_VIDEO_LAPOR } from "./lapor-media";
 import { bacaTtdCoret, simpanTtdCoret } from "./ttd-coret";
 import { buatTte, samarkan } from "./tte";
 import { kabariSetelahSimpan } from "./notif-laporan";
+import { bacaIdentitasPelapor } from "./pelapor";
 
 export const folderPermintaan = () => join(process.env.UPLOAD_DIR || join(process.cwd(), "uploads"), "permintaan");
 
@@ -58,6 +59,10 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
   if (d.unitKerjaId && !(await prisma.unitKerja.findUnique({ where: { id: d.unitKerjaId }, select: { id: true } }))) return { error: "Unit kerja tidak dikenal.", status: 400 };
   if (d.alatId && !(await prisma.alat.findUnique({ where: { id: d.alatId }, select: { id: true } }))) return { error: "Alat tidak dikenal.", status: 400 };
 
+  // Formulir EMAS tanpa akun selalu mengirim isian peran (boleh kosong) sehingga wajib lengkap. Formulir STARS tidak memilikinya.
+  const identitas = fd.has("peranPelapor") ? bacaIdentitasPelapor({ peran: fd.get("peranPelapor"), lain: fd.get("peranLain"), pendamping: fd.get("pendamping") }) : { peranPelapor: null, pendamping: null };
+  if ("error" in identitas) return { error: identitas.error, status: 400 };
+
   const foto = await periksa(fd.get("foto"), "foto");
   if (gagal(foto)) return foto;
   const video = await periksa(fd.get("video"), "video");
@@ -85,7 +90,7 @@ export async function simpanLaporan(fd: FormData, ip: string | null): Promise<{ 
     const wr = await prisma.permintaanKerja.create({
       data: {
         nomor, namaAlat: d.namaAlat, alatId: d.alatId ?? null, unitKerjaId: d.unitKerjaId ?? null,
-        lokasi: d.lokasi || null, pelapor: d.pelapor, kontak: d.kontak || null, keluhan: d.keluhan,
+        lokasi: d.lokasi || null, pelapor: d.pelapor, ...identitas, kontak: d.kontak || null, keluhan: d.keluhan,
         prioritas: d.prioritas, foto: namaFoto, video: namaVideo, ttdPelapor: namaTtd, kodeLacak, status: "Baru",
       },
     });
