@@ -3,6 +3,7 @@ import "./imms.css";
 import "@/components/imms/emas-cms.css";
 import "@/components/imms/profil/profil.css";
 import "@/components/imms/jendela-mac.css";
+import "@/components/imms/rumus.css";
 import "@/components/imms/baru/kerangka.css";
 import "@/components/imms/baru/beranda.css";
 import "@/components/imms/baru/etalase.css";

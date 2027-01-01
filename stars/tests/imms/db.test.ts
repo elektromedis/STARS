@@ -129,6 +129,14 @@ test("indikator & laporan: waktu tanggap dari laporan masuk, kepatuhan, tertunda
   const Apr = await lapor.dataLaporan("2026-04");
   assert.deepEqual([Apr.k.woSelesai, Apr.k.woTertunda, Apr.k.tunggakan, Apr.k.patuh.jatuh], [0, 1, 1, 0]);
   assert.deepEqual([Apr.rekap.find((r) => r[0] === "LAIN")![1].tertunda, Apr.rekap.find((r) => r[0] === "LAIN")![1].inspeksi], [1, 0]);
+  // selesai tepat waktu: perbaikan yang lewat batas dan belum selesai ikut membagi
+  const mei = (hari: number) => new Date(Date.UTC(2026, 4, hari, 1));
+  await rusak("L6", a.id, unitId, mei(4), { createdAt: mei(4), analisisPada: mei(4), tanggalMulai: mei(4), tanggalSelesai: mei(5), prioritas: "Darurat", status: "Selesai" });
+  await rusak("L7", b.id, lain, mei(4), { createdAt: mei(4), prioritas: "Darurat", status: "Dikerjakan" });
+  const Mei = await lapor.dataLaporan("2026-05");
+  assert.deepEqual([k.tepatWaktu, Mei.k.tepatWaktu, Mei.k.rincian.tepat, Mei.k.rincian.tepatDinilai, Mei.k.rincian.lewatBelumSelesai], [100, 50, 1, 2, 1]);
+  await prisma.perintahKerja.deleteMany({ where: { nomor: { in: ["WO-L6", "WO-L7"] } } });
+  await prisma.permintaanKerja.deleteMany({ where: { nomor: { in: ["WR-L6", "WR-L7"] } } });
   const kosong = await lapor.dataLaporan("2020-01");
   assert.equal(kosong.k.tanggap.persen, null); assert.ok((await lapor.pdfLaporan(kosong)).length > 1000);
 });

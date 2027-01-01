@@ -27,7 +27,7 @@ export async function dataLaporan(p: string | undefined, unitId?: number | null)
     ...[...bahan.kerusakan.filter((x) => x.wo), ...bahan.tunggakan.kerusakan].map((x) => ({
       lama: x.lapor < pr.dari,
       nomor: x.wo!.nomor, jenis: "Perbaikan", alat: x.wo!.alat?.nama ?? x.nama, kode: x.wo!.alat?.kode ?? "", unit: x.unit ?? "Tanpa unit", prioritas: PRIORITAS_WHO[x.prioritas]?.label ?? x.prioritas, status: x.wo!.status, ujiFungsi: x.wo!.ujiFungsi ?? "",
-      mulai: x.lapor, batas: batasSelesai(x.lapor, x.prioritas), selesai: x.selesai, tanggap: menitTanggap(x), tepat: x.selesai ? (x.selesai <= batasSelesai(x.lapor, x.prioritas) ? "Ya" : "Tidak") : "", biaya: x.wo!.biaya ?? 0, belumValid: false,
+      mulai: x.lapor, batas: batasSelesai(x.lapor, x.prioritas), selesai: x.selesai, tanggap: menitTanggap(x), tepat: (x.selesai ?? kini) > batasSelesai(x.lapor, x.prioritas) ? "Tidak" : x.selesai ? "Ya" : "", biaya: x.wo!.biaya ?? 0, belumValid: false,
     })),
     ...[...bahan.terencana, ...bahan.tunggakan.terencana].map((w) => {
       const t = statusTempo(w, kini);
@@ -62,7 +62,7 @@ export function ringkasanLaporan({ k }: DataLaporan): [string, string, string][]
     ["MTTR", fmtDurasiJam(k.mttr), "rata-rata perbaikan dimulai sampai selesai"],
     ["MTBF", k.mtbf == null ? "belum cukup data" : fmtDurasiJam(k.mtbf), "perkiraan dari alat yang rusak pada periode ini"],
     ["Downtime", fmtDurasiJam(k.downtime), `${k.perAlat.length} alat; sejak laporan masuk sampai selesai, dalam periode ini`],
-    ["Perbaikan selesai dalam batas prioritas", persen(k.tepatWaktu), "2 / 7 / 30 / 90 hari menurut prioritas WHO"],
+    ["Perbaikan selesai dalam batas prioritas", persen(k.tepatWaktu), `${k.rincian.tepat} dari ${k.rincian.tepatDinilai}; batas 2 / 7 / 30 / 90 hari menurut prioritas WHO; yang lewat batas dan belum selesai ikut dihitung`],
     ["Biaya", new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(k.biaya), ""],
   ];
 }

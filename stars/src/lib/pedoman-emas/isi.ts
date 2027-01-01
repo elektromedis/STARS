@@ -39,6 +39,17 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   },
   {
     tanggal: "2027-01-01",
+    bab: ["laporan", "mengenal", "inventaris", "data-alat", "perbaikan"],
+    ubah: [
+      "Beranda dan Laporan & Indikator kini menampilkan rumus, contoh, dan sumber untuk Kepatuhan PM, Waktu tanggap, MTTR, Downtime, dan Selesai tepat waktu.",
+      "Selesai tepat waktu kini ikut menghitung perbaikan yang lewat batas dan belum selesai, jadi angkanya bisa turun. Empat hitungan lain tidak berubah.",
+      "Kartu alat punya tombol Ubah data. Harga perolehan bisa diisi angka berapa pun.",
+      "Header dan baris modul tidak lagi bergeser saat tombol foto atau berkas dipakai di dalam formulir.",
+      "Halaman perbaikan menjelaskan bahwa langkah 4 menunggu persetujuan pimpinan.",
+    ],
+  },
+  {
+    tanggal: "2027-01-01",
     bab: ["lapor", "keluhan", "cms-pengguna", "notifikasi", "masuk"],
     ubah: ["Pelapor tanpa akun kini menyebutkan perannya: pasien, penunggu pasien, pengunjung, petugas rumah sakit, atau lainnya. Selain petugas, nama petugas ruangan yang mendampingi wajib diisi.", "Kotak berwarna di halaman Lapor kerusakan menjelaskan kemudahan akses, hak, dan batas wewenang pelapor tanpa akun.", "Setelah alat dipindai atau dipilih, pelapor tanpa akun mendapat tombol WhatsApp ke ruangan tempat alat tercatat. Tombol ini mati sampai Super Administrator memilih nomornya di CMS Pengguna."],
   },
@@ -183,6 +194,7 @@ export const BAB: Bab[] = [
     langkah: [
       { poin: true, butir: [
         "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
+        "Di bawah angka ringkasan, tekan Cara menghitung angka ini untuk melihat rumus dan contohnya.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
         "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
         "Setelah masuk, lambang di kiri atas membuka asisten ALLIES. Tulisan EMAS di sampingnya membuka Beranda.",
@@ -338,6 +350,7 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Membaca kartu alat", poin: true, butir: [
         "Kartu berisi identitas, nomenklatur, dokumen, nilai EM, kalibrasi, pekerjaan, laporan kerusakan, pelatihan, dan perpindahan lokasi.",
+        "Teknisi ke atas bisa menekan Ubah data di kartu untuk membetulkan data alat itu.",
         "Tombol di kartu: cetak label QR, laporkan kerusakan, usulkan penghapusan, dan inspeksi sekarang. Tombol yang muncul mengikuti hak akses Anda.",
       ] },
     ],
@@ -353,7 +366,8 @@ export const BAB: Bab[] = [
     isi: "Tempat mendaftarkan alat baru, membetulkan data, dan mengimpor banyak alat sekaligus.",
     langkah: [
       { judul: "Satu alat", butir: [
-        "Cari alatnya untuk diubah, atau mulai isian baru.",
+        "Untuk mengubah: buka kartu alatnya di Inventaris lalu tekan Ubah data, atau cari alatnya di halaman ini lalu tekan Ubah.",
+        "Untuk alat baru, mulai isian kosong di halaman ini.",
         "Isi identitas, unit kerja, ruangan, dan foto alat, lalu simpan.",
         "Dokumen seperti buku petunjuk atau sertifikat diunggah setelah data alat tersimpan.",
       ] },
@@ -515,7 +529,7 @@ export const BAB: Bab[] = [
     langkah: [
       { judul: "Teknisi", butir: [
         "Buka perintah kerja, tulis analisis kerusakan, lalu pilih pelaksana: internal atau pihak ketiga.",
-        "Bila perlu suku cadang atau pihak ketiga, isi usulan dan perkiraan biayanya. Usulan dikirim ke pimpinan.",
+        "Bila perlu suku cadang atau pihak ketiga, isi usulan dan perkiraan biayanya. Usulan dikirim ke pimpinan. Langkah 4 baru terbuka setelah pimpinan menyetujuinya di menu Persetujuan Usulan.",
         "Setelah disetujui, tekan Mulai perbaikan. Tanpa usulan, pekerjaan langsung berjalan.",
         "Tulis laporan hasil, suku cadang, dan biaya, lalu pilih uji fungsi Laik atau Tidak laik.",
         "Unggah bukti sebelum dan sesudah bila ada. Lembar kerja bisa dicetak.",
@@ -637,14 +651,20 @@ export const BAB: Bab[] = [
         "Unduh dalam bentuk Excel atau PDF, atau cetak halamannya.",
       ] },
       { judul: "Arti angkanya", poin: true, butir: [
-        "Waktu tanggap: dari laporan masuk sampai analisis pertama disimpan. Targetnya paling lama 15 menit.",
-        "Downtime: dari laporan masuk sampai perbaikan selesai.",
-        "MTTR: rata-rata lama perbaikan.",
-        "Pemeliharaan tepat waktu: selesai pada atau sebelum tanggal jatuh tempo.",
-        "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya.",
+        "Kepatuhan PM: jadwal yang selesai tepat waktu dibagi semua jadwal yang sudah jatuh tempo, dikali 100%.",
+        "Waktu tanggap: dari laporan masuk sampai analisis pertama disimpan. Targetnya paling lama 15 menit. Rata-ratanya dihitung dari laporan yang sudah dianalisis.",
+        "MTTR: jumlah jam perbaikan dibagi jumlah perbaikan yang selesai, dihitung sejak perbaikan dimulai.",
+        "Downtime: dari laporan masuk sampai perbaikan selesai, dijumlahkan untuk semua alat.",
+        "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya dibagi semua perbaikan yang selesai ditambah yang lewat batas dan belum selesai, dikali 100%.",
+      ] },
+      { judul: "Melihat cara menghitungnya", butir: [
+        "Buka bagian Cara menghitung angka ini, di bawah kartu angka pada halaman ini.",
+        "Ikuti warnanya: warna yang sama di rumus, contoh, dan angka periode ini menunjukkan bagian yang sama.",
+        "Tekan Sumber rumus untuk melihat dokumen dan halamannya.",
+        "Di Beranda, penjelasan yang sama terbuka dengan menekan Cara menghitung angka ini.",
       ] },
     ],
-    sumber: ["app/imms/(app)/laporan/", "app/api/imms/laporan/", "lib/imms-laporan.ts", "lib/imms-hitung.ts"],
+    sumber: ["app/imms/(app)/laporan/", "components/imms/rumus.tsx", "lib/rumus-indikator.ts", "lib/imms.ts", "app/api/imms/laporan/", "lib/imms-laporan.ts", "lib/imms-hitung.ts"],
   },
   {
     id: "audit-sinkron",
