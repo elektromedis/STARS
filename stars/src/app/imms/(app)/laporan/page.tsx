@@ -5,6 +5,7 @@ import { fmtDurasiJam, fmtMenit, fmtRp, fmtTgl, TARGET_TANGGAP_MENIT } from "@/l
 import { dataLaporan } from "@/lib/imms-laporan";
 import { Kartu, Kosong, Lencana, Tabel } from "@/components/imms/ui";
 import { TombolCetak } from "@/components/imms/cetak";
+import { RumusIndikator } from "@/components/imms/rumus";
 
 export default async function Laporan({ searchParams }: { searchParams: Promise<{ p?: string; unit?: string }> }) {
   await sesiImms("Operator");
@@ -33,13 +34,17 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kartu judul="Laporan kerusakan" nilai={k.laporan} ket={k.laporanDitolak ? `${k.laporanDitolak} ditolak` : "masuk pada periode ini"} />
         <Kartu judul="Perintah kerja selesai / tertunda" nilai={`${k.woSelesai} / ${k.woTertunda}`} ket={`perbaikan ${k.korektifSelesai}/${k.korektif} · terencana & inspeksi ${k.terencanaSelesai}/${k.terencana}${k.tunggakan ? ` · ${k.tunggakan} tertunda dari periode sebelumnya` : ""}`} />
-        <Kartu judul="Pemeliharaan tepat waktu" nilai={k.kepatuhanPm == null ? "—" : `${k.kepatuhanPm}%`} ket={`${k.patuh.jatuh ? `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo` : "belum ada yang jatuh tempo"}${k.tanpaTempo ? ` · ${k.tanpaTempo} selesai tanpa tanggal jatuh tempo` : ""}`} />
-        <Kartu judul={`Ditanggapi ≤ ${TARGET_TANGGAP_MENIT} menit`} nilai={k.tanggap.persen == null ? "—" : `${k.tanggap.persen}%`} ket={k.tanggap.dinilai ? `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan · rata-rata ${fmtMenit(k.tanggap.rataMenit)}` : "belum ada laporan"} />
+        <Kartu judul="Kepatuhan PM" nilai={k.kepatuhanPm == null ? "—" : `${k.kepatuhanPm}%`} ket={`${k.patuh.jatuh ? `${k.patuh.tepat} dari ${k.patuh.jatuh} yang jatuh tempo` : "belum ada yang jatuh tempo"}${k.tanpaTempo ? ` · ${k.tanpaTempo} selesai tanpa tanggal jatuh tempo` : ""}`} />
+        <Kartu judul={`Waktu tanggap ≤ ${TARGET_TANGGAP_MENIT} menit`} nilai={k.tanggap.persen == null ? "—" : `${k.tanggap.persen}%`} ket={k.tanggap.dinilai ? `${k.tanggap.cepat} dari ${k.tanggap.dinilai} laporan · rata-rata ${fmtMenit(k.tanggap.rataMenit)}` : "belum ada laporan"} />
         <Kartu judul="Downtime" nilai={fmtDurasiJam(k.downtime)} ket={`${k.perAlat.length} alat`} />
         <Kartu judul="MTTR" nilai={fmtDurasiJam(k.mttr)} ket={k.mtbf ? `MTBF ±${fmtDurasiJam(k.mtbf)}` : "MTBF belum cukup data"} />
-        <Kartu judul="Perbaikan dalam batas prioritas" nilai={k.tepatWaktu == null ? "—" : `${k.tepatWaktu}%`} ket="2 / 7 / 30 / 90 hari" />
+        <Kartu judul="Selesai tepat waktu" nilai={k.tepatWaktu == null ? "—" : `${k.tepatWaktu}%`} ket="perbaikan dalam batas 2 / 7 / 30 / 90 hari" />
         <Kartu judul="Biaya" nilai={fmtRp(k.biaya)} />
       </div>
+      <section className="cetak-sembunyi" aria-label="Cara menghitung" id="rumus">
+        <h2 className="mb-2 text-[15px] font-semibold">Cara menghitung angka ini</h2>
+        <RumusIndikator k={k} label={pr.label} />
+      </section>
       <section aria-label="Rekap per unit kerja">
         <h2 className="mb-2 text-[15px] font-semibold">Rekap per unit kerja</h2>
         {d.rekap.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada kegiatan pada periode ini.</Kosong></div> : (

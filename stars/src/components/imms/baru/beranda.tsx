@@ -12,13 +12,13 @@ export type Perbaikan = { nomor: string; nama: string; prioritas: string; nada: 
 export const Panah = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
 
 /** Bagian berisi angka nyata: dipasang tepat di bawah hero untuk petugas, dan di bawah cerita untuk pengunjung. */
-function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan, urutan }: { kartu: Ringkas[]; indikator: Ringkas[]; judulIndikator: string; perbaikan: Perbaikan[] | null; judulPerbaikan: string; urutan: number }) {
+function Ringkasan({ kartu, indikator, rumus, judulIndikator, perbaikan, judulPerbaikan, urutan }: { kartu: Ringkas[]; indikator: Ringkas[]; rumus?: React.ReactNode; judulIndikator: string; perbaikan: Perbaikan[] | null; judulPerbaikan: string; urutan: number }) {
   if (!kartu.length && !indikator.length && !perbaikan) return null;
   const Isi = ({ k }: { k: Ringkas }) => <><span>{k.judul}</span><strong data-hitung="" data-nada={k.nada}>{k.nilai}</strong><small>{k.ket}</small></>;
   return (
     <section className="eb-band eb-ringkas" id="eb-angka" aria-label="Angka saat ini" data-hal-beranda="ringkas" style={{ order: urutan }}>
       {kartu.length > 0 && <ul className="eb-angka">{kartu.map((k) => <li key={k.kunci}>{k.href ? <Link href={k.href}><Isi k={k} /></Link> : <div><Isi k={k} /></div>}</li>)}</ul>}
-      {indikator.length > 0 && <><h3>{judulIndikator} <small>WHO IMMIS 2025</small></h3><ul className="eb-angka eb-lima">{indikator.map((k) => <li key={k.kunci}><div><Isi k={k} /></div></li>)}</ul></>}
+      {indikator.length > 0 && <><h3>{judulIndikator} <small>WHO IMMIS 2025</small></h3><ul className="eb-angka eb-lima">{indikator.map((k) => <li key={k.kunci}><div><Isi k={k} /></div></li>)}</ul>{rumus}</>}
       {perbaikan && <div className="eb-kerja"><h3>{judulPerbaikan} <Link href="/imms/perbaikan">Semua</Link></h3>
         {perbaikan.length === 0 ? <p>Tidak ada perbaikan terbuka.</p> : <ul>{perbaikan.map((w) => (
           <li key={w.nomor}><Link href={`/imms/perbaikan/${w.nomor}`}>{w.nomor}</Link><span>{w.nama}</span><i className={`lencana ${w.nada}`}>{w.prioritas}</i><b data-lewat={w.lewat ? "1" : undefined}>{w.lewat ? "lewat batas " : "batas "}{w.batas}</b></li>
@@ -31,15 +31,15 @@ function Ringkasan({ kartu, indikator, judulIndikator, perbaikan, judulPerbaikan
  * Beranda versi 2.0.0 dan 3.0.0. Susunan sama; warna dan bahan (polos / kaca cair) diatur beranda.css lewat data-versi.
  * Semua teks CMS yang ada di versi 1.0.0 tetap dipakai: nama, slogan, instansi, cerita, langkah lapor, judul kartu, galeri, dan bagian yang ditampilkan.
  */
-export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, perbaikan, galeri, pemberitahuan }: {
-  c: EmasCms; masuk: boolean; dosen: boolean; nilai: Record<string, string | number>; kartu: Ringkas[]; indikator: Ringkas[]; perbaikan: Perbaikan[] | null; galeri: React.ReactNode; pemberitahuan?: React.ReactNode;
+export function BerandaBaru({ c, masuk, dosen, nilai, kartu, indikator, rumus, perbaikan, galeri, pemberitahuan }: {
+  c: EmasCms; masuk: boolean; dosen: boolean; nilai: Record<string, string | number>; kartu: Ringkas[]; indikator: Ringkas[]; rumus?: React.ReactNode; perbaikan: Perbaikan[] | null; galeri: React.ReactNode; pemberitahuan?: React.ReactNode;
 }) {
   const be = c.beranda, nama = atau(c.identitas.nama, B.nama), kepanjangan = atau(c.identitas.kepanjangan, B.kepanjangan);
   const posisi = (k: string) => c.beranda.urutan.indexOf(k) + 1;
   const kisah = B.kisah.map((k, i) => ({ kata: atau(c.kisah[i]?.kata, k.kata), judul: atau(c.kisah[i]?.judul, k.judul), teks: isiTempat(atau(c.kisah[i]?.teks, k.teks), nilai) }));
   const kalimat = kisah.map((k) => k.judul.replace(/[.\s]+$/, "") + ".").join(" ").split(/\s+/);
   const langkah = B.lapor.langkah.map((l, i) => ({ judul: atau(c.lapor.langkah[i]?.judul, l.judul), rinci: atau(c.lapor.langkah[i]?.rinci, l.rinci).split("\n").map((x) => x.trim()).filter(Boolean), media: c.lapor.langkah[i]?.media ?? "" }));
-  const ringkasan = <Ringkasan kartu={be.tampilKartu ? kartu : []} indikator={be.tampilIndikator ? indikator : []} perbaikan={be.tampilPerbaikan ? perbaikan : null} judulIndikator={atau(be.judulIndikator, B.judulIndikator)} judulPerbaikan={atau(be.judulPerbaikan, B.judulPerbaikan)} urutan={posisi("ringkas")} />;
+  const ringkasan = <Ringkasan kartu={be.tampilKartu ? kartu : []} indikator={be.tampilIndikator ? indikator : []} rumus={rumus} perbaikan={be.tampilPerbaikan ? perbaikan : null} judulIndikator={atau(be.judulIndikator, B.judulIndikator)} judulPerbaikan={atau(be.judulPerbaikan, B.judulPerbaikan)} urutan={posisi("ringkas")} />;
   const adaRingkas = (be.tampilKartu && kartu.length > 0) || (be.tampilIndikator && indikator.length > 0) || Boolean(be.tampilPerbaikan && perbaikan);
   return (
     // data-tampak: seluruh Beranda langsung tampil, tidak menunggu pengamat gulir halaman biasa (kisah-gulir.tsx).

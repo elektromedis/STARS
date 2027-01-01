@@ -92,6 +92,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         <h2 className="text-lg font-bold">{a.nama}</h2><Lencana t={a.kondisi} /><Lencana t={a.statusOperasi} nada={a.statusOperasi === "Beroperasi" ? "hijau" : "merah"} />
         {!a.aktif && <Lencana t="Nonaktif" nada="merah" />}
         <div className="ml-auto flex flex-wrap gap-2">
+          {teknisi && <Link className="kapsul" href={kelolaDokumen}>Ubah data</Link>}
           <a className="kapsul" href={`/api/admin/alat/label?id=${a.id}`} target="_blank" rel="noopener">Cetak label QR</a>
           <Link className="kapsul" href={`/imms/keluhan?alat=${a.id}`}>Laporkan kerusakan</Link>
           {teknisi && a.aktif && (a.kondisi === "Rusak Berat" || a.kondisi === "Afkir") && <Link className="kapsul" href={`/imms/penghapusan?alat=${a.id}`}>Usulkan penghapusan</Link>}

@@ -185,6 +185,7 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
   const jamPeriode = jam(Math.min(sampai.getTime(), Math.max(kini.getTime(), dari.getTime())) - dari.getTime());
   const tunggakan = b.tunggakan.kerusakan.length + b.tunggakan.terencana.length;
   const semuaWo = [...kor.map((k) => k.wo!), ...b.terencana];
+  const tanggapan = b.kerusakan.map(menitTanggap).filter((m): m is number => m != null);
   return {
     laporan: b.laporan.length, laporanDitolak: b.laporan.filter((l) => l.status === "Ditolak").length,
     korektif: kor.length, korektifSelesai: selesai.length,
@@ -196,6 +197,12 @@ export async function indikator(dari: Date, sampai: Date, unitId?: number | null
     tanggap: waktuTanggap(b.kerusakan, kini), mttr, perAlat, downtime: Math.round(perAlat.reduce((s, a) => s + a.jam, 0) * 10) / 10,
     mtbf: kor.length && alatRusak ? Math.round(((jamPeriode * alatRusak) / kor.length) * 10) / 10 : null,
     biaya: semuaWo.reduce((s, w) => s + (w.biaya ?? 0), 0),
+    /** Angka pembentuk indikator, hanya untuk ditampilkan di "Cara menghitung" (rumus-indikator.ts). */
+    rincian: {
+      menitTanggap: Math.round(tanggapan.reduce((s, m) => s + m, 0) * 10) / 10, sudahTanggap: tanggapan.length,
+      jamPerbaikan: jam(selesai.reduce((s, k) => s + Math.max(0, k.selesai!.getTime() - (k.mulai ?? k.lapor).getTime()), 0)),
+      tepat, lewatBelumSelesai: kor.filter((k) => !k.selesai && batasSelesai(k.lapor, k.prioritas) < kini).length,
+    },
   };
 }
 

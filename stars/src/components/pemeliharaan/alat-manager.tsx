@@ -79,7 +79,7 @@ export function Medan({ a, units, ruangan }: { a?: Alat; units: Unit[]; ruangan:
         <Select name="risiko" defaultValue={a?.risiko ?? ""} className="h-9"><option value="">— belum —</option>{RISIKO_ALAT.map((r) => <option key={r} value={r}>{r}</option>)}</Select>
       </label>
       <label className={L}>Tahun perolehan<Input name="tahunPerolehan" type="number" min={1950} max={2100} defaultValue={a?.tahunPerolehan ?? ""} className="h-9" /></label>
-      <label className={L}>Harga perolehan (Rp)<Input name="hargaPerolehan" type="number" min={0} step={1000} defaultValue={a?.hargaPerolehan ?? ""} className="h-9" /></label>
+      <label className={L}>Harga perolehan (Rp)<Input name="hargaPerolehan" type="number" min={0} step="any" defaultValue={a?.hargaPerolehan ?? ""} className="h-9" /></label>
       <label className={L}>Usia teknis (tahun)<Input name="usiaTeknis" type="number" min={0} max={100} defaultValue={a?.usiaTeknis ?? ""} className="h-9" /></label>
       <label className={L}>Garansi sampai<Input name="garansiSampai" type="date" defaultValue={tglInput(a?.garansiSampai)} className="h-9" /></label>
       <label className={L}>Kondisi
