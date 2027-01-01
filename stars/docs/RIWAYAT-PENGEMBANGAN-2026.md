@@ -246,6 +246,7 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 - **Rumus lima indikator** beserta contoh dan sumbernya di Beranda dan Laporan; Selesai tepat waktu ikut menghitung perbaikan lewat batas yang belum selesai; tombol Ubah data; header tidak lagi bergeser (#78).
 - **Menu Daftar Pustaka**: peraturan dan rujukan yang dipakai EMAS, bagian yang memakainya, dan statusnya per 1 Januari 2027. Uji otomatis menolak peraturan yang disebut EMAS tetapi belum terdaftar (#81).
 - **Huruf besar dan HP mendatar**: nama menu di bilah tidak terpotong saat teks diperbesar; tombol kecil di tepi kanan tidak menutupi tautan kaki halaman, di kelima versi tampilan (#81).
+- **Lapor di huruf besar**: seluruh alur Lapor membesar dengan perbandingan yang sama; langkah, tombol, isian, dan nama alat tidak terpotong (#81).
 
 ## Status per 1 Januari 2027
 
