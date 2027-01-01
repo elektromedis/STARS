@@ -1,11 +1,12 @@
 {
- "riwayat": 22,
+ "riwayat": 23,
  "bab": {
   "akun": "d436913c7c77fe2c",
   "allies": "d2c22aa94ae45140",
   "audit-sinkron": "b12130d8c4e8908e",
   "cms-pengguna": "b3eaadfbd832cb39",
-  "cms-tampilan": "a70de628fdc2d05c",
+  "cms-tampilan": "03f33fcb8a218363",
+  "daftar-pustaka": "4810294194977f0a",
   "data-alat": "4e8a8b850e3f80c9",
   "dosen": "86f218c44f09b4a2",
   "inspeksi": "dc9906c62b47627b",
@@ -16,13 +17,13 @@
   "kir": "dd3ccf32547b993d",
   "kuesioner": "0e0a32bc423ff421",
   "lacak": "f6c48c199f4df2f1",
-  "lapor": "39357336289d2946",
+  "lapor": "6339d2bc3a5b3663",
   "laporan": "7e136011b2cf6355",
   "masuk": "e90f17ef45e79fcf",
-  "mengenal": "eda40142a27b7a8e",
+  "mengenal": "6c80c131caf96f93",
   "nilai-em": "facafd9951359516",
   "nomenklatur": "2a4445902de1e445",
-  "notifikasi": "08ae3e43eeba4e33",
+  "notifikasi": "b8abcb67bdc89f3d",
   "penghapusan": "c10ad13db3c471ef",
   "penilaian": "759f0a6f09daf4de",
   "peran": "cb68b575807b6476",
@@ -71,6 +72,7 @@
   "app/imms/(app)/cms/tampilan/editor.tsx": "4fbac83e64d394cb",
   "app/imms/(app)/cms/tampilan/page.tsx": "1427a2d0d49cb9ee",
   "app/imms/(app)/cms/unggah.ts": "338f2ba2b25f0bec",
+  "app/imms/(app)/daftar-pustaka/page.tsx": "efe0e9e6272ad4b5",
   "app/imms/(app)/data-alat/impor/page.tsx": "2195fb45ae87775e",
   "app/imms/(app)/data-alat/page.tsx": "80c9f3b0e8923e2a",
   "app/imms/(app)/dosen/page.tsx": "338d51b9338c3b51",
@@ -146,7 +148,7 @@
   "components/allies/rumah.tsx": "890e8e58c5e26285",
   "components/allies/suara.ts": "657141f56c2979f5",
   "components/allies/tokoh.tsx": "389db0259a8e638a",
-  "components/imms/aksi-emas.tsx": "b3b37f40892b1484",
+  "components/imms/aksi-emas.tsx": "c40e72176182f2e2",
   "components/imms/baru/beranda-etalase.tsx": "94e67edb4e7cf528",
   "components/imms/baru/beranda-jelajah.tsx": "db1a63ae13627de5",
   "components/imms/baru/beranda.tsx": "dcd84d307f93a301",
@@ -154,7 +156,7 @@
   "components/imms/baru/gambar.tsx": "bf6ed341af5881ca",
   "components/imms/baru/gerak-etalase.ts": "a76aae59279559ca",
   "components/imms/baru/gerak.ts": "0f5e003101bd05da",
-  "components/imms/baru/isi.ts": "4dfd1fedce471372",
+  "components/imms/baru/isi.ts": "886bfe7fd671bb88",
   "components/imms/baru/kerangka.tsx": "78797445c87a3830",
   "components/imms/baru/menu-atas.tsx": "85bae322ef42433a",
   "components/imms/baru/menu-etalase.tsx": "cf8ee1c6d83b5008",
@@ -194,7 +196,7 @@
   "components/imms/profil/profil-saya.tsx": "b4fc22085e79c818",
   "components/imms/profil/slide-profil.tsx": "d72fe526eb5a3ed5",
   "components/imms/rumus.tsx": "39d66e5f58c43eed",
-  "components/imms/shell.tsx": "fc13fdc3a9fcc419",
+  "components/imms/shell.tsx": "f12fb09743ed1bd5",
   "components/imms/tautan-tamu.tsx": "733759dc890ec621",
   "components/imms/ui.tsx": "d392798098576442",
   "lib/alat-ganda.ts": "1a46a9b9169c9a98",
@@ -202,13 +204,14 @@
   "lib/allies-draf-jenis.ts": "0beb0c87b483518b",
   "lib/batas-ukur.ts": "bef61f3a03b23887",
   "lib/bukti.ts": "d1cdf363925e7d19",
+  "lib/daftar-pustaka.ts": "66aa78bff6ac2ce6",
   "lib/dek-emas.ts": "16b91195e812c60b",
   "lib/dokumen-alat.ts": "d90352df86107d9d",
   "lib/dokumen-pengguna.ts": "b93d71247c1bd469",
   "lib/emas-bilah-server.ts": "bbef1a8afcc65718",
   "lib/emas-bilah.ts": "41650378cf267956",
   "lib/emas-cms-server.ts": "d420c8648dc03055",
-  "lib/emas-cms.ts": "b673f99209f4b593",
+  "lib/emas-cms.ts": "95bce61eac7dc122",
   "lib/emas-kabar.ts": "f68e50c6ee669f75",
   "lib/emas-ttd.ts": "036ac2bc5bfa86ce",
   "lib/emas.ts": "c72d5c5a18b627a7",
@@ -345,10 +348,6 @@
    "sidik": "4315c3e7b2817e5b",
    "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
-  "components/imms/baru/isi.ts": {
-   "sidik": "4dfd1fedce471372",
-   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
-  },
   "components/imms/baru/kerangka.tsx": {
    "sidik": "78797445c87a3830",
    "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
@@ -385,10 +384,6 @@
    "sidik": "b4fc22085e79c818",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
   },
-  "components/imms/shell.tsx": {
-   "sidik": "fc13fdc3a9fcc419",
-   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
-  },
   "components/imms/tautan-tamu.tsx": {
    "sidik": "733759dc890ec621",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
@@ -399,10 +394,6 @@
   },
   "lib/emas-bilah-server.ts": {
    "sidik": "bbef1a8afcc65718",
-   "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
-  },
-  "lib/emas-cms.ts": {
-   "sidik": "b673f99209f4b593",
    "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
   },
   "lib/masuk-google.ts": {

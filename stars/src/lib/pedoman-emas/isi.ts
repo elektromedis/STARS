@@ -39,6 +39,11 @@ export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   },
   {
     tanggal: "2027-01-01",
+    bab: ["daftar-pustaka", "mengenal", "lapor", "notifikasi", "cms-tampilan"],
+    ubah: ["Menu baru Daftar Pustaka: peraturan, pedoman, buku, dan artikel yang dipakai EMAS, bagian yang memakainya, dan status tiap peraturan. Bisa dibuka tanpa akun lewat Bantuan.", "Saat teks diperbesar lewat Aksesibilitas, nama menu di bilah ikut membesar dan tetap terbaca utuh. Tombol kecil di tepi kanan, termasuk Kembali ke atas, tidak lagi menutupi tautan Kebijakan Privasi dan Syarat & Ketentuan di kaki halaman.", "Di halaman Lapor, judul, langkah, isian, dan tombol kini membesar dengan perbandingan yang sama saat teks diperbesar, dan tidak ada yang terpotong sampai layar laporan terkirim."],
+  },
+  {
+    tanggal: "2027-01-01",
     bab: ["laporan", "mengenal", "inventaris", "data-alat", "perbaikan"],
     ubah: [
       "Beranda dan Laporan & Indikator kini menampilkan rumus, contoh, dan sumber untuk Kepatuhan PM, Waktu tanggap, MTTR, Downtime, dan Selesai tepat waktu.",
@@ -197,6 +202,7 @@ export const BAB: Bab[] = [
         "Di bawah angka ringkasan, tekan Cara menghitung angka ini untuk melihat rumus dan contohnya.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
         "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
+        "Dasar peraturan dan rujukan EMAS ada di menu Daftar Pustaka.",
         "Setelah masuk, lambang di kiri atas membuka asisten ALLIES. Tulisan EMAS di sampingnya membuka Beranda.",
       ] },
       { judul: "Bilah menu setelah masuk akun", poin: true, butir: [
@@ -281,7 +287,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Hak pelapor tanpa akun: melapor, menerima nomor laporan dan PDF, serta melihat status laporannya di perangkat yang sama. Nama dan kontak hanya untuk menangani laporan.", "Batas wewenang pelapor tanpa akun: tidak bisa mengubah data alat atau status laporan, tidak melihat laporan orang lain, dan tidak memperbaiki atau memindahkan alat.", "Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
+    catatan: ["Tulisan terlalu kecil? Perbesar teks di Aksesibilitas. Seluruh formulir ikut membesar.", "Hak pelapor tanpa akun: melapor, menerima nomor laporan dan PDF, serta melihat status laporannya di perangkat yang sama. Nama dan kontak hanya untuk menangani laporan.", "Batas wewenang pelapor tanpa akun: tidak bisa mengubah data alat atau status laporan, tidak melihat laporan orang lain, dan tidak memperbaiki atau memindahkan alat.", "Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts", "lib/lapor-jaga.ts", "lib/pelapor.ts", "lib/wa-ruangan.ts", "lib/wa-ruangan-jenis.ts", "app/api/lapor/wa/"],
   },
   {
@@ -667,6 +673,28 @@ export const BAB: Bab[] = [
     sumber: ["app/imms/(app)/laporan/", "components/imms/rumus.tsx", "lib/rumus-indikator.ts", "lib/imms.ts", "app/api/imms/laporan/", "lib/imms-laporan.ts", "lib/imms-hitung.ts"],
   },
   {
+    id: "daftar-pustaka",
+    judul: "Daftar pustaka",
+    umum: true,
+    menu: "Laporan > Daftar Pustaka. Tanpa akun: Bantuan > Daftar pustaka",
+    buka: "/imms/daftar-pustaka",
+    siapa: "Semua orang",
+    isi: "Daftar peraturan, pedoman, buku, dan artikel yang dipakai EMAS.",
+    langkah: [
+      { poin: true, butir: [
+        "Ada tiga kelompok: peraturan dan keputusan; pedoman, buku, dan artikel; serta peraturan yang hanya disebut ALLIES.",
+        "Di bawah tiap rujukan tertulis bagian EMAS yang memakainya.",
+        "Tanda Berlaku, Berlaku sudah diubah, atau Dicabut mengikuti situs resmi pada tanggal cek yang tertulis di atas halaman.",
+        "Tekan Buka sumber untuk membaca halaman resminya di tab baru.",
+      ] },
+    ],
+    catatan: [
+      "Status tidak berubah sendiri. Cek lagi di situs resmi sebelum mengutipnya.",
+      "Rujukan yang hanya ada di skripsi atau SOP tidak dicantumkan.",
+    ],
+    sumber: ["app/imms/(app)/daftar-pustaka/", "lib/daftar-pustaka.ts"],
+  },
+  {
     id: "audit-sinkron",
     judul: "Jejak audit dan sinkron data",
     menu: "Laporan > Jejak Audit dan Sinkron Data",
@@ -694,8 +722,8 @@ export const BAB: Bab[] = [
     langkah: [{ poin: true, butir: [
       "Tekan lonceng untuk melihat laporan dan pekerjaan yang butuh perhatian.",
       "Pemberitahuan laporan baru menyebut peran pelapor dan petugas pendampingnya bila laporan dikirim tanpa akun.",
-      "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, dan nomor Unit Elektromedik.",
-      "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi.",
+      "Tekan Bantuan (Alt+H) untuk panduan singkat, pedoman ini, daftar pustaka, dan nomor Unit Elektromedik.",
+      "Tekan Aksesibilitas (Alt+A) untuk memperbesar teks, menaikkan kontras, atau menghentikan animasi. Nama menu di bilah ikut membesar selama masih muat.",
       "Setelah masuk akun, Aksesibilitas ada di dalam lembar Bantuan, dan tombol Bantuan ada di bilah menu, bukan di menu atas. Tombol yang tersisa di tepi layar hanya Kembali ke atas. Tanpa akun, keduanya tombol kecil di tepi layar atau di menu.",
       "Tutup lembar Bantuan dengan tanda silang, mengetuk di luarnya, atau tombol Esc.",
       "Ganti mode terang dan gelap dengan tombol matahari atau bulan.",
@@ -828,7 +856,7 @@ export const BAB: Bab[] = [
       "CMS Tampilan, tab Maskot ALLIES: pilih logo EMAS asli, logo bulat tanpa palang, Si Denyut, kunang-kunang, bergantian, atau Si Orb. Contohnya bergerak di setiap kartu.",
       "Logo instansi tampil di Beranda untuk pengunjung. Setelah petugas masuk, logo itu tampil di kiri atas bergantian dengan logo EMAS. Bila perangkat memakai setelan kurangi gerakan, logonya tetap di Beranda.",
       "Di halaman yang sama, atur identitas, logo, warna, pengumuman, urutan menu, serta foto dan video Beranda.",
-      "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman.",
+      "CMS per bagian: ganti nama menu, judul halaman, dan petunjuk di atas halaman. Menu Daftar Pustaka diatur di CMS Laporan; isi daftarnya tidak bisa diubah dari sini.",
       "Tekan Simpan. Setiap perubahan tercatat di jejak audit.",
     ] }],
     catatan: ["Bila nama menu diganti di sini, sebutannya di pedoman ini tidak ikut berganti."],
