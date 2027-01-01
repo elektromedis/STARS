@@ -13,7 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, FileClock, GraduationCap, PackageX, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck,
+  Activity, BarChart3, Boxes, CalendarClock, CheckCircle2, ClipboardCheck, ClipboardList, FileClock, GraduationCap, PackageX, Gauge, Home, LogOut, Menu, Moon, PackageSearch, Stethoscope, Sun, Wrench, DatabaseZap, ScanBarcode, RefreshCw, ShieldCheck, ArrowUpRight, LogIn, Pin, PinOff, PanelsTopLeft, UsersRound, Info, BookOpenCheck, Library,
 } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -49,6 +49,7 @@ export const MENU: { judul: string; item: { href: string; label: string; ikon: t
   { judul: "Logistik", item: [{ href: "/imms/suku-cadang", label: "Suku Cadang & BHP", ikon: PackageSearch, min: 1 }] },
   { judul: "Laporan", item: [
     { href: "/imms/laporan", label: "Laporan & Indikator", ikon: BarChart3, min: 1 },
+    { href: "/imms/daftar-pustaka", label: "Daftar Pustaka", ikon: Library },
     { href: "/imms/audit", label: "Jejak Audit", ikon: FileClock, min: 2 },
     { href: "/imms/sinkron", label: "Sinkron Data", ikon: RefreshCw, min: 2 },
   ] },

@@ -633,6 +633,9 @@
 **src\app\imms\(app)\audit/**
 - `page.tsx` — default:Audit
 
+**src\app\imms\(app)\daftar-pustaka/**
+- `page.tsx` — metadata, default:HalamanDaftarPustaka
+
 **src\app\imms\(app)\data-alat/**
 - `page.tsx` — metadata, default:DataAlat
 
@@ -1083,6 +1086,7 @@
 - `tahap.ts` — Pilihan khusus filter tahap: "Semua Tahapan" pada tahun terpilih. · SEMUA_TAHAP, labelTahap, labelFilter, labelNilai, TAHAP_URUT
 - `tampilan-skrip.ts` — KUNCI_TAMPILAN, SKRIP_TAMPILAN
 - `profil-server.ts` — Foto profil & penanggung jawab ruangan (server saja) · folderProfil, gantiFoto, fotoSah, penanggungJawab, ruanganPilihan, profilPresentasi
+- `daftar-pustaka.ts` — Daftar pustaka EMAS: peraturan dan rujukan, bagian yang memakainya, status · DAFTAR_PUSTAKA, semuaPustaka, DICEK, Pustaka, Kelompok
 - `dek-emas.ts` — Susunan Presentasi EMAS per akun (urutan, tampil, judul, teks, slide buatan) · skemaDek, bacaIsiDek, dekBawaan, uraiTeks
 - `presentasi-server.ts` — Data + susunan presentasi sesuai akun yang masuk (server saja) · siapkanPresentasi, bacaDek, kunciDek
 - `presentasi-berkas.ts` — Unduhan Presentasi EMAS .pptx dan .pdf, tanpa nomor pribadi · pptxEmas, pdfEmas
