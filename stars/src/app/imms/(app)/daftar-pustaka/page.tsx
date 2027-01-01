@@ -10,7 +10,7 @@ const NADA = { Berlaku: "hijau", "Berlaku, sudah diubah": "kuning", Dicabut: "me
 function Butir({ p }: { p: Pustaka }) {
   return (
     <li id={p.id} className="space-y-1.5 border-t py-3.5 first:border-t-0 first:pt-0 last:pb-0" style={{ scrollMarginTop: 72, borderColor: "var(--garis)" }}>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 [&_.lencana]:!whitespace-normal">
         <h3 className="text-[15px] font-semibold">{p.singkat}</h3>
         {p.status && <Lencana t={p.status.label} nada={NADA[p.status.label]} />}
       </div>
@@ -32,7 +32,7 @@ export default function HalamanDaftarPustaka() {
         <h2 id="judul-pustaka">Peraturan dan rujukan yang dipakai EMAS</h2>
         <p className="text-[14px] leading-relaxed">Tiap rujukan disertai bagian EMAS yang memakainya. Status peraturan dicek di situs resmi pada {tanggalPanjang(DICEK)}.</p>
         <nav className="cetak-sembunyi mt-3 flex flex-wrap gap-2" aria-label="Kelompok rujukan">
-          {DAFTAR_PUSTAKA.map((k) => <a key={k.id} className="kapsul" href={`#${k.id}`}>{k.judul} ({k.isi.length})</a>)}
+          {DAFTAR_PUSTAKA.map((k) => <a key={k.id} className="kapsul !h-auto min-h-[34px] max-w-full !whitespace-normal py-1.5 text-left" href={`#${k.id}`}>{k.judul} ({k.isi.length})</a>)}
         </nav>
       </section>
 
@@ -44,7 +44,7 @@ export default function HalamanDaftarPustaka() {
         </section>
       ))}
 
-      <p className="redup px-1 text-[13px]">Persentase Selesai tepat waktu disusun sendiri oleh EMAS, jadi tidak punya rujukan rumus di daftar ini.</p>
+      <p className="redup px-1 pb-4 text-[13px]">Persentase Selesai tepat waktu disusun sendiri oleh EMAS, jadi tidak punya rujukan rumus di daftar ini.</p>
     </div>
   );
 }
