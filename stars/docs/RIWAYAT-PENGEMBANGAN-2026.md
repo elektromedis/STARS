@@ -55,6 +55,7 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 | 1.18 | 31 Des 2026 | Akun Dosen dan Dosen Tamu | #76 |
 | 1.19 | 1 Jan 2027 | Lapor tanpa akun | #77 |
 | 1.20 | 1 Jan 2027 | Rumus lima indikator, tombol Ubah data, header tidak bergeser | #78 |
+| 1.21 | 1 Jan 2027 | Menu Daftar Pustaka | #81 |
 
 ### Versi pedoman STARS
 
@@ -243,10 +244,11 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 
 - **Lapor tanpa akun**: peran pelapor, nama petugas pendamping, kotak informasi hak dan batas wewenang, tombol WhatsApp ruangan. Tombol WhatsApp mati sampai diatur di CMS Pengguna (#77).
 - **Rumus lima indikator** beserta contoh dan sumbernya di Beranda dan Laporan; Selesai tepat waktu ikut menghitung perbaikan lewat batas yang belum selesai; tombol Ubah data; header tidak lagi bergeser (#78).
+- **Menu Daftar Pustaka**: peraturan dan rujukan yang dipakai EMAS, bagian yang memakainya, dan statusnya per 1 Januari 2027. Uji otomatis menolak peraturan yang disebut EMAS tetapi belum terdaftar (#81).
 
 ## Status per 1 Januari 2027
 
 - **Terpasang di server:** semua sampai #77 (6f3a0a1), dipasang pukul 13.44.
 - **Sudah digabung, pemasangan dimulai pukul 13.50:** #78 (263460a).
-- **Belum digabung dan belum terpasang:** #16, #52, #75, #79.
+- **Belum digabung dan belum terpasang:** #16, #52, #75, #79, #81.
 - **Ditutup tanpa digabung:** #2; isinya masuk lewat 67d19f1.
