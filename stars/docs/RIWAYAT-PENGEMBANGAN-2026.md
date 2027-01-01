@@ -20,7 +20,7 @@ Cara memperbarui: setiap PR yang mengubah aplikasi menambah satu baris di bagian
 | 18–23 Des | EMASCARE berganti nama menjadi EMAS, pemisahan elektromedik, CMS Tampilan, tampilan HP, empat sumber sinkron |
 | 24–26 Des | EMAS disesuaikan dengan naskah skripsi, akun pegawai, tampilan 2.0.0 sampai 5.0.0, asisten ALLIES, kuesioner |
 | 29–31 Des | Lapor satu halaman, notifikasi setiap isian, pedoman di dalam aplikasi, bilah menu, maskot ALLIES, akun Dosen |
-| 1 Jan 2027 | Lapor tanpa akun: peran pelapor, pendamping, dan kotak informasi |
+| 1 Jan 2027 | Lapor tanpa akun (peran pelapor, pendamping, kotak informasi) dan rumus indikator |
 
 ## Nomor versi
 
@@ -54,6 +54,7 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 | 1.17 | 30 Des 2026 | Pertanyaan yang sama dari menu atas dan tombol Kembali | #74 |
 | 1.18 | 31 Des 2026 | Akun Dosen dan Dosen Tamu | #76 |
 | 1.19 | 1 Jan 2027 | Lapor tanpa akun | #77 |
+| 1.20 | 1 Jan 2027 | Rumus lima indikator, tombol Ubah data, header tidak bergeser | #78 |
 
 ### Versi pedoman STARS
 
@@ -238,12 +239,14 @@ Nomornya naik sendiri setiap ada catatan baru. Isi tiap versi ada di aplikasi, m
 
 - **Peran Dosen dan Dosen Tamu**: melihat EMAS dan hasil penelitian tanpa bisa mengubah data (#76).
 
-## 1 Januari 2027 — lapor tanpa akun
+## 1 Januari 2027 — lapor tanpa akun, rumus indikator
 
 - **Lapor tanpa akun**: peran pelapor, nama petugas pendamping, kotak informasi hak dan batas wewenang, tombol WhatsApp ruangan. Tombol WhatsApp mati sampai diatur di CMS Pengguna (#77).
+- **Rumus lima indikator** beserta contoh dan sumbernya di Beranda dan Laporan; Selesai tepat waktu ikut menghitung perbaikan lewat batas yang belum selesai; tombol Ubah data; header tidak lagi bergeser (#78).
 
 ## Status per 1 Januari 2027
 
 - **Terpasang di server:** semua sampai #77 (6f3a0a1), dipasang pukul 13.44.
-- **Belum digabung dan belum terpasang:** #16, #52, #75, #78, #79.
+- **Sudah digabung, pemasangan dimulai pukul 13.50:** #78 (263460a).
+- **Belum digabung dan belum terpasang:** #16, #52, #75, #79.
 - **Ditutup tanpa digabung:** #2; isinya masuk lewat 67d19f1.
