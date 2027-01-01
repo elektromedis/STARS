@@ -7,6 +7,7 @@ import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { namaPelapor } from "@/lib/pelapor";
 import { badgePrioritas, badgeStatusPermintaan, STATUS_PERMINTAAN } from "@/lib/pemeliharaan";
 import { TombolHapus } from "./tombol-hapus";
 import { buatPerintahDariPermintaan, ubahStatusPermintaan, type StatusAksi } from "@/app/admin/pemeliharaan/actions";
@@ -14,7 +15,7 @@ import { buatPerintahDariPermintaan, ubahStatusPermintaan, type StatusAksi } fro
 type Teknisi = { id: number; nama: string };
 export type Permintaan = {
   id: number; nomor: string; namaAlat: string; unitKerja: { nama: string } | null; lokasi: string | null;
-  pelapor: string; kontak: string | null; keluhan: string; prioritas: string; foto: string | null; video?: string | null;
+  pelapor: string; peranPelapor?: string | null; pendamping?: string | null; kontak: string | null; keluhan: string; prioritas: string; foto: string | null; video?: string | null;
   status: string; catatanPetugas: string | null; createdAt: string | Date; perintah: { nomor: string } | null;
 };
 
@@ -45,7 +46,7 @@ function Baris({ p, teknisi, bolehKelola, bolehHapus }: { p: Permintaan; teknisi
       <div className="grid gap-4 bg-muted/20 px-4 py-4 md:grid-cols-2">
         <div className="space-y-1.5 text-sm">
           <p className="whitespace-pre-wrap"><span className="text-muted-foreground">Keluhan:</span> {p.keluhan}</p>
-          <p><span className="text-muted-foreground">Pelapor:</span> {p.pelapor}{p.kontak ? ` · ${p.kontak}` : ""}</p>
+          <p><span className="text-muted-foreground">Pelapor:</span> {namaPelapor(p)}{p.kontak ? ` · ${p.kontak}` : ""}</p>
           {p.lokasi && <p><span className="text-muted-foreground">Lokasi:</span> {p.lokasi}</p>}
           <p className="text-xs text-muted-foreground">Masuk {tgl(p.createdAt)}</p>
           {(p.foto || p.video) && (

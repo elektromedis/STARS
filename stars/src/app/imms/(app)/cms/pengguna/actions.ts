@@ -12,6 +12,8 @@ import { ROLE_DOSEN_TAMU } from "@/lib/role-daftar";
 import { sandiAcak, skemaEmailAtauNama } from "@/lib/nama-pengguna";
 import { skemaProfil, statusBerlaku, urlFoto, type HasilProfil } from "@/lib/profil";
 import { gantiFoto, modeBaca, penanggungJawab } from "@/lib/profil-server";
+import { nomorPonsel, simpanWaRuangan } from "@/lib/wa-ruangan";
+import { SUMBER_WA } from "@/lib/wa-ruangan-jenis";
 import { daftarDokumen, hapusDokumen, tambahDokumen } from "@/lib/dokumen-pengguna-server";
 import type { Dokumen, HasilDokumen } from "@/lib/dokumen-pengguna";
 import { buatPengguna, setelUlangSandi, ubahPengguna } from "@/app/admin/pengguna/actions";
@@ -143,6 +145,30 @@ export async function buatKartuAkun(ids: number[]): Promise<{ kartu?: KartuAkun[
   await audit("pengguna.kartu", { email: s.user.email, ip: ipDari(await headers()), objek: `${kartu.length} akun`, detail: kartu.map((k) => k.pengguna).join(", ").slice(0, 900) });
   revalidatePath("/imms/cms/pengguna");
   return { kartu: kartu.map(({ nama, jabatan, pengguna, sandi, tamu }) => ({ nama, jabatan, pengguna, sandi, tamu })), pesan: "Kartu dibuat." };
+}
+
+/* ───────── Nomor untuk tombol WhatsApp di Lapor Kerusakan ───────── */
+export async function simpanWaRuanganCms(d: { sumber: string; unit: Record<string, string>; jaga: string }): Promise<HasilPengguna> {
+  const s = await superAdmin();
+  if (modeBaca()) return { ok: false, pesan: "Server ini baca saja." };
+  const sumber = SUMBER_WA.find((x) => x.kode === d?.sumber)?.kode;
+  if (!sumber) return { ok: false, pesan: "Pilihan nomor tidak dikenal." };
+  const units = new Map((await prisma.unitKerja.findMany({ select: { id: true, nama: true } })).map((u) => [String(u.id), u.nama]));
+  const unit: Record<string, string> = {};
+  for (const [k, v] of Object.entries(d.unit ?? {})) {
+    const nama = units.get(k);
+    if (!nama || typeof v !== "string" || !v.trim()) continue;
+    const n = nomorPonsel(v);
+    if (!n) return { ok: false, pesan: `Nomor ruangan ${nama} tidak sah. Contoh: 0812xxxxxxx.` };
+    unit[k] = n;
+  }
+  const isiJaga = typeof d.jaga === "string" ? d.jaga.trim() : "", jaga = nomorPonsel(isiJaga);
+  if (isiJaga && !jaga) return { ok: false, pesan: "Nomor jaga tidak sah. Contoh: 0812xxxxxxx." };
+  if (sumber === "jaga" && !jaga) return { ok: false, pesan: "Isi nomor jaga dulu." };
+  await simpanWaRuangan({ sumber, unit, jaga }, s.user.email ?? null);
+  await audit("lapor.wa", { email: s.user.email, ip: ipDari(await headers()), objek: sumber, detail: `${Object.keys(unit).length} nomor ruangan, nomor jaga ${jaga ? "ada" : "kosong"}` }); // nomornya sengaja tidak dicatat
+  segar();
+  return { ok: true, pesan: sumber === "mati" ? "Tombol WhatsApp dimatikan." : "Tersimpan. Tombol WhatsApp langsung berlaku." };
 }
 
 /* ───────── Peran tambahan ───────── */

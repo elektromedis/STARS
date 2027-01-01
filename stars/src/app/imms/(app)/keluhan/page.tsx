@@ -1,6 +1,7 @@
 import { sesiImms } from "@/lib/imms-sesi";
 import { whereLingkup, whereViaAlatOpsional } from "@/lib/lingkup-alat";
 import Link from "next/link";
+import { namaPelapor } from "@/lib/pelapor";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
@@ -44,7 +45,7 @@ export default async function Keluhan({ searchParams }: { searchParams: Promise<
             <tbody>{wr.map((w) => (
               <tr key={w.id}>
                 <td className="whitespace-nowrap font-medium"><Link className="tautan" href={`/imms/keluhan/${w.nomor}`}>{w.nomor}</Link>{w.perintah && <div><Link className="tautan text-[12px]" href={`/imms/perbaikan/${w.perintah.nomor}`}>{w.perintah.nomor}</Link></div>}</td>
-                <td><b>{w.namaAlat}</b> <span className="redup2 text-[11px]">{w.unitKerja?.nama}</span><div className="redup line-clamp-2 max-w-[420px]">{w.keluhan}</div><div className="redup2 text-[11px]">Pelapor: {w.pelapor}{(w.foto || w.video || w._count.lampiran > 0) && <> · {(w.foto ? 1 : 0) + (w.video ? 1 : 0) + w._count.lampiran} bukti</>}</div></td>
+                <td><b>{w.namaAlat}</b> <span className="redup2 text-[11px]">{w.unitKerja?.nama}</span><div className="redup line-clamp-2 max-w-[420px]">{w.keluhan}</div><div className="redup2 text-[11px]">Pelapor: {namaPelapor(w)}{(w.foto || w.video || w._count.lampiran > 0) && <> · {(w.foto ? 1 : 0) + (w.video ? 1 : 0) + w._count.lampiran} bukti</>}</div></td>
                 <td><Lencana t={PRIORITAS_WHO[w.prioritas]?.label ?? w.prioritas} nada={w.prioritas === "Darurat" ? "merah" : w.prioritas === "Tinggi" ? "kuning" : "biru"} /></td>
                 <td><Lencana t={w.status} /></td><td className="redup whitespace-nowrap">{fmtTgl(w.createdAt)}</td>
                 {teknisi && st === "baru" && (
