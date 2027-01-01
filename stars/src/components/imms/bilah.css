@@ -65,6 +65,10 @@ html.dark :is(.emas-bilah, .bl-atas) {
 /* ---------- tombol ---------- */
 .bl-item { position: relative; flex: 1 1 0; min-width: 44px; height: var(--bl-t); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; padding: 8px 2px 0; border: 0; background: none; color: inherit; font-size: 11px; font-weight: 550; line-height: 14px; letter-spacing: .01em; text-decoration: none; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .bl-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Perbesar teks (Aksesibilitas): aturan umum di globals.css membuat tulisan ini sampai 29px sehingga terpotong. Di sini ia ikut membesar
+   sejauh masih muat selebar tombolnya, paling besar 16px, dan bilah bawah ditinggikan sedikit. 5,5 = lebar nama terpanjang bawaan ("Inventaris") dalam em. */
+html.a11y-teks body .emas-bilah .bl-label { font-size: clamp(11px, min(11px * var(--a11y-teks), (100vw / var(--n) - 8px) / 5.5), 16px); line-height: 1.25; }
+html.a11y-teks .emas-bilah { --bl-t: 62px; }
 .bl-ikon { position: relative; display: grid; place-items: center; width: 26px; height: 24px; transition: transform .28s cubic-bezier(.3, 1.5, .5, 1); }
 .bl-ikon svg { width: 23px; height: 23px; stroke-width: 1.9; }
 .bl-item[aria-current] { color: var(--bl-nyala); font-weight: 700; } .bl-item[aria-current] .bl-ikon svg { stroke-width: 2.3; }
@@ -127,6 +131,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   .bl-tepi::before { content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; background: linear-gradient(155deg, var(--bl-tepi1) 6%, transparent 34%, transparent 64%, var(--bl-tepi1) 95%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   .bl-bayang i { box-shadow: 0 10px 26px -10px var(--bl-bayang), 0 2px 6px -2px color-mix(in srgb, var(--bl-bayang) 50%, transparent); }
   .bl-item { flex: none; width: 100%; padding-top: 11px; }
+  html.a11y-teks body .emas-bilah .bl-label { font-size: 12px; } html.a11y-teks .emas-bilah { --bl-t: 64px; } /* selebar 70px, tidak ikut lebar layar */
   .bl-lensa { width: 100%; top: var(--bl-pad); padding: 3px 5px; transform: translateY(calc(var(--di) * 100%)); }
   .bl-bulat { width: 26px; height: 24px; } .bl-bulat svg { width: 23px; height: 23px; stroke-width: 1.9; }
   /* Kacanya bening, jadi ikon menyesuaikan latar di belakangnya (data-latar, aksi-emas.tsx) dan bertepi tipis supaya tetap terbaca di atas foto. */
@@ -145,7 +150,8 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
   .imms.imms.imms.imms:has(> .emas-bilah) > .emas-publik { padding-right: var(--bl-ruang); } /* Lapor dan Lacak: isinya tidak masuk ke belakang bilah */
   .imms:has(> .emas-bilah) .imms-gulir:has(.eb) { padding-bottom: 0 !important; }
   .imms:has(> .emas-bilah) .imms-gulir:has(.eb) > :is(.emas-tamu, .emas-bilah-info, .emas-petunjuk) { margin-right: var(--bl-ruang); }
-  .imms:has(> .emas-bilah) .imms-gulir:has(.eb) > .emas-hakcipta { padding: 14px max(22px, calc(656px - 50vw)) 28px; }
+  /* Kaki halaman Beranda (lebar sampai 1400px): kanan dikosongkan untuk bilah dan untuk Kembali ke atas di kiri bilah */
+  .imms:has(> .emas-bilah) .imms-gulir:has(.eb) > .emas-hakcipta { padding: 14px calc(clamp(60px, 816px - 50vw, 160px) + env(safe-area-inset-right, 0px)) 28px max(22px, env(safe-area-inset-left, 0px)); }
   /* Beranda: tiap bagian menyisakan kolom kosong untuk bilah lewat bingkai kanan yang bening. Warna latarnya tetap sampai ke tepi layar,
      tetapi tulisan, kartu geser, gambar, dan tombolnya tidak bisa masuk ke belakang bilah. Berlaku untuk bagian baru tanpa aturan tambahan. */
   .imms.imms:has(> .emas-bilah) .eb { --sisi-lebar: max(5vw, 18px, calc((100vw - var(--bl-ruang) - 1240px) / 2)); }
@@ -165,7 +171,7 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
 }
 /* Layar pendek: tanpa tulisan, namanya tetap dibacakan pembaca layar */
 @media (min-width: 900px) and (max-height: 610px), (min-width: 640px) and (max-height: 500px) {
-  .emas-bilah { --bl-t: 48px; --bl-l: 60px; --bl-r: 24px; } .emas-bilah .bl-label { display: none; }
+  .emas-bilah, html.a11y-teks .emas-bilah { --bl-t: 48px; --bl-l: 60px; --bl-r: 24px; } .emas-bilah .bl-label { display: none; }
   .emas-bilah .bl-item { padding-top: 0; justify-content: center; }
 }
 /* Lebih pendek lagi (HP mendatar): kolom tombol kecil pindah ke kiri bilah */
@@ -178,13 +184,14 @@ body:has(.emas-bilah) .al-bebas { --al-bawah: calc(122px + env(safe-area-inset-b
 /* Layar lebar dengan mouse: hanya ikon. Nama tombol muncul di kiri ikonnya saat mouse diarahkan atau saat dipilih dengan keyboard (Esc menutup).
    Layar sentuh tidak punya hover, jadi di sana tulisannya tetap di bawah ikon. Pembaca layar memakai aria-label, tidak bergantung pada ini. */
 @media screen and (hover: hover) and (min-width: 900px), screen and (hover: hover) and (min-width: 640px) and (max-height: 500px) {
-  .emas-bilah { --bl-t: clamp(48px, 10dvh, 54px); --bl-l: 60px; --bl-r: 24px; }
+  .emas-bilah, html.a11y-teks .emas-bilah { --bl-t: clamp(48px, 10dvh, 54px); --bl-l: 60px; --bl-r: 24px; }
   .emas-bilah .bl-item { padding-top: 0; justify-content: center; }
   .emas-bilah .bl-label {
     display: block; position: absolute; left: auto; right: calc(100% + 12px); top: 50%; width: max-content; max-width: 220px; padding: 7px 12px; border-radius: 12px;
     background: var(--bl-dasar); color: var(--bl-ink); font-size: 13px; font-weight: 600; line-height: 18px; text-align: left; box-shadow: 0 0 0 .75px var(--bl-garis), 0 8px 22px -8px var(--bl-bayang);
     opacity: 0; visibility: hidden; pointer-events: none; text-shadow: none; transform: translate(6px, -50%); transition: opacity .16s, transform .16s, visibility .16s;
   }
+  html.a11y-teks body .emas-bilah .bl-label { font-size: calc(13px * var(--a11y-teks)); max-width: 300px; }
   .emas-bilah:not([data-tutup]) .bl-item:is(:hover, :focus-visible) .bl-label { opacity: 1; visibility: visible; transform: translate(0, -50%); }
   html.a11y-kontras-gelap body .emas-bilah .bl-item .bl-label { background: #000 !important; box-shadow: 0 0 0 2px #ff0; }
 }

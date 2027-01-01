@@ -175,4 +175,9 @@ html.a11y-diam :is(.eb-menu, .eb-menu *, .eb-tirai) { animation: none !important
 .emas-hakcipta { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; max-width: 1080px; margin: 0 auto; padding: 14px 22px 28px; border-top: 1px solid var(--garis); font-size: 12px; line-height: 1.33; color: var(--ink2, #6e6e73); }
 .emas-hakcipta-tautan > * + *::before { content: "|"; display: inline-block; margin: 0 8px 0 9px; color: var(--garis); }
 .emas-hakcipta a { color: inherit; } .emas-hakcipta a:hover { text-decoration: underline; }
+/* Tombol kecil yang melayang di kanan bawah (.emas-aksi) tidak menutupi tautan kaki halaman: kolom selebar tombol itu dikosongkan */
+@media screen and (max-width: 1279.98px) { .imms:has(> .emas-aksi) .emas-hakcipta { padding-right: calc(60px + env(safe-area-inset-right, 0px)); } }
+@media screen and (max-width: 1535.98px) { .imms:has(> .emas-aksi):not(:has(> .emas-bilah)) .imms-gulir > .emas-hakcipta { padding-right: calc(60px + env(safe-area-inset-right, 0px)); } } /* di dalam .imms-gulir kakinya sampai 1400px */
+/* 3.0.0 tanpa akun: kaki halaman Beranda berakhir di atas menu cepat, tidak di belakangnya */
+.imms.imms[data-versi="3.0.0"]:has(> .emas-dock) .imms-gulir:has(.eb) > .emas-hakcipta { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); } .imms.imms[data-versi="3.0.0"]:has(> .emas-dock) .eb-kaki { padding-bottom: 44px; }
 @media print { .emas-hakcipta { display: none; } }
