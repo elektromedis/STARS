@@ -1,6 +1,7 @@
 import { sesiImms } from "@/lib/imms-sesi";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { namaPelapor } from "@/lib/pelapor";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
@@ -32,7 +33,7 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
       <section className="kaca panel" aria-label="Ringkasan laporan">
         <div className="text-[13px]"><b>{wr.namaAlat}</b> <span className="redup2">{wr.unitKerja?.nama}{wr.lokasi ? ` · ${wr.lokasi}` : ""}</span></div>
         <p className="mt-1 whitespace-pre-wrap text-[13px]">{wr.keluhan}</p>
-        <div className="redup2 mt-1 text-[12px]">Pelapor {wr.pelapor} · {fmtTgl(wr.createdAt)} · prioritas {PRIORITAS_WHO[wr.prioritas]?.label ?? wr.prioritas}{wr.perintah && <> · <Link className="tautan" href={`/imms/perbaikan/${wr.perintah.nomor}`}>{wr.perintah.nomor}</Link> ({wr.perintah.status}){wr.perintah.rating ? ` · ${bintang(wr.perintah.rating)}` : ""}</>}</div>
+        <div className="redup2 mt-1 text-[12px]">Pelapor {namaPelapor(wr)} · {fmtTgl(wr.createdAt)} · prioritas {PRIORITAS_WHO[wr.prioritas]?.label ?? wr.prioritas}{wr.perintah && <> · <Link className="tautan" href={`/imms/perbaikan/${wr.perintah.nomor}`}>{wr.perintah.nomor}</Link> ({wr.perintah.status}){wr.perintah.rating ? ` · ${bintang(wr.perintah.rating)}` : ""}</>}</div>
         {wr.catatanPetugas && <div className="mt-1 text-[12px]"><b>Catatan petugas:</b> {wr.catatanPetugas}</div>}
       </section>
       <PanelTtd nomor={wr.nomor} pengguna={s?.user} />

@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 
 /**
  * POST /api/lapor — laporan kerusakan PUBLIK (multipart): namaAlat, alatId?, unitKerjaId?, lokasi?, pelapor, kontak?,
+ * peranPelapor? + peranLain? + pendamping? (wajib lengkap bila peranPelapor dikirim: formulir EMAS tanpa akun),
  * keluhan, prioritas, foto? (≤5 MB), video? (≤20 MB). Balasan: { nomor, kodeLacak } untuk melacak status tanpa akun.
  */
 export async function POST(req: NextRequest) {
