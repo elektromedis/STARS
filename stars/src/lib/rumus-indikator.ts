@@ -32,7 +32,7 @@ export const RUMUS_INDIKATOR: Rumus[] = [
     ],
     sumber: [
       "Rumus: Kepmenkes 129/2008, Lampiran II bagian XIX no. 2, Ketepatan waktu pemeliharaan alat. Standar 100%.",
-      "WHO IMMIS 2025 hlm. 54: persentase pemeliharaan terjadwal yang selesai tepat waktu.",
+      "WHO IMMIS 2025 hlm. 54 berisi pengertian yang sama: persentase pemeliharaan terjadwal yang selesai tepat waktu.",
       "WHO 2011 (Medical equipment maintenance programme overview) hlm. 32: tingkat penyelesaian yang baik di atas 90%.",
     ],
   },
@@ -60,6 +60,7 @@ export const RUMUS_INDIKATOR: Rumus[] = [
     sumber: [
       "WHO IMMIS 2025 hlm. 42: rata-rata waktu memperbaiki alat setelah rusak.",
       "WHO 2011 hlm. 33: lama perbaikan dihitung dari mulai sampai selesai diperbaiki.",
+      "Iadanza dkk. 2019, Tabel 3, menghitung sejak alat rusak (mean time to restoration). Cara itu memberi angka lebih besar.",
     ],
   },
   {
@@ -69,7 +70,7 @@ export const RUMUS_INDIKATOR: Rumus[] = [
     aturan: ["Angka di kartu adalah jumlah downtime semua alat.", "Perbaikan yang belum selesai dihitung sampai sekarang.", "Hanya jam di dalam periode yang dihitung.", "Dua laporan untuk alat yang sama tidak dihitung dua kali."],
     sumber: [
       "WHO IMMIS 2025 hlm. xiii: masa alat tidak tersedia untuk dipakai. Hlm. 54: karena pemeliharaan atau perbaikan.",
-      "WHO 2011 hlm. 33 menyatakannya sebagai persen waktu. EMAS menampilkan jam.",
+      "WHO 2011 hlm. 33 dan Iadanza dkk. 2019, Tabel 3, menyatakannya sebagai persen waktu. EMAS menampilkan jam.",
     ],
   },
   {
