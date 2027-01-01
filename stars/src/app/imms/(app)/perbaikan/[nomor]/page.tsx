@@ -89,7 +89,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                       <button name="putusan" value="tolak" className="kapsul bahaya" data-aksi="tolak">Tolak</button>
                     </FormAksi>
                   )}
-                  {w.usulanStatus === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan.</p>}
+                  {w.usulanStatus === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan di menu Persetujuan Usulan. Langkah 4 terbuka setelah usulan disetujui.</p>}
                   {w.usulanStatus === "Diajukan" && pimpinan.pengganti && <p className="redup2 mt-1 text-[12px]">Belum ada akun pimpinan, jadi admin sistem yang memutuskan.</p>}
                 </div>
               )}
