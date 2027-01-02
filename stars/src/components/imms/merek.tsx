@@ -24,7 +24,7 @@ export function MerekEmas({ cms, kelas, children }: { cms?: CmsKerangka; kelas: 
     const a = ref.current, rumah = a?.previousElementSibling as HTMLElement | null; if (!a || !rumah || !rs) return;
     let t = 0, giliran: keyof typeof LAMA = "emas", ditunjuk = false, terfokus = false; // mouse dan keyboard dicatat terpisah: yang satu pergi tidak melepas yang lain
     const ganti = () => {
-      const foto = a.querySelector<HTMLImageElement>(".mk-rs");
+      const foto = a.querySelector<HTMLImageElement>(".merek-rs");
       if (giliran === "emas" && (ditunjuk || terfokus || tenang() || document.hidden || !foto?.naturalWidth || rumah.querySelector(".al-balon, canvas[data-mekar]"))) { t = window.setTimeout(ganti, 1000); return; }
       pasang(giliran === "emas" ? "rs" : "emas");
     };
@@ -32,7 +32,7 @@ export function MerekEmas({ cms, kelas, children }: { cms?: CmsKerangka; kelas: 
     const kembali = () => { if (giliran === "rs") pasang("emas"); };
     const tunjuk = (e: PointerEvent) => { if (e.pointerType === "mouse") { ditunjuk = true; kembali(); } }, pergi = () => { ditunjuk = false; };
     const fokus = (e: FocusEvent) => { if ((e.target as Element).matches(":focus-visible")) { terfokus = true; kembali(); } }, lepas = () => { terfokus = false; };
-    const foto = a.querySelector<HTMLImageElement>(".mk-rs"); if (foto?.naturalWidth) a.style.minWidth = `${foto.offsetWidth}px`; // sudah termuat sebelum halaman hidup
+    const foto = a.querySelector<HTMLImageElement>(".merek-rs"); if (foto?.naturalWidth) a.style.minWidth = `${foto.offsetWidth}px`; // sudah termuat sebelum halaman hidup
     pasang("emas");
     for (const el of [a, rumah]) { el.addEventListener("pointerenter", tunjuk); el.addEventListener("focusin", fokus); el.addEventListener("pointerleave", pergi); el.addEventListener("focusout", lepas); }
     return () => {
@@ -43,8 +43,8 @@ export function MerekEmas({ cms, kelas, children }: { cms?: CmsKerangka; kelas: 
   return (
     <>
       <RumahAllies />
-      <Link ref={ref} href="/imms" className={`${kelas} mk`} aria-label={`${nama}${rs ? `, ${atau(cms?.identitas.instansi, TEKS_BAWAAN.instansi)}` : ""}, ke Beranda`}>
-        {children}{rs && <img src={urlMedia(rs)} alt="" className="mk-rs" onLoad={(e) => { if (ref.current) ref.current.style.minWidth = `${e.currentTarget.offsetWidth}px`; }} onError={() => setRusak(rs)} />}
+      <Link ref={ref} href="/imms" className={`${kelas} merek-emas`} aria-label={`${nama}${rs ? `, ${atau(cms?.identitas.instansi, TEKS_BAWAAN.instansi)}` : ""}, ke Beranda`}>
+        {children}{rs && <img src={urlMedia(rs)} alt="" className="merek-rs" onLoad={(e) => { if (ref.current) ref.current.style.minWidth = `${e.currentTarget.offsetWidth}px`; }} onError={() => setRusak(rs)} />}
       </Link>
     </>
   );

@@ -33,6 +33,16 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
+    tanggal: "2027-01-03",
+    bab: ["akun", "cms-pengguna", "perbaikan", "masuk", "mengenal"],
+    ubah: [
+      "NIP pegawai BLUD (25 angka) kini bisa disimpan di Akun Saya dan CMS Pengguna. Keterangan dan pesan di kolom NIP mengikuti pangkat yang dipilih. PNS dan PPPK harus tepat 18 angka.",
+      "NIP 25 angka juga tercatat utuh saat menandatangani laporan kerusakan.",
+      "Di HP, pengunjung yang belum masuk mendapat ikon Masuk di bilah atas, di samping tombol menu.",
+      "Bilah atas tidak lagi berantakan setelah masuk. Sebelumnya ikon cari bisa menimpa logo rumah sakit sampai halaman dimuat ulang.",
+    ],
+  },
+  {
     tanggal: "2027-01-02",
     bab: ["perbaikan", "inventaris", "laporan", "akun"],
     ubah: [
@@ -215,6 +225,7 @@ export const BAB: Bab[] = [
         "Kartu laporan di Beranda menyebut jumlah usulan yang menunggu persetujuan. Usulan dari perintah kerja yang sudah dibatalkan tidak dihitung.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
         "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
+        "Belum masuk akun? Di HP, tekan ikon Masuk di samping tombol menu. Di tampilan tertentu tombol Masuk ada di menu atau di bawah layar.",
         "Dasar peraturan dan rujukan EMAS ada di menu Daftar Pustaka.",
         "Setelah masuk, lambang di kiri atas membuka asisten ALLIES. Tulisan EMAS di sampingnya membuka Beranda.",
       ] },
@@ -253,7 +264,7 @@ export const BAB: Bab[] = [
     isi: "Pegawai yang mendapat kartu akun langsung masuk. Yang belum punya akun mendaftar lalu menunggu persetujuan.",
     langkah: [
       { judul: "Masuk", butir: [
-        "Buka halaman Masuk, lalu isi email atau nama pengguna dan kata sandi.",
+        "Buka halaman Masuk: tekan Masuk petugas di bilah atas, atau ikon Masuk bila memakai HP. Lalu isi email atau nama pengguna dan kata sandi.",
         "Tekan Masuk. Bila memakai sandi awal dari kartu akun, EMAS meminta sandi baru sebelum halaman lain bisa dibuka.",
       ] },
       { judul: "Daftar akun baru", butir: [
@@ -565,6 +576,7 @@ export const BAB: Bab[] = [
         "Pelapor: goresan saat melapor, atau tanda tangan ber-QR.",
         "Teknisi: menandatangani setelah perbaikan selesai.",
         "Penanggung jawab ruangan: menyetujui hasil setelah teknisi menandatangani.",
+        "NIP di tanda tangan boleh kosong. Bila diisi, paling banyak 25 angka.",
         "Dokumen lengkap bila ketiganya ada. PDF-nya bisa dibuka dan diunduh dari halaman laporan.",
       ] },
     ],
@@ -811,13 +823,14 @@ export const BAB: Bab[] = [
     langkah: [{ poin: true, butir: [
       "Ganti foto dan pilih status hari ini. Status kembali kosong setelah tengah malam.",
       "Isi Biodata dan unggah Dokumen bila diminta. Data pribadi hanya terlihat oleh Anda dan Super Administrator.",
+      "NIP mengikuti pangkat yang dipilih. PNS dan PPPK: tepat 18 angka. Pegawai BLUD: 25 angka. Non-ASN lain boleh lebih pendek, paling sedikit 5 angka. Spasi, titik, dan strip boleh ikut diketik.",
       "Ganti kata sandi di Data Akun.",
       "Teknisi ke atas bisa mengatur notifikasi email dan WhatsApp.",
       "Slide profil di Presentasi memuat laporan terakhir pengguna ruangan. Laporan yang perintah kerjanya batal tertulis Dibatalkan.",
       "Akun dosen hanya memuat nama dan ganti sandi. Sandi Dosen Tamu diganti admin.",
     ] }],
     catatan: ["Administrator juga bisa menyalakan Mode Dosen Pembimbing atau membuat tautan pratinjau. Keduanya hanya untuk melihat dan ada batas waktunya."],
-    sumber: ["app/imms/(app)/akun/", "app/imms/tamu/", "app/api/imms/profil/", "components/imms/profil/", "components/imms/tautan-tamu.tsx", "lib/profil.ts", "lib/profil-server.ts", "lib/dokumen-pengguna.ts", "lib/tamu.ts"],
+    sumber: ["app/imms/(app)/akun/", "app/imms/tamu/", "app/api/imms/profil/", "components/imms/profil/", "components/imms/tautan-tamu.tsx", "lib/profil.ts", "lib/nip.ts", "lib/profil-server.ts", "lib/dokumen-pengguna.ts", "lib/tamu.ts"],
   },
   {
     id: "kuesioner",
@@ -894,6 +907,7 @@ export const BAB: Bab[] = [
       { judul: "Pengguna", butir: [
         "Cari nama, atau urutkan menurut Nama, Peran, Unit, Terakhir masuk, atau Status. Tekan tombol yang sama sekali lagi untuk membalik urutan.",
         "Buka satu pengguna untuk mengubah peran, unit, atau status aktif, dan untuk membuat sandi sementara.",
+        "NIP di Biodata mengikuti pangkatnya: PNS dan PPPK tepat 18 angka, pegawai BLUD 25 angka.",
       ] },
       { judul: "Kartu akun", butir: ["Cetak kartu akun per ruangan, lalu serahkan langsung kepada pemiliknya. Sandi di kartu wajib diganti saat pertama masuk, kecuali akun Dosen Tamu.", "Kartu dosen ada di kelompok Dosen."] },
       { judul: "WhatsApp ruangan", butir: [

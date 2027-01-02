@@ -1,13 +1,14 @@
 /* Merek di kepala EMAS setelah masuk (merek.tsx): logo EMAS (atau maskot ALLIES) bergantian dengan logo rumah sakit di tempat yang sama.
-   Yang keluar memudar dulu, yang masuk menyusul, jadi keduanya tidak pernah bertumpuk jelas. --mk-t = tinggi logo rumah sakit. */
-.mk { position: relative; --mk-t: 36px; } .eb-bar .mk { --mk-t: 42px; } .imms-menubar .mk { --mk-t: 27px; }
-.mk[data-giliran] > :not(.mk-rs), .al-tempat[data-giliran] .al-rumah-tombol { transition: opacity .5s ease-in-out .22s, scale .6s cubic-bezier(.3, .9, .3, 1) .22s; }
-.mk[data-giliran="rs"] > :not(.mk-rs), .al-tempat[data-giliran="rs"] .al-rumah-tombol { opacity: 0; scale: .94; transition-delay: 0s; transition-duration: .34s; }
+   Yang keluar memudar dulu, yang masuk menyusul, jadi keduanya tidak pernah bertumpuk jelas. --merek-t = tinggi logo rumah sakit.
+   Jangan pakai awalan mk: itu milik halaman Masuk (masuk.css), dan gayanya tetap terpasang setelah pengguna masuk tanpa memuat ulang halaman. */
+.merek-emas { position: relative; --merek-t: 36px; } .eb-bar .merek-emas { --merek-t: 42px; } .imms-menubar .merek-emas { --merek-t: 27px; }
+.merek-emas[data-giliran] > :not(.merek-rs), .al-tempat[data-giliran] .al-rumah-tombol { transition: opacity .5s ease-in-out .22s, scale .6s cubic-bezier(.3, .9, .3, 1) .22s; }
+.merek-emas[data-giliran="rs"] > :not(.merek-rs), .al-tempat[data-giliran="rs"] .al-rumah-tombol { opacity: 0; scale: .94; transition-delay: 0s; transition-duration: .34s; }
 .al-tempat[data-giliran="rs"] .al-rumah-tombol { pointer-events: none; } /* logo rumah sakit yang ditekan membuka Beranda, bukan ALLIES yang sedang tersembunyi */
-.mk > .mk-rs.mk-rs { position: absolute; left: 0; top: 50%; width: auto; max-width: 118px; height: var(--mk-t); margin: 0; object-fit: contain; object-position: left center; border-radius: 0; transform-origin: 20% 50%;
+.merek-emas > .merek-rs.merek-rs { position: absolute; left: 0; top: 50%; width: auto; max-width: 118px; height: var(--merek-t); margin: 0; object-fit: contain; object-position: left center; border-radius: 0; transform-origin: 20% 50%;
   translate: 0 -50%; scale: .94; opacity: 0; pointer-events: none; transition: opacity .34s ease-in-out, scale .34s ease-in-out; }
-.mk[data-giliran="rs"] > .mk-rs.mk-rs { opacity: 1; scale: 1; transition: opacity .55s ease-in-out .24s, scale .7s cubic-bezier(.3, .9, .3, 1) .24s; }
-html.dark .mk > .mk-rs { filter: invert(1) hue-rotate(180deg) brightness(1.15); } /* sama dengan logo rumah sakit di STARS mode gelap */
+.merek-emas[data-giliran="rs"] > .merek-rs.merek-rs { opacity: 1; scale: 1; transition: opacity .55s ease-in-out .24s, scale .7s cubic-bezier(.3, .9, .3, 1) .24s; }
+html.dark .merek-emas > .merek-rs { filter: invert(1) hue-rotate(180deg) brightness(1.15); } /* sama dengan logo rumah sakit di STARS mode gelap */
 /* Logo yang sudah pindah ke kepala tidak diulang di Beranda. Dengan "kurangi gerakan" logonya tidak bergantian, jadi ia tetap di Beranda. */
 @media (prefers-reduced-motion: no-preference) { html:not(.a11y-diam) .imms [data-di-kepala] { display: none !important; } }
-@media print { .mk > .mk-rs.mk-rs { display: none; } }
+@media print { .merek-emas > .merek-rs.merek-rs { display: none; } }

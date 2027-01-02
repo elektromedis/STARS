@@ -1,5 +1,6 @@
 /** Profil pengguna EMAS: pilihan status & pangkat, pemeriksa isian — tanpa akses basis data (aman di komponen browser). */
 import { z } from "zod";
+import { salahNip } from "./nip";
 
 export const STATUS_HARI = [
   { kode: "bertugas", label: "Bertugas", warna: "hijau" },
@@ -36,10 +37,13 @@ const nomorIzin = (nama: string) => z.preprocess(kosong, z.string().max(80, `${n
 /** Isian profil yang boleh diubah pemilik akun sendiri. Kosong = null. */
 export const skemaProfil = z.object({
   telepon: z.preprocess((v) => kosong(v)?.replace(/[\s().-]/g, "") ?? null, z.string().regex(/^\+?\d{4,16}$/, "Nomor telepon 4–16 angka. Contoh: 0812xxxxxxx").nullable()),
-  nip: z.preprocess((v) => kosong(v)?.replace(/[\s.-]/g, "") ?? null, z.string().regex(/^\d{5,20}$/, "NIP 5–20 angka (PNS dan PPPK: 18 angka)").nullable()),
+  nip: z.preprocess((v) => kosong(v)?.replace(/[\s.-]/g, "") ?? null, z.string().nullable()),
   noStr: nomorIzin("Nomor STR"),
   noSip: nomorIzin("Nomor SIP"),
   pangkat: z.preprocess(kosong, z.string().refine((v) => semuaPangkat.has(v), "Pilih pangkat / golongan dari daftar").nullable()),
+}).superRefine((d, c) => { // panjang NIP bergantung pada pangkat yang dipilih
+  const pesan = d.nip && salahNip(d.nip, d.pangkat);
+  if (pesan) c.addIssue({ code: "custom", path: ["nip"], message: pesan });
 });
 export type IsiProfil = z.infer<typeof skemaProfil>;
 export type HasilProfil = { ok?: string; error?: string; kolom?: string } | undefined;

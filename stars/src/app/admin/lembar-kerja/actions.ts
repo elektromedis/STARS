@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { sesiHalaman } from "@/lib/sesi";
 import { audit, ipDari } from "@/lib/audit";
 import { buatTte } from "@/lib/tte";
+import { angkaNip } from "@/lib/nip";
 import { HASIL_LK, nomorLKBaru, type IsiLK } from "@/lib/lembar-kerja";
 import { tempoBerikut } from "@/lib/imms";
 
@@ -59,7 +60,7 @@ export async function simpanLK(fd: FormData) {
   if (ajukan) {
     await prisma.tandaTangan.deleteMany({ where: { nomor } });
     await prisma.lembarKerja.update({ where: { nomor }, data: { status: "Diajukan" } });
-    await buatTte({ nomor, peran: "Teknisi", nama: s(fd, "nama", 120) || se.user.name || se.user.email || "Teknisi", identitas: s(fd, "nip", 18).replace(/\D/g, "") ? `NIP. ${s(fd, "nip", 18).replace(/\D/g, "")}` : null, ip });
+    await buatTte({ nomor, peran: "Teknisi", nama: s(fd, "nama", 120) || se.user.name || se.user.email || "Teknisi", identitas: angkaNip(fd.get("nip")) ? `NIP. ${angkaNip(fd.get("nip"))}` : null, ip });
   }
   await audit(ajukan ? "lk.ajukan" : "lk.simpan", { email: se.user.email, ip, objek: nomor, detail: `${kegiatan} ${alat.kode}` });
   revalidatePath("/admin/lembar-kerja");
@@ -83,7 +84,7 @@ export async function putuskanLK(fd: FormData) {
     revalidatePath("/admin/lembar-kerja");
     return pesan(url, "ok", "Lembar kerja dikembalikan ke teknisi untuk diperbaiki.");
   }
-  const nip = s(fd, "nip", 18).replace(/\D/g, "");
+  const nip = angkaNip(fd.get("nip"));
   await buatTte({ nomor, peran: "PjAlkes", nama: s(fd, "nama", 120) || se.user.name || se.user.email || "PJ Alat Kesehatan", identitas: nip ? `NIP. ${nip}` : null, ip });
   await prisma.lembarKerja.update({ where: { nomor }, data: { status: "Disetujui" } });
   // Tindak lanjut otomatis: catat tanggal uji fungsi / perbarui jadwal preventif alat.

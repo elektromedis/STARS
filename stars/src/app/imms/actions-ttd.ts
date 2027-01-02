@@ -9,6 +9,7 @@ import { bolehTtdPj } from "@/lib/emas-ttd";
 import { sesiAksiImms } from "@/lib/imms-sesi";
 import { unitBatas } from "@/lib/emas";
 import { buatTte } from "@/lib/tte";
+import { angkaNip } from "@/lib/nip";
 import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
 
 /*
@@ -17,7 +18,6 @@ import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
  */
 
 const teks = (f: FormData, k: string, maks = 120) => String(f.get(k) ?? "").trim().slice(0, maks);
-const nip = (f: FormData) => teks(f, "nip", 24).replace(/\D/g, "");
 const segar = (wr: string, wo?: string | null) => { revalidatePath(`/imms/keluhan/${wr}`); if (wo) revalidatePath(`/imms/perbaikan/${wo}`); };
 
 async function ambilWr(f: FormData) {
@@ -34,7 +34,7 @@ export async function ttdTeknisiEmas(f: FormData): Promise<HasilAksi> { return r
   if (!wr.perintah) throw new Error("Laporan ini belum punya perintah kerja.");
   if (wr.perintah.status !== "Selesai" || !wr.perintah.tindakan?.trim()) throw new Error("Selesaikan perbaikan (isi hasil perbaikan & uji fungsi) sebelum menandatangani.");
   if (await prisma.tandaTangan.findUnique({ where: { nomor_peran: { nomor: wr.nomor, peran: "Teknisi" } } })) throw new Error("Teknisi pelaksana sudah menandatangani laporan ini.");
-  const n = nip(f);
+  const n = angkaNip(f.get("nip"));
   const nama = teks(f, "nama") || s.user.nama || s.user.email || "Teknisi";
   const t = await buatTte({ nomor: wr.nomor, peran: "Teknisi", nama, identitas: `Teknisi Elektromedis${n ? ` · NIP ${n}` : ""}`, ip: ipDari(await headers()) });
   await audit("tte.teknisi", { email: s.user.email, objek: wr.nomor, detail: `EMAS ${wr.perintah.nomor}; token …${t.token.slice(-6)}` });
@@ -55,7 +55,7 @@ export async function ttdPenanggungJawabEmas(f: FormData): Promise<HasilAksi> { 
   const nama = teks(f, "nama");
   if (nama.length < 3) throw new Error("Tulis nama lengkap penanggung jawab.");
   const jabatan = teks(f, "jabatan", 80) || "Kepala Ruangan";
-  const n = nip(f);
+  const n = angkaNip(f.get("nip"));
   const t = await buatTte({ nomor: wr.nomor, peran: "KepalaRuangan", nama, identitas: `${jabatan}${n ? ` · NIP ${n}` : ""}`, ip: ipDari(await headers()) });
   await audit("tte.penanggung-jawab", { email: s.user.email, objek: wr.nomor, detail: `${nama} (${jabatan}); token …${t.token.slice(-6)}` });
   segar(wr.nomor, wr.perintah?.nomor);
