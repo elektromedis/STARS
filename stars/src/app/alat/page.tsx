@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Banknote, Boxes, CalendarClock, ChevronRight, ClipboardList, Cpu, FileSearch, Gauge, Info, Lock, Printer, QrCode, Send, ShieldAlert } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { statusLaporan } from "@/lib/perintah-batal";
 import { unitTerkunci } from "@/lib/akses";
 import { cukup } from "@/lib/peran";
 import { badgeKondisi, badgeStatusPerintah, badgeStatusPermintaan } from "@/lib/pemeliharaan";
@@ -26,7 +27,7 @@ async function cari(kode: string) {
     unitKerja: { select: { nama: true } }, ruangan: { select: { nama: true, gedung: true } },
     kalibrasi: { orderBy: [{ tanggal: "desc" as const }, { id: "desc" as const }], take: 30 },
     dokumen: { orderBy: { createdAt: "desc" as const } },
-    permintaan: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, status: true, prioritas: true, createdAt: true } },
+    permintaan: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, status: true, prioritas: true, createdAt: true, perintah: { select: { status: true } } } },
     perintah: { orderBy: [{ tanggalSelesai: { sort: "desc" as const, nulls: "first" as const } }, { createdAt: "desc" as const }], take: 10, select: { id: true, nomor: true, jenis: true, status: true, createdAt: true, tanggalSelesai: true, simgpsRecordId: true } },
     jadwal: { where: { aktif: true }, orderBy: { berikutnya: "asc" as const }, select: { id: true, nama: true, intervalHari: true, berikutnya: true, terakhir: true } },
     mutasi: { orderBy: { createdAt: "desc" as const }, take: 10, select: { nomor: true, jenis: true, status: true, dariUnit: true, dariRuangan: true, keUnit: true, keRuangan: true, createdAt: true, diterimaPada: true } },
@@ -95,7 +96,7 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
   const tahun = a.tahunPembelian ?? a.tahunPerolehan;
   const umur = tahun ? new Date().getFullYear() - tahun : null;
   const rasioSisa = umur !== null && a.usiaTeknis ? Math.max(0, 1 - umur / a.usiaTeknis) : null;
-  const laporanTerbuka = a.permintaan.filter((p) => ["Baru", "Ditinjau", "Diproses"].includes(p.status)).length;
+  const laporanTerbuka = a.permintaan.filter((p) => ["Baru", "Ditinjau", "Diproses"].includes(statusLaporan(p))).length;
   const kerusakan30 = await prisma.permintaanKerja.count({ where: { alatId: a.id, createdAt: { gte: new Date(Date.now() - 913 * 86_400_000) } } });
   const tipe = [a.merek, a.model].filter(Boolean).join(" ");
   const kembar = await kembaranSeri(a.id, a.nomorSeri);
@@ -375,7 +376,7 @@ export default async function DetailAlatPage({ searchParams }: { searchParams: P
                 {a.permintaan.map((p) => (
                   <li key={p.nomor} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
                     <span><span className="font-mono text-xs">{p.nomor}</span> <span className="text-xs text-muted-foreground">· {tglIndo(p.createdAt)} · {p.prioritas}</span></span>
-                    <Badge variant={badgeStatusPermintaan[p.status] ?? "default"}>{p.status}</Badge>
+                    <Badge variant={badgeStatusPermintaan[statusLaporan(p)] ?? "default"}>{statusLaporan(p)}</Badge>
                   </li>
                 ))}
               </ul>

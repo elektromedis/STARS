@@ -7,6 +7,7 @@ import { cukup } from "@/lib/peran";
 import { urai } from "@/lib/pemeliharaan";
 import { batasSelesai, fmtMenit, fmtRp, fmtTgl, menitTanggap, namaJadwal, PRIORITAS_WHO, statusTempo, TAHAP_PERBAIKAN, TARGET_TANGGAP_MENIT, tahapPerbaikan } from "@/lib/imms";
 import { wewenang } from "@/lib/role";
+import { statusUsulan } from "@/lib/perintah-batal";
 import { NAMA_UKUR, UKUR_BAKU, type BarisUkur } from "@/lib/batas-ukur";
 import { cocokkanTemplate, kuantBaris } from "@/lib/lembar-kerja";
 import { FormAksi } from "@/components/imms/form-aksi";
@@ -31,7 +32,7 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
   if (s?.user.peran === "Viewer" && s.user.unitKerjaId && w.alat && s.user.unitKerjaId !== w.alat.unitKerjaId) notFound();
   const teknisi = cukup(s?.user.peran, "Operator"), admin = cukup(s?.user.peran, "Admin"), pimpinan = await wewenang(s?.user.id, "usulan");
   const tutup = w.status === "Selesai" || w.status === "Batal";
-  const tahap = tahapPerbaikan(w);
+  const tahap = tahapPerbaikan(w), usulan = statusUsulan(w);
   const lapor = w.permintaan?.createdAt ?? w.createdAt, batas = batasSelesai(lapor, w.prioritas);
   const tanggap = menitTanggap({ lapor, analisis: w.analisisPada }), tempo = statusTempo(w);
   const lk = w.lembar ? (JSON.parse(w.lembar.data) as { emas?: Inspeksi & { sebab?: string[] }; kuantitatif?: BarisUkur[] }) : null;
@@ -79,9 +80,9 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
               <dl>{baris("Analisis", w.analisis)}{baris("Dikerjakan oleh", w.pelaksana === "Pihak Ketiga" ? "Pihak ketiga (diawasi tenaga elektromedis internal)" : "Tenaga elektromedis internal")}{baris("Perlu suku cadang", w.perluSukuCadang ? "Ya" : "Tidak")}</dl>
               {w.usulanStatus && (
                 <div className="mt-2 rounded-2xl p-3" style={{ background: "var(--kaca-kuat)", border: "1px solid var(--garis)" }}>
-                  <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold">Usulan kepada pimpinan <Lencana t={w.usulanStatus} /></div>
+                  <div className="mb-1 flex items-center gap-2 text-[13px] font-semibold">Usulan kepada pimpinan <Lencana t={usulan!} /></div>
                   <dl>{baris("Isi usulan", w.usulan)}{baris("Perkiraan biaya", fmtRp(w.perkiraanBiaya))}{baris("Diajukan", `${w.usulanOleh ?? "—"}, ${fmtTgl(w.usulanPada)}`)}{w.usulanCatatan && baris("Keputusan", w.usulanCatatan)}</dl>
-                  {w.usulanStatus === "Diajukan" && pimpinan.boleh && (
+                  {usulan === "Diajukan" && pimpinan.boleh && (
                     <FormAksi aksi={putusUsulan} sukses="Keputusan tersimpan." className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="id" value={w.id} />
                       <div className="min-w-[220px] flex-1"><label className="lbl" htmlFor="catatan">Catatan pimpinan</label><input id="catatan" name="catatan" className="isian" placeholder="Wajib bila menolak" /></div>
@@ -89,8 +90,8 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
                       <button name="putusan" value="tolak" className="kapsul bahaya" data-aksi="tolak">Tolak</button>
                     </FormAksi>
                   )}
-                  {w.usulanStatus === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan di menu Persetujuan Usulan. Langkah 4 terbuka setelah usulan disetujui.</p>}
-                  {w.usulanStatus === "Diajukan" && pimpinan.pengganti && <p className="redup2 mt-1 text-[12px]">Belum ada akun pimpinan, jadi admin sistem yang memutuskan.</p>}
+                  {usulan === "Diajukan" && !pimpinan.boleh && <p className="redup2 mt-1 text-[12px]">Menunggu keputusan pimpinan di menu Persetujuan Usulan. Langkah 4 terbuka setelah usulan disetujui.</p>}
+                  {usulan === "Diajukan" && pimpinan.pengganti && <p className="redup2 mt-1 text-[12px]">Belum ada akun pimpinan, jadi admin sistem yang memutuskan.</p>}
                 </div>
               )}
             </section>
