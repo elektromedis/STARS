@@ -34,6 +34,11 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2027-01-02",
+    bab: ["lapor"],
+    ubah: ["Tombol Lapor manual di hasil Scan QR tidak lagi bertanya bila Anda sudah di halaman Lapor kerusakan. Memuat ulang halaman tepat sesudah membuka pemindai kini ikut ditanya."],
+  },
+  {
+    tanggal: "2027-01-02",
     bab: ["perbaikan", "inventaris", "laporan", "akun"],
     ubah: [
       "Halaman perintah kerja yang batal tidak lagi menulis downtime masih berjalan. Downtime-nya kini tertulis Tidak dihitung (batal), sama dengan hitungan di Beranda dan Laporan & Indikator. Angka indikator tidak berubah.",
@@ -300,7 +305,7 @@ export const BAB: Bab[] = [
         "Simpan nomor laporan yang muncul. PDF laporan terunduh sendiri, dan salinannya bisa dikirim lewat WhatsApp.",
       ] },
     ],
-    catatan: ["Tulisan terlalu kecil? Perbesar teks di Aksesibilitas. Seluruh formulir ikut membesar.", "Hak pelapor tanpa akun: melapor, menerima nomor laporan dan PDF, serta melihat status laporannya di perangkat yang sama. Nama dan kontak hanya untuk menangani laporan.", "Batas wewenang pelapor tanpa akun: tidak bisa mengubah data alat atau status laporan, tidak melihat laporan orang lain, dan tidak memperbaiki atau memindahkan alat.", "Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, EMAS tidak bertanya lagi.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
+    catatan: ["Tulisan terlalu kecil? Perbesar teks di Aksesibilitas. Seluruh formulir ikut membesar.", "Hak pelapor tanpa akun: melapor, menerima nomor laporan dan PDF, serta melihat status laporannya di perangkat yang sama. Nama dan kontak hanya untuk menangani laporan.", "Batas wewenang pelapor tanpa akun: tidak bisa mengubah data alat atau status laporan, tidak melihat laporan orang lain, dan tidak memperbaiki atau memindahkan alat.", "Kerusakan yang membahayakan pasien: hubungi petugas Unit Elektromedik secara langsung. Jangan hanya menunggu balasan di EMAS.", "Bila Anda sudah masuk akun, bilah menu tetap ada di halaman ini.", "Bila Anda sudah mengisi apa pun, termasuk nama, lokasi, foto, atau tanda tangan, EMAS bertanya dulu sebelum halaman ditinggalkan supaya isian tidak hilang tanpa sengaja. Data alat yang terisi sendiri dari QR tidak dihitung. Setelah laporan terkirim, atau bila tujuannya halaman yang sama, EMAS tidak bertanya.", "Tombol Kembali di browser ikut bertanya bila browsernya mendukung. Di sebagian browser, dan bila ditekan dua kali berturut-turut, halaman tetap berpindah.", "Bila gerakan tombol emas mengganggu, hentikan animasi di Aksesibilitas."],
     sumber: ["app/imms/(publik)/lapor/", "app/(sifarmalkes)/lapor/", "app/imms/alat/", "lib/lapor-simpan.ts", "lib/lapor-isian.ts", "lib/lapor-jaga.ts", "lib/pelapor.ts", "lib/wa-ruangan.ts", "lib/wa-ruangan-jenis.ts", "app/api/lapor/wa/"],
   },
   {
