@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import QRCode from "qrcode";
 import { prisma } from "@/lib/prisma";
+import { statusLaporan } from "@/lib/perintah-batal";
 import { auth } from "@/auth";
 import { cukup } from "@/lib/peran";
 import { wewenang } from "@/lib/role";
@@ -41,7 +42,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
         orderBy: [{ tanggalSelesai: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }], take: 200,
         select: { id: true, nomor: true, jenis: true, deskripsi: true, tindakan: true, status: true, ujiFungsi: true, pelaksana: true, biaya: true, createdAt: true, tanggalMulai: true, tanggalSelesai: true, simgpsRecordId: true, teknisi: { select: { nama: true } } },
       },
-      permintaan: { orderBy: { createdAt: "desc" }, take: 30, select: { nomor: true, status: true, prioritas: true, createdAt: true, keluhan: true, perintah: { select: { nomor: true } } } },
+      permintaan: { orderBy: { createdAt: "desc" }, take: 30, select: { nomor: true, status: true, prioritas: true, createdAt: true, keluhan: true, perintah: { select: { nomor: true, status: true } } } },
       jadwal: { where: { aktif: true }, orderBy: { berikutnya: "asc" } },
       kalibrasi: { orderBy: [{ tanggal: "desc" }, { id: "desc" }], take: 30 },
       dokumen: { orderBy: { createdAt: "desc" } },
@@ -322,7 +323,7 @@ export default async function Detail({ params }: { params: Promise<{ kode: strin
               <tr key={p.nomor}>
                 <td className="whitespace-nowrap"><Link className="tautan" href={`/imms/keluhan/${p.nomor}`}>{p.nomor}</Link></td>
                 <td className="max-w-[360px]"><div className="line-clamp-2">{p.keluhan}</div></td>
-                <td><Lencana t={p.prioritas} /></td><td><Lencana t={p.status} /></td>
+                <td><Lencana t={p.prioritas} /></td><td><Lencana t={statusLaporan(p)} /></td>
                 <td>{p.perintah ? <Link className="tautan" href={`/imms/perbaikan/${p.perintah.nomor}`}>{p.perintah.nomor}</Link> : "—"}</td>
                 <td className="redup whitespace-nowrap text-[12px]">{fmtTgl(p.createdAt)}</td>
               </tr>
