@@ -9,6 +9,9 @@ import { AMBANG_EM, fmtTgl, labelInterval, penghitungEm } from "@/lib/imms";
 import { hitungUlangSemua, validasiEm } from "@/app/imms/actions";
 import { Cari, Kartu, Lencana, Tabel, Kosong } from "@/components/imms/ui";
 import { FormAksi, PilihSemua } from "@/components/imms/form-aksi";
+import { SinkronSheet } from "@/components/imms/sinkron-sheet";
+import { bacaPengaturan } from "@/lib/pengaturan";
+import { KUNCI_EM_SHEET } from "@/lib/sinkron-em-sheet";
 
 export default async function NilaiEm({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
   await sesiImms();
@@ -47,6 +50,7 @@ export default async function NilaiEm({ searchParams }: { searchParams: Promise<
         {bisa && <FormAksi id="validasi-em" aksi={validasiEm} sukses="Nilai EM divalidasi." konfirmasi="Validasi nilai EM alat yang dicentang?" className="flex flex-wrap items-center gap-2"><PilihSemua form="validasi-em" nama="rid" /><button className="kapsul utama">Validasi yang dicentang</button></FormAksi>}
         {validator.pengganti && bisa && <span className="redup2 text-[12px]">Belum ada akun kepala instalasi, jadi admin sistem yang memvalidasi.</span>}
       </div>
+      {cukup(s?.user.peran, "Admin") && <SinkronSheet jenis="em" tautan={await bacaPengaturan(KUNCI_EM_SHEET)} ket="Mengambil koreksi F, A, M dari baris berkeputusan Ubah di tab Validasi. Nilai baru tetap harus divalidasi kepala instalasi." />}
       {tampil.length === 0 ? <div className="kaca panel"><Kosong>Tidak ada data.</Kosong></div> : (
         <Tabel>
           <thead><tr>{bisa && <th><span className="sr-only">Pilih</span></th>}<th>Alat</th><th>Unit</th><th>F</th><th>A</th><th>M</th><th>H</th><th>EM</th><th>Inspeksi</th><th>Pemeliharaan</th><th>Validasi</th></tr></thead>

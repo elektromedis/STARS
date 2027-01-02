@@ -34,6 +34,16 @@ export type Bab = {
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
     tanggal: "2027-01-02",
+    bab: ["nilai-em", "cms-pengguna"],
+    ubah: ["Sinkron nilai EM tidak bisa diterapkan dua kali bersamaan, dan alat yang gagal diterapkan kembali ke skor lamanya. Peran Pengguna Tidak Aktif di Google Sheet kini menonaktifkan akun, dan menggantinya dengan peran lain mengaktifkan akun itu lagi."],
+  },
+  {
+    tanggal: "2027-01-02",
+    bab: ["nilai-em", "cms-pengguna"],
+    ubah: ["Koreksi nilai EM dan daftar akun kini bisa diambil dari Google Sheet. Perubahannya diperiksa dulu, baru diterapkan. Nilai EM hasil sinkron tetap harus divalidasi."],
+  },
+  {
+    tanggal: "2027-01-02",
     bab: ["perbaikan", "inventaris", "laporan", "akun"],
     ubah: [
       "Halaman perintah kerja yang batal tidak lagi menulis downtime masih berjalan. Downtime-nya kini tertulis Tidak dihitung (batal), sama dengan hitungan di Beranda dan Laporan & Indikator. Angka indikator tidak berubah.",
@@ -430,6 +440,11 @@ export const BAB: Bab[] = [
         "Centang alat yang nilainya sudah benar, lalu tekan tombol validasi.",
         "Nilai yang berubah lagi harus divalidasi ulang.",
       ] },
+      { judul: "Mengambil koreksi dari Google Sheet (Administrator ke atas)", butir: [
+        "Di menu Nilai EM, buka Sinkron dari Google Sheets. Tautan sheet cukup disimpan sekali.",
+        "Tekan Periksa perubahan. EMAS menampilkan alat yang akan berubah dan baris yang perlu dicek. Belum ada yang tersimpan.",
+        "Bila sudah benar, tekan Terapkan. Nilai baru menunggu validasi Kepala Instalasi.",
+      ] },
       { judul: "Arti nilainya", poin: true, butir: [
         "Kurang dari 12: tidak dijadwalkan.",
         "12 sampai 14: inspeksi setahun sekali.",
@@ -440,9 +455,11 @@ export const BAB: Bab[] = [
     ],
     catatan: [
       "Skor riwayat dihitung dari kerusakan 30 bulan terakhir. Selama catatan EMAS belum mencapai 30 bulan sejak penilaian pertama, dipakai yang lebih tinggi antara hitungan itu dan riwayat awal dari teknisi.",
+      "Dari Google Sheet hanya dipakai baris dengan Keputusan Ubah yang berisi koreksi. Skor yang tidak dikoreksi tetap mengikuti EMAS.",
+      "Penerapan dari Google Sheet hanya bisa berjalan satu per satu. Bila muncul pesan sinkron sedang berjalan, tunggu sebentar lalu tekan Terapkan lagi. Bila penerapan terhenti di tengah, alat yang gagal kembali ke skor lamanya.",
       "Nilai EM dan jadwal dihitung ulang setiap kali perbaikan selesai. Administrator juga bisa menekan Hitung ulang semua.",
     ],
-    sumber: ["app/imms/(app)/nilai-em/", "app/imms/actions.ts", "lib/imms-hitung.ts", "lib/risiko-who.ts", "lib/imms.ts"],
+    sumber: ["app/imms/(app)/nilai-em/", "app/imms/actions.ts", "app/imms/actions-sheet.ts", "components/imms/sinkron-sheet.tsx", "lib/sinkron-em-sheet.ts", "lib/imms-hitung.ts", "lib/risiko-who.ts", "lib/imms.ts"],
   },
   {
     id: "jadwal",
@@ -902,9 +919,14 @@ export const BAB: Bab[] = [
         "Nomor itu terlihat oleh siapa pun yang membuka tombolnya, jadi minta persetujuan pemilik nomor dulu.",
       ] },
       { judul: "Peran dan hak akses", butir: ["Tambah peran baru, lalu nyalakan atau matikan halaman dan tindakan untuk tiap peran."] },
+      { judul: "Mengambil akun dari Google Sheet", butir: [
+        "Di bawah daftar pengguna, buka Sinkron dari Google Sheets. Tautan sheet cukup disimpan sekali.",
+        "Tekan Periksa perubahan, lalu baca akun baru, akun yang berubah, dan baris yang dilewati.",
+        "Bila sudah benar, tekan Terapkan. Akun yang sama juga dipakai di STARS.",
+      ] },
     ],
-    catatan: ["Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],
-    sumber: ["app/imms/(app)/cms/pengguna/", "lib/urut-pengguna.ts", "lib/nama-pengguna.ts"],
+    catatan: ["Sinkron akun tidak berjalan sendiri. Akun administrator tidak dibuat atau diubah dari Google Sheet.", "Isi peran Pengguna Tidak Aktif di Google Sheet untuk menonaktifkan akun. Bila perannya diganti lagi, akun aktif kembali dan kuncian masuknya dibuka. Akun yang dinonaktifkan dari CMS tetap nonaktif.", "Format kolom Sandi sebagai Teks biasa agar angka nol di depan tidak hilang.", "Pendaftar baru disetujui di STARS, menu Admin > CMS Pengguna."],
+    sumber: ["app/imms/(app)/cms/pengguna/", "lib/urut-pengguna.ts", "lib/nama-pengguna.ts", "lib/sinkron-pengguna-sheet.ts"],
   },
 ];
 

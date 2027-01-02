@@ -19,7 +19,7 @@
     "env:siapkan": "node scripts/siapkan-env.js",
     "sync": "tsx --env-file=.env scripts/sinkron.ts",
     "simgps:sync": "tsx --env-file-if-exists=.env scripts/simgps-sync.ts",
-    "test": "tsx --test tests/**/*.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/**/*.test.ts",
     "pedoman:periksa": "node --no-warnings scripts/pedoman-emas.mjs periksa",
     "pedoman:kunci": "node --no-warnings scripts/pedoman-emas.mjs kunci"
   },

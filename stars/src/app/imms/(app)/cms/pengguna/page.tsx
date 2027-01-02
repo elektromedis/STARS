@@ -5,6 +5,9 @@ import { AKSI, MENU_AKSES, bacaSemuaAkses, roleBawaan, semuaRole } from "@/lib/r
 import { PERAN, PERAN_KETERANGAN } from "@/lib/peran";
 import { bacaWaRuangan, ringkasWaUnit } from "@/lib/wa-ruangan";
 import { EditorPengguna } from "./editor-pengguna";
+import { SinkronSheet } from "@/components/imms/sinkron-sheet";
+import { bacaPengaturan } from "@/lib/pengaturan";
+import { KUNCI_PENGGUNA_SHEET } from "@/lib/sinkron-pengguna-sheet";
 
 export const metadata = { title: "CMS Pengguna" };
 export const dynamic = "force-dynamic";
@@ -21,7 +24,7 @@ export default async function HalamanCmsPengguna() {
   const jumlah: Record<string, number> = {};
   for (const p of pengguna) { const r = p.role ?? roleBawaan(p.peran); jumlah[r] = (jumlah[r] ?? 0) + 1; }
   const emas = MENU_AKSES.find((g) => g.grup === "EMAS")?.item ?? [];
-  return (
+  return (<div className="space-y-4">
     <EditorPengguna
       saya={Number(s.user.id)}
       menunggu={menunggu}
@@ -34,5 +37,6 @@ export default async function HalamanCmsPengguna() {
       halaman={[{ href: "/imms", label: "Seluruh EMAS (sakelar utama)" }, ...emas.map((i) => ({ href: i.href, label: i.label.replace(/^EMAS · /, "") }))]}
       tingkatan={PERAN.map((p) => ({ nama: p, ket: PERAN_KETERANGAN[p] }))}
     />
-  );
+    <SinkronSheet jenis="pengguna" tautan={await bacaPengaturan(KUNCI_PENGGUNA_SHEET)} ket="Mengambil akun, peran, unit, dan sandi dari tab Orang. Sheet harus dibatasi untuk Super Admin dan akun layanan. Sandi disimpan sebagai hash. Akun admin tidak diubah dari sini." />
+  </div>);
 }
