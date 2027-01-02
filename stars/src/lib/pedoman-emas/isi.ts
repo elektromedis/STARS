@@ -33,6 +33,15 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
+    tanggal: "2027-01-02",
+    bab: ["perbaikan", "keluhan", "mengenal"],
+    ubah: [
+      "Membatalkan perintah kerja kini ikut menutup usulannya. Usulan itu ditandai Dibatalkan, bukan Ditolak, dan tidak lagi dihitung menunggu persetujuan di Beranda, menu, dan lonceng. Perintah kerja yang sudah dibatalkan sebelumnya ikut benar.",
+      "Alat kembali Beroperasi sesudah perbaikannya dibatalkan atau dihapus, kecuali masih ada perbaikan lain yang terbuka atau kondisinya Rusak Berat atau Afkir. Pesannya muncul sesudah tombol ditekan.",
+      "Laporan yang perbaikannya dibatalkan pindah dari tab Diproses ke tab Selesai / ditolak / batal.",
+    ],
+  },
+  {
     tanggal: "2027-01-01",
     bab: ["daftar-pustaka", "mengenal", "lapor", "notifikasi", "cms-tampilan"],
     ubah: ["Menu baru Daftar Pustaka: peraturan, pedoman, buku, dan artikel yang dipakai EMAS, bagian yang memakainya, dan status tiap peraturan. Bisa dibuka tanpa akun lewat Bantuan.", "Saat teks diperbesar lewat Aksesibilitas, nama menu di bilah ikut membesar dan tetap terbaca utuh. Tombol kecil di tepi kanan, termasuk Kembali ke atas, tidak lagi menutupi tautan Kebijakan Privasi dan Syarat & Ketentuan di kaki halaman.", "Di halaman Lapor, judul, langkah, isian, dan tombol kini membesar dengan perbandingan yang sama saat teks diperbesar, dan tidak ada yang terpotong sampai layar laporan terkirim."],
@@ -195,6 +204,7 @@ export const BAB: Bab[] = [
       { poin: true, butir: [
         "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
         "Di bawah angka ringkasan, tekan Cara menghitung angka ini untuk melihat rumus dan contohnya.",
+        "Kartu laporan di Beranda menyebut jumlah usulan yang menunggu persetujuan. Usulan dari perintah kerja yang sudah dibatalkan tidak dihitung.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
         "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
         "Dasar peraturan dan rujukan EMAS ada di menu Daftar Pustaka.",
@@ -505,7 +515,7 @@ export const BAB: Bab[] = [
     menu: "Perbaikan > Laporan Keluhan",
     buka: "/imms/keluhan",
     siapa: "Semua melihat laporan yang boleh dilihatnya, teknisi menerima atau menolak",
-    isi: "Semua laporan kerusakan, baik dari halaman Lapor Kerusakan maupun yang ditulis di sini. Tersedia tiga tab: Menunggu, Diproses, dan Selesai / ditolak.",
+    isi: "Semua laporan kerusakan, baik dari halaman Lapor Kerusakan maupun yang ditulis di sini. Tersedia tiga tab: Menunggu, Diproses, dan Selesai / ditolak / batal.",
     langkah: [
       { judul: "Melapor dengan akun", butir: [
         "Isi formulir Laporan keluhan baru. Pilih alat dari daftar agar laporan tertaut ke kartunya.",
@@ -517,7 +527,10 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Berkirim pesan", butir: ["Laporan tanpa akun menampilkan peran pelapor dan petugas pendampingnya di belakang nama.", "Buka nomor laporan untuk membaca bukti, berkirim pesan dengan pelapor, dan melihat tanda tangan."] },
     ],
-    catatan: ["Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari."],
+    catatan: [
+      "Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari.",
+      "Laporan yang perintah kerjanya dibatalkan tampil sebagai Dibatalkan di tab Selesai / ditolak / batal.",
+    ],
     sumber: ["app/imms/(app)/keluhan/", "app/imms/actions.ts", "app/api/imms/keluhan/", "components/imms/form-keluhan.tsx", "components/imms/bukti.tsx", "components/imms/daftar-bukti.tsx", "components/imms/hapus-konfirmasi.tsx", "lib/bukti.ts"],
   },
   {
@@ -549,6 +562,8 @@ export const BAB: Bab[] = [
     catatan: [
       "Selama satu unit belum punya Penanggung Jawab Ruangan yang memakai akunnya, Pengguna Ruangan unit itu boleh mewakili.",
       "Hanya Administrator yang bisa membatalkan atau menghapus perintah kerja.",
+      "Saat perintah kerja dibatalkan, usulan yang belum diputuskan ikut ditandai Dibatalkan, bukan Ditolak, dan tidak lagi dihitung menunggu pimpinan.",
+      "Alat yang berhenti karena perbaikan itu kembali Beroperasi bila tidak ada perbaikan lain yang masih terbuka dan kondisinya bukan Rusak Berat atau Afkir. Bila alatnya memang rusak, ubah statusnya di kartu alat.",
     ],
     sumber: ["app/imms/(app)/perbaikan/", "app/imms/(app)/persetujuan/", "app/imms/actions.ts", "app/imms/actions-ttd.ts", "components/imms/panel-ttd.tsx", "components/imms/daftar-wo.tsx", "components/imms/cetak.tsx", "lib/emas-ttd.ts", "lib/lembar-kerja.ts"],
   },

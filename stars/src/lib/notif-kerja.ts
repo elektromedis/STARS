@@ -96,7 +96,7 @@ export async function kirimNotifKerja(kini = new Date()): Promise<number> {
     for (const w of wo) {
       const a = namaAlat(w), u = w.alat?.unitKerja?.nama ? ` · ${w.alat.unitKerja.nama}` : "";
       const jadwal = w.tanggalMulai ? `${tglId(w.tanggalMulai)} ${pukul(w.tanggalMulai)} WIB` : "belum dijadwalkan";
-      if (w.teknisiId && w.status !== "Selesai" && catat(`t:${w.id}:${w.teknisiId}`))
+      if (w.teknisiId && !["Selesai", "Batal"].includes(w.status) && catat(`t:${w.id}:${w.teknisiId}`))
         for (const p of orang(w.teknisiId)) kotak.tambah(p, { judul: "Tugas baru untuk Anda", isi: `${w.nomor} ${w.jenis}: ${a}${u} — ${jadwal}` });
       if (w.status === "Selesai" && catat(`s:${w.id}`)) {
         const isi = `${w.nomor}: ${a}${u}${w.tindakan ? ` — ${w.tindakan.slice(0, 120)}` : ""}. Mohon konfirmasi alat sudah berfungsi${emas ? `: ${dasar}/penilaian` : dasar ? `: ${dasar}/imms/penilaian` : " di STARS"}`;

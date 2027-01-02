@@ -11,6 +11,7 @@ import { bolehAksi, wewenang, type KodeAksi } from "@/lib/role";
 import { kesimpulanInspeksi, putuskanBaris, type BarisUkur } from "@/lib/batas-ukur";
 import { kabariSetelahSimpan } from "@/lib/notif-laporan";
 import { ramah, type HasilAksi } from "@/lib/aksi-ramah";
+import { batalkanWo } from "@/lib/perintah-batal";
 
 /** Sakelar izin peran (Admin → User System); melempar galat yang ditampilkan halaman "Perubahan tidak tersimpan". */
 async function wajib(s: { user: { id?: string | null } }, a: KodeAksi) { if (!(await bolehAksi(s.user.id, a))) throw new Error("Peran Anda tidak diizinkan untuk aksi ini (atur di Admin → User System)."); }
@@ -280,7 +281,7 @@ async function putuskanUsulan(f: FormData, setuju: boolean) {
   const s = await sesiImms("Operator");
   const ket = await wajibJabatan(s, "usulan");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
-  if (!wo || wo.usulanStatus !== "Diajukan") throw new Error("Usulan tidak menunggu persetujuan");
+  if (!wo || wo.usulanStatus !== "Diajukan" || wo.status === "Batal") throw new Error("Usulan tidak menunggu persetujuan");
   const catatan = teks(f, "catatan", 1000);
   if (!setuju && catatan.length < 3) throw new Error("Tuliskan alasan penolakan.");
   await prisma.perintahKerja.update({ where: { id: wo.id }, data: { usulanStatus: setuju ? "Disetujui" : "Ditolak", usulanDiputuskanOleh: s.user.nama, usulanDiputuskanPada: new Date(), usulanCatatan: `${catatan || (setuju ? "Disetujui" : "")} — ${s.user.nama}, ${new Date().toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}` } });
@@ -293,6 +294,7 @@ export async function mulaiPerbaikan(f: FormData): Promise<HasilAksi> { return r
   await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo) throw new Error("Tidak ditemukan");
+  if (wo.status === "Batal") throw new Error("Perintah kerja sudah dibatalkan");
   if (wo.usulanStatus === "Diajukan" || wo.usulanStatus === "Ditolak") throw new Error("Usulan belum disetujui pimpinan.");
   await prisma.perintahKerja.update({ where: { id: wo.id }, data: { status: "Dikerjakan", tanggalMulai: wo.tanggalMulai ?? new Date(), tanggapanPada: wo.tanggapanPada ?? new Date() } });
   await audit("IMMS: perbaikan dimulai", { email: s.user.email, objek: wo.nomor });
@@ -304,6 +306,7 @@ export async function selesaikanPerbaikan(f: FormData): Promise<HasilAksi> { ret
   await wajib(s, "proses");
   const wo = await prisma.perintahKerja.findUnique({ where: { id: id(f) } });
   if (!wo || wo.jenis !== "Korektif") throw new Error("Perintah kerja tidak sah");
+  if (wo.status === "Batal") throw new Error("Perintah kerja sudah dibatalkan");
   if (!wo.tanggalMulai) throw new Error("Perbaikan belum dimulai.");
   const tindakan = teks(f, "tindakan");
   if (tindakan.length < 5) throw new Error("Isi laporan hasil perbaikan.");
@@ -320,9 +323,12 @@ export async function selesaikanPerbaikan(f: FormData): Promise<HasilAksi> { ret
 
 export async function batalkanPerintah(f: FormData): Promise<HasilAksi> { return ramah(async () => {
   const s = await sesiImms("Admin");
-  const wo = await prisma.perintahKerja.update({ where: { id: id(f) }, data: { status: "Batal", tindakan: teks(f, "alasan") || "Dibatalkan" } });
-  await audit("IMMS: perintah kerja dibatalkan", { email: s.user.email, objek: wo.nomor });
-  segar("/imms/perbaikan", `/imms/perbaikan/${wo.nomor}`);
+  const wo = await batalkanWo(id(f), teks(f, "alasan"));
+  if ("error" in wo) throw new Error(wo.error);
+  await audit("IMMS: perintah kerja dibatalkan", { email: s.user.email, objek: wo.nomor, detail: wo.pulih ? "alat kembali beroperasi" : null });
+  segar("/imms/perbaikan", "/imms/persetujuan", "/imms/keluhan", "/imms/inventaris", `/imms/perbaikan/${wo.nomor}`);
+  if (wo.pulih) return { info: "Perintah kerja dibatalkan. Status alat kembali Beroperasi. Ubah di kartu alat bila alatnya memang rusak." };
+  if (wo.alat === "Tidak beroperasi") return { info: "Perintah kerja dibatalkan. Status alat tetap Tidak beroperasi. Periksa di kartu alat." };
 }); }
 
 /* ───────── Usulan penghapusan alat (naskah F01, pengelola aset) ───────── */

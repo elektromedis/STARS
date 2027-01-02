@@ -4,6 +4,7 @@
  */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
+import { LAPORAN_BATAL } from "./perintah-batal";
 import { whereLingkup } from "./lingkup-alat";
 import { statusKalibrasi } from "./kalibrasi";
 import { fmtTgl, labelKegiatan } from "./imms";
@@ -57,7 +58,7 @@ async function detail(akses: AksesAllies, teks: string): Promise<HasilBaca> {
   if (!c.pasti) return { judul: c.total ? `Ada ${c.total} alat yang cocok` : "Alat tidak ditemukan di data yang boleh Anda lihat", total: c.total, baris: c.alat.map(barisAlat) };
   const x = c.alat[0];
   const [wr, wo, jadwal, em, kal] = await Promise.all([
-    akses.data.laporan ? prisma.permintaanKerja.findMany({ where: { alatId: x.id, status: { in: TERBUKA_WR } }, orderBy: { createdAt: "desc" }, take: 3, select: { nomor: true, status: true, prioritas: true, createdAt: true } }) : [],
+    akses.data.laporan ? prisma.permintaanKerja.findMany({ where: { alatId: x.id, status: { in: TERBUKA_WR }, NOT: LAPORAN_BATAL }, orderBy: { createdAt: "desc" }, take: 3, select: { nomor: true, status: true, prioritas: true, createdAt: true } }) : [],
     akses.data.tugas ? prisma.perintahKerja.findMany({ where: { alatId: x.id }, orderBy: { createdAt: "desc" }, take: 3, select: { nomor: true, jenis: true, status: true, createdAt: true, tanggalSelesai: true } }) : [],
     akses.data.jadwal ? prisma.jadwalPreventif.findMany({ where: { alatId: x.id, aktif: true }, orderBy: { berikutnya: "asc" }, take: 3, select: { jenisKegiatan: true, berikutnya: true, divalidasiPada: true } }) : [],
     akses.data.em ? prisma.riwayatEm.findFirst({ where: { alatId: x.id }, orderBy: { id: "desc" }, select: { total: true, waktu: true, divalidasiPada: true } }) : null,
@@ -90,7 +91,7 @@ async function jadwal(akses: AksesAllies, hari: number): Promise<HasilBaca> {
 
 async function laporan(akses: AksesAllies, kata: string): Promise<HasilBaca> {
   const nomor = /^WR-/i.test(kata) ? kata.toUpperCase() : null;
-  const where: Prisma.PermintaanKerjaWhereInput = { AND: [await whereLaporan(akses), nomor ? { nomor } : { status: { in: TERBUKA_WR } }, !nomor && kata ? { OR: [{ namaAlat: { contains: kata } }, { unitKerja: { nama: { contains: kata } } }] } : {}] };
+  const where: Prisma.PermintaanKerjaWhereInput = { AND: [await whereLaporan(akses), nomor ? { nomor } : { status: { in: TERBUKA_WR }, NOT: LAPORAN_BATAL }, !nomor && kata ? { OR: [{ namaAlat: { contains: kata } }, { unitKerja: { nama: { contains: kata } } }] } : {}] };
   const [total, isi] = await Promise.all([prisma.permintaanKerja.count({ where }), prisma.permintaanKerja.findMany({ where, orderBy: { createdAt: "desc" }, take: 40, select: { nomor: true, namaAlat: true, status: true, prioritas: true, createdAt: true, alat: { select: { kode: true } }, unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true, status: true } } } })]);
   const bobot = ["Darurat", "Tinggi", "Normal", "Rendah"];
   isi.sort((a, b) => bobot.indexOf(a.prioritas) - bobot.indexOf(b.prioritas) || +a.createdAt - +b.createdAt);

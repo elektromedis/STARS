@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { sesiApi } from "@/lib/sesi";
 import { audit, ipDari } from "@/lib/audit";
 import { bolehAksi } from "@/lib/role";
+import { batalkanWo } from "@/lib/perintah-batal";
 import {
   JENIS_PERINTAH, PRIORITAS, STATUS_PERINTAH, STATUS_PERMINTAAN, nomorBerikut,
 } from "@/lib/pemeliharaan";
@@ -107,6 +108,8 @@ export async function ubahPerintah(_prev: StatusAksi, fd: FormData): Promise<Sta
   const mulai = d.status === "Dikerjakan" && !wo.tanggalMulai ? new Date() : wo.tanggalMulai;
   const selesai = d.status === "Selesai" ? (wo.tanggalSelesai ?? new Date()) : d.status === "Terbuka" || d.status === "Dikerjakan" ? null : wo.tanggalSelesai;
 
+  // Pembatalan lewat jalur yang sama dengan EMAS: alat kembali beroperasi bila aman, usulan tidak lagi menunggu.
+  if (d.status === "Batal" && ["Terbuka", "Dikerjakan"].includes(wo.status)) { const h = await batalkanWo(wo.id, d.tindakan ?? wo.tindakan ?? ""); if ("error" in h) return { error: `${h.error}.` }; }
   await prisma.perintahKerja.update({
     where: { id: d.id },
     data: {
