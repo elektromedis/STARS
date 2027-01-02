@@ -3,6 +3,7 @@
  * dengan aturan yang bisa dijelaskan (setiap skor disertai alasannya). Data pelapor/pribadi tidak pernah dibaca.
  */
 import { prisma } from "./prisma";
+import { LAPORAN_BATAL } from "./perintah-batal";
 import { statusKalibrasi, type StatusKalibrasi } from "./kalibrasi";
 import { cariPengetahuan } from "./pengetahuan";
 import type { DrafTampil } from "./allies-draf-jenis";
@@ -33,7 +34,7 @@ export async function analisaSemua(unitId?: number | null): Promise<AnalisaAlat[
     prisma.perintahKerja.groupBy({ by: ["alatId"], where: { alatId: { not: null }, status: { not: "Batal" }, alat: whereAlat }, _sum: { biaya: true } }),
     prisma.perintahKerja.groupBy({ by: ["alatId"], where: { alatId: { not: null }, jenis: "Korektif", status: { not: "Batal" }, createdAt: { gte: setahun }, alat: whereAlat }, _count: { _all: true } }),
     prisma.perintahKerja.groupBy({ by: ["alatId"], where: { alatId: { not: null }, status: { in: ["Terbuka", "Dikerjakan"] }, alat: whereAlat }, _count: { _all: true } }),
-    prisma.permintaanKerja.groupBy({ by: ["alatId"], where: { alatId: { not: null }, status: { in: ["Baru", "Ditinjau", "Diproses"] }, alat: whereAlat }, _count: { _all: true } }),
+    prisma.permintaanKerja.groupBy({ by: ["alatId"], where: { alatId: { not: null }, status: { in: ["Baru", "Ditinjau", "Diproses"] }, NOT: LAPORAN_BATAL, alat: whereAlat }, _count: { _all: true } }),
     prisma.kalibrasi.findMany({ where: { alat: whereAlat }, orderBy: [{ tanggal: "desc" }, { id: "desc" }], select: { alatId: true, laik: true, berlakuSampai: true } }),
     prisma.dokumenAlat.groupBy({ by: ["alatId"], where: { jenis: { in: PENERIMAAN }, alat: whereAlat }, _count: { _all: true } }),
     prisma.jadwalPreventif.findMany({ where: { aktif: true, alat: whereAlat }, select: { alatId: true, berikutnya: true } }),
