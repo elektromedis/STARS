@@ -9,6 +9,7 @@ import { cukup } from "@/lib/peran";
 import { unitTerkunci } from "@/lib/akses";
 import { audit, ipDari } from "@/lib/audit";
 import { buatTte } from "@/lib/tte";
+import { angkaNip } from "@/lib/nip";
 import { URUTAN_KIR, JUDUL_KIR, dataKir, nomorKir, type PeranKir } from "@/lib/kir";
 
 const balik = (q: string, unit = ""): never => redirect(`/admin/kir?${unit ? `unit=${encodeURIComponent(unit)}&` : ""}${q}`);
@@ -31,7 +32,7 @@ export async function tandatanganiKir(fd: FormData) {
   const i = URUTAN_KIR.indexOf(peran);
   if (ada.some((t) => t.peran === peran)) return balik("error=" + encodeURIComponent(`${JUDUL_KIR[peran]} sudah menandatangani.`), unit);
   if (i > 0 && !ada.some((t) => t.peran === URUTAN_KIR[i - 1])) return balik("error=" + encodeURIComponent(`Tunggu TTE ${JUDUL_KIR[URUTAN_KIR[i - 1]]} terlebih dahulu.`), unit);
-  const nip = String(fd.get("nip") ?? "").replace(/\D/g, "").slice(0, 18);
+  const nip = angkaNip(fd.get("nip"));
   const ip = ipDari(await headers());
   await buatTte({ nomor, peran, nama: String(fd.get("nama") ?? "").trim().slice(0, 120) || s.user.name || s.user.email || "Petugas", identitas: nip ? `NIP. ${nip}` : null, ip });
   await audit("kir.tte", { email: s.user.email, ip, objek: nomor, detail: peran });

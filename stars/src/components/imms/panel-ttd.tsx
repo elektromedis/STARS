@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { cukup } from "@/lib/peran";
 import { bolehTtdPj } from "@/lib/emas-ttd";
+import { NIP_KETIK } from "@/lib/nip";
 import { ttdPenanggungJawabEmas, ttdTeknisiEmas } from "@/app/imms/actions-ttd";
 import { FormAksi } from "@/components/imms/form-aksi";
 
@@ -40,7 +41,7 @@ export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: {
             <FormAksi aksi={ttdTeknisiEmas} sukses="Tanda tangan tersimpan." className="cetak-sembunyi mt-2 flex flex-wrap items-end gap-2">
               <input type="hidden" name="nomor" value={nomor} />
               <div className="min-w-[180px] flex-1"><label className="lbl" htmlFor="ttd-tek-nama">Nama</label><input id="ttd-tek-nama" name="nama" className="isian" maxLength={120} defaultValue={pengguna?.nama ?? ""} required /></div>
-              <div className="w-44"><label className="lbl" htmlFor="ttd-tek-nip">NIP (opsional)</label><input id="ttd-tek-nip" name="nip" className="isian" inputMode="numeric" maxLength={24} /></div>
+              <div className="w-44"><label className="lbl" htmlFor="ttd-tek-nip">NIP (opsional)</label><input id="ttd-tek-nip" name="nip" className="isian" inputMode="numeric" maxLength={NIP_KETIK} /></div>
               <button className="kapsul utama">Tandatangani (QR)</button>
             </FormAksi>
           )}
@@ -51,7 +52,7 @@ export async function PanelTtd({ nomor, pengguna }: { nomor: string; pengguna: {
               <input type="hidden" name="nomor" value={nomor} />
               <div><label className="lbl" htmlFor="ttd-pj-nama">Nama lengkap</label><input id="ttd-pj-nama" name="nama" className="isian" minLength={3} maxLength={120} defaultValue={wr.alat?.penanggungJawab ?? ""} required /></div>
               <div><label className="lbl" htmlFor="ttd-pj-jabatan">Jabatan</label><input id="ttd-pj-jabatan" name="jabatan" className="isian" maxLength={80} defaultValue="Kepala Ruangan" /></div>
-              <div><label className="lbl" htmlFor="ttd-pj-nip">NIP (opsional)</label><input id="ttd-pj-nip" name="nip" className="isian" inputMode="numeric" maxLength={24} /></div>
+              <div><label className="lbl" htmlFor="ttd-pj-nip">NIP (opsional)</label><input id="ttd-pj-nip" name="nip" className="isian" inputMode="numeric" maxLength={NIP_KETIK} /></div>
               <button className="kapsul utama">Setujui hasil (QR)</button>
             </FormAksi>
           )}

@@ -239,7 +239,10 @@ export function laporanKerusakanPdf(l: DataPdfWr): Buffer {
     doc.text(nama.slice(0, 2), tx, y + 20);
     let ty = y + 20 + Math.min(2, nama.length) * 3.4;
     doc.setFont("helvetica", "normal").setFontSize(6.8).setTextColor(80);
-    if (t.jabatan) { const j = (doc.splitTextToSize(t.jabatan, lb) as string[]).slice(0, 2); doc.text(j, tx, ty); ty += j.length * 3; }
+    // NIP di barisnya sendiri dan dikecilkan bila perlu, supaya 25 angka pegawai BLUD tidak terpotong.
+    const [jabatan, nip] = (t.jabatan ?? "").split(" · NIP ");
+    if (jabatan) { const j = (doc.splitTextToSize(jabatan, lb) as string[]).slice(0, 2); doc.text(j, tx, ty); ty += j.length * 3; }
+    if (nip) { const teks = `NIP ${nip}`; doc.setFontSize(Math.min(6.8, (6.8 * lb) / doc.getTextWidth(teks))).text(teks, tx, ty).setFontSize(6.8); ty += 3; }
     doc.text(tgl(t.waktu), tx, ty + 0.5);
     doc.setFontSize(6).setTextColor(120).text(`ID ${t.token.slice(0, 10)}…`, tx, ty + 3.8);
     doc.setFontSize(6.2).setTextColor(110).text("Pindai QR untuk memeriksa keaslian", x + lk / 2, y + 48, { align: "center" });

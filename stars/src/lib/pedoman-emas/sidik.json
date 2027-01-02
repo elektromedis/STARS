@@ -1,10 +1,10 @@
 {
- "riwayat": 24,
+ "riwayat": 25,
  "bab": {
-  "akun": "f327afee68bd1d8e",
+  "akun": "290744af966f7cd3",
   "allies": "d2c22aa94ae45140",
   "audit-sinkron": "b12130d8c4e8908e",
-  "cms-pengguna": "b3eaadfbd832cb39",
+  "cms-pengguna": "e4c5dab88c5183da",
   "cms-tampilan": "03f33fcb8a218363",
   "daftar-pustaka": "4810294194977f0a",
   "data-alat": "4e8a8b850e3f80c9",
@@ -19,15 +19,15 @@
   "lacak": "f6c48c199f4df2f1",
   "lapor": "6776b3acb2e460e9",
   "laporan": "6a1277671ebeac77",
-  "masuk": "e90f17ef45e79fcf",
-  "mengenal": "78fe4229d4dbe441",
+  "masuk": "d9b2307365e3b6c4",
+  "mengenal": "760b9d3412566ad7",
   "nilai-em": "facafd9951359516",
   "nomenklatur": "2a4445902de1e445",
   "notifikasi": "b8abcb67bdc89f3d",
   "penghapusan": "c10ad13db3c471ef",
   "penilaian": "759f0a6f09daf4de",
   "peran": "cb68b575807b6476",
-  "perbaikan": "dfa57f94b07f96ae",
+  "perbaikan": "4eca6480c2dc7e00",
   "permintaan-alat": "49c6e318fde0d013",
   "presentasi": "c608ff5747ac7243",
   "promotif": "5a75a043daa22f6a",
@@ -116,7 +116,7 @@
   "app/imms/(publik)/verifikasi/page.tsx": "db9bcb0a3b23185e",
   "app/imms/actions-promotif.ts": "d2c22165dd1a1957",
   "app/imms/actions-trilux.ts": "7d4cc21fe494d7e5",
-  "app/imms/actions-ttd.ts": "5a82711796c1b8f1",
+  "app/imms/actions-ttd.ts": "d8b5162b3ace22d1",
   "app/imms/actions.ts": "eca1dfa8098740a1",
   "app/imms/alat/route.ts": "88144de12be60ecb",
   "app/imms/daftar/page.tsx": "cfccf27c9466fd50",
@@ -129,7 +129,7 @@
   "app/imms/tamu/route.ts": "3e6280f1ee32535f",
   "app/riwayat/page.tsx": "93a55f62d177667b",
   "app/riwayat/riwayat-klien.tsx": "3040e5a6b261f57d",
-  "components/allies/asisten.tsx": "c44e24ae3b1a6cf2",
+  "components/allies/asisten.tsx": "e0c77dfff6572427",
   "components/allies/denyut.ts": "0b3386e467b91d04",
   "components/allies/diagram-siklus.tsx": "ef1020e145354f94",
   "components/allies/form-keluar.tsx": "38e6eb4919416926",
@@ -158,8 +158,8 @@
   "components/imms/baru/gerak.ts": "0f5e003101bd05da",
   "components/imms/baru/isi.ts": "886bfe7fd671bb88",
   "components/imms/baru/kerangka.tsx": "78797445c87a3830",
-  "components/imms/baru/menu-atas.tsx": "85bae322ef42433a",
-  "components/imms/baru/menu-etalase.tsx": "cf8ee1c6d83b5008",
+  "components/imms/baru/menu-atas.tsx": "94f19bda3cefcf3a",
+  "components/imms/baru/menu-etalase.tsx": "ed2669de704bd785",
   "components/imms/baru/menu-konteks.tsx": "0fb82c1ca3069c93",
   "components/imms/baru/model-monitor.js": "0602fe87bb31ecf8",
   "components/imms/baru/pemasang.tsx": "753824a696fcbbf5",
@@ -184,15 +184,15 @@
   "components/imms/masuk/form-daftar.tsx": "c980ddc7ca68658c",
   "components/imms/masuk/form-masuk.tsx": "a29cc7c6504928c3",
   "components/imms/masuk/kolom.tsx": "b8867bc1632b5e8d",
-  "components/imms/merek.tsx": "a8f8f8d9cabecebe",
+  "components/imms/merek.tsx": "708e456c23fe70d4",
   "components/imms/nav-publik-hp.tsx": "952d8d0657f046e0",
   "components/imms/notifikasi.tsx": "48ff2b8235644957",
   "components/imms/pakai-kabar.ts": "ced737e48b346c9e",
-  "components/imms/panel-ttd.tsx": "d579200aa9125f9a",
+  "components/imms/panel-ttd.tsx": "b61b8182f2fd5fbe",
   "components/imms/pindai-kamera.tsx": "b1518f81133a3e55",
   "components/imms/profil/dokumen-profil.tsx": "0d8914c34d7659f7",
   "components/imms/profil/foto.ts": "a683e3513c71f5bb",
-  "components/imms/profil/isian.tsx": "b16e75d32fe9cf7a",
+  "components/imms/profil/isian.tsx": "53206168f4d641ae",
   "components/imms/profil/profil-saya.tsx": "b4fc22085e79c818",
   "components/imms/profil/slide-profil.tsx": "d72fe526eb5a3ed5",
   "components/imms/rumus.tsx": "39d66e5f58c43eed",
@@ -228,6 +228,7 @@
   "lib/lingkup-alat.ts": "b1fd7a0bae7d038b",
   "lib/masuk-google.ts": "11a87c44e279d383",
   "lib/nama-pengguna.ts": "c43b41999318d64c",
+  "lib/nip.ts": "71ba346b5eb16235",
   "lib/nomenklatur-sheet.ts": "525ecc945e967e09",
   "lib/notif-laporan.ts": "d6aadfe313d6a724",
   "lib/padanan-nomenklatur.ts": "07195318039605e8",
@@ -238,7 +239,7 @@
   "lib/presentasi-berkas.ts": "5319c3f5a14503df",
   "lib/presentasi-server.ts": "20215d61e586b2b1",
   "lib/profil-server.ts": "034da79cac4e7dcd",
-  "lib/profil.ts": "ef05a66358cee9c2",
+  "lib/profil.ts": "e4ab9d25ec7890d0",
   "lib/promotif.ts": "5262a1df6d923035",
   "lib/risiko-who.ts": "2c3dd526dca2879b",
   "lib/role-daftar.ts": "e30bc9abd9954984",
@@ -329,10 +330,6 @@
    "sidik": "d2c22165dd1a1957",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
   },
-  "app/imms/actions-ttd.ts": {
-   "sidik": "5a82711796c1b8f1",
-   "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
-  },
   "app/imms/ganti-sandi/form.tsx": {
    "sidik": "4774597e6f057279",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
@@ -340,6 +337,10 @@
   "app/imms/login/page.tsx": {
    "sidik": "4315c3e7b2817e5b",
    "alasan": "Hanya akses baca akun dosen; dijelaskan di bab dosen"
+  },
+  "components/allies/asisten.tsx": {
+   "sidik": "e0c77dfff6572427",
+   "alasan": "Hanya nama kelas gaya logo yang diganti; cara memakai ALLIES tetap."
   },
   "components/imms/baru/kerangka.tsx": {
    "sidik": "78797445c87a3830",
@@ -363,10 +364,6 @@
   },
   "components/imms/lembar-inspeksi.tsx": {
    "sidik": "fd682bb0b1ad7c6f",
-   "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
-  },
-  "components/imms/panel-ttd.tsx": {
-   "sidik": "d579200aa9125f9a",
    "alasan": "PR 49: langkahnya sama, notifikasinya dijelaskan di bab notifikasi"
   },
   "components/imms/profil/dokumen-profil.tsx": {

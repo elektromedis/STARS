@@ -72,7 +72,7 @@ export function AsistenAllies() {
   const [kenal, setKenal] = useState(true);
   const [tanpaRumah, setTanpaRumah] = useState(false);
   // Di logo, ALLIES menjadi intinya: kotaknya sebesar logo asli di kepala itu (--al-l). Di samping logo gambar dari CMS ia membawa atomnya sendiri.
-  const lebarLogo = useMemo(() => (!rumah ? 30 : rumah.nextElementSibling?.querySelector("img:not(.mk-rs)") ? 22 : parseFloat(getComputedStyle(rumah).getPropertyValue("--al-l")) || 22), [rumah]);
+  const lebarLogo = useMemo(() => (!rumah ? 30 : rumah.nextElementSibling?.querySelector("img:not(.merek-rs)") ? 22 : parseFloat(getComputedStyle(rumah).getPropertyValue("--al-l")) || 22), [rumah]);
   const [sorot, setSorot] = useState(false);
   const wadah = useRef<HTMLDivElement>(null), tokoh = useRef<HTMLSpanElement>(null), asal = useRef<Kotak | null>(null), abaikanKlik = useRef(false), panel = useRef<HTMLElement>(null), fokusPindah = useRef<".al-bebas" | ".al-rumah-tombol" | null>(null);
   const tempat: Tempat | null = !diEmas ? null : !buka ? (letak ? "bebas" : "rumah") : sibuk ? "status" : pesan.length ? "kepala" : "sambut";

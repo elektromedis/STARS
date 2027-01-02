@@ -37,7 +37,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 .eb-lonceng > div > button { width: 44px; height: 44px; justify-content: center; }
 .eb-lonceng .emas-titik { top: 4px; right: 3px; background: #c8321f; }
 .imms.imms[data-baru] .emas-panel-notif { top: 48px; background: var(--muka); border: 1px solid var(--garis); box-shadow: 0 24px 60px -24px rgba(4, 24, 28, .5); }
-.eb-garis2 { display: none; position: relative; }
+.eb-garis2, .eb-masuk { display: none; } .eb-garis2 { position: relative; }
 .eb-garis2 i { position: absolute; left: 13px; width: 18px; height: 1.8px; border-radius: 2px; background: currentColor; transition: transform .32s var(--halus); }
 .eb-garis2 i:first-child { transform: translateY(-3.5px); } .eb-garis2 i:last-child { transform: translateY(3.5px); }
 .eb-garis2[aria-expanded="true"] i:first-child { transform: rotate(45deg); } .eb-garis2[aria-expanded="true"] i:last-child { transform: rotate(-45deg); }
@@ -90,7 +90,7 @@ html.dark .imms[data-baru] { --aksen: #3d73ff; --aksen-lembut: rgba(61, 115, 255
 
 @media (max-width: 1023px) { .eb-utama :is(button, a) { padding: 0 9px; } }
 @media (max-width: 833px) {
-  .eb-utama, .eb-orang { display: none; } .eb-garis2 { display: grid; } .eb-bar { padding-inline: 14px 6px; gap: 0; }
+  .eb-utama, .eb-orang { display: none; } .eb-garis2, .eb-masuk { display: grid; } .eb-bar { padding-inline: 14px 6px; gap: 0; }
   .eb-panel { height: 100dvh; } .eb-panel-isi { padding: 14px 30px calc(60px + env(safe-area-inset-bottom)); display: block; }
   .eb-panel .besar li > :is(a, button), .eb-panel .besar form > button, .eb-panel ul.besar li > :is(a, button) { font-size: 25px; min-height: 50px; width: 100%; }
   .eb-panel .kecil li > :is(a, button) { font-size: 17px; min-height: 44px; width: 100%; } .eb-panel-isi > * + * { margin-top: 24px; } .eb-panel ul.dua { columns: 1; }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Menu, Moon, ScanQrCode, Search, Sun, UserRound, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, LogIn, Menu, Moon, ScanQrCode, Search, Sun, UserRound, X } from "lucide-react";
 import { keluarImms as keluar } from "@/app/imms/actions";
 import { atau, TEKS_BAWAAN, urlMedia } from "@/lib/emas-cms";
 import { KUNCI_TAMPILAN } from "@/lib/tampilan-skrip";
@@ -154,6 +154,8 @@ export function MenuEtalase({ grup, publik, masuk = false, nama, peran, menunggu
           <button type="button" className="et-ikon et-hanya-lebar" onClick={gantiTema} aria-label={gelap ? "Mode terang" : "Mode gelap"}>{gelap ? <Sun aria-hidden /> : <Moon aria-hidden />}</button>
           {!publik && <span className="et-ikon et-lonceng"><Lonceng /></span>}
           <button type="button" className="et-ikon et-hanya-lebar" {...tombol("akun")} onPointerEnter={hover("akun")} aria-label={publik ? "Akun dan alat bantu" : `Akun ${nama}`}><UserRound aria-hidden /></button>
+          {/* Pengunjung di HP: langsung ke halaman Masuk. Di layar lebar sudah ada tulisan "Masuk petugas"; setelah masuk, Akun Saya ada di bilah bawah. */}
+          {publik && !masuk && <a href="/imms/login" className="et-ikon et-hanya-hp" aria-label="Masuk petugas" title="Masuk petugas"><LogIn aria-hidden /></a>}
           <button type="button" className="et-ikon et-hanya-hp" aria-expanded={buka} aria-controls="et-panel" aria-label={buka ? "Tutup menu" : "Buka menu"} onClick={(e) => (buka ? tutup() : tampil("hp", e.currentTarget))}>{buka ? <X aria-hidden /> : <Menu aria-hidden />}</button>
         </div>
         <div className="et-panel" id="et-panel" inert={!buka}><div key={String(apa)}>{isi()}</div></div>

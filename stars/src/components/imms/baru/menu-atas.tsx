@@ -160,6 +160,8 @@ export function MenuAtas({ grup, publik, masuk = false, nama, peran, menunggu, c
           {!publik && <span className="eb-ikon eb-lonceng"><Lonceng /></span>}
           <button type="button" className="eb-ikon" {...tombol("cari")} aria-label="Cari"><Search aria-hidden /></button>
           <button type="button" className="eb-ikon eb-orang" {...tombol("lain")} aria-label={publik && !masuk ? "Masuk dan alat bantu" : "Akun dan alat bantu"}><UserRound aria-hidden /></button>
+          {/* Pengunjung di HP (2.0.0): langsung ke halaman Masuk. Di 3.0.0 tombol Masuk sudah ada di dock. */}
+          {publik && !masuk && !kaca && <a href="/imms/login" className="eb-ikon eb-masuk" aria-label="Masuk petugas" title="Masuk petugas"><LogIn aria-hidden /></a>}
           <button type="button" className="eb-ikon eb-garis2" aria-expanded={buka} aria-controls="eb-panel" aria-label={buka ? "Tutup menu" : "Buka menu"} onClick={(e) => (buka ? tutup() : tampil("hp", e.currentTarget))}><i /><i /></button>
         </div>
         <div className="eb-panel" id="eb-panel" inert={!buka}><div className="eb-panel-isi" key={String(apa)}>{isi()}</div></div>
