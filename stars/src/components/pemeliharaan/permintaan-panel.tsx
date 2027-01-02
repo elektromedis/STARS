@@ -16,7 +16,7 @@ type Teknisi = { id: number; nama: string };
 export type Permintaan = {
   id: number; nomor: string; namaAlat: string; unitKerja: { nama: string } | null; lokasi: string | null;
   pelapor: string; peranPelapor?: string | null; pendamping?: string | null; kontak: string | null; keluhan: string; prioritas: string; foto: string | null; video?: string | null;
-  status: string; catatanPetugas: string | null; createdAt: string | Date; perintah: { nomor: string } | null;
+  status: string; /** Status untuk ditampilkan: "Dibatalkan" bila perintah kerjanya batal. */ statusTampil: string; catatanPetugas: string | null; createdAt: string | Date; perintah: { nomor: string } | null;
 };
 
 const tgl = (d: string | Date) => new Date(d).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -40,7 +40,7 @@ function Baris({ p, teknisi, bolehKelola, bolehHapus }: { p: Permintaan; teknisi
         <span className="min-w-0 flex-1 truncate font-medium text-navy-800">{p.namaAlat}</span>
         <span className="hidden text-xs text-muted-foreground sm:block">{p.unitKerja?.nama ?? "—"}</span>
         <Badge variant={badgePrioritas[p.prioritas] ?? "outline"}>{p.prioritas}</Badge>
-        <Badge variant={badgeStatusPermintaan[p.status] ?? "default"}>{p.status}</Badge>
+        <Badge variant={badgeStatusPermintaan[p.statusTampil] ?? "outline"}>{p.statusTampil}</Badge>
       </summary>
 
       <div className="grid gap-4 bg-muted/20 px-4 py-4 md:grid-cols-2">

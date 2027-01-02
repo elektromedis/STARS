@@ -1,17 +1,10 @@
 /**
  * Hapus laporan kerusakan (WR) dan perintah kerja (WO) yang salah input / tidak jadi.
  * Pengaman: WO berstatus "Selesai" adalah riwayat perbaikan resmi (bisa sudah ber-TTE) — tidak boleh dihapus.
- * Bila WO yang dihapus membuat alat berstatus "Dalam perbaikan", status alat dikembalikan ke "Beroperasi".
+ * Alat yang "Tidak beroperasi" karena WO itu dikembalikan ke "Beroperasi" dengan aturan yang sama seperti pembatalan (perintah-batal.ts).
  */
 import { prisma } from "./prisma";
-
-type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
-
-async function pulihkanAlat(tx: Tx, alatId: number | null) {
-  if (!alatId) return;
-  const masih = await tx.perintahKerja.count({ where: { alatId, status: { in: ["Terbuka", "Dikerjakan"] } } });
-  if (!masih) await tx.alat.updateMany({ where: { id: alatId, alasanTidakOperasi: "Dalam perbaikan" }, data: { statusOperasi: "Beroperasi", alasanTidakOperasi: null } });
-}
+import { pulihkanAlat } from "./perintah-batal";
 
 /** Hapus satu laporan kerusakan beserta WO-nya (bila WO belum selesai). */
 export async function hapusPermintaan(id: number): Promise<{ ok: string } | { error: string }> {
@@ -22,7 +15,7 @@ export async function hapusPermintaan(id: number): Promise<{ ok: string } | { er
     if (wr.perintah) {
       await tx.perintahKerja.delete({ where: { id: wr.perintah.id } });
       await tx.tandaTangan.deleteMany({ where: { nomor: { in: [wr.perintah.nomor, wr.nomor] } } });
-      await pulihkanAlat(tx, wr.perintah.alatId);
+      await pulihkanAlat(tx, wr.perintah);
     } else await tx.tandaTangan.deleteMany({ where: { nomor: wr.nomor } });
     await tx.permintaanKerja.delete({ where: { id } });
   });
@@ -38,7 +31,7 @@ export async function hapusPerintah(id: number): Promise<{ ok: string; nomor: st
     await tx.perintahKerja.delete({ where: { id } });
     await tx.tandaTangan.deleteMany({ where: { nomor: wo.nomor } });
     if (wo.permintaanId) await tx.permintaanKerja.update({ where: { id: wo.permintaanId }, data: { status: "Baru" } });
-    await pulihkanAlat(tx, wo.alatId);
+    await pulihkanAlat(tx, wo);
   });
   return { ok: `Perintah kerja ${wo.nomor} dihapus${wo.permintaan ? `; laporan ${wo.permintaan.nomor} kembali berstatus Baru` : ""}.`, nomor: wo.nomor };
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { USULAN_MENUNGGU } from "@/lib/perintah-batal";
 import { periode } from "@/lib/imms-laporan";
 import { whereLingkup } from "@/lib/lingkup-alat";
 import { AMBANG_EM, fmtDurasiJam, fmtMenit, fmtTgl, indikator, penghitungEm, PRIORITAS_WHO, batasSelesai, TARGET_TANGGAP_MENIT } from "@/lib/imms";
@@ -30,7 +31,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
     prisma.jadwalPreventif.count({ where: { aktif: true, berikutnya: { lt: kini } } }),
     prisma.permintaanKerja.count({ where: { status: { in: ["Baru", "Ditinjau"] } } }),
     prisma.perintahKerja.count({ where: { status: { in: ["Terbuka", "Dikerjakan"] } } }),
-    prisma.perintahKerja.count({ where: { usulanStatus: "Diajukan" } }),
+    prisma.perintahKerja.count({ where: USULAN_MENUNGGU }),
     indikator(bulanIni.dari, bulanIni.sampai),
     prisma.perintahKerja.findMany({ where: { jenis: "Korektif", status: { in: ["Terbuka", "Dikerjakan"] } }, orderBy: { createdAt: "asc" }, take: 8, include: { permintaan: { select: { createdAt: true } }, alat: { select: { nama: true, kode: true } } } }),
   ]);

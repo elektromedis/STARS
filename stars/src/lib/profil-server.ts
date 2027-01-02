@@ -3,6 +3,7 @@ import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { prisma } from "./prisma";
+import { statusLaporan } from "./perintah-batal";
 import { ROLE_PJ_RUANGAN } from "./role-daftar";
 import { roleBawaan, semuaRole } from "./role";
 import { peranEmas } from "./imms-sesi";
@@ -70,7 +71,7 @@ export async function profilPresentasi(sesi: { id?: string | null; peran: string
     operator ? prisma.perintahKerja.count({ where: { teknisiId: id, ...jalan } }) : 0, operator ? prisma.perintahKerja.count({ where: { teknisiId: id, status: "Selesai" } }) : 0,
     operator
       ? prisma.perintahKerja.findMany({ where: { teknisiId: id, ...jalan }, orderBy: { createdAt: "asc" }, take: 4, select: { nomor: true, status: true, deskripsi: true, alat: { select: { nama: true } } } }).then((x) => x.map((w) => ({ nomor: w.nomor, nama: w.alat?.nama ?? w.deskripsi ?? "-", status: w.status })))
-      : prisma.permintaanKerja.findMany({ where: { pelaporId: id }, orderBy: { createdAt: "desc" }, take: 4, select: { nomor: true, status: true, namaAlat: true } }).then((x) => x.map((l) => ({ nomor: l.nomor, nama: l.namaAlat ?? "-", status: l.status }))),
+      : prisma.permintaanKerja.findMany({ where: { pelaporId: id }, orderBy: { createdAt: "desc" }, take: 4, select: { nomor: true, status: true, namaAlat: true, perintah: { select: { status: true } } } }).then((x) => x.map((l) => ({ nomor: l.nomor, nama: l.namaAlat ?? "-", status: statusLaporan(l) }))),
   ]);
   return {
     unitId: u.peran === "Viewer" ? u.unitKerjaId : null,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { statusUsulan } from "@/lib/perintah-batal";
 import { fmtTgl, PRIORITAS_WHO, statusTempo, TAHAP_PERBAIKAN, tahapPerbaikan, batasSelesai } from "@/lib/imms";
 import { Kosong, Lencana, Tabel } from "./ui";
 
@@ -14,7 +15,7 @@ export async function DaftarWo({ where, kosong }: { where: Prisma.PerintahKerjaW
       <thead><tr><th>Nomor</th><th>Jenis</th><th>Alat</th><th>Tahap / status</th><th>Prioritas / jatuh tempo</th><th>Teknisi</th><th>Dibuat</th></tr></thead>
       <tbody>{wo.map((w) => {
         const lewat = w.jenis === "Korektif" && !["Selesai", "Batal"].includes(w.status) && batasSelesai(w.permintaan?.createdAt ?? w.createdAt, w.prioritas) < kini;
-        const tempo = statusTempo(w, kini);
+        const tempo = statusTempo(w, kini), usulan = statusUsulan(w);
         return (
           <tr key={w.id}>
             <td className="whitespace-nowrap"><Link className="tautan font-medium" href={`/imms/perbaikan/${w.nomor}`}>{w.nomor}</Link></td>
@@ -23,7 +24,7 @@ export async function DaftarWo({ where, kosong }: { where: Prisma.PerintahKerjaW
             <td>
               <Lencana t={w.status} />{" "}
               {w.jenis === "Korektif" && w.status !== "Batal" && <span className="redup text-[12px]">{TAHAP_PERBAIKAN[tahapPerbaikan(w)]}</span>}
-              {w.usulanStatus && <> <Lencana t={`Usulan ${w.usulanStatus.toLowerCase()}`} nada={w.usulanStatus === "Diajukan" ? "kuning" : w.usulanStatus === "Disetujui" ? "hijau" : "merah"} /></>}
+              {usulan && <> <Lencana t={`Usulan ${usulan.toLowerCase()}`} nada={usulan === "Diajukan" ? "kuning" : usulan === "Disetujui" ? "hijau" : usulan === "Ditolak" ? "merah" : undefined} /></>}
             </td>
             <td><span style={lewat ? { color: "var(--merah)", fontWeight: 600 } : undefined}>{lewat ? "⚠ " : ""}{w.jenis === "Korektif" ? PRIORITAS_WHO[w.prioritas]?.label ?? w.prioritas : fmtTgl(w.jatuhTempo)}</span>{tempo && tempo !== "berjalan" && w.status !== "Batal" && <> <Lencana t={tempo === "tepat" ? "Tepat waktu" : "Terlambat"} nada={tempo === "tepat" ? "hijau" : "merah"} /></>}{w.jadwalBelumValid && <> <Lencana t="Jadwal belum divalidasi" nada="kuning" /></>}</td>
             <td className="redup">{w.teknisi?.nama ?? "—"}</td>

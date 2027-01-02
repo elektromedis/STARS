@@ -33,9 +33,26 @@ export type Bab = {
 /** Terbaru di atas. Nomor versi dan tanggal pedoman dihitung dari daftar ini, jadi tidak perlu ditulis lagi. */
 export const RIWAYAT: { tanggal: string; bab: string[]; ubah: string[] }[] = [
   {
-    tanggal: "2027-01-01",
+    tanggal: "2027-01-02",
     bab: ["lapor"],
     ubah: ["Tombol Lapor manual di hasil Scan QR tidak lagi bertanya bila Anda sudah di halaman Lapor kerusakan. Memuat ulang halaman tepat sesudah membuka pemindai kini ikut ditanya."],
+  },
+  {
+    tanggal: "2027-01-02",
+    bab: ["perbaikan", "inventaris", "laporan", "akun"],
+    ubah: [
+      "Halaman perintah kerja yang batal tidak lagi menulis downtime masih berjalan. Downtime-nya kini tertulis Tidak dihitung (batal), sama dengan hitungan di Beranda dan Laporan & Indikator. Angka indikator tidak berubah.",
+      "Laporan yang perintah kerjanya batal kini tertulis Dibatalkan, bukan Diproses, juga di kartu alat, unduhan Excel laporan, dan slide profil di Presentasi.",
+    ],
+  },
+  {
+    tanggal: "2027-01-02",
+    bab: ["perbaikan", "keluhan", "mengenal"],
+    ubah: [
+      "Membatalkan perintah kerja kini ikut menutup usulannya. Usulan itu ditandai Dibatalkan, bukan Ditolak, dan tidak lagi dihitung menunggu persetujuan di Beranda, menu, dan lonceng. Perintah kerja yang sudah dibatalkan sebelumnya ikut benar.",
+      "Alat kembali Beroperasi sesudah perbaikannya dibatalkan atau dihapus, kecuali masih ada perbaikan lain yang terbuka atau kondisinya Rusak Berat atau Afkir. Pesannya muncul sesudah tombol ditekan.",
+      "Laporan yang perbaikannya dibatalkan pindah dari tab Diproses ke tab Selesai / ditolak / batal.",
+    ],
   },
   {
     tanggal: "2027-01-01",
@@ -200,6 +217,7 @@ export const BAB: Bab[] = [
       { poin: true, butir: [
         "Tanpa akun, Beranda menampilkan angka ringkasan. Anda bisa melapor kerusakan dan melacak laporan.",
         "Di bawah angka ringkasan, tekan Cara menghitung angka ini untuk melihat rumus dan contohnya.",
+        "Kartu laporan di Beranda menyebut jumlah usulan yang menunggu persetujuan. Usulan dari perintah kerja yang sudah dibatalkan tidak dihitung.",
         "Setelah masuk, Beranda juga menampilkan perbaikan yang sedang berjalan. Menu yang muncul mengikuti hak akses akun Anda.",
         "Di komputer, menu lengkap ada di bagian atas atau kiri. Di HP, tekan tombol menu.",
         "Dasar peraturan dan rujukan EMAS ada di menu Daftar Pustaka.",
@@ -356,6 +374,7 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Membaca kartu alat", poin: true, butir: [
         "Kartu berisi identitas, nomenklatur, dokumen, nilai EM, kalibrasi, pekerjaan, laporan kerusakan, pelatihan, dan perpindahan lokasi.",
+        "Laporan kerusakan yang perintah kerjanya batal tertulis Dibatalkan.",
         "Teknisi ke atas bisa menekan Ubah data di kartu untuk membetulkan data alat itu.",
         "Tombol di kartu: cetak label QR, laporkan kerusakan, usulkan penghapusan, dan inspeksi sekarang. Tombol yang muncul mengikuti hak akses Anda.",
       ] },
@@ -510,7 +529,7 @@ export const BAB: Bab[] = [
     menu: "Perbaikan > Laporan Keluhan",
     buka: "/imms/keluhan",
     siapa: "Semua melihat laporan yang boleh dilihatnya, teknisi menerima atau menolak",
-    isi: "Semua laporan kerusakan, baik dari halaman Lapor Kerusakan maupun yang ditulis di sini. Tersedia tiga tab: Menunggu, Diproses, dan Selesai / ditolak.",
+    isi: "Semua laporan kerusakan, baik dari halaman Lapor Kerusakan maupun yang ditulis di sini. Tersedia tiga tab: Menunggu, Diproses, dan Selesai / ditolak / batal.",
     langkah: [
       { judul: "Melapor dengan akun", butir: [
         "Isi formulir Laporan keluhan baru. Pilih alat dari daftar agar laporan tertaut ke kartunya.",
@@ -522,7 +541,10 @@ export const BAB: Bab[] = [
       ] },
       { judul: "Berkirim pesan", butir: ["Laporan tanpa akun menampilkan peran pelapor dan petugas pendampingnya di belakang nama.", "Buka nomor laporan untuk membaca bukti, berkirim pesan dengan pelapor, dan melihat tanda tangan."] },
     ],
-    catatan: ["Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari."],
+    catatan: [
+      "Batas selesai menurut prioritas: Darurat 2 hari, Mendesak 7 hari, Rutin 30 hari, Jangka panjang 90 hari.",
+      "Laporan yang perintah kerjanya dibatalkan tampil sebagai Dibatalkan di tab Selesai / ditolak / batal.",
+    ],
     sumber: ["app/imms/(app)/keluhan/", "app/imms/actions.ts", "app/api/imms/keluhan/", "components/imms/form-keluhan.tsx", "components/imms/bukti.tsx", "components/imms/daftar-bukti.tsx", "components/imms/hapus-konfirmasi.tsx", "lib/bukti.ts"],
   },
   {
@@ -554,8 +576,11 @@ export const BAB: Bab[] = [
     catatan: [
       "Selama satu unit belum punya Penanggung Jawab Ruangan yang memakai akunnya, Pengguna Ruangan unit itu boleh mewakili.",
       "Hanya Administrator yang bisa membatalkan atau menghapus perintah kerja.",
+      "Saat perintah kerja dibatalkan, usulan yang belum diputuskan ikut ditandai Dibatalkan, bukan Ditolak, dan tidak lagi dihitung menunggu pimpinan.",
+      "Perintah kerja yang batal tidak masuk hitungan indikator. Di halamannya, Downtime tertulis Tidak dihitung (batal). Begitu pula Waktu tanggap bila analisis belum pernah disimpan.",
+      "Alat yang berhenti karena perbaikan itu kembali Beroperasi bila tidak ada perbaikan lain yang masih terbuka dan kondisinya bukan Rusak Berat atau Afkir. Bila alatnya memang rusak, ubah statusnya di kartu alat.",
     ],
-    sumber: ["app/imms/(app)/perbaikan/", "app/imms/(app)/persetujuan/", "app/imms/actions.ts", "app/imms/actions-ttd.ts", "components/imms/panel-ttd.tsx", "components/imms/daftar-wo.tsx", "components/imms/cetak.tsx", "lib/emas-ttd.ts", "lib/lembar-kerja.ts"],
+    sumber: ["app/imms/(app)/perbaikan/", "app/imms/(app)/persetujuan/", "app/imms/actions.ts", "app/imms/actions-ttd.ts", "components/imms/panel-ttd.tsx", "components/imms/daftar-wo.tsx", "components/imms/cetak.tsx", "lib/emas-ttd.ts", "lib/lembar-kerja.ts", "lib/perintah-batal.ts"],
   },
   {
     id: "penilaian",
@@ -660,7 +685,7 @@ export const BAB: Bab[] = [
         "Kepatuhan PM: jadwal yang selesai tepat waktu dibagi semua jadwal yang sudah jatuh tempo, dikali 100%.",
         "Waktu tanggap: dari laporan masuk sampai analisis pertama disimpan. Targetnya paling lama 15 menit. Rata-ratanya dihitung dari laporan yang sudah dianalisis.",
         "MTTR: jumlah jam perbaikan dibagi jumlah perbaikan yang selesai, dihitung sejak perbaikan dimulai.",
-        "Downtime: dari laporan masuk sampai perbaikan selesai, dijumlahkan untuk semua alat.",
+        "Downtime: dari laporan masuk sampai perbaikan selesai, dijumlahkan untuk semua alat. Perintah kerja yang batal tidak dihitung.",
         "Selesai tepat waktu: perbaikan yang selesai dalam batas prioritasnya dibagi semua perbaikan yang selesai ditambah yang lewat batas dan belum selesai, dikali 100%.",
       ] },
       { judul: "Melihat cara menghitungnya", butir: [
@@ -793,6 +818,7 @@ export const BAB: Bab[] = [
       "Isi Biodata dan unggah Dokumen bila diminta. Data pribadi hanya terlihat oleh Anda dan Super Administrator.",
       "Ganti kata sandi di Data Akun.",
       "Teknisi ke atas bisa mengatur notifikasi email dan WhatsApp.",
+      "Slide profil di Presentasi memuat laporan terakhir pengguna ruangan. Laporan yang perintah kerjanya batal tertulis Dibatalkan.",
       "Akun dosen hanya memuat nama dan ganti sandi. Sandi Dosen Tamu diganti admin.",
     ] }],
     catatan: ["Administrator juga bisa menyalakan Mode Dosen Pembimbing atau membuat tautan pratinjau. Keduanya hanya untuk melihat dan ada batas waktunya."],

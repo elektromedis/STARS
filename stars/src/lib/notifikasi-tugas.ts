@@ -6,6 +6,7 @@
  * Butir SIMGPS & persetujuan usulan hanya untuk Admin ke atas; selebihnya mengikuti batas unit Viewer.
  */
 import { prisma } from "./prisma";
+import { LAPORAN_BATAL, USULAN_MENUNGGU } from "./perintah-batal";
 import { batasUnit } from "./pemeliharaan-ringkasan";
 import { cukup } from "./peran";
 import type { ItemNotif } from "./notifikasi-jenis";
@@ -24,8 +25,8 @@ export async function notifikasiTugasDanSelesai(o: { unit: string | null; peran:
   /* ── Tugas yang perlu diselesaikan ── */
   const [tanpaTeknisi, usulan, macet] = await Promise.all([
     prisma.perintahKerja.count({ where: { ...b.perintah, status: "Terbuka", teknisiId: null } }),
-    admin ? prisma.perintahKerja.count({ where: { ...b.perintah, usulanStatus: "Diajukan" } }) : Promise.resolve(0),
-    prisma.permintaanKerja.count({ where: { ...b.permintaan, status: { in: ["Ditinjau", "Diproses"] }, updatedAt: { lt: new Date(kini.getTime() - 7 * HARI) } } }),
+    admin ? prisma.perintahKerja.count({ where: { ...b.perintah, ...USULAN_MENUNGGU } }) : Promise.resolve(0),
+    prisma.permintaanKerja.count({ where: { ...b.permintaan, status: { in: ["Ditinjau", "Diproses"] }, NOT: LAPORAN_BATAL, updatedAt: { lt: new Date(kini.getTime() - 7 * HARI) } } }),
   ]);
   if (tanpaTeknisi) item.push({
     id: `tugas-wo-tanpa-teknisi-${tgl(kini)}-${tanpaTeknisi}`, jenis: "tugas", judul: "Perintah kerja belum ada teknisi",

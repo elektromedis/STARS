@@ -14,6 +14,7 @@ import { muatTtdCoret } from "@/lib/ttd-coret";
 import { tteUntuk } from "@/lib/tte";
 import { alamatEmas, normalAlamat } from "@/lib/alamat";
 import { PRIORITAS_WHO } from "@/lib/imms";
+import { statusLaporan, statusUsulan } from "@/lib/perintah-batal";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -64,7 +65,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
   const kini = l.createdAt;
   const w = l.perintah;
   const pdf = laporanKerusakanPdf({
-    nomor: l.nomor, createdAt: l.createdAt, status: l.status, prioritas: l.prioritas, prioritasLabel: PRIORITAS_WHO[l.prioritas]?.label ?? null,
+    nomor: l.nomor, createdAt: l.createdAt, status: statusLaporan(l), prioritas: l.prioritas, prioritasLabel: PRIORITAS_WHO[l.prioritas]?.label ?? null,
     namaAlat: l.namaAlat, keluhan: l.keluhan, pelapor: l.pelapor, pelaporLengkap: namaPelapor(l), kontak: l.kontak, unit: l.unitKerja?.nama ?? null, lokasi: l.lokasi,
     catatanPetugas: l.catatanPetugas, adaVideo: !!l.video,
     jumlahBuktiLain: l.lampiran.length + (w?.lampiran.length ?? 0) - (sebelum && !l.foto ? 1 : 0) - (sesudah ? 1 : 0),
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ nomo
     } : null,
     wo: w ? {
       nomor: w.nomor, jenis: w.jenis, status: w.status, teknisi: w.teknisi?.nama ?? ttd.teknisi?.nama ?? null, analisis: w.analisis, pelaksana: w.pelaksana,
-      tindakan: w.tindakan, sukuCadang: w.sukuCadang, biaya: w.biaya, perluSukuCadang: w.perluSukuCadang, usulanStatus: w.usulanStatus,
+      tindakan: w.tindakan, sukuCadang: w.sukuCadang, biaya: w.biaya, perluSukuCadang: w.perluSukuCadang, usulanStatus: statusUsulan(w),
       ujiFungsi: w.ujiFungsi, tanggapanPada: w.analisisPada ?? w.tanggapanPada, tanggalMulai: w.tanggalMulai, tanggalSelesai: w.tanggalSelesai,
       hasilRuangan: w.hasilRuangan, hasilRuanganPada: w.hasilRuanganPada,
     } : null,

@@ -9,6 +9,7 @@ import { fmtTgl, PRIORITAS_WHO } from "@/lib/imms";
 import { bintang, unitBatas } from "@/lib/emas";
 import { kirimPesanKeluhan } from "@/app/imms/actions-trilux";
 import { Lencana } from "@/components/imms/ui";
+import { statusLaporan } from "@/lib/perintah-batal";
 import { DaftarBukti } from "@/components/imms/daftar-bukti";
 import { UnggahBukti } from "@/components/imms/bukti";
 import { PanelTtd } from "@/components/imms/panel-ttd";
@@ -29,7 +30,7 @@ export default async function PercakapanKeluhan({ params }: { params: Promise<{ 
   const staf = cukup(s?.user.peran, "Operator");
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2"><Link href="/imms/keluhan" className="tautan text-[13px]">‹ Laporan keluhan</Link><h2 className="text-lg font-bold">{wr.nomor}</h2><Lencana t={wr.status} /></div>
+      <div className="flex flex-wrap items-center gap-2"><Link href="/imms/keluhan" className="tautan text-[13px]">‹ Laporan keluhan</Link><h2 className="text-lg font-bold">{wr.nomor}</h2><Lencana t={statusLaporan(wr)} /></div>
       <section className="kaca panel" aria-label="Ringkasan laporan">
         <div className="text-[13px]"><b>{wr.namaAlat}</b> <span className="redup2">{wr.unitKerja?.nama}{wr.lokasi ? ` · ${wr.lokasi}` : ""}</span></div>
         <p className="mt-1 whitespace-pre-wrap text-[13px]">{wr.keluhan}</p>
