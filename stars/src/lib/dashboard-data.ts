@@ -3,6 +3,7 @@
  * Tanpa data pribadi (nama/kontak pelapor tidak pernah dibaca).
  */
 import { prisma } from "./prisma";
+import { statusLaporan } from "./perintah-batal";
 import { batasUnit } from "./pemeliharaan-ringkasan";
 import { lingkupAlat } from "./lingkup-alat";
 import { daftarSubjek, kelompokJenis } from "./hta";
@@ -18,7 +19,7 @@ export async function ringkasanLintasMenu(unit: { id: number | null; nama: strin
     prisma.alat.groupBy({ by: ["kondisi"], where: { ...b.alat, aktif: true }, _count: { _all: true } }),
     prisma.permintaanKerja.groupBy({ by: ["status"], where: b.permintaan, _count: { _all: true } }),
     prisma.permintaanKerja.findMany({ where: { ...b.permintaan, createdAt: { gte: awal6 } }, select: { createdAt: true } }),
-    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: { createdAt: "desc" }, take: 5, select: { nomor: true, namaAlat: true, status: true, prioritas: true, createdAt: true, unitKerja: { select: { nama: true } } } }),
+    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: { createdAt: "desc" }, take: 5, select: { nomor: true, namaAlat: true, perintah: { select: { status: true } }, status: true, prioritas: true, createdAt: true, unitKerja: { select: { nama: true } } } }),
     daftarSubjek(unit?.id ?? null),
     getDataKalibrasi({ kunci: unit?.nama ?? null, f: { q: "", unit: "", status: "", jenis: "", lembaga: "", tahun: "", mode: "alat" }, page: 1, pageSize: 1 }),
     prisma.paket.count(),
@@ -43,7 +44,7 @@ export async function ringkasanLintasMenu(unit: { id: number | null; nama: strin
     lapor: {
       status: ["Baru", "Ditinjau", "Diproses", "Selesai", "Ditolak"].map((k) => ({ label: k, nilai: hitung(statusLapor, "status", k) })),
       perBulan,
-      terbaru: terbaru.map((t) => ({ nomor: t.nomor, alat: t.namaAlat, unit: t.unitKerja?.nama ?? null, status: t.status, prioritas: t.prioritas, waktu: t.createdAt.toISOString() })),
+      terbaru: terbaru.map((t) => ({ nomor: t.nomor, alat: t.namaAlat, unit: t.unitKerja?.nama ?? null, status: statusLaporan(t), prioritas: t.prioritas, waktu: t.createdAt.toISOString() })),
       total: statusLapor.reduce((a, r) => a + r._count._all, 0),
     },
     hta: { produk: subjek.length, jenis: jenis.length, kandidat: subjek.filter((s) => s.kandidat).length, bisaBanding: jenis.filter((j) => j.produk.length >= 2).length },

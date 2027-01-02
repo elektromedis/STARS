@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { statusLaporan } from "@/lib/perintah-batal";
 import { sesiHalaman } from "@/lib/sesi";
 import { unitTerkunci } from "@/lib/akses";
 import { lingkupAlat } from "@/lib/lingkup-alat";
@@ -21,7 +22,7 @@ export default async function PemeliharaanPage() {
   const b = batasUnit(kunci?.nama, await lingkupAlat());
 
   const [permintaan, perintah, teknisi, cBaru, cProses, cTerbuka, cSelesai] = await Promise.all([
-    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: [{ createdAt: "desc" }], take: 100, include: { unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true } } } }),
+    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: [{ createdAt: "desc" }], take: 100, include: { unitKerja: { select: { nama: true } }, perintah: { select: { nomor: true, status: true } } } }),
     prisma.perintahKerja.findMany({ where: b.perintah, orderBy: [{ createdAt: "desc" }], take: 100, include: { teknisi: { select: { nama: true } }, permintaan: { select: { nomor: true } }, alat: { select: { kode: true, nama: true } } } }),
     prisma.pengguna.findMany({ where: { aktif: true, peran: { in: ["Operator", "Admin", "Super Admin"] } }, orderBy: { nama: "asc" }, select: { id: true, nama: true } }),
     prisma.permintaanKerja.count({ where: { ...b.permintaan, status: "Baru" } }),
@@ -50,7 +51,7 @@ export default async function PemeliharaanPage() {
         <StatCard label="Perintah kerja selesai" value={formatNumber(cSelesai)} hint="total tercatat" />
       </section>
 
-      <PermintaanPanel data={permintaan} teknisi={teknisi} bolehKelola={bolehKelola} bolehHapus={bolehKelola && cukup(s.user.peran, "Admin")} />
+      <PermintaanPanel data={permintaan.map((p) => ({ ...p, statusTampil: statusLaporan(p) }))} teknisi={teknisi} bolehKelola={bolehKelola} bolehHapus={bolehKelola && cukup(s.user.peran, "Admin")} />
       <PerintahPanel data={perintahTte} teknisi={teknisi} bolehKelola={bolehKelola} bolehHapus={bolehKelola && cukup(s.user.peran, "Admin")} />
     </div>
   );
