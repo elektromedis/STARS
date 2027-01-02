@@ -1058,6 +1058,7 @@
 - `pdf.ts` — Pembuat PDF sisi server (jsPDF + autotable): laporan tabel siap cetak · kePdf, lembarKerjaPdf, laporanKerusakanPdf, formatRpPdf, KolomPdf, TtePdf
 - `pedoman.ts` — Pedoman Penggunaan STARS — dasar hukum, SOP/alur penggunaan, dan referensi per fitur. · VERSI_PEDOMAN, DASAR_UMUM, BAB, BabPedoman
 - `pemeliharaan-hapus.ts` — Hapus laporan kerusakan (WR) dan perintah kerja (WO) yang salah input / tidak jadi. · hapusPermintaan, hapusPerintah
+- `perintah-batal.ts` — Pembatalan perintah kerja untuk EMAS dan STARS: menutup usulan yang menunggu, memulihkan status alat. · batalkanWo, pulihkanAlat, statusUsulan, statusLaporan, USULAN_MENUNGGU, LAPORAN_BATAL
 - `pemeliharaan-ringkasan.ts` — batasUnit, getRingkasanPemeliharaan
 - `pemeliharaan.ts` — Konstanta, skema validasi, dan pembantu untuk modul Pemeliharaan (CMMS internal). · urai, nomorBerikut, PRIORITAS, STATUS_PERMINTAAN, STATUS_PERINTAH, JENIS_PERINTAH, KONDISI_ALAT, JENIS_ALAT +2
 - `pengaturan.ts` — bacaPengaturan, simpanPengaturan, KUNCI
