@@ -4,6 +4,7 @@
  * Karena dihitung dari status WO, WO yang dibatalkan sebelum aturan ini ada ikut benar tanpa mengubah data.
  */
 import type { Prisma } from "@prisma/client";
+import { fmtMenit } from "./imms-hitung";
 import { prisma } from "./prisma";
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -17,6 +18,14 @@ export const LAPORAN_BATAL = { status: { notIn: ["Selesai", "Ditolak"] }, perint
 export const statusUsulan = (w: { status: string; usulanStatus: string | null }) => (w.status === "Batal" && w.usulanStatus === "Diajukan" ? "Dibatalkan" : w.usulanStatus);
 /** Status laporan untuk ditampilkan. */
 export const statusLaporan = (l: { status: string; perintah?: { status: string } | null }) => (l.perintah?.status === "Batal" && !["Selesai", "Ditolak"].includes(l.status) ? "Dibatalkan" : l.status);
+
+/** WO batal di luar semua indikator (bahanIndikator di imms.ts), jadi lamanya tidak ditampilkan sebagai angka. */
+export const TIDAK_DIHITUNG = "Tidak dihitung (batal)";
+/** Downtime satu perbaikan untuk ditampilkan: sejak laporan masuk sampai selesai, atau sampai sekarang bila belum selesai. */
+export function teksDowntime(w: { status: string; tanggalSelesai: Date | null }, lapor: Date, kini = new Date()): string {
+  if (w.status === "Batal") return TIDAK_DIHITUNG;
+  return `${fmtMenit(((w.tanggalSelesai ?? kini).getTime() - lapor.getTime()) / 60_000)}${w.tanggalSelesai ? "" : " (masih berjalan)"}`;
+}
 
 /**
  * Kembalikan alat ke "Beroperasi" sesudah WO-nya dibatalkan atau dihapus. Hanya bila alasannya berasal dari perbaikan itu, tidak ada

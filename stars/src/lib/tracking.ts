@@ -3,6 +3,7 @@
  * Publik & tanpa data pribadi (nama/kontak pelapor tidak dibaca). Viewer ber-unit hanya melihat unitnya.
  */
 import { prisma } from "./prisma";
+import { statusLaporan } from "./perintah-batal";
 import { batasUnit } from "./pemeliharaan-ringkasan";
 import { lingkupAlat } from "./lingkup-alat";
 import { getDataKalibrasi } from "./kalibrasi-data";
@@ -33,7 +34,7 @@ export async function dataTracking(unit: { id: number | null; nama: string } | n
     prisma.produkHta.count(),
     ringkasanAllies(unit?.id ?? null),
     prisma.dokumenRkbu.count({ where: { tahun: tahunIni } }),
-    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: { updatedAt: "desc" }, take: 8, select: { nomor: true, namaAlat: true, status: true, updatedAt: true, createdAt: true } }),
+    prisma.permintaanKerja.findMany({ where: b.permintaan, orderBy: { updatedAt: "desc" }, take: 8, select: { nomor: true, namaAlat: true, status: true, updatedAt: true, createdAt: true, perintah: { select: { status: true } } } }),
     prisma.perintahKerja.findMany({ where: b.perintah, orderBy: { updatedAt: "desc" }, take: 8, select: { nomor: true, status: true, jenis: true, updatedAt: true, alat: { select: { nama: true } } } }),
     prisma.kalibrasi.findMany({ where: b.viaAlat, orderBy: { createdAt: "desc" }, take: 6, select: { createdAt: true, laik: true, jenis: true, alat: { select: { nama: true, kode: true } } } }),
     prisma.alarmPantau.findMany({ where: unit?.id ? { lokasi: { unitKerjaId: unit.id } } : {}, orderBy: { updatedAt: "desc" }, take: 6, select: { updatedAt: true, selesai: true, diakuiPada: true, jenis: true, lokasi: { select: { nama: true, kode: true } } } }),
@@ -107,8 +108,8 @@ export async function dataTracking(unit: { id: number | null; nama: string } | n
   ];
 
   const kejadian: Kejadian[] = [
-    ...evLapor.map((l) => ({ waktu: l.updatedAt.toISOString(), menu: "Lapor Kerusakan", teks: `${l.nomor} · ${l.namaAlat} → ${l.status}`, href: "/riwayat", nada: (l.status === "Selesai" ? "selesai" : l.status === "Baru" ? "awas" : "proses") as Tahapan["nada"] })),
-    ...evWo.map((w) => ({ waktu: w.updatedAt.toISOString(), menu: "Pemeliharaan", teks: `${w.nomor} ${w.jenis}${w.alat ? ` · ${w.alat.nama}` : ""} → ${w.status}`, href: "/pemeliharaan", nada: (w.status === "Selesai" ? "selesai" : "proses") as Tahapan["nada"] })),
+    ...evLapor.map((l) => ({ waktu: l.updatedAt.toISOString(), menu: "Lapor Kerusakan", teks: `${l.nomor} · ${l.namaAlat} → ${statusLaporan(l)}`, href: "/riwayat", nada: (l.status === "Selesai" ? "selesai" : l.status === "Baru" ? "awas" : statusLaporan(l) === "Dibatalkan" ? "netral" : "proses") as Tahapan["nada"] })),
+    ...evWo.map((w) => ({ waktu: w.updatedAt.toISOString(), menu: "Pemeliharaan", teks: `${w.nomor} ${w.jenis}${w.alat ? ` · ${w.alat.nama}` : ""} → ${w.status}`, href: "/pemeliharaan", nada: (w.status === "Selesai" ? "selesai" : w.status === "Batal" ? "netral" : "proses") as Tahapan["nada"] })),
     ...evKal.map((k) => ({ waktu: k.createdAt.toISOString(), menu: "Pengujian dan Kalibrasi", teks: `${k.jenis} ${k.alat.nama} (${k.alat.kode}) → ${k.laik ? "laik" : "TIDAK LAIK"}`, href: `/alat?kode=${encodeURIComponent(k.alat.kode)}`, nada: (k.laik ? "selesai" : "bahaya") as Tahapan["nada"] })),
     ...evAlarm.map((a) => ({ waktu: a.updatedAt.toISOString(), menu: "SI-LOGGER", teks: `${a.lokasi.nama}: alarm ${a.jenis} → ${a.selesai ? "selesai" : "berlangsung"}${a.diakuiPada ? ", diakui" : ""}`, href: `/monitoring/${a.lokasi.kode}`, nada: (a.selesai ? "selesai" : "bahaya") as Tahapan["nada"] })),
     ...evPaket.map((p) => ({ waktu: p.updatedAt.toISOString(), menu: "Perencanaan-Pengadaan", teks: `${p.namaPaket.slice(0, 80)} → ${p.serapan ? "terserap" : "direncanakan"}`, href: "/paket", nada: (p.serapan ? "selesai" : "proses") as Tahapan["nada"] })),
@@ -131,8 +132,9 @@ export async function lacakNomor(nomor: string, unit: { nama: string } | null) {
     ...(wr ? [{ label: "Laporan diterima", waktu: iso(wr.createdAt), selesai: true }] : []),
     ...(wr ? [{ label: tolak ? "Ditolak petugas" : "Ditinjau petugas", waktu: wr.status !== "Baru" ? iso(wr.perintah?.createdAt ?? wr.updatedAt) : null, selesai: wr.status !== "Baru" }] : []),
     { label: "Perintah kerja dibuat", waktu: iso(wo?.createdAt), selesai: Boolean(wo) },
-    { label: batal ? "Dibatalkan" : "Dikerjakan teknisi", waktu: iso(wo?.tanggalMulai), selesai: Boolean(wo && (wo.tanggalMulai || wo.status === "Dikerjakan" || wo.status === "Selesai" || batal)) },
-    { label: "Selesai", waktu: iso(wo?.tanggalSelesai ?? (wr?.status === "Selesai" ? wr.updatedAt : null)), selesai: wo?.status === "Selesai" || wr?.status === "Selesai" },
+    ...(!batal || wo?.tanggalMulai ? [{ label: "Dikerjakan teknisi", waktu: iso(wo?.tanggalMulai), selesai: Boolean(wo && (wo.tanggalMulai || wo.status === "Dikerjakan" || wo.status === "Selesai")) }] : []),
+    // WO batal berhenti di sini: tidak ada langkah "Selesai" yang masih ditunggu.
+    batal ? { label: "Dibatalkan", waktu: null, selesai: true } : { label: "Selesai", waktu: iso(wo?.tanggalSelesai ?? (wr?.status === "Selesai" ? wr.updatedAt : null)), selesai: wo?.status === "Selesai" || wr?.status === "Selesai" },
   ];
   return { nomor: wr?.nomor ?? wo!.nomor, alat: wr?.namaAlat ?? null, unit: wr?.unitKerja?.nama ?? null, status: wo?.status ?? wr!.status, tolak, langkah };
 }

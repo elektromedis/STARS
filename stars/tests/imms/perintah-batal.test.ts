@@ -116,3 +116,11 @@ test("menghapus perintah kerja memakai aturan alat yang sama", { skip: lewati },
   assert.ok("ok" in (await hapus.hapusPermintaan(satu.permintaanId!)));
   assert.deepEqual(await keadaan(a.id), HIDUP);
 });
+
+test("downtime yang ditampilkan: WO batal tidak dihitung, WO terbuka masih berjalan, WO selesai berhenti", { skip: lewati }, () => {
+  const lapor = new Date("2027-01-01T00:00:00Z"), kini = new Date("2027-01-01T10:00:00Z"), selesai = new Date("2027-01-01T03:00:00Z");
+  assert.equal(b.teksDowntime({ status: "Batal", tanggalSelesai: null }, lapor, kini), b.TIDAK_DIHITUNG);
+  assert.equal(b.teksDowntime({ status: "Batal", tanggalSelesai: selesai }, lapor, kini), b.TIDAK_DIHITUNG); // pernah selesai lalu dibatalkan
+  assert.equal(b.teksDowntime({ status: "Dikerjakan", tanggalSelesai: null }, lapor, kini), "10 jam (masih berjalan)");
+  assert.equal(b.teksDowntime({ status: "Selesai", tanggalSelesai: selesai }, lapor, kini), "3 jam");
+});
