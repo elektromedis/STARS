@@ -139,7 +139,7 @@ export async function bahanIndikator(dari: Date, sampai: Date, unitId?: number |
     }),
     prisma.permintaanKerja.findMany({
       where: { ...lkOpsional, ...(unitId ? { unitKerjaId: unitId } : {}), createdAt: { lt: sampai }, OR: [{ createdAt: { gte: dari } }, { perintah: null, status: { in: ["Baru", "Ditinjau"] } }] },
-      select: { nomor: true, status: true, prioritas: true, createdAt: true, namaAlat: true, alatId: true, alat: pilihAlat, unitKerja: { select: { nama: true } }, perintah: { select: { id: true } } },
+      select: { nomor: true, status: true, prioritas: true, createdAt: true, namaAlat: true, alatId: true, alat: pilihAlat, unitKerja: { select: { nama: true } }, perintah: { select: { id: true, status: true } } },
     }),
     prisma.perintahKerja.findMany({
       where: { AND: [lkOpsional, unitWo, { OR: [{ jatuhTempo: { gte: dari, lt: sampai } }, { jatuhTempo: null, tanggalSelesai: { gte: dari, lt: sampai } }, { jatuhTempo: null, tanggalSelesai: null, createdAt: { gte: dari, lt: sampai } }] }], jenis: { in: ["Preventif", "Inspeksi"] }, status: { not: "Batal" } },

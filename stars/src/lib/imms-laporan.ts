@@ -1,4 +1,5 @@
 import { prisma } from "./prisma";
+import { statusLaporan } from "./perintah-batal";
 import { bahanIndikator, batasSelesai, fmtDurasiJam, fmtMenit, indikator, labelKegiatan, menitTanggap, PRIORITAS_WHO, statusTempo, TARGET_TANGGAP_MENIT, tglWaktu } from "./imms";
 
 /** Periode laporan: bulan (YYYY-MM) atau tahun (YYYY), dihitung menurut WIB apa pun zona waktu servernya. */
@@ -74,7 +75,7 @@ export async function xlsxLaporan(d: DataLaporan): Promise<Buffer> {
     { nama: "Perintah kerja", baris: d.wo.map((w) => ({ Nomor: w.nomor, Jenis: w.jenis, Alat: w.alat, Kode: w.kode, "Unit kerja": w.unit, Prioritas: w.prioritas, Status: w.status, "Uji fungsi": w.ujiFungsi, "Laporan masuk / dibuat": tglWaktu(w.mulai), "Batas / jatuh tempo": tglWaktu(w.batas), Selesai: tglWaktu(w.selesai), "Tepat waktu": w.tepat, "Waktu tanggap (menit)": w.tanggap == null ? "" : Math.round(w.tanggap * 10) / 10, "Biaya (Rp)": w.biaya, Catatan: w.belumValid ? "Dari jadwal yang belum divalidasi" : "" })) },
     { nama: "Per unit kerja", baris: d.rekap.map(([u, r]) => ({ "Unit kerja": u, "Laporan kerusakan": r.laporan, Terencana: r.terencana, Inspeksi: r.inspeksi, Perbaikan: r.perbaikan, Selesai: r.selesai, Tertunda: r.tertunda, "Downtime (jam)": r.downtime, "Biaya (Rp)": r.biaya })) },
     { nama: "Downtime per alat", baris: d.k.perAlat.map((a) => ({ Alat: a.nama, "Unit kerja": a.unit ?? "", Kejadian: a.kejadian, "Downtime (jam)": a.jam, Status: a.berjalan ? "Masih berjalan" : "Selesai" })) },
-    { nama: "Laporan kerusakan", baris: d.laporan.map((l) => ({ Nomor: l.nomor, Masuk: tglWaktu(l.createdAt), Alat: l.alat?.nama ?? l.namaAlat, Kode: l.alat?.kode ?? "", "Unit kerja": l.alat?.unitKerja.nama ?? l.unitKerja?.nama ?? "", Prioritas: PRIORITAS_WHO[l.prioritas]?.label ?? l.prioritas, Status: l.status })) },
+    { nama: "Laporan kerusakan", baris: d.laporan.map((l) => ({ Nomor: l.nomor, Masuk: tglWaktu(l.createdAt), Alat: l.alat?.nama ?? l.namaAlat, Kode: l.alat?.kode ?? "", "Unit kerja": l.alat?.unitKerja.nama ?? l.unitKerja?.nama ?? "", Prioritas: PRIORITAS_WHO[l.prioritas]?.label ?? l.prioritas, Status: statusLaporan(l) })) },
     { nama: "Jadwal terlewat", baris: d.jadwalLuput.map((j) => ({ Alat: j.alat, Kode: j.kode, "Unit kerja": j.unit, Kegiatan: j.kegiatan, "Jatuh tempo": tglWaktu(j.jatuhTempo) })) },
   ]);
 }

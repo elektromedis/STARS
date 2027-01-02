@@ -7,7 +7,7 @@ import { cukup } from "@/lib/peran";
 import { urai } from "@/lib/pemeliharaan";
 import { batasSelesai, fmtMenit, fmtRp, fmtTgl, menitTanggap, namaJadwal, PRIORITAS_WHO, statusTempo, TAHAP_PERBAIKAN, TARGET_TANGGAP_MENIT, tahapPerbaikan } from "@/lib/imms";
 import { wewenang } from "@/lib/role";
-import { statusUsulan } from "@/lib/perintah-batal";
+import { statusUsulan, teksDowntime, TIDAK_DIHITUNG } from "@/lib/perintah-batal";
 import { NAMA_UKUR, UKUR_BAKU, type BarisUkur } from "@/lib/batas-ukur";
 import { cocokkanTemplate, kuantBaris } from "@/lib/lembar-kerja";
 import { FormAksi } from "@/components/imms/form-aksi";
@@ -64,8 +64,8 @@ export default async function DetailWo({ params }: { params: Promise<{ nomor: st
           {w.jenis === "Korektif" && baris("Prioritas", <>{PRIORITAS_WHO[w.prioritas]?.label ?? w.prioritas} · batas selesai <b style={!tutup && batas < new Date() ? { color: "var(--merah)" } : undefined}>{fmtTgl(batas)}</b></>)}
           {w.permintaan && baris("Laporan keluhan", <>{w.permintaan.nomor} oleh {w.permintaan.pelapor} — {w.permintaan.keluhan}</>)}
           {w.jenis === "Korektif" ? baris("Laporan masuk / diterima", `${fmtWaktu(lapor)} / ${fmtWaktu(w.tanggapanPada)}`) : baris("Dibuat", fmtTgl(w.createdAt))}
-          {w.jenis === "Korektif" && baris("Waktu tanggap", tanggap == null ? `Belum ada analisis kerusakan (target ≤ ${TARGET_TANGGAP_MENIT} menit sejak laporan masuk)` : <>{fmtMenit(tanggap)} <Lencana t={tanggap <= TARGET_TANGGAP_MENIT ? `≤ ${TARGET_TANGGAP_MENIT} menit` : `> ${TARGET_TANGGAP_MENIT} menit`} nada={tanggap <= TARGET_TANGGAP_MENIT ? "hijau" : "kuning"} /></>)}
-          {w.jenis === "Korektif" && baris("Downtime", `${fmtMenit(((w.tanggalSelesai ?? new Date()).getTime() - lapor.getTime()) / 60_000)}${w.tanggalSelesai ? "" : " (masih berjalan)"}`)}
+          {w.jenis === "Korektif" && baris("Waktu tanggap", tanggap == null ? w.status === "Batal" ? TIDAK_DIHITUNG : `Belum ada analisis kerusakan (target ≤ ${TARGET_TANGGAP_MENIT} menit sejak laporan masuk)` : <>{fmtMenit(tanggap)} <Lencana t={tanggap <= TARGET_TANGGAP_MENIT ? `≤ ${TARGET_TANGGAP_MENIT} menit` : `> ${TARGET_TANGGAP_MENIT} menit`} nada={tanggap <= TARGET_TANGGAP_MENIT ? "hijau" : "kuning"} /></>)}
+          {w.jenis === "Korektif" && baris("Downtime", teksDowntime(w, lapor))}
           {w.jatuhTempo && baris("Jatuh tempo", <>{fmtTgl(w.jatuhTempo)} {tempo && w.status !== "Batal" && <Lencana t={tempo === "tepat" ? "Tepat waktu" : tempo === "terlambat" ? "Terlambat" : "Belum lewat"} nada={tempo === "tepat" ? "hijau" : tempo === "terlambat" ? "merah" : "biru"} />}</>)}
           {baris("Mulai / selesai", `${fmtTgl(w.tanggalMulai)} / ${fmtTgl(w.tanggalSelesai)}`)}
           {w.jadwal && baris("Jadwal", <>{namaJadwal(w.jadwal.nama)} (tiap {w.jadwal.intervalHari} hari){w.jadwalBelumValid && <> <Lencana t="Dari jadwal yang belum divalidasi" nada="kuning" /></>}</>)}
